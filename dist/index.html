@@ -352,9 +352,7 @@ D.craneo=function(g,x,y,r,vivo){
  g.save();g.translate(x,y);g.scale(r/9,r/9);
  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,10,9,3,0,0,7);g.fill();
  const gr=g.createLinearGradient(-8,-9,8,11);gr.addColorStop(0,'#f7f1dc');gr.addColorStop(1,HU.s);
- rr(g,-5.2,3,10.4,7.8,3,gr,HU.l,1.5); // mandíbula: mismo hueso que el cráneo
  g.beginPath();g.arc(0,-1,9,0,7);g.fillStyle=gr;g.fill();g.strokeStyle=HU.l;g.lineWidth=1.6;g.stroke();
- g.fillStyle=gr;g.fillRect(-4.4,3.6,8.8,4); // une cráneo y mandíbula sin costura
  for(const s of[-1,1]){elip(g,s*3.6,-1.5,2.7,3.2,'#14110c');if(vivo){g.fillStyle=HU.v;g.beginPath();g.arc(s*3.6,-1,.9,0,7);g.fill();}}
  g.beginPath();g.moveTo(0,2);g.lineTo(-1.2,4);g.lineTo(1.2,4);g.closePath();g.fillStyle='#14110c';g.fill();
  // dientes tallados en el hueso: borde de abajo redondeado (festón) y separaciones cortas

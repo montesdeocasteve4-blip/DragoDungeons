@@ -22,6 +22,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Cráneo: sin sonrojo; mandíbula del mismo hueso unida al cráneo y dientes tallados (líneas suaves), no pegados
 - Esbirro: cabeza más pequeña (r 7.6); dientes con borde redondeado (festón)
 - Lag al terminar oleada corregido: cuerpos se dibujan en vivo (antes se reconstruía el mapa). El esqueleto conserva la pose del soldado caído. Barra HÉROES del HUD eliminada: mini barra sobre cada soldado
+- Cráneo: sin mandíbula inferior, solo cabeza redonda con dientes. Tirón al inicio de oleada: medido, no reproducible (ni actualizar ni dibujar); sin cambios
 
 ## Habilidades
 - Lanzallamas (L): mantener botón FUEGO, apunta donde dejaste el joystick, leve empuje.
