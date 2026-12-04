@@ -3,12 +3,14 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 
 ## Dragón
 - Copiado de Dragoncito (dragon.js), no redibujar. Escala k=1.7, aro bajo los pies. Alas se animan (más grandes y fuertes al usar Aleteo).
+- Dash: Shift/X o botón de chevrones; 0.17 s a 520 de vel, invulnerable mientras dura, recarga 1.3 s. Al perder vuelve a oleada 1 y conserva oro, salas, objetos, esqueletos y cuerpos.
 
 ## Mazmorra y salas
 - Lienzo 360x640 a resolución real; cámara sigue al dragón (zoom .78).
 - Salas de 10 columnas: abajo 9 filas (tesoro), extras 7 filas. Muro divisor = mismo muro de piedra del techo con arco abierto. Máx 5 salas, costo 80 x1.7.
 - Solo hay telarañas de decoración fija; lo demás se compra.
 - Sala del dragón (boss) 8 filas, las demás 7
+- Más telarañas. Arreglos: esbirro atorado en la puerta, teletransporte al pegarse al lado del arco, oleada que se reiniciaba al tocar con panel abierto. Audio sintetizado (música épica relajada, tecla M).
 
 ## Héroes y oleadas
 - Soldado Raso copiado (drawSoldier). Ataque básico: alza .25, tajo .12, recupera .5, pausa .45.
@@ -24,6 +26,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Lag al terminar oleada corregido: cuerpos se dibujan en vivo (antes se reconstruía el mapa). El esqueleto conserva la pose del soldado caído. Barra HÉROES del HUD eliminada: mini barra sobre cada soldado
 - Cráneo: sin mandíbula inferior, solo cabeza redonda con dientes. Tirón al inicio de oleada: medido, no reproducible (ni actualizar ni dibujar); sin cambios
 - Esqueleto/esbirro: mini barra de vida sobre cada soldado; cuerpos en vivo; pose de caída conservada
+- Lancero desde oleada 2 (más rango, lento, 85 vida, 19 daño). 10% de dejar cuerpo (máx 2/oleada) y 10% de soltar poción (cura 50%). Esbirros: 1 sigue + 2 por sala, panel EQ, patrullan y persisten entre oleadas.
 
 ## Habilidades
 - Lanzallamas (L): mantener botón FUEGO, apunta donde dejaste el joystick, leve empuje.
@@ -32,10 +35,12 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Aleteo: viento irregular (sin curvas perfectas). Exclusivo: si estrella al héroe contra un muro +14 daño y aturde .9 s (C.aleteo). Fuego = daño continuo; Aleteo = control + choque
 - Aleteo empuje 560/440. Sin chispas de golpe (solecito quitado). Fuego: parpadeo del soldado espaciado (.4 s) para evitar lag
 - Esbirros: botón ESBIRROS (tecla Q) cicla Sígueme / Sala 1..n (desde la del dragón); van a vigilar esa sala y atacan ahí
+- Cañón de fuego (K, R): mantener = cargar, soltar = disparar; daño x3.5/s cargado (máx x6.5 a 1.86 s), recarga 1.5 s por x1, área 80 (+35%). Pulsaciones con bolita en la boca. Sonido: zumbido grave + latidos.
 
 ## Tienda y decoración
 - Botón TIENDA / tecla T. 8 objetos. COMPRAR → fantasma, tocar/arrastrar y ✔ COLOCAR. Quitar último devuelve 50 %.
 - Colocación libre con fantasma; solo en la sala visible del dragón (mover al dragón para otra sala)
+- Pestaña PARED: estandarte, antorcha con luz, escudo, cadenas y 4 ventanas nocturnas (luna, tormenta, estrellas, bosque); margen 66 px junto a la puerta. Mochila (I) guarda/coloca objetos.
 
 ## Ideas pendientes
 - Gastar oro en mejoras del dragón, trampas por sala (sugerencias de Claude, no del usuario).
