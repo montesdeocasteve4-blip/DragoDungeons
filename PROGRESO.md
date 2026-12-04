@@ -113,3 +113,7 @@
 ## Celdas mejoradas (hecho)
 - Celdas de 68x84 que prolongan la sala dentro de los muros laterales: pared de ladrillo con cadenas y grilletes, farol con llama y luz, piso con paja, catre, balde, calavera, reja con candado.
 - Interacciones del preso de vez en cuando: pasea, sacude la reja (sonido), mira hacia otro lado, murmura ("..." / "!").
+
+## Calabozos como cuartos reales (hecho)
+- Muros laterales ahora de 152 px (antes 72) para dar espacio real. Cada sala-calabozo (hasta 3, botón de reja / tecla C) tiene un cuarto de 96x184 a cada lado, con piso propio y contorno de piedra; cada cuarto = 2 celdas (4 por calabozo, 12 máx).
+- Presos se asignan a la primera celda libre; bonos se multiplican entre calabozos. Los guardados antiguos se desplazan 80 px automáticamente.
