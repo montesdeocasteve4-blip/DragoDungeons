@@ -20,10 +20,10 @@ Colores muestreados de las referencias.
 - Tesoro ABAJO: tarima de 2 escalones (losa clara + cara oscura) con montaña de oro, cofre abierto, gemas y lingotes; 2 braseros a los lados. El dragón empieza encima.
 - Vivo (D.vivos): llamas que titilan, luz cálida "lighter", polvo flotando. Viñeta oscura.
 
-## Héroe (caballerito chibi, simple)
-- Cabeza grande: yelmo de acero con degradado y brillo, visera negra con 2 ojos blancos, penacho rojo #d2493a.
-- Túnica roja #b5402f con cinturón y hebilla dorada, botas #5a3820, mano piel, espada clara con guarda dorada (se alza en el aviso).
-- Contorno #22252a. Escala C.heroe.k = 1.7.
+## Héroe = Soldado Raso (NO redibujar)
+- Código copiado tal cual de "Soldado Raso" (artifact del usuario, del juego anterior): drawSoldier en src/js/dibujo.js.
+- Túnica azul #2f5fb3, cinturón dorado, escudo gris con cruz roja, yelmo gris con penacho rojo #e8364f, espada con guarda dorada.
+- Animación de ataque original: alzar 0.25 s, tajo 0.12 s (estela blanca), recuperar 0.5 s. En el juego: aviso → alzar, golpe → tajo, cansado → recuperar. Escala C.heroe.k = 1.7.
 
 ## Fuego
 - Solo el lanzallamas de Dragoncito (habilidades.js): partículas "lighter" blanco → amarillo → naranja → rojo. Chispa de impacto con humo.

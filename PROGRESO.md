@@ -10,6 +10,7 @@
 - Bug: el dragón mordía solo → mordida automática eliminada.
 - Tesoro movido abajo (el dragón empieza sobre el oro); héroe entra por la puerta de arriba.
 - Mazmorra rehecha con detalle (piedras biseladas, estandartes, antorchas vivas, braseros, objetos) y héroe chibi más simple.
+- Héroe sustituido por el Soldado Raso original (oleadas 1 y 2 del juego anterior), con su animación de ataque.
 ## Ideas del usuario (pendientes de explicar)
 - Resto del juego, más habilidades, mapas, defensa de mazmorra completa.
 ## Sugerencias de Claude (no aprobadas)

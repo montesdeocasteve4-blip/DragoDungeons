@@ -20,6 +20,7 @@
 ## Estructura
 - src/js/: config, dibujo, dragon, controles, habilidades, heroe, juego (un tema por archivo).
 - src/js/dragon.js: dragón copiado de Dragoncito (artifact del usuario). No redibujar. Solo se copió el dragón y el lanzallamas.
+- Soldado (héroe) copiado de "Soldado Raso" en dibujo.js (drawSoldier). No redibujar.
 - src/css/estilo.css, src/index.html (plantilla).
 - `python3 build.py` une todo en dist/index.html (un solo HTML).
 
