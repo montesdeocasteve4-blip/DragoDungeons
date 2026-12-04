@@ -72,3 +72,7 @@
 - Arreglo: el esqueleto se agrandaba al recibir golpe (escala doble en el destello).
 - Sonido de carga más suave: sube y se calma al sostenerlo.
 - Cañón: recarga 1.5 s por cada x1 (máx ~10 s); esfera y efectos mucho más pequeños, sin aura ni aros sobre el dragón.
+
+## Cañón: pulsaciones y sonido (hecho)
+- Sin esfera mientras se carga: ahora pulsaciones suaves (anillos pequeños) en la boca, más rápidas con más carga.
+- Sonido: zumbido grave que sube, latido en cada pulsación y disparo/explosión más fuertes.

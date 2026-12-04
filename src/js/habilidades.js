@@ -48,11 +48,11 @@ A.dibujar=function(g){
 
 // Habilidad del dragón: CAÑÓN DE FUEGO. Mantén el botón: acumula fuego en la boca; al soltar dispara UNA bola que explota en área.
 // Daño = 350% del daño/s del lanzallamas por cada segundo cargado (máx x6.5); la recarga también crece con la carga.
-const K={cd:0,t:0,cargando:false,bola:null,ondas:[],chispas:[],cdMax:1};
-K.reset=()=>{K.cd=0;K.t=0;K.cargando=false;K.bola=null;K.ondas.length=0;K.chispas.length=0;};
+const K={cd:0,t:0,cargando:false,bola:null,ondas:[],chispas:[],pulsos:[],pt:0,cdMax:1};
+K.reset=()=>{K.cd=0;K.t=0;K.cargando=false;K.bola=null;K.ondas.length=0;K.chispas.length=0;K.pulsos.length=0;};
 K.mult=()=>Math.min(C.canon.multMax,C.canon.multSeg*K.t);
 K.frac=()=>Math.min(1,K.mult()/C.canon.multMax);
-K.usar=()=>{if(K.cd>0||K.cargando||K.bola)return;K.cargando=true;K.t=0;S.carga();};
+K.usar=()=>{if(K.cd>0||K.cargando||K.bola)return;K.cargando=true;K.t=0;K.pt=0;S.carga();};
 K.soltar=function(d){if(!K.cargando)return;K.cargando=false;S.cargaFin();
  if(K.t<C.canon.min){K.t=0;return;} // toque muy corto: se cancela sin gastar recarga
  const m=K.mult();K.cd=K.cdMax=C.canon.recSeg*m;K.sala=C.salaDe(d.y);
@@ -64,13 +64,14 @@ K.explotar=function(b,d,hs,fx){const E=C.canon,x=b.x,y=b.y,rad=E.radio*(1+.35*b.
   if(dist<rad+10){h.dano(dm);const l=dist||1;h.kx=dx/l*E.empuje;h.ky=dy/l*E.empuje*.8;fx(h.x,h.y-20);}}};
 K.actualizar=function(dt,d,hs,fx){const E=C.canon,s=C.sala;K.cd=Math.max(0,K.cd-dt);
  if(K.cargando){K.t=Math.min(E.tMax,K.t+dt);const m=K.boca(d),p=K.frac(),r=4+9*p;
-  if(Math.random()<dt*20*(.4+p)){const a=Math.random()*7,q=r+14+Math.random()*10;K.chispas.push({x:m.x+Math.cos(a)*q,y:m.y+Math.sin(a)*q*.8,vx:-Math.cos(a)*q*3,vy:-Math.sin(a)*q*2.4,life:0,max:.25,s:1.5});}}
+  K.pt-=dt;if(K.pt<=0){K.pt=.55-.3*p;K.pulsos.push({x:m.x,y:m.y,t:0,p});S.pulso(p);}} // pulsaciones suaves en la boca (más rápidas al cargar)
 
  const b=K.bola;if(b){const v=E.vel*dt;b.x+=b.dx*v;b.y+=b.dy*v*.8;b.rec+=v;b.estela.push({x:b.x,y:b.y});
   let boom=b.rec>=E.alcance||b.x<s.x+10||b.x>s.x+s.w-10||b.y<s.y+24||b.y>s.y+s.h-8||C.salaDe(b.y)!==K.sala;
   if(!boom)for(const h of hs)if(!h.muerto&&h.vida>0&&C.salaDe(h.y)===K.sala&&Math.hypot(h.x-b.x,h.y-b.y)<30){boom=true;break;}
   if(boom){K.explotar(b,d,hs,fx);K.bola=null;}
   else if(Math.random()<.6)K.chispas.push({x:b.x,y:b.y-b.alt,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*50,life:0,max:.3,s:3});}
+ for(const o of K.pulsos)o.t+=dt;K.pulsos=K.pulsos.filter(o=>o.t<.4);
  for(const o of K.ondas)o.t+=dt;K.ondas=K.ondas.filter(o=>o.t<.55);
  for(const c of K.chispas){c.life+=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;}K.chispas=K.chispas.filter(c=>c.life<c.max);};
 K.orbe=function(g,x,y,r,f){const gr=g.createRadialGradient(x,y,1,x,y,r);gr.addColorStop(0,'rgba(255,255,240,'+f+')');gr.addColorStop(.35,'rgba(255,214,90,'+f*.95+')');gr.addColorStop(.7,'rgba(255,120,40,'+f*.7+')');gr.addColorStop(1,'rgba(255,70,20,0)');
@@ -83,8 +84,8 @@ K.plasma=function(g,x,y,r,t,f){K.orbe(g,x,y,r*1.5,.15*f);
  K.orbe(g,x,y,r,f);K.orbe(g,x,y,r*.45,f);};
 K.dibujar=function(g,d,t){const E=C.canon;g.save();g.globalCompositeOperation='lighter';t=t||0;
  if(K.cargando&&d){const m=K.boca(d),p=K.frac(),r=4+9*p,max=K.mult()>=E.multMax-.001;
-  K.plasma(g,m.x,m.y,r*(1+Math.sin(t*38)*.07),t,1);
-  if(max){const pu=.5+.5*Math.sin(t*22);g.strokeStyle='rgba(255,240,180,'+(.5+.4*pu)+')';g.lineWidth=1.8;g.beginPath();g.arc(m.x,m.y,r*1.4+pu*2,0,7);g.stroke();}}
+  }
+ for(const o of K.pulsos){const f=o.t/.4,rr=3+(9+9*o.p)*Math.sqrt(f);g.strokeStyle='rgba(255,200,110,'+(.55*(1-f))+')';g.lineWidth=2.2*(1-f)+.6;g.beginPath();g.arc(o.x,o.y,rr,0,7);g.stroke();}
  const b=K.bola;if(b){const n=b.estela.length,R=7+6*b.f;b.estela.forEach((e,i)=>{if(i%2)return;K.orbe(g,e.x,e.y-b.alt,(4+.7*R)*i/n+2,.35*i/n);});if(n>14)b.estela.splice(0,n-14);
   K.plasma(g,b.x,b.y-b.alt,R,t,1);}
  for(const c of K.chispas){const f=1-c.life/c.max;g.fillStyle='rgba(255,'+(150+f*90|0)+',60,'+f+')';g.beginPath();g.arc(c.x,c.y,c.s*f+.5,0,7);g.fill();}
