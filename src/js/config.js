@@ -39,6 +39,6 @@ C.recalc();
 // Bono de esbirros: cada esbirro vivo en la sala suma +10% de daño a los demás (y al dragón) de esa sala; se acumula.
 C.bono=.1;C.esbVivos=[];
 C.celdaGeo=function(i){const s=C.sala,k=C.estado.salas-1-C.estado.cal,Ft=k===0?s.y:C.divs[k-1],Fb=k===C.divs.length?s.y+s.h:C.divs[k]-C.pared,izq=i<2; // celdas en los muros laterales de la sala-calabozo (no estorban el combate)
- return{x0:izq?s.x-46:s.x+s.w,x1:izq?s.x:s.x+s.w+46,cy:Ft+(Fb-Ft)*((i%2)?.7:.3),izq};};
+ return{x0:izq?s.x-68:s.x+s.w,x1:izq?s.x:s.x+s.w+68,cy:Ft+(Fb-Ft)*((i%2)?.7:.3),izq};};
 C.prisBono=()=>{let dano=1,oro=1;for(const p of C.estado.pris){if(p.t==='lanza')dano*=C.prision.dano;else oro*=C.prision.oro;}return{dano,oro};}; // bonos de presos (se multiplican)
 C.bonoEsb=u=>{let n=0;const sa=C.salaDe(u.y);for(const e of C.esbVivos)if(e!==u&&!e.muerto&&!(e.desp>0)&&C.salaDe(e.y)===sa)n++;return (1+C.bono*n)*C.prisBono().dano;};

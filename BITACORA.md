@@ -12,6 +12,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Sala del dragón (boss) 8 filas, las demás 7
 - Más telarañas. Arreglos: esbirro atorado en la puerta, teletransporte al pegarse al lado del arco, oleada que se reiniciaba al tocar con panel abierto. Audio sintetizado (música épica relajada, tecla M).
 - Calabozo: sala convertible (tecla C), 4 celdas en muros laterales; presos soldado=oro x1.2, lancero=daño x1.2 (se multiplican); solo cuerpos aún no esqueleto. HUD: daño x (esbirros+presos) y oro x.
+- Celdas 68x84 en los muros laterales con cadenas, farol, catre, balde, calavera y reja con candado; presos pasean, sacuden la reja, miran y murmuran.
 
 ## Héroes y oleadas
 - Soldado Raso copiado (drawSoldier). Ataque básico: alza .25, tajo .12, recupera .5, pausa .45.

@@ -109,3 +109,7 @@
 - Calabozo (botón de reja, tecla C): conviertes una sala; 4 celdas excavadas en los muros laterales (no estorban). Solo se encarcelan cuerpos 100% suyos (aún no esqueleto) con el botón ENCARCELAR junto al cuerpo. Presos: soldado = oro x1.2, lancero = daño x1.2 (se multiplican). Panel con celdas, liberar y zona de bonos.
 - Multiplicadores arriba: "daño x" incluye esbirros + presos; "oro x" nuevo junto a la vida.
 - Lancero también deja cuerpo y se vuelve esqueleto con lanza: restos de túnica verde, penacho dorado, lanza; esbirro con lanza (más lento, +alcance, menos vida).
+
+## Celdas mejoradas (hecho)
+- Celdas de 68x84 que prolongan la sala dentro de los muros laterales: pared de ladrillo con cadenas y grilletes, farol con llama y luz, piso con paja, catre, balde, calavera, reja con candado.
+- Interacciones del preso de vez en cuando: pasea, sacude la reja (sonido), mira hacia otro lado, murmura ("..." / "!").
