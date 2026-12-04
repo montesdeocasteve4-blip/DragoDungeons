@@ -278,6 +278,69 @@ function drawSoldier(ctx, h) {
     }
     ctx.restore();
 }
+function drawLancero(ctx, h) {
+    ctx.save();
+    ctx.translate(h.x, h.y);
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
+    ctx.beginPath(); ctx.ellipse(0, 12, 10, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.scale(h.face, 1);
+    const moving = Math.hypot(h.vx, h.vy) > 8;
+    const bob = moving ? Math.abs(Math.sin(h.t * 10)) * 1.5 : 0;
+    const step = moving ? Math.sin(h.t * 10) * 2 : 0;
+    ctx.translate(0, -bob);
+    // legs
+    ctx.fillStyle = '#3b2b22';
+    ctx.fillRect(-4 + step, 6, 3, 6); ctx.fillRect(1 - step, 6, 3, 6);
+    ctx.strokeStyle = '#1f1611'; ctx.lineWidth = .8; ctx.strokeRect(-4 + step, 6, 3, 6); ctx.strokeRect(1 - step, 6, 3, 6); // (+) contorno
+    // body (tunic)
+    ctx.fillStyle = '#4f7f3a';
+    ctx.beginPath(); ctx.roundRect(-6, -5, 12, 13, 3); ctx.fill();
+    ctx.strokeStyle = '#2f5a24'; ctx.lineWidth = 1; ctx.stroke(); // (+) contorno
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(-4.5, -4, 2, 6); // (+) brillo
+    ctx.fillStyle = '#f0c040'; ctx.fillRect(-6, 3, 12, 2); // belt
+    // head
+    ctx.fillStyle = '#f2c8a0';
+    ctx.beginPath(); ctx.arc(0, -10, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#a86f48'; ctx.lineWidth = .9; ctx.stroke(); // (+) contorno
+    ctx.fillStyle = 'rgba(255,120,120,.4)'; ctx.beginPath(); ctx.ellipse(3, -8, 1.6, 1, 0, 0, Math.PI * 2); ctx.fill(); // (+) mejilla
+    // helmet
+    ctx.fillStyle = '#b8c0c8';
+    ctx.beginPath(); ctx.arc(0, -12.4, 5.5, Math.PI, 0); ctx.fill();
+    ctx.fillRect(-5.5, -12.4, 11, 1.6);
+    ctx.strokeStyle = '#69737d'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, -12.4, 5.5, Math.PI, 0); ctx.stroke(); ctx.strokeRect(-5.5, -12.4, 11, 1.6); // (+) contorno
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(-2, -15.8, 1.8, .9, -.4, 0, Math.PI * 2); ctx.fill(); // (+) brillo
+    ctx.fillStyle = '#f0b030'; // plume
+    ctx.beginPath(); ctx.ellipse(-2, -19.4, 4, 2, -.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#9a6a14'; ctx.lineWidth = .8; ctx.stroke(); // (+) contorno
+    // eye
+    ctx.fillStyle = '#1b1b1b'; ctx.fillRect(2, -10, 1.6, 2);
+    // spear arm: thrust (empuje) depends on attack phase
+    const Q = C.lancero;
+    let off = 0, ang = -0.1;
+    if (h.state === 'windup') off = -6 * Math.min(1, h.st / Q.alza);
+    else if (h.state === 'swing') off = -6 + 15 * Math.min(1, h.st / Q.tajo);
+    else if (h.state === 'recover') off = 9 - 9 * Math.min(1, h.st / Q.recupera);
+    else if (moving) ang = -0.1 + Math.sin(h.t * 10) * .05;
+    ctx.save();
+    ctx.translate(4, 1);
+    ctx.rotate(ang);
+    ctx.translate(off, 0);
+    ctx.fillStyle = '#7a5230'; ctx.fillRect(-6, -1, 36, 2);       // shaft
+    ctx.strokeStyle = '#4a2f18'; ctx.lineWidth = .7; ctx.strokeRect(-6, -1, 36, 2); // (+) contorno
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(-5, -.8, 34, .7);        // (+) brillo
+    ctx.fillStyle = '#c0392b'; ctx.fillRect(27, -2.4, 2, 4.8);    // tassel
+    ctx.fillStyle = '#e8eef4';
+    ctx.beginPath(); ctx.moveTo(30, -2.6); ctx.lineTo(39, 0); ctx.lineTo(30, 2.6); ctx.closePath(); ctx.fill(); // tip
+    ctx.strokeStyle = '#6f7a86'; ctx.lineWidth = .7; ctx.stroke(); // (+) contorno
+    ctx.fillStyle = '#f2c8a0'; ctx.fillRect(-1.5, -1.8, 4, 3.6);   // hand
+    ctx.restore();
+    // thrust trail
+    if (h.state === 'swing') {
+      ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(14, 1); ctx.lineTo(30, 1); ctx.moveTo(18, -2); ctx.lineTo(34, -2); ctx.stroke();
+    }
+    ctx.restore();
+}
 // Destello de golpe: dibuja en un lienzo auxiliar y tiñe SOLO la silueta (nada de transparencia). Parpadea blanco/rojo.
 D.destello=function(g,x,y,k,w,h,fn,t){const sc=g.getTransform().a,W=Math.ceil(w*k*sc),H=Math.ceil(h*k*sc);D._oc=D._oc||document.createElement('canvas');const o=D._oc;
  if(o.width<W||o.height<H){o.width=Math.max(o.width,W);o.height=Math.max(o.height,H);D._cc=o.getContext('2d');} // el lienzo se reutiliza: solo crece (antes se re-creaba cada cuadro = lag)
@@ -286,11 +349,11 @@ D.destello=function(g,x,y,k,w,h,fn,t){const sc=g.getTransform().a,W=Math.ceil(w*
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=Math.floor(t*24)%2?'rgba(255,255,255,.85)':'rgba(255,70,50,.6)';c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
  g.drawImage(o,0,0,W,H,x-w*k/2,y-h*k/2,w*k,h*k);};
 D.heroe=function(g,h){ // h.est del juego → fase del soldado; los pies quedan en (h.x,h.y)
- const k=C.heroe.k,p=Object.create(h);p.x=0;p.y=0;
+ const k=C.heroe.k,p=Object.create(h),dib=h.tipo==='lanza'?drawLancero:drawSoldier;p.x=0;p.y=0;
  p.vx=h.mov?20:0;p.vy=0;
  p.state={persigue:'walk',alza:'windup',tajo:'swing',recupera:'recover'}[h.est];p.st=h.t;
- if(h.flash>0)D.destello(g,h.x+(Math.random()-.5)*3,h.y-12*k,k,80,70,c=>drawSoldier(c,p),h.t);
- else{g.save();g.translate(h.x,h.y-12*k);g.scale(k,k);drawSoldier(g,p);g.restore();}
+ if(h.flash>0)D.destello(g,h.x+(Math.random()-.5)*3,h.y-12*k,k,100,70,c=>dib(c,p),h.t);
+ else{g.save();g.translate(h.x,h.y-12*k);g.scale(k,k);dib(g,p);g.restore();}
 };
 D.mira=function(g,d){ // flechita tenue: hacia dónde dispara
  g.save();g.translate(d.x+d.dirX*52,d.y-12+d.dirY*34);g.rotate(Math.atan2(d.dirY,d.dirX));g.globalAlpha=.55;g.fillStyle='#fff3c8';g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1.2;

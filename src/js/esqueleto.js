@@ -42,6 +42,6 @@ D.esbirro=function(g,e){const k=1.55,mov=e.mov,bob=mov?Math.abs(Math.sin(e.t*10)
  g.save();g.translate(e.x,e.y-12*k);g.scale(k,k);
  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,12,10,3.5,0,0,7);g.fill();
  g.strokeStyle='rgba(125,255,138,.55)';g.lineWidth=1.4;g.beginPath();g.ellipse(0,12,11,4,0,0,7);g.stroke(); // aro verde: es aliado
- g.scale(e.face,1);g.translate(0,-bob);
+ g.scale(e.face,1);g.translate(0,-bob);if(e.desp>0){const q=Math.min(1,e.desp/1.5);g.translate(0,7*q*q);g.rotate(q*q*1.5708);} // se levanta del suelo
  D.esqHuesos(g,{st,vivo:true,a:e.est==='alza'?-1.9:e.est==='tajo'?.9:e.est==='recupera'?.3:-.35+(mov?0:Math.sin(e.t*2.4+(e.idx||0))*.1)});
  g.restore();};

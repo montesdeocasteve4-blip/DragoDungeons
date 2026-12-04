@@ -47,3 +47,11 @@
 - Esbirros parados: respiran (sube/baja) y la espada se mece.
 - Cada esbirro vivo en una sala da +10% de daño a los demás esbirros y al dragón de esa sala (se acumula; C.bonoEsb).
 - Carga: resolución máx 2x (antes 3x) y el reajuste al redimensionar se espera 150 ms (antes reconstruía el mapa en cada evento).
+
+## Esqueletos por sala, lancero, cañón, mochila (hecho)
+- Héroe vencido: 10% de dejar cuerpo (máx 2 por oleada, 6 a la vez). Panel del esqueleto rehecho (decoración / compañero); el compañero despierta del suelo y pelea sin reiniciar la oleada.
+- Panel MIS ESQUELETOS (botón cráneo): 1 te sigue (fuera del límite) y máx 2 por sala; tocar uno y luego un puesto para mover o intercambiar.
+- Lancero (desde oleada 2, drawLancero): ataque más lento, +rango, menos vida, un poco más de daño (C.lancero).
+- Cañón de fuego (K, tecla R): carga 1 s, una bola con explosión en área, 350% del daño/s del lanzallamas, recarga 9 s.
+- Botones de ataque con íconos dibujados y anillo de recarga. Daño acumulado por esbirros visible (HUD "daño xN" y pequeño sobre cada esbirro).
+- MOCHILA (botón bolso, tecla I): guardar objetos colocados y volver a colocarlos gratis.

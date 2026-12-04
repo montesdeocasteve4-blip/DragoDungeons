@@ -25,28 +25,33 @@ T.valido=function(x,y){const s=C.sala,k=C.salaDe(y),top=k===0?s.y+52:C.divs[k-1]
  if(k===C.divs.length&&y>s.y+s.h-170&&Math.abs(x-(s.x+s.w/2))<140)return false; // sobre el tesoro no
  return !C.estado.deco.some(o=>Math.abs(o.x-x)<22&&Math.abs(o.y-y)<18);};
 T.mundoDe=p=>({x:p.x/C.zoom+cam.x,y:p.y/C.zoom+cam.y});
+T.empezar=function(id,gratis){let x=Math.round(dr.x+dr.dirX*58),y=Math.round(dr.y+dr.dirY*40); // modo colocar delante del dragón (gratis = sale de la mochila)
+ for(let k=0;k<30&&!T.valido(x,y);k++){x+=(k%2?-1:1)*30*(k+2>>1);y-=k>8?10:0;}
+ T.col={id,gratis,x,y};T.cerrar();};
 T.comprar=function(i){const it=T.items[i],E=C.estado;
  if(E.deco.length>=40){aviso={txt:'Mazmorra llena de decoración',t:1.8};return;}
  if(E.oro<it.p){aviso={txt:'Te falta oro: '+(it.p-E.oro),t:1.8};return;}
- let x=Math.round(dr.x+dr.dirX*58),y=Math.round(dr.y+dr.dirY*40);
- for(let k=0;k<30&&!T.valido(x,y);k++){x+=(k%2?-1:1)*30*(k+2>>1);y-=k>8?10:0;}
- T.col={i,x,y};T.cerrar();};
+ T.empezar(it.id,false);};
 T.toqueCol=function(p,bajar){if(bajar){const b=[T.bOk,T.bNo];
   if(dentro(p,T.bNo)){T.col=null;return;}
   if(dentro(p,T.bOk)){T.confirmar();return;}}
  if(p.y>=548)return; // franja de botones
  const w=T.mundoDe(p);T.col.x=Math.round(w.x);T.col.y=Math.round(w.y);};
-T.confirmar=function(){const c=T.col,it=T.items[c.i],E=C.estado;
+T.confirmar=function(){const c=T.col,it=T.item(c.id),E=C.estado;
  if(!T.valido(c.x,c.y)){aviso={txt:'Ahí no se puede colocar',t:1.4};return;}
- if(E.oro<it.p){T.col=null;return;}
- E.oro-=it.p;E.deco.push({t:it.id,x:c.x,y:c.y});MAPA=D.mapa(Q);C.guardar();T.flash=c.i;T.tf=.25;T.col=null;aviso={txt:it.n+' colocado',t:1.6};};
-T.fantasma=function(g,t){const c=T.col;if(!c)return;const it=T.items[c.i],ok=T.valido(c.x,c.y);
+ if(E.deco.length>=40){T.col=null;return;}
+ if(c.gratis){const k=E.inv.indexOf(c.id);if(k<0){T.col=null;return;}E.inv.splice(k,1);}
+ else{if(E.oro<it.p){T.col=null;return;}E.oro-=it.p;}
+ E.deco.push({t:c.id,x:c.x,y:c.y});MAPA=D.mapa(Q);C.guardar();T.flash=T.items.indexOf(it);T.tf=.25;T.col=null;aviso={txt:it.n+' colocado',t:1.6};};
+T.fantasma=function(g,t){const c=T.col;if(!c)return;const it=T.item(c.id),ok=T.valido(c.x,c.y);
  g.save();g.translate(c.x,c.y);g.globalAlpha=.8;it.dib(g);g.globalAlpha=1;
  g.beginPath();g.ellipse(0,2,26,10,0,0,7);g.strokeStyle=ok?'#7dff8a':'#ff6a5a';g.lineWidth=3;g.setLineDash([6,5]);g.stroke();g.setLineDash([]);g.restore();};
 T.dibujarCol=function(g){const c=T.col;if(!c)return;const ok=T.valido(c.x,c.y);
  g.fillStyle='rgba(25,20,36,.9)';g.fillRect(0,548,C.W,92);
- g.textAlign='center';g.fillStyle='#ffe9b8';g.font='bold 12px sans-serif';g.fillText('Toca o arrastra donde quieras colocar: '+T.items[c.i].n,C.W/2,562);
- boton(g,T.bOk,'✔ COLOCAR ('+T.items[c.i].p+')','#7acb5a','#2f6a1e',ok);boton(g,T.bNo,'✖ CANCELAR','#e6d3a2','#8a6a3a',true);};
+ g.textAlign='center';g.fillStyle='#ffe9b8';g.font='bold 12px sans-serif';g.fillText('Toca o arrastra donde quieras colocar: '+T.item(c.id).n,C.W/2,562);
+ boton(g,T.bOk,c.gratis?'COLOCAR':'COLOCAR ('+T.item(c.id).p+')','#7acb5a','#2f6a1e',ok);boton(g,T.bNo,'CANCELAR','#e6d3a2','#8a6a3a',true);
+ g.strokeStyle='#2f6a1e';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(T.bOk.x+14,T.bOk.y+17);g.lineTo(T.bOk.x+19,T.bOk.y+22);g.lineTo(T.bOk.x+27,T.bOk.y+11);g.stroke();
+ g.strokeStyle='#8a6a3a';g.beginPath();g.moveTo(T.bNo.x+14,T.bNo.y+11);g.lineTo(T.bNo.x+24,T.bNo.y+23);g.moveTo(T.bNo.x+24,T.bNo.y+11);g.lineTo(T.bNo.x+14,T.bNo.y+23);g.stroke();};
 T.deshacer=function(){const E=C.estado,d=E.deco.pop();if(!d){aviso={txt:'No hay nada que quitar',t:1.4};return;}
  const it=T.item(d.t);E.oro+=Math.floor(it.p/2);MAPA=D.mapa(Q);C.guardar();aviso={txt:it.n+' quitado (+'+Math.floor(it.p/2)+')',t:1.6};};
 T.tocar=function(x,y){const p={x,y};
