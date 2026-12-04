@@ -1,5 +1,5 @@
 # ESTILO
-Fuentes: referencias/ref-01-sala-dragon.jpg (héroe, primera vista), ref-02-dragon_fuego.mp4 y ref-03-dragon_caminando.mp4 (dragón, mazmorra, fuego).
+Fuentes: ref-01 (vista de cámara), ref-02/03 (videos, cámara y fuego), ref-04 (mazmorra), código de Dragoncito (dragón).
 Colores muestreados de las referencias.
 
 ## General
@@ -11,17 +11,19 @@ Colores muestreados de las referencias.
 - Escala en el juego: C.dragon.k (config.js). Aro verde brillante y sombra incluidos; mira a la derecha y se voltea.
 - Colores: verde #4fbf5a, borde #2f8a3f, panza #f5d48a, púas #e8573c, cuernos #f1e6c8, alas #3ea34c/#5fd06a.
 
-## Mazmorra (videos)
-- Piso: losetas cuadradas #544d59 / #4f4854, juntas #3f3844 (~3 px).
-- Muros: ladrillo oscuro #30283b / #362d42, mortero #221c2a. Abajo: degradado de sombra #191424.
+## Mazmorra (inspirada en referencias/ref-04, sin goblin)
+- Estilo del dragón: formas planas redondeadas con contorno oscuro (#22271f). Cámara cenital 3/4 (no isométrica).
+- Piso: adoquines gris-verdosos #4d5649/#454e42/#545d4e/#3f483c, filas desfasadas, brillo superior sutil, manchas y musgo (#4f6f38/#78a04a).
+- Muros: cara frontal arriba con remate de piedras claras (#76836f); laterales y abajo con piedras redondeadas; sombra interior; viñeta oscura.
+- Elementos: puerta de madera con hierro, antorchas con luz cálida, telarañas en esquinas, barriles con aros de hierro, oro y lingotes (#f2c230), espadas en el piso, sello de piedra, tarima con tesoro (lo que defiende el dragón).
+- Todo en src/js/dibujo.js (D.mapa). Prerenderizado a resolución real.
+
+## Héroe (caballero)
+- Mismo estilo plano con contorno que el dragón. Yelmo de acero #9aa4ac con visera y penacho rojo, torso #b24a32, capa #8e3a2a, botas #6b4426, espada con brillo verde (como en ref-04).
+- Escala C.heroe.k = 1.7 (igual que el dragón).
 
 ## Fuego
-- Lanzallamas de Dragoncito (habilidades.js, objeto L): partículas con mezcla "lighter", blanco → amarillo → naranja → rojo.
-- Brasa Rebote (habilidad nueva): bola con centro blanco y bordes naranja-rojo, luz cálida en el piso y explosión con humo.
-
-## Héroe (ref-01)
-- Chibi en bloques: pelo castaño grande, cara piel, cuello mostaza, túnica morada redondeada, manos y zapatos blancos, piernas oscuras.
-- Proporción: misma altura que el dragón, ~1/3 de su ancho.
+- Solo el lanzallamas de Dragoncito (habilidades.js): partículas "lighter" blanco → amarillo → naranja → rojo. Chispa de impacto con humo.
 
 ## PENDIENTE
 - Interfaz/botones, otros enemigos, objetos del mapa, iluminación general, animación del héroe más allá del paso.
