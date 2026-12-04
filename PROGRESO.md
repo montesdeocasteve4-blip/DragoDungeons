@@ -83,3 +83,7 @@
 - Más telarañas: esquinas de cada sala, caras de los muros y rincones.
 - Poción: 10% al caer un héroe; al pisarla cura 50% (si no estás lleno, se queda en el suelo).
 - Decoración de PARED (pestaña PARED en la tienda): estandarte colgante, antorcha (con luz), escudo con espadas, ventana con reja, cadenas. Se pegan a la cara del muro de cada sala, fuera del arco, sin encimarse; funcionan con la mochila.
+
+## Teletransporte en puertas y ventanas nocturnas (hecho)
+- Arreglo: pegarse a un lado dentro del arco ya no teletransporta (C.chocar mantiene al que cruza dentro del arco).
+- Ventana con 4 escenarios de noche (pestaña PARED): luna llena, tormenta, estrellas, bosque nevado.

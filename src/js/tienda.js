@@ -13,7 +13,10 @@ const T={abierta:false,items:[
  {id:'estandartep',n:'Estandarte',d:'Cuelga del muro',p:70,s:.95,oy:0,pared:1,dib:g=>D.estandarteP(g)},
  {id:'antorchap',n:'Antorcha',d:'Soporte con llama viva',p:50,s:1.5,oy:4,pared:1,dib:g=>D.antorchaP(g)},
  {id:'escudop',n:'Escudo',d:'Con espadas cruzadas',p:80,s:1.2,oy:0,pared:1,dib:g=>D.escudoP(g)},
- {id:'ventanap',n:'Ventana',d:'Reja y luz de luna',p:75,s:1.1,oy:0,pared:1,dib:g=>D.ventanaP(g)},
+ {id:'ventanap',n:'Ventana luna',d:'Noche de luna llena',p:75,s:1.1,oy:0,pared:1,dib:g=>D.ventanaP(g,0)},
+ {id:'ventanat',n:'Ventana tormenta',d:'Noche de rayos y lluvia',p:75,s:1.1,oy:0,pared:1,dib:g=>D.ventanaP(g,1)},
+ {id:'ventanae',n:'Ventana estrellas',d:'Cielo estrellado',p:75,s:1.1,oy:0,pared:1,dib:g=>D.ventanaP(g,2)},
+ {id:'ventanab',n:'Ventana bosque',d:'Bosque nevado de noche',p:75,s:1.1,oy:0,pared:1,dib:g=>D.ventanaP(g,3)},
  {id:'cadenasp',n:'Cadenas',d:'Grilletes oxidados',p:40,s:1.2,oy:0,pared:1,dib:g=>D.cadenasP(g)},
 ]};
 T.extra={craneo:{id:'craneo',n:'Cráneo',p:0,dib:g=>D.craneo(g,0,-8,8)}}; // objetos que no se venden (vienen de esqueletos)

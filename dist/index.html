@@ -35,7 +35,9 @@ C.recalc=function(){const n=C.estado.salas,T=C.T;C.piso.filas=8+7*(n-1);
 C.salaDe=y=>{let k=0;for(const d of C.divs)if(y>d)k++;return k;}; // 0 = sala de más arriba
 // Muros divisores: ocupan [d-pared, d]; solo se cruzan por el arco (centro).
 C.chocar=function(e,yAntes){const cx=C.sala.x+C.sala.w/2;
- for(const d of C.divs){const a=d-C.pared-8,b=d+10;if(Math.abs(e.x-cx)>C.puerta&&e.y>a&&e.y<b)e.y=yAntes<=(a+b)/2?a:b;}};
+ for(const d of C.divs){const a=d-C.pared-8,b=d+10;if(Math.abs(e.x-cx)>C.puerta&&e.y>a&&e.y<b){
+  if(yAntes>a&&yAntes<b)e.x=cx+(e.x>cx?1:-1)*C.puerta; // ya estaba cruzando el arco: se queda en el arco (antes saltaba al borde del muro)
+  else e.y=yAntes<=(a+b)/2?a:b;}}};
 try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.salas=Math.min(C.eco.max,g.salas);C.estado.oro=g.oro||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=Math.min(C.cuerpo.esbirros,g.esb||0);C.estado.ord=Array.isArray(g.ord)?g.ord.slice(0,C.estado.esb):[];while(C.estado.ord.length<C.estado.esb)C.estado.ord.push(-1);C.estado.inv=Array.isArray(g.inv)?g.inv:[];}catch(e){}
 C.guardar=()=>{try{localStorage.setItem('dd1',JSON.stringify(C.estado));}catch(e){}};
 C.recalc();
@@ -201,12 +203,25 @@ D.escudoP=function(g){ // escudo con dos espadas cruzadas detrás
  g.beginPath();g.moveTo(-14,-13);g.lineTo(14,-13);g.lineTo(14,3);g.quadraticCurveTo(13,15,0,23);g.quadraticCurveTo(-13,15,-14,3);g.closePath();
  const gr=g.createLinearGradient(-14,-13,14,23);gr.addColorStop(0,'#b3bbc4');gr.addColorStop(1,'#7d8791');g.fillStyle=gr;g.fill();g.strokeStyle='#454d56';g.lineWidth=1.8;g.stroke();
  g.fillStyle='#c0392b';g.fillRect(-2.6,-9,5.2,26);g.fillRect(-9,-3,18,5.2);g.fillStyle='rgba(255,255,255,.3)';g.fillRect(-12,-11,3,12);};
-D.ventanaP=function(g){ // ventana alta con reja y un poco de luz fría
+D.ventanaP=function(g,v){v=v||0; // ventana alta con reja; v = escenario nocturno: 0 luna llena, 1 tormenta, 2 estrellas, 3 bosque nevado
  g.beginPath();g.moveTo(-15,24);g.lineTo(-15,-8);g.arc(0,-8,15,Math.PI,0);g.lineTo(15,24);g.closePath();g.fillStyle='#8e9a8a';g.fill();g.strokeStyle='#2b3028';g.lineWidth=2.2;g.stroke();
- g.beginPath();g.moveTo(-11,22);g.lineTo(-11,-8);g.arc(0,-8,11,Math.PI,0);g.lineTo(11,22);g.closePath();const gr=g.createLinearGradient(0,-19,0,22);gr.addColorStop(0,'#2d3a5c');gr.addColorStop(1,'#10142a');g.fillStyle=gr;g.fill();g.strokeStyle='#1c2019';g.lineWidth=1.4;g.stroke();
- g.fillStyle='#e8ecc8';g.beginPath();g.arc(4,-9,2.6,0,7);g.fill(); // luna
+ g.save();g.beginPath();g.moveTo(-11,22);g.lineTo(-11,-8);g.arc(0,-8,11,Math.PI,0);g.lineTo(11,22);g.closePath();g.clip();
+ const gr=g.createLinearGradient(0,-19,0,22),cs=[['#2d3a5c','#10142a'],['#2a2a38','#14141e'],['#1d1a4a','#07081c'],['#1a3042','#0a141e']][v];gr.addColorStop(0,cs[0]);gr.addColorStop(1,cs[1]);g.fillStyle=gr;g.fillRect(-12,-20,24,44);
+ const star=(x,y,r)=>{g.fillStyle='#fff6d0';g.beginPath();g.arc(x,y,r,0,7);g.fill();};
+ if(v===0){star(-6,-14,.7);star(-8,-4,.6);star(7,-15,.6);star(8,6,.5);const mg=g.createRadialGradient(3,-8,1,3,-8,11);mg.addColorStop(0,'rgba(255,255,220,.55)');mg.addColorStop(1,'rgba(255,255,220,0)');g.fillStyle=mg;g.fillRect(-12,-20,24,24);
+  g.fillStyle='#f2f0cc';g.beginPath();g.arc(3,-8,5,0,7);g.fill();g.fillStyle='rgba(150,150,120,.45)';g.beginPath();g.arc(1.5,-9,1.2,0,7);g.arc(4.5,-6.5,1,0,7);g.fill();}
+ else if(v===1){g.fillStyle='#3d3b4d';for(const[x,y,r]of[[-7,-12,6],[2,-14,7],[8,-10,5],[-2,-9,6]]){g.beginPath();g.ellipse(x,y,r,r*.55,0,0,7);g.fill();}
+  g.strokeStyle='#fff7b0';g.lineWidth=1.5;g.lineJoin='round';g.beginPath();g.moveTo(3,-8);g.lineTo(0,-1);g.lineTo(4,-1);g.lineTo(-1,9);g.stroke();g.strokeStyle='rgba(255,255,220,.35)';g.lineWidth=3.6;g.stroke();
+  g.strokeStyle='rgba(170,190,225,.55)';g.lineWidth=.8;for(let i=0;i<9;i++){const x=-10+i*2.7,y=-4+(i*7)%20;g.beginPath();g.moveTo(x,y);g.lineTo(x-2,y+5);g.stroke();}}
+ else if(v===2){for(const[x,y,r]of[[-8,-15,.8],[-3,-10,.6],[5,-16,.7],[8,-8,.6],[-9,-3,.6],[0,-4,.9],[7,2,.6],[-5,5,.7],[3,9,.6],[-8,11,.5],[9,12,.7]])star(x,y,r);
+  g.strokeStyle='rgba(255,255,230,.9)';g.lineWidth=1;g.beginPath();g.moveTo(9,-14);g.lineTo(2,-9);g.stroke();star(2,-9,1.2);
+  const mg=g.createLinearGradient(-12,10,12,-14);mg.addColorStop(0,'rgba(120,100,200,0)');mg.addColorStop(.5,'rgba(160,140,230,.22)');mg.addColorStop(1,'rgba(120,100,200,0)');g.fillStyle=mg;g.fillRect(-12,-20,24,44);}
+ else{star(-7,-13,.6);star(6,-15,.7);star(8,-5,.5);g.fillStyle='#e8ecd0';g.beginPath();g.arc(5,-9,4.2,0,7);g.fill();g.fillStyle='#1a3042';g.beginPath();g.arc(6.8,-10,3.6,0,7);g.fill(); // luna creciente
+  g.fillStyle='#e6eef2';g.fillRect(-12,17,24,6); // nieve
+  for(const[x,h]of[[-8,16],[-2,20],[5,14],[10,18]]){g.fillStyle='#08161b';g.beginPath();g.moveTo(x,22-h);g.lineTo(x-5,20);g.lineTo(x+5,20);g.closePath();g.fill();g.beginPath();g.moveTo(x,22-h*.55);g.lineTo(x-6,22);g.lineTo(x+6,22);g.closePath();g.fill();}}
+ g.restore();g.strokeStyle='#1c2019';g.lineWidth=1.4;g.beginPath();g.moveTo(-11,22);g.lineTo(-11,-8);g.arc(0,-8,11,Math.PI,0);g.lineTo(11,22);g.stroke();
  g.strokeStyle='#4a4f56';g.lineWidth=2.2;g.lineCap='round';for(const x of[-5,0,5]){g.beginPath();g.moveTo(x,-18);g.lineTo(x,22);g.stroke();}g.beginPath();g.moveTo(-11,6);g.lineTo(11,6);g.stroke();
- g.fillStyle='rgba(255,255,255,.18)';g.fillRect(-9,-12,3,30);};
+ g.fillStyle='rgba(255,255,255,.14)';g.fillRect(-9,-12,3,30);};
 D.cadenasP=function(g){ // argolla con cadenas colgantes y grilletes
  g.beginPath();g.arc(0,-24,4.2,0,7);g.strokeStyle=P.hierroO;g.lineWidth=3.2;g.stroke();g.strokeStyle='#8b949c';g.lineWidth=1.6;g.stroke();
  for(const x of[-9,9]){for(let i=0;i<5;i++){g.beginPath();g.ellipse(x*(.35+i*.13),-18+i*7,2.1,3.2,0,0,7);g.strokeStyle=P.hierroO;g.lineWidth=2.4;g.stroke();g.strokeStyle='#9aa3ab';g.lineWidth=1;g.stroke();}
@@ -826,7 +841,10 @@ const T={abierta:false,items:[
  {id:'estandartep',n:'Estandarte',d:'Cuelga del muro',p:70,s:.95,oy:0,pared:1,dib:g=>D.estandarteP(g)},
  {id:'antorchap',n:'Antorcha',d:'Soporte con llama viva',p:50,s:1.5,oy:4,pared:1,dib:g=>D.antorchaP(g)},
  {id:'escudop',n:'Escudo',d:'Con espadas cruzadas',p:80,s:1.2,oy:0,pared:1,dib:g=>D.escudoP(g)},
- {id:'ventanap',n:'Ventana',d:'Reja y luz de luna',p:75,s:1.1,oy:0,pared:1,dib:g=>D.ventanaP(g)},
+ {id:'ventanap',n:'Ventana luna',d:'Noche de luna llena',p:75,s:1.1,oy:0,pared:1,dib:g=>D.ventanaP(g,0)},
+ {id:'ventanat',n:'Ventana tormenta',d:'Noche de rayos y lluvia',p:75,s:1.1,oy:0,pared:1,dib:g=>D.ventanaP(g,1)},
+ {id:'ventanae',n:'Ventana estrellas',d:'Cielo estrellado',p:75,s:1.1,oy:0,pared:1,dib:g=>D.ventanaP(g,2)},
+ {id:'ventanab',n:'Ventana bosque',d:'Bosque nevado de noche',p:75,s:1.1,oy:0,pared:1,dib:g=>D.ventanaP(g,3)},
  {id:'cadenasp',n:'Cadenas',d:'Grilletes oxidados',p:40,s:1.2,oy:0,pared:1,dib:g=>D.cadenasP(g)},
 ]};
 T.extra={craneo:{id:'craneo',n:'Cráneo',p:0,dib:g=>D.craneo(g,0,-8,8)}}; // objetos que no se venden (vienen de esqueletos)
