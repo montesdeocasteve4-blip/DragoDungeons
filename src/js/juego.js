@@ -8,7 +8,7 @@ let dr,he,fxs,txs,est,t=0,ult=0,tFin=0,espera=0,aviso={txt:'',t:0};
 function iniciar(){
  const s=C.sala;
  dr={x:s.x+s.w/2,y:s.y+s.h-108,vx:0,vy:0,t:0,dirX:1,dirY:0,firing:false,face:1,vida:C.dragon.vida,flash:0,dano:d=>{dr.vida-=d;dr.flash=.15;}};
- he=Heroe(C.estado.oleada);fxs=[];txs=[];est='jugando';espera=0;L.reset();IN.tap=false;IN.compra=false;
+ he=Heroe(C.estado.oleada);fxs=[];txs=[];est='jugando';espera=0;L.reset();A.reset();IN.tap=false;IN.compra=false;
 }
 const chispa=(x,y,tipo)=>fxs.push({x,y,t:0,tipo:tipo||'golpe'});
 function comprar(){
@@ -28,7 +28,7 @@ function actualizar(dt){
  dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;
  dr.x=Math.max(s.x+R+8,Math.min(s.x+s.w-R-8,dr.x));dr.y=Math.max(s.y+R+30,Math.min(s.y+s.h-12,dr.y));C.chocar(dr,yAntes);
  dr.flash=Math.max(0,dr.flash-dt);aviso.t=Math.max(0,aviso.t-dt);
- L.actualizar(dt,dr,he,IN.fire,chispa);
+ L.actualizar(dt,dr,he,IN.fire,chispa);if(IN.aleteo){IN.aleteo=false;A.usar(dr,he,chispa);}A.actualizar(dt);
  if(!he.muerto){he.actualizar(dt,dr,chispa);
   if(he.vida<=0){he.muerto=true;const E=C.estado,p=C.eco.premio+C.eco.sube*(E.oleada-1);E.oro+=p;
    txs.push({x:he.x,y:he.y-60,t:0,txt:'+'+p});chispa(he.x,he.y-16,'humo');
@@ -54,13 +54,13 @@ function dibujar(){
  g.setTransform(Q,0,0,Q,0,0);g.fillStyle=C.col.oscuro;g.fillRect(0,0,C.W,C.H);camara();
  g.save();g.scale(C.zoom,C.zoom);g.translate(-cam.x,-cam.y);g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);D.vivos(g,t);
  [{y:he.y,f:()=>he.dibujar(g)},{y:dr.y,f:()=>{if(dr.flash>0)D.destello(g,dr.x,dr.y-10,C.dragon.k,90,80,c=>drawDragon(c,Object.assign(Object.create(dr),{x:0,y:-3})),t);else D.dragon(g,dr);}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
- L.dibujar(g);D.mira(g,dr);fxs.forEach(f=>(f.tipo==='humo'?D.humo:D.golpe)(g,f.x,f.y,f.t/.6));
+ L.dibujar(g);A.dibujar(g);T.fantasma(g,t);D.mira(g,dr);fxs.forEach(f=>(f.tipo==='humo'?D.humo:D.golpe)(g,f.x,f.y,f.t/.6));
  for(const x of txs){g.globalAlpha=Math.min(1,(1.4-x.t)*2);D.moneda(g,x.x-16,x.y-5,1.6);g.fillStyle='#ffe27a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=3;g.font='bold 20px sans-serif';g.textAlign='left';g.strokeText(x.txt,x.x-6,x.y);g.fillText(x.txt,x.x-6,x.y);g.globalAlpha=1;}
- g.restore();hud();IN.dibujar(g,L.fuel,L.over>0);if(T.abierta)T.dibujar(g,t);
+ g.restore();hud();if(T.col)T.dibujarCol(g);else IN.dibujar(g,L.fuel,L.over>0,1-A.cd/A.rec);if(T.abierta)T.dibujar(g,t);
  if(est==='derrota'){g.fillStyle='rgba(20,16,28,.7)';g.fillRect(0,0,C.W,C.H);g.fillStyle='#fff';g.textAlign='center';
   g.font='bold 34px sans-serif';g.fillText('DERROTA',C.W/2,290);g.font='16px sans-serif';g.fillText('Toca para reintentar la oleada '+C.estado.oleada,C.W/2,330);}
 }
 function bucle(ms){const dt=Math.min(.05,(ms-ult)/1000||0);ult=ms;t+=dt;
- if(est==='jugando'&&!T.abierta)actualizar(dt);else if(est==='jugando'&&IN.tienda){IN.tienda=false;}else if(IN.tap&&t-tFin>.8)iniciar();
+ if(est==='jugando'&&!T.abierta&&!T.col)actualizar(dt);else if(est==='jugando'&&IN.tienda){IN.tienda=false;}else if(IN.tap&&t-tFin>.8)iniciar();
  IN.tap=false;dibujar();requestAnimationFrame(bucle);}
 iniciar();requestAnimationFrame(bucle);

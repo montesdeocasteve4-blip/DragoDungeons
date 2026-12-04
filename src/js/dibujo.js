@@ -106,12 +106,12 @@ D.humo=function(g,x,y,p){g.save();g.globalAlpha=(1-p)*.8;for(let i=0;i<4;i++){co
 D.brasero=function(g,x,y){D.sombra(g,x,y+14,16,5,.6);g.strokeStyle=P.hierroO;g.lineWidth=2.4;g.beginPath();g.moveTo(x-8,y+13);g.lineTo(x-4,y);g.moveTo(x+8,y+13);g.lineTo(x+4,y);g.moveTo(x,y+14);g.lineTo(x,y);g.stroke();
  g.beginPath();g.moveTo(x-12,y-4);g.quadraticCurveTo(x,y+8,x+12,y-4);g.closePath();g.fillStyle='#4a5056';g.fill();g.strokeStyle=P.hierroO;g.lineWidth=1.5;g.stroke();
  elip(g,x,y-4,12,3.5,'#2a1a12',P.hierroO,1.3);for(let i=0;i<4;i++)elip(g,x-6+i*4,y-4,2,1.2,'#ff8a3a');};
-D.puerta=function(g,x,y){const w=60,h=86,ry=y-h+w/2;
+D.puerta=function(g,x,y,ab){const w=ab?84:60,h=86,ry=y-h+w/2;
  // dovelas de piedra alrededor del arco
  for(let i=0;i<=8;i++){const a=Math.PI+i/8*Math.PI,r1=w/2+2,r2=w/2+13,cx=x,cy=ry;g.beginPath();
   g.arc(cx,cy,r2,a-.17,a+.17);g.arc(cx,cy,r1,a+.17,a-.17,true);g.closePath();g.fillStyle=hsl(105,9,i===4?44:38);g.fill();g.strokeStyle=P.linea;g.lineWidth=1.6;g.stroke();}
  for(const s of[-1,1])for(let j=0;j<3;j++)D.piedra(g,Math.random,x+s*(w/2+7.5)-6.5,ry+j*(h-w/2)/3,13,(h-w/2)/3-1,40,3);
- g.beginPath();g.moveTo(x-w/2,y);g.lineTo(x-w/2,ry);g.arc(x,ry,w/2,Math.PI,0);g.lineTo(x+w/2,y);g.closePath();g.fillStyle='#0d0b0a';g.fill();
+ g.beginPath();g.moveTo(x-w/2,y);g.lineTo(x-w/2,ry);g.arc(x,ry,w/2,Math.PI,0);g.lineTo(x+w/2,y);g.closePath();g.fillStyle=ab?'#1c1a17':'#0d0b0a';g.fill();if(ab){const gp=g.createLinearGradient(0,y-h,0,y);gp.addColorStop(0,'rgba(0,0,0,.55)');gp.addColorStop(1,'rgba(60,64,52,.35)');g.fillStyle=gp;g.fill();return;}
  g.save();g.beginPath();g.moveTo(x-w/2+3,y);g.lineTo(x-w/2+3,ry);g.arc(x,ry,w/2-3,Math.PI,0);g.lineTo(x+w/2-3,y);g.closePath();g.clip();
  for(let i=0;i<4;i++){const px=x-w/2+3+i*(w-6)/4,gr=g.createLinearGradient(px,0,px+(w-6)/4,0);gr.addColorStop(0,P.maderaL);gr.addColorStop(1,'#6a3f22');g.fillStyle=gr;g.fillRect(px,y-h,(w-6)/4,h);
   g.strokeStyle=P.maderaO;g.lineWidth=1.4;g.beginPath();g.moveTo(px,y-h);g.lineTo(px,y);g.stroke();}
@@ -148,6 +148,12 @@ D.lingote=function(g,x,y,a){g.save();g.translate(x,y);g.rotate(a);g.beginPath();
  g.fillStyle=P.oro;g.fill();g.strokeStyle=P.oroO;g.lineWidth=1.3;g.stroke();g.fillStyle=P.oroL;g.fillRect(-5,-2.6,9,1.6);g.restore();};
 
 // Mazmorra completa (inspirada en ref-04). Se prerenderiza a resolución real (q = píxeles por unidad).
+// Muro de piedra (igual para el techo y los divisores): remate de piedras + cara con juntas. Ocupa [y0, y0+112].
+D.pared=function(g,R,y0,W){const h=C.pared;
+ g.fillStyle=P.junta;g.fillRect(0,y0,W,h);D.muroFilas(g,R,0,y0+30,W,h-30,21,27,34,58);
+ const gr=g.createLinearGradient(0,y0+30,0,y0+h);gr.addColorStop(0,'rgba(8,8,12,0)');gr.addColorStop(1,'rgba(8,8,12,.55)');g.fillStyle=gr;g.fillRect(0,y0+30,W,h-30);
+ for(let x=-14;x<W;){const w=40+R()*16;D.piedra(g,R,x+1,y0+1,w-2,30,47,6);x+=w;}
+ g.fillStyle='rgba(0,0,0,.4)';g.fillRect(0,y0+30,W,3);};
 D.mapa=function(q){
  const o=document.createElement('canvas'),M=C.mundo,s=C.sala,R=rng(11);o.width=Math.ceil(M.w*q);o.height=Math.ceil(M.h*q);
  const g=o.getContext('2d');g.scale(q,q);g.lineJoin='round';g.fillStyle=P.negro;g.fillRect(0,0,M.w,M.h);
@@ -156,10 +162,7 @@ D.mapa=function(q){
  g.fillStyle=P.junta;g.fillRect(L,T,s.w,s.h);D.muroFilas(g,R,L,T,s.w,s.h,26,33,32,62);
 
  // pared superior: cara (más oscura abajo) + remate
- g.fillStyle=P.junta;g.fillRect(0,0,M.w,T);D.muroFilas(g,R,0,30,M.w,T-30,21,27,34,58);
- let gr=g.createLinearGradient(0,30,0,T);gr.addColorStop(0,'rgba(8,8,12,0)');gr.addColorStop(1,'rgba(8,8,12,.55)');g.fillStyle=gr;g.fillRect(0,30,M.w,T-30);
- for(let x=-14;x<M.w;){const w=40+R()*16;D.piedra(g,R,x+1,1,w-2,30,47,6);x+=w;}
- g.fillStyle='rgba(0,0,0,.4)';g.fillRect(0,30,M.w,3);
+ D.pared(g,R,0,M.w);let gr;
 
  // muros laterales e inferior (remate visto desde arriba)
  g.fillStyle=P.junta;g.fillRect(0,T,L,M.h-T);g.fillRect(Rr,T,M.w-Rr,M.h-T);g.fillRect(0,B,M.w,M.h-B);
@@ -173,7 +176,9 @@ D.mapa=function(q){
  gr=g.createLinearGradient(0,B,0,B-30);gr.addColorStop(0,'rgba(5,5,8,.7)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(L,B-30,s.w,30);
  g.fillStyle='rgba(0,0,0,.45)';g.fillRect(L-3,T,3,s.h);g.fillRect(Rr,T,3,s.h);g.fillRect(L,B,s.w,3);
  // pared: puerta, estandartes, antorchas, telarañas
- for(const d of C.divs)D.divisor(g,R,d,L,Rr);
+ for(const d of C.divs){D.pared(g,R,d-C.pared,M.w);D.puerta(g,cx,d,true);
+  let sg=g.createLinearGradient(0,d,0,d+44);sg.addColorStop(0,'rgba(5,5,8,.8)');sg.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=sg;g.fillRect(L,d,s.w,44);
+  sg=g.createLinearGradient(0,d-C.pared,0,d-C.pared-30);sg.addColorStop(0,'rgba(5,5,8,.7)');sg.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=sg;g.fillRect(L,d-C.pared-30,s.w,30);}
  D.puerta(g,cx,T);
 
  D.telarana(g,L,T,1,1,52);D.telarana(g,Rr,T,-1,1,52);D.telarana(g,0,0,1,1,40);D.telarana(g,M.w,0,-1,1,40);
@@ -192,14 +197,6 @@ D.mapa=function(q){
  gr=g.createRadialGradient(M.w/2,M.h*.55,M.h*.22,M.w/2,M.h*.55,M.h*.72);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gr;g.fillRect(0,0,M.w,M.h);
  return o;
 };
-// Muro divisor entre salas: piedras a ambos lados, jambas con arco y umbral en la puerta.
-D.divisor=function(g,R,y,L,Rr){const cx=(L+Rr)/2,pw=C.puerta+8;
- g.fillStyle=P.junta;g.fillRect(L,y-15,Rr-L,30);
- for(const[x0,x1]of[[L,cx-pw],[cx+pw,Rr]])for(let x=x0;x<x1;){const w=Math.min(40+R()*18,x1-x);D.piedra(g,R,x+1,y-14,w-2,28,46,6);x+=w;}
- for(const sg of[-1,1]){D.piedra(g,R,cx+sg*pw-(sg<0?16:0),y-19,16,38,50,5);}
- let gr=g.createLinearGradient(0,y+14,0,y+40);gr.addColorStop(0,'rgba(5,5,8,.6)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(L,y+14,Rr-L,26);
- gr=g.createLinearGradient(0,y-14,0,y-30);gr.addColorStop(0,'rgba(5,5,8,.35)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(L,y-30,Rr-L,16);
- rr(g,cx-pw+8,y-10,pw*2-16,20,5,hsl(100,8,30),P.linea,1.6);};
 // Luces de la decoración comprada (brasero, antorcha): se animan en D.vivos.
 D.LUZ={brasero:{dy:-6,r:85,k:1.15},antorcha:{dy:-42,r:95,k:1}};
 D.luces=()=>C.estado.deco.filter(d=>D.LUZ[d.t]).map(d=>({x:d.x,y:d.y+D.LUZ[d.t].dy,r:D.LUZ[d.t].r,k:D.LUZ[d.t].k}));

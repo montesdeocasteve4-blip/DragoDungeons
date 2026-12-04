@@ -7,7 +7,7 @@ function Heroe(oleada){
  h.actualizar=function(dt,dr,fx){
   h.flash=Math.max(0,h.flash-dt);h.t+=dt;h.mov=false;const yAntes=h.y;
   const cx=s.x+s.w/2,a=C.salaDe(h.y),b=C.salaDe(dr.y);let mx=dr.x,my=dr.y;
-  if(a!==b){const dv=C.divs[b>a?a:a-1];mx=cx;my=dv+(b>a?16:-16);} // primero a la puerta
+  if(a!==b){const dv=C.divs[b>a?a:a-1];mx=cx;my=b>a?dv+16:dv-C.pared-16;} // primero a la puerta
   const dx=dr.x-h.x,dy=dr.y-h.y,d=Math.hypot(dx,dy)||1;
   if(h.est==='persigue'){
    if(Math.abs(dx)>4)h.face=dx>0?1:-1;

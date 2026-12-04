@@ -29,3 +29,8 @@
 - Mazmorra limpia: solo telarañas, piedras, puerta, divisores y tesoro. Lo demás se compra en la tienda (botón TIENDA o tecla T).
 - 8 objetos (brasero, antorcha, barril, cajas, estandarte, huesos, espada, cofre); se colocan delante del dragón, se guardan, se pueden quitar (+50%).
 - Efecto de golpe del héroe: estrella blanca (D.golpe), ya no fuego. Ojo del soldado original.
+
+## Colocación libre, salas y Aleteo (hecho)
+- Tienda: COMPRAR → modo colocar (tocar/arrastrar, ✔ COLOCAR / ✖ CANCELAR); verde = válido. Se coloca en la sala visible del dragón (mover al dragón para otra sala).
+- Salas: cada muro divisor es el mismo muro de piedra del techo, con arco abierto. Salas más grandes (10 columnas; 9 filas abajo, 7 las demás).
+- Habilidad ALETEO (botón azul o tecla E, recarga 2.6 s): ráfaga en cono, 20 de daño, empuje fuerte y aturde .5 s.

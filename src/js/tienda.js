@@ -17,14 +17,35 @@ T.bDeshacer={x:24,y:574,w:150,h:32};T.bCerrar={x:186,y:574,w:150,h:32};
 T.abrir=()=>{T.abierta=true;T.sel=-1;};T.cerrar=()=>{T.abierta=false;};
 const TIENDA=T;
 const dentro=(p,b)=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
+// Colocación libre: COMPRAR cierra la tienda y entra en modo "colocar"; tocas/arrastras donde quieras y confirmas.
+T.col=null;T.bOk={x:34,y:566,w:140,h:34};T.bNo={x:186,y:566,w:140,h:34};
+T.valido=function(x,y){const s=C.sala,k=C.salaDe(y),top=k===0?s.y+52:C.divs[k-1]+34,bot=k===C.divs.length?s.y+s.h-12:C.divs[k]-C.pared-8;
+ if(x<s.x+24||x>s.x+s.w-24||y<top||y>bot)return false;
+ if(k===C.divs.length&&y>s.y+s.h-170&&Math.abs(x-(s.x+s.w/2))<140)return false; // sobre el tesoro no
+ return !C.estado.deco.some(o=>Math.abs(o.x-x)<22&&Math.abs(o.y-y)<18);};
+T.mundoDe=p=>({x:p.x/C.zoom+cam.x,y:p.y/C.zoom+cam.y});
 T.comprar=function(i){const it=T.items[i],E=C.estado;
  if(E.deco.length>=40){aviso={txt:'Mazmorra llena de decoración',t:1.8};return;}
  if(E.oro<it.p){aviso={txt:'Te falta oro: '+(it.p-E.oro),t:1.8};return;}
- const s=C.sala;let x=dr.x+dr.dirX*58,y=dr.y+dr.dirY*40;x=Math.max(s.x+26,Math.min(s.x+s.w-26,x));y=Math.max(s.y+44,Math.min(s.y+s.h-200,y));
- for(const d of C.divs)if(Math.abs(y-d)<26)y=d+32; // no sobre los muros divisores
- for(let k=0;k<12&&E.deco.some(o=>Math.abs(o.x-x)<34&&Math.abs(o.y-y)<30);k++){x+=(k%2?-1:1)*40*(k+1>>1);x=Math.max(s.x+26,Math.min(s.x+s.w-26,x));if(k>5)y-=26;} // evita apilar
- E.oro-=it.p;E.deco.push({t:it.id,x:Math.round(x),y:Math.round(y)});MAPA=D.mapa(Q);C.guardar();T.flash=i;T.tf=.25;
- aviso={txt:it.n+' colocado',t:1.6};};
+ let x=Math.round(dr.x+dr.dirX*58),y=Math.round(dr.y+dr.dirY*40);
+ for(let k=0;k<30&&!T.valido(x,y);k++){x+=(k%2?-1:1)*30*(k+2>>1);y-=k>8?10:0;}
+ T.col={i,x,y};T.cerrar();};
+T.toqueCol=function(p,bajar){if(bajar){const b=[T.bOk,T.bNo];
+  if(dentro(p,T.bNo)){T.col=null;return;}
+  if(dentro(p,T.bOk)){T.confirmar();return;}}
+ if(p.y>=548)return; // franja de botones
+ const w=T.mundoDe(p);T.col.x=Math.round(w.x);T.col.y=Math.round(w.y);};
+T.confirmar=function(){const c=T.col,it=T.items[c.i],E=C.estado;
+ if(!T.valido(c.x,c.y)){aviso={txt:'Ahí no se puede colocar',t:1.4};return;}
+ if(E.oro<it.p){T.col=null;return;}
+ E.oro-=it.p;E.deco.push({t:it.id,x:c.x,y:c.y});MAPA=D.mapa(Q);C.guardar();T.flash=c.i;T.tf=.25;T.col=null;aviso={txt:it.n+' colocado',t:1.6};};
+T.fantasma=function(g,t){const c=T.col;if(!c)return;const it=T.items[c.i],ok=T.valido(c.x,c.y);
+ g.save();g.translate(c.x,c.y);g.globalAlpha=.8;it.dib(g);g.globalAlpha=1;
+ g.beginPath();g.ellipse(0,2,26,10,0,0,7);g.strokeStyle=ok?'#7dff8a':'#ff6a5a';g.lineWidth=3;g.setLineDash([6,5]);g.stroke();g.setLineDash([]);g.restore();};
+T.dibujarCol=function(g){const c=T.col;if(!c)return;const ok=T.valido(c.x,c.y);
+ g.fillStyle='rgba(25,20,36,.9)';g.fillRect(0,548,C.W,92);
+ g.textAlign='center';g.fillStyle='#ffe9b8';g.font='bold 12px sans-serif';g.fillText('Toca o arrastra donde quieras colocar: '+T.items[c.i].n,C.W/2,562);
+ boton(g,T.bOk,'✔ COLOCAR ('+T.items[c.i].p+')','#7acb5a','#2f6a1e',ok);boton(g,T.bNo,'✖ CANCELAR','#e6d3a2','#8a6a3a',true);};
 T.deshacer=function(){const E=C.estado,d=E.deco.pop();if(!d){aviso={txt:'No hay nada que quitar',t:1.4};return;}
  const it=T.item(d.t);E.oro+=Math.floor(it.p/2);MAPA=D.mapa(Q);C.guardar();aviso={txt:it.n+' quitado (+'+Math.floor(it.p/2)+')',t:1.6};};
 T.tocar=function(x,y){const p={x,y};
