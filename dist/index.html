@@ -17,6 +17,7 @@ const C={
  aleteo:{choque:14,aturdeChoque:.9},
  lancero:{vida:85,subeVida:.15,vel:58,r:12,dano:19,alcance:86,alza:.45,tajo:.15,recupera:.8,pausa:.7,k:1.7}, // héroe con lanza: ataca más lento, más rango, menos vida, un poco más de daño
  cuerpo:{desde:1,listo:5,max:6,porOleada:2,prob:.1,esbirros:11}, // cada héroe vencido: 10% de dejar cuerpo (máx 2 por oleada, 6 a la vez); a las 5 oleadas ya es esqueleto. Esbirros: máx 1 te sigue + 2 por sala // desde la oleada 3: 1 cuerpo por oleada (el primer soldado vencido), máx 2 a la vez; a las 5 oleadas ya es esqueleto
+ dash:{vel:520,dur:.17,cd:1.3}, // dash: ráfaga corta de velocidad con invulnerabilidad breve
  canon:{min:.3,tMax:1.86,multSeg:3.5,multMax:6.5,recSeg:1.5,radio:80,vel:340,alcance:330,empuje:380}, // cañón de fuego: mantener = cargar; daño 350% del lanzallamas por segundo cargado (máx x6.5), recarga 1.5 s por cada x1, área mayor
  esbirro:{vida:70,vel:82,dano:9,alcance:34,alza:.3,tajo:.1,recupera:.4,pausa:.5}, // daño extra al estrellar al héroe contra un muro y aturdimiento
  lanza:{empuje:75,dano:34,alcance:150,cono:.4,tanque:2.6,recarga:.6,enfria:1.3}, // lanzallamas (números de Dragoncito)
@@ -625,7 +626,7 @@ D.dragon = function (g, d) { // el aro queda en (d.x,d.y)
 // Joystick virtual (mitad izquierda) y botón FUEGO (mantener = lanzallamas).
 // Teclado: WASD mover, ESPACIO mantener = fuego.
 const IN={dx:0,dy:0,fire:false,tap:false,_o:null,_id:null,_fid:null,_k:{}};
-IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.canon=false;IN.canonSuelta=false;IN._kid=null;IN.bEq={x:156,y:40,w:36,h:28};IN.bMo={x:196,y:40,w:36,h:28};IN.eq=false;IN.mo=false;IN.bCompra={x:240,y:40,w:100,h:28};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:594,r:30};IN.bTienda={x:78,y:40,w:70,h:28}; // botón de comprar sala (arriba, en el HUD)
+IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.bDash={x:226,y:520,r:24};IN.dash=false;IN.canon=false;IN.canonSuelta=false;IN._kid=null;IN.bEq={x:156,y:40,w:36,h:28};IN.bMo={x:196,y:40,w:36,h:28};IN.eq=false;IN.mo=false;IN.bCompra={x:240,y:40,w:100,h:28};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:594,r:30};IN.bTienda={x:78,y:40,w:70,h:28}; // botón de comprar sala (arriba, en el HUD)
 (function(){
  const cv=document.getElementById('c');
  const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*C.W/r.width,y:(e.clientY-r.top)*C.H/r.height};};
@@ -640,6 +641,7 @@ IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.canon=false;IN.cano
   if(CU.cerca!==null){const b=CU.bAbrir;if(p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h){CU.abrir();return;}}
   if(T.col){IN._cid=e.pointerId;cv.setPointerCapture(e.pointerId);T.toqueCol(p,true);return;}
   if(en(p,IN.bAleteo)){IN.aleteo=true;return;}
+  if(en(p,IN.bDash)){IN.dash=true;return;}
   if(en(p,IN.bCanon)){IN.canon=true;IN._kid=e.pointerId;cv.setPointerCapture(e.pointerId);return;}
   if(dentro(p,IN.bEq)){IN.eq=true;return;}
   if(dentro(p,IN.bMo)){IN.mo=true;return;}
@@ -651,7 +653,7 @@ IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.canon=false;IN.cano
   IN.dx=l>6?dx/l*m/40:0;IN.dy=l>6?dy/l*m/40:0;});
  const fin=e=>{if(e.pointerId===IN._id){IN._id=null;IN._o=null;IN.dx=IN.dy=0;}if(e.pointerId===IN._fid){IN._fid=null;IN.fire=false;}if(e.pointerId===IN._kid){IN._kid=null;IN.canonSuelta=true;}};
  cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
- addEventListener('keydown',e=>{const k=e.key.toLowerCase();S.init();if(k==='m')S.silencio();IN._k[k]=1;if(k===' '){IN.fire=true;e.preventDefault();}if(k==='b')IN.compra=true;if(k==='t')IN.tienda=true;if(k==='e')IN.aleteo=true;if(k==='r'&&!e.repeat)IN.canon=true;if(k==='q')IN.eq=true;if(k==='i')IN.mo=true;if(k==='escape'){if(T.abierta)T.cerrar();EQ.abierto=false;MO.abierto=false;}IN.tap=true;});
+ addEventListener('keydown',e=>{const k=e.key.toLowerCase();S.init();if(k==='m')S.silencio();IN._k[k]=1;if(k===' '){IN.fire=true;e.preventDefault();}if(k==='b')IN.compra=true;if(k==='t')IN.tienda=true;if(k==='e')IN.aleteo=true;if((k==='shift'||k==='x')&&!e.repeat)IN.dash=true;if(k==='r'&&!e.repeat)IN.canon=true;if(k==='q')IN.eq=true;if(k==='i')IN.mo=true;if(k==='escape'){if(T.abierta)T.cerrar();EQ.abierto=false;MO.abierto=false;}IN.tap=true;});
  addEventListener('keyup',e=>{const k=e.key.toLowerCase();IN._k[k]=0;if(k===' ')IN.fire=false;if(k==='r')IN.canonSuelta=true;});
 })();
 IN.leer=function(){
@@ -682,7 +684,10 @@ IN.icoCanon=function(g,s){g.save();g.scale(s,s);
  g.beginPath();g.arc(4,0,10,0,7);g.fillStyle='#ffd35c';g.fill();g.strokeStyle='#9a3a10';g.lineWidth=1.8;g.stroke();
  g.beginPath();g.arc(4,0,5.5,0,7);g.fillStyle='#fffbe0';g.fill();
  g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(1,-4,3,1.6,-.5,0,7);g.fill();g.restore();};
-IN.dibujar=function(g,combustible,sobrecalent,aleteo){
+IN.icoDash=function(g,s){g.save();g.scale(s,s);g.lineCap='round';g.lineJoin='round';
+ for(const x of[-7,3]){g.beginPath();g.moveTo(x,-8);g.lineTo(x+8,0);g.lineTo(x,8);g.strokeStyle='#1f3d52';g.lineWidth=5.5;g.stroke();g.strokeStyle='#eaf8ff';g.lineWidth=3;g.stroke();}
+ g.strokeStyle='rgba(234,248,255,.8)';g.lineWidth=1.8;for(const y of[-6,0,6]){g.beginPath();g.moveTo(-15,y);g.lineTo(-11,y);g.stroke();}g.restore();};
+IN.dibujar=function(g,combustible,sobrecalent,aleteo,dash){
  if(IN._o){g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(IN._o.x,IN._o.y,40,0,7);g.fill();
   g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(IN._o.x+IN.dx*40,IN._o.y+IN.dy*40,16,0,7);g.fill();}
  // LANZALLAMAS (mantener): anillo = combustible
@@ -692,6 +697,8 @@ IN.dibujar=function(g,combustible,sobrecalent,aleteo){
  // ALETEO: ícono de alas, el anillo se llena al recargar
  b=IN.bAleteo;const la=aleteo>=1;IN.base(g,b,'#8fd4f4','#2f7fb0','#d6f1ff',la,false);
  g.save();g.translate(b.x,b.y+1);IN.icoAla(g,1.15);g.restore();if(!la)IN.anillo(g,b,aleteo,'rgba(255,255,255,.9)');
+ // DASH: chevrones de velocidad; el anillo se llena al recargar
+ b=IN.bDash;const ld=dash>=1;IN.base(g,b,'#9ad8f2','#2b7aa0','#d6f1ff',ld,false);g.save();g.translate(b.x,b.y);if(!ld)g.globalAlpha=.55;IN.icoDash(g,.85);g.restore();if(!ld)IN.anillo(g,b,dash,'rgba(255,255,255,.9)');
  // CAÑÓN DE FUEGO: bola de fuego; mientras carga el anillo es dorado
  b=IN.bCanon;const lc=K.cd<=0&&!K.cargando&&!K.bola,pc=K.cargando?K.frac():1-K.cd/K.cdMax;
  IN.base(g,b,'#ff9d6a','#b8321a','#ffcf9a',lc,K.cargando);
@@ -862,7 +869,7 @@ T.col=null;T.bOk={x:34,y:566,w:140,h:34};T.bNo={x:186,y:566,w:140,h:34};
 // Objetos de pared: se pegan a la cara del muro más cercano (techo de cada sala), fuera del arco de la puerta.
 T.muros=()=>[0,...C.divs.map(d=>d-C.pared)];
 T.ajusta=function(c){const it=T.item(c.id);if(!it||!it.pared)return;const s=C.sala,cx=s.x+s.w/2;let best=0,bd=1e9;for(const y0 of T.muros()){const d=Math.abs(y0+68-c.y);if(d<bd){bd=d;best=y0;}}
- c.y=best+68;c.x=Math.max(s.x+28,Math.min(s.x+s.w-28,c.x));if(Math.abs(c.x-cx)<54)c.x=cx+(c.x<cx?-54:54);};
+ c.y=best+68;c.x=Math.max(s.x+28,Math.min(s.x+s.w-28,c.x));if(Math.abs(c.x-cx)<66)c.x=cx+(c.x<cx?-66:66);};
 T.validoC=function(c){const it=T.item(c.id);if(!it)return false;
  if(it.pared)return !C.estado.deco.some(o=>{const q=T.item(o.t);return q&&q.pared&&Math.abs(o.x-c.x)<40&&Math.abs(o.y-c.y)<30;});
  return T.valido(c.x,c.y);};
@@ -1182,6 +1189,7 @@ S.canon=()=>{if(!ok())return;S.tono(260,45,.55,'sawtooth',.55);S.tono(160,40,.7,
 S.boom=()=>{if(!ok())return;S.tono(150,35,.6,'sine',1);S.ruidoFx(.6,3000,150,.8);};
 S.muere=()=>{if(ok())S.tono(300,90,.3,'triangle',.3);};
 S.pocion=()=>{if(!ok())return;const t=S.ctx.currentTime;for(let i=0;i<3;i++)S.nota(300+i*60,t+i*.09,.12,'sine',.35,S.fx);[784,988,1319].forEach((f,i)=>S.nota(f,t+.3+i*.08,.3,'triangle',.25,S.fx));};
+S.dash=()=>{if(ok())S.ruidoFx(.22,800,3500,.5,'bandpass',.9);};
 S.moneda=()=>{if(!ok())return;const t=S.ctx.currentTime;S.nota(988,t,.1,'square',.12,S.fx);S.nota(1319,t+.08,.22,'square',.12,S.fx);};
 S.click=()=>{if(ok())S.tono(520,380,.06,'square',.12);};
 S.despierta=()=>{if(ok()){S.tono(90,260,.7,'sawtooth',.2);S.ruidoFx(.6,500,2000,.2,'bandpass');}};
@@ -1201,10 +1209,10 @@ const cv=document.getElementById('c'),g=cv.getContext('2d'),cam={x:0,y:0};let MA
 function ajustar(){const dpr=Math.min(devicePixelRatio||1,2),k=Math.min(innerWidth/C.W,innerHeight/C.H);
  cv.style.width=C.W*k+'px';cv.style.height=C.H*k+'px';Q=k*dpr;cv.width=Math.round(C.W*Q);cv.height=Math.round(C.H*Q);MAPA=D.mapa(Q);}
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(ajustar,150);});ajustar();
-let pots=[],dr,es,hs,cola,sp,limpia,fxs,txs,est,t=0,ult=0,tFin=0,espera=0,aviso={txt:'',t:0};
+let perdida=1,pots=[],dr,es,hs,cola,sp,limpia,fxs,txs,est,t=0,ult=0,tFin=0,espera=0,aviso={txt:'',t:0};
 function iniciar(){
  const s=C.sala;
- dr={x:s.x+s.w/2,y:s.y+s.h-108,vx:0,vy:0,t:0,dirX:1,dirY:0,firing:false,face:1,vida:C.dragon.vida,flash:0,dano:d=>{dr.vida-=d;dr.flash=.15;S.golpe();}};
+ dr={x:s.x+s.w/2,y:s.y+s.h-108,vx:0,vy:0,t:0,dirX:1,dirY:0,firing:false,face:1,vida:C.dragon.vida,flash:0,dashT:0,dashCd:0,dano:d=>{if(dr.dashT>0)return;dr.vida-=d;dr.flash=.15;S.golpe();}};
  pots=[];oleadaNueva(true);fxs=[];txs=[];est='jugando';espera=0;L.reset();A.reset();K.reset();IN.tap=false;IN.compra=false;
 }
 // Oleada: de 1 a 3 soldados (sube 1 cada 2 oleadas), entran separados 1.6 s.
@@ -1230,6 +1238,9 @@ function actualizar(dt){
  const l=Math.hypot(IN.dx,IN.dy);dr.t+=dt;const yAntes=dr.y;
  if(l>.15){dr.vx=IN.dx*C.dragon.vel;dr.vy=IN.dy*C.dragon.vel*.8;if(Math.abs(IN.dx)>.15)dr.face=IN.dx>0?1:-1;const a=Math.atan2(IN.dy,IN.dx);dr.dirX=Math.cos(a);dr.dirY=Math.sin(a);}
  else{dr.vx=dr.vy=0;} // la dirección de disparo se queda donde soltaste el joystick
+ dr.dashCd=Math.max(0,dr.dashCd-dt);
+ if(IN.dash){IN.dash=false;if(dr.dashCd<=0){const D0=C.dash,dl=l>.15?l:0,ax=dl?IN.dx/dl:dr.face,ay=dl?IN.dy/dl:0;dr.dashV={x:ax,y:ay};dr.dashT=D0.dur;dr.dashCd=D0.cd;S.dash();}}
+ if(dr.dashT>0){dr.dashT-=dt;dr.vx=dr.dashV.x*C.dash.vel;dr.vy=dr.dashV.y*C.dash.vel*.8;if(dr.dashV.x)dr.face=dr.dashV.x>0?1:-1;if(Math.random()<dt*50)chispa(dr.x-dr.dashV.x*10,dr.y-4,'humo');}
  dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;
  dr.x=Math.max(s.x+R+8,Math.min(s.x+s.w-R-8,dr.x));dr.y=Math.max(s.y+R+30,Math.min(s.y+s.h-12,dr.y));C.chocar(dr,yAntes);
  dr.flash=Math.max(0,dr.flash-dt);aviso.t=Math.max(0,aviso.t-dt);
@@ -1246,7 +1257,8 @@ function actualizar(dt){
  CU.revisar(dr);
  if(limpia){espera-=dt;if(espera<=0)oleadaNueva();}
  fxs.forEach(f=>f.t+=dt);fxs=fxs.filter(f=>f.t<.6);txs.forEach(x=>{x.t+=dt;x.y-=22*dt;});txs=txs.filter(x=>x.t<1.4);
- if(dr.vida<=0){est='derrota';tFin=t;}
+ if(dr.vida<=0){est='derrota';tFin=t;perdida=C.estado.oleada;const o=C.estado.oleada;if(o>1){for(const c of C.estado.cuerpos)c.o-=o-1;C.estado.oleada=1;} // al perder vuelves a la oleada 1: conservas oro, salas, objetos, esqueletos y cuerpos (con su edad)
+  C.guardar();}
 }
 function camara(){const M=C.mundo;
  const vw=C.W/C.zoom,vh=C.H/C.zoom;cam.x=Math.max(0,Math.min(M.w-vw,dr.x-vw/2));cam.y=Math.max(-70,Math.min(M.h-vh+50,dr.y-vh*.55));}
@@ -1272,9 +1284,9 @@ function dibujar(){
  [...hs.map(h=>({y:h.y,f:()=>h.dibujar(g)})),...es.map(e=>({y:e.y,f:()=>e.dibujar(g)})),{y:dr.y,f:()=>{if(dr.flash>0)D.destello(g,dr.x,dr.y-10,C.dragon.k,90,80,c=>drawDragon(c,Object.assign(Object.create(dr),{x:0,y:-3})),t);else D.dragon(g,dr);}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
  L.dibujar(g);A.dibujar(g);K.dibujar(g,dr,t);dr.firing=fz;T.fantasma(g,t);D.mira(g,dr);fxs.forEach(f=>D.humo(g,f.x,f.y,f.t/.6));
  for(const x of txs){g.globalAlpha=Math.min(1,(1.4-x.t)*2);D.moneda(g,x.x-16,x.y-5,1.6);g.fillStyle='#ffe27a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=3;g.font='bold 20px sans-serif';g.textAlign='left';g.strokeText(x.txt,x.x-6,x.y);g.fillText(x.txt,x.x-6,x.y);g.globalAlpha=1;}
- g.restore();hud();if(T.col)T.dibujarCol(g);else{IN.dibujar(g,L.fuel,L.over>0,1-A.cd/A.rec);CU.dibujarAviso(g,t);}if(T.abierta)T.dibujar(g,t);if(CU.abierto!==null)CU.dibujar(g,t);if(EQ.abierto)EQ.dibujar(g,t);if(MO.abierto)MO.dibujar(g,t);
+ g.restore();hud();if(T.col)T.dibujarCol(g);else{IN.dibujar(g,L.fuel,L.over>0,1-A.cd/A.rec,1-dr.dashCd/C.dash.cd);CU.dibujarAviso(g,t);}if(T.abierta)T.dibujar(g,t);if(CU.abierto!==null)CU.dibujar(g,t);if(EQ.abierto)EQ.dibujar(g,t);if(MO.abierto)MO.dibujar(g,t);
  if(est==='derrota'){g.fillStyle='rgba(20,16,28,.7)';g.fillRect(0,0,C.W,C.H);g.fillStyle='#fff';g.textAlign='center';
-  g.font='bold 34px sans-serif';g.fillText('DERROTA',C.W/2,290);g.font='16px sans-serif';g.fillText('Toca para reintentar la oleada '+C.estado.oleada,C.W/2,330);}
+  g.font='bold 34px sans-serif';g.fillText('DERROTA',C.W/2,290);g.font='16px sans-serif';g.fillText(perdida>1?'Caíste en la oleada '+perdida+'. Vuelves a la oleada 1':'Perdiste',C.W/2,330);g.fillText('Toca para reintentar',C.W/2,356);}
 }
 function bucle(ms){const dt=Math.min(.05,(ms-ult)/1000||0);ult=ms;t+=dt;if(est!=='jugando'||T.abierta||T.col||CU.abierto!==null||EQ.abierto||MO.abierto)S.llamas(false);
  if(est==='jugando'&&!T.abierta&&!T.col&&CU.abierto===null&&!EQ.abierto&&!MO.abierto)actualizar(dt);else if(est==='jugando'&&(IN.tienda||IN.eq||IN.mo)){IN.tienda=IN.eq=IN.mo=false;}else if(est==='derrota'&&IN.tap&&t-tFin>.8)iniciar();

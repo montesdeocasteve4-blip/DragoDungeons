@@ -87,3 +87,8 @@
 ## Teletransporte en puertas y ventanas nocturnas (hecho)
 - Arreglo: pegarse a un lado dentro del arco ya no teletransporta (C.chocar mantiene al que cruza dentro del arco).
 - Ventana con 4 escenarios de noche (pestaña PARED): luna llena, tormenta, estrellas, bosque nevado.
+
+## Reinicio al perder y dash (hecho)
+- Al perder, la oleada vuelve a 1; se conservan oro, salas, objetos, mochila, esqueletos y cuerpos (con su edad).
+- Dash (botón de chevrones, Shift/X): ráfaga corta (0.17 s), invulnerable mientras dura, recarga 1.3 s.
+- Objetos de pared: margen mayor junto a la puerta (la captura anterior los puso encima a mano; en el juego no se puede).
