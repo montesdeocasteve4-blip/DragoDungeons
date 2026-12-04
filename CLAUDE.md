@@ -18,8 +18,8 @@
 - Referencias originales en referencias/ (no recrearlas).
 
 ## Estructura
-- src/js/: config, dibujo, controles, habilidades, heroe, juego (un tema por archivo).
-- src/img/dragon_*.png: fotogramas originales del dragón (herramientas/extraer_sprites.py). No redibujar.
+- src/js/: config, dibujo, dragon, controles, habilidades, heroe, juego (un tema por archivo).
+- src/js/dragon.js: dragón copiado de Dragoncito (artifact del usuario). No redibujar. Solo se copió el dragón y el lanzallamas.
 - src/css/estilo.css, src/index.html (plantilla).
 - `python3 build.py` une todo en dist/index.html (un solo HTML).
 

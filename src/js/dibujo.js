@@ -1,6 +1,5 @@
 // Piezas visuales aprobadas (seguir ESTILO.md). Reutilizar en mapas nuevos.
 const D={img:{}};
-for(const n in IMGS){D.img[n]=new Image();D.img[n].src=IMGS[n];}
 // Mazmorra como en los videos: losetas cuadradas gris-morado, muros de ladrillo oscuro, sombra abajo.
 D.ladrillos=function(g,x,y,w,h){const c=C.col,bw=22,bh=8;g.fillStyle=c.mortero;g.fillRect(x,y,w,h);
  for(let j=0;j*bh<h;j++)for(let i=-1;i*bw<w;i++){g.fillStyle=(i*7+j*3)%5?c.ladrillo:c.ladrillo2;
@@ -15,16 +14,6 @@ D.mapa=function(){
  gr=g.createLinearGradient(0,s.y+s.h-T,0,s.y+s.h);gr.addColorStop(0,'rgba(25,20,36,0)');gr.addColorStop(1,'rgba(25,20,36,.75)');g.fillStyle=gr;g.fillRect(s.x,s.y+s.h-T,s.w,T);
  g.fillStyle='rgba(15,10,22,.55)';g.fillRect(0,s.y+s.h,M.w,M.h-s.y-s.h);
  return o;
-};
-D.aro=(g,x,y)=>{g.fillStyle=C.col.aroIn;g.beginPath();g.ellipse(x,y,27,9,0,0,7);g.fill();
- g.strokeStyle=C.col.aro;g.lineWidth=2.5;g.beginPath();g.ellipse(x,y,29,10,0,0,7);g.stroke();};
-// Dragón: fotogramas ORIGINALES de referencias (herramientas/extraer_sprites.py). Nunca redibujar.
-// anim: 'quieto'|'camina'|'aliento'; cuadro 172x140 px, ancla = centro del aro (88,132).
-D.dragon=function(g,x,y,face,anim,t){
- D.aro(g,x,y);const im=D.img['dragon_'+anim];if(!im||!im.complete)return;
- const n=im.width/172;let f=0;
- if(anim==='camina')f=Math.floor(t*10)%n;else if(anim==='quieto')f=(t%3.2)>3.05?1:0;
- g.save();g.translate(x,y);g.scale(face,1);g.drawImage(im,f*172,0,172,140,-44,-66,86,70);g.restore();
 };
 // Héroe con las proporciones de ref-01 (u = 0.45 px de juego por px de la imagen). Ancla = pies.
 D.heroe=function(g,x,y,t,mov,flash){
