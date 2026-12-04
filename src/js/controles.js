@@ -1,7 +1,7 @@
 // Joystick virtual (mitad izquierda) y botón FUEGO (mantener = lanzallamas).
 // Teclado: WASD mover, ESPACIO mantener = fuego.
 const IN={dx:0,dy:0,fire:false,tap:false,_o:null,_id:null,_fid:null,_k:{}};
-IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.canon=false;IN.bEq={x:156,y:40,w:36,h:28};IN.bMo={x:196,y:40,w:36,h:28};IN.eq=false;IN.mo=false;IN.bCompra={x:240,y:40,w:100,h:28};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:594,r:30};IN.bTienda={x:78,y:40,w:70,h:28}; // botón de comprar sala (arriba, en el HUD)
+IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.canon=false;IN.canonSuelta=false;IN._kid=null;IN.bEq={x:156,y:40,w:36,h:28};IN.bMo={x:196,y:40,w:36,h:28};IN.eq=false;IN.mo=false;IN.bCompra={x:240,y:40,w:100,h:28};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:594,r:30};IN.bTienda={x:78,y:40,w:70,h:28}; // botón de comprar sala (arriba, en el HUD)
 (function(){
  const cv=document.getElementById('c');
  const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*C.W/r.width,y:(e.clientY-r.top)*C.H/r.height};};
@@ -16,7 +16,7 @@ IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.canon=false;IN.bEq=
   if(CU.cerca!==null){const b=CU.bAbrir;if(p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h){CU.abrir();return;}}
   if(T.col){IN._cid=e.pointerId;cv.setPointerCapture(e.pointerId);T.toqueCol(p,true);return;}
   if(en(p,IN.bAleteo)){IN.aleteo=true;return;}
-  if(en(p,IN.bCanon)){IN.canon=true;return;}
+  if(en(p,IN.bCanon)){IN.canon=true;IN._kid=e.pointerId;cv.setPointerCapture(e.pointerId);return;}
   if(dentro(p,IN.bEq)){IN.eq=true;return;}
   if(dentro(p,IN.bMo)){IN.mo=true;return;}
   const tb=IN.bTienda;if(p.x>tb.x&&p.x<tb.x+tb.w&&p.y>tb.y&&p.y<tb.y+tb.h){IN.tienda=true;return;}
@@ -25,10 +25,10 @@ IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.canon=false;IN.bEq=
   if(p.x<C.W*.62&&IN._id===null){IN._id=e.pointerId;IN._o=p;cv.setPointerCapture(e.pointerId);}});
  cv.addEventListener('pointermove',e=>{if(T.col&&e.pointerId===IN._cid){T.toqueCol(pos(e),false);return;}if(e.pointerId!==IN._id)return;const p=pos(e),dx=p.x-IN._o.x,dy=p.y-IN._o.y,l=Math.hypot(dx,dy),m=Math.min(l,40);
   IN.dx=l>6?dx/l*m/40:0;IN.dy=l>6?dy/l*m/40:0;});
- const fin=e=>{if(e.pointerId===IN._id){IN._id=null;IN._o=null;IN.dx=IN.dy=0;}if(e.pointerId===IN._fid){IN._fid=null;IN.fire=false;}};
+ const fin=e=>{if(e.pointerId===IN._id){IN._id=null;IN._o=null;IN.dx=IN.dy=0;}if(e.pointerId===IN._fid){IN._fid=null;IN.fire=false;}if(e.pointerId===IN._kid){IN._kid=null;IN.canonSuelta=true;}};
  cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
- addEventListener('keydown',e=>{const k=e.key.toLowerCase();S.init();if(k==='m')S.silencio();IN._k[k]=1;if(k===' '){IN.fire=true;e.preventDefault();}if(k==='b')IN.compra=true;if(k==='t')IN.tienda=true;if(k==='e')IN.aleteo=true;if(k==='r')IN.canon=true;if(k==='q')IN.eq=true;if(k==='i')IN.mo=true;if(k==='escape'){if(T.abierta)T.cerrar();EQ.abierto=false;MO.abierto=false;}IN.tap=true;});
- addEventListener('keyup',e=>{const k=e.key.toLowerCase();IN._k[k]=0;if(k===' ')IN.fire=false;});
+ addEventListener('keydown',e=>{const k=e.key.toLowerCase();S.init();if(k==='m')S.silencio();IN._k[k]=1;if(k===' '){IN.fire=true;e.preventDefault();}if(k==='b')IN.compra=true;if(k==='t')IN.tienda=true;if(k==='e')IN.aleteo=true;if(k==='r'&&!e.repeat)IN.canon=true;if(k==='q')IN.eq=true;if(k==='i')IN.mo=true;if(k==='escape'){if(T.abierta)T.cerrar();EQ.abierto=false;MO.abierto=false;}IN.tap=true;});
+ addEventListener('keyup',e=>{const k=e.key.toLowerCase();IN._k[k]=0;if(k===' ')IN.fire=false;if(k==='r')IN.canonSuelta=true;});
 })();
 IN.leer=function(){
  if(IN._id===null){const k=IN._k;IN.dx=(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0);IN.dy=(k.s||k.arrowdown?1:0)-(k.w||k.arrowup?1:0);
@@ -69,9 +69,10 @@ IN.dibujar=function(g,combustible,sobrecalent,aleteo){
  b=IN.bAleteo;const la=aleteo>=1;IN.base(g,b,'#8fd4f4','#2f7fb0','#d6f1ff',la,false);
  g.save();g.translate(b.x,b.y+1);IN.icoAla(g,1.15);g.restore();if(!la)IN.anillo(g,b,aleteo,'rgba(255,255,255,.9)');
  // CAÑÓN DE FUEGO: bola de fuego; mientras carga el anillo es dorado
- b=IN.bCanon;const lc=K.cd<=0&&!K.cargando&&!K.bola,pc=K.cargando?K.t/C.canon.carga:1-K.cd/C.canon.rec;
+ b=IN.bCanon;const lc=K.cd<=0&&!K.cargando&&!K.bola,pc=K.cargando?K.frac():1-K.cd/K.cdMax;
  IN.base(g,b,'#ff9d6a','#b8321a','#ffcf9a',lc,K.cargando);
  g.save();g.translate(b.x,b.y);if(!lc&&!K.cargando)g.globalAlpha=.55;IN.icoCanon(g,1);g.restore();
+ if(K.cargando){g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.75)';g.lineWidth=3;g.font='bold 12px sans-serif';g.textAlign='center';const tx='x'+K.mult().toFixed(1);g.strokeText(tx,b.x,b.y-b.r-9);g.fillText(tx,b.x,b.y-b.r-9);}
  if(!lc)IN.anillo(g,b,Math.max(0,Math.min(1,pc)),K.cargando?'#ffd35c':'rgba(255,255,255,.9)');
  if(!lc&&!K.cargando&&K.cd>0){g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=3;g.font='bold 13px sans-serif';g.textAlign='center';const tx=Math.ceil(K.cd);g.strokeText(tx,b.x,b.y+5);g.fillText(tx,b.x,b.y+5);}
 };

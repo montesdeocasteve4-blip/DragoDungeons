@@ -63,3 +63,7 @@
 ## Esbirros persistentes y música épica relajada (hecho)
 - Entre oleadas los esbirros se quedan donde están (reviven curados); solo se colocan de nuevo al iniciar/reintentar, ya en su sala.
 - Música nueva: Re menor, 66 bpm, pad cálido, bajo, timbal suave, melodía lenta y arpa.
+
+## Cañón cargado y fallo de reinicio (hecho)
+- Fallo: tocar con un panel abierto (esqueletos, mochila...) reiniciaba la oleada (el bucle llamaba a iniciar()). Ahora solo reinicia tras DERROTA.
+- Cañón: mantener el botón (o R) para cargar, soltar para disparar. Daño x3.5 por segundo cargado (máx x6.5 a 1.86 s); recarga 2.6 s por cada x1 (máx 17 s); área 80 px (+35% al máximo). Dragón con boca abierta, calor, aros de energía, plasma giratorio y chispas; indicador "xN" sobre el botón.
