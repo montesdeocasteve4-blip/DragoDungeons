@@ -3,7 +3,7 @@
 function Heroe(oleada,i,tipo){
  const E=tipo==='lanza'?C.lancero:C.heroe,s=C.sala,vida=Math.round(E.vida*(1+E.subeVida*((oleada||1)-1)));
  const h={tipo:tipo||'soldado',x:s.x+s.w/2+((i||0)%3-1)*36,y:s.y+40,vida,vidaMax:vida,est:'persigue',t:0,flash:0,mov:false,face:-1,kx:0,ky:0,muerto:false};
- h.fc=0;h.dano=(d,cont)=>{h.vida-=d;if(!cont)h.flash=.15;else if(h.fc<=0){h.flash=.1;h.fc=.4;}}; // fuego continuo: parpadeo espaciado (si no, redibujaba el soldado cada cuadro = lag)
+ h.fc=0;h.dano=(d,cont)=>{h.vida-=d;if(!cont){h.flash=.15;S.golpe();}else if(h.fc<=0){h.flash=.1;h.fc=.4;}}; // fuego continuo: parpadeo espaciado (si no, redibujaba el soldado cada cuadro = lag)
  h.actualizar=function(dt,dr0,fx,es){
   h.fc=Math.max(0,h.fc-dt);let dr=dr0,sh=C.salaDe(h.y);
   if(es&&es.length){let best=Math.hypot(dr0.x-h.x,dr0.y-h.y)+(C.salaDe(dr0.y)===sh?0:999);for(const e of es){if(e.muerto||e.desp>0)continue;const q=Math.hypot(e.x-h.x,e.y-h.y)+(C.salaDe(e.y)===sh?0:999);if(q<best-20){best=q;dr=e;}}} // ataca al más cercano: dragón o esbirro

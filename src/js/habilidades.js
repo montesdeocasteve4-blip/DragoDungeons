@@ -22,7 +22,7 @@ L.dibujar=function(g){g.globalCompositeOperation='lighter';
 // ALETEO: el dragón levanta las alas y da 2 batidas seguidas; cada una suelta una ráfaga de viento en cono que empuja y daña.
 const A={cd:0,rec:2.6,dur:.55,t:0,pulsos:[.17,.38],n:0,alcance:175,cono:.8,dano:[13,9],empuje:[560,440],aturde:.45,ondas:[],vientos:[],polvo:[]};
 A.reset=()=>{A.cd=0;A.t=0;A.ondas.length=0;A.vientos.length=0;A.polvo.length=0;};
-A.usar=function(){if(A.cd>0||A.t>0)return false;A.cd=A.rec;A.t=.0001;A.n=0;return true;};
+A.usar=function(){if(A.cd>0||A.t>0)return false;A.cd=A.rec;A.t=.0001;A.n=0;S.ale();return true;};
 A.pulso=function(d,hs,fx,n){const k=C.dragon.k,ox=d.x+d.dirX*12*k,oy=d.y-12*k,ang=Math.atan2(d.dirY,d.dirX);
  A.ondas.push({x:ox,y:oy,a:ang,t:0,bolas:Array.from({length:9},()=>({a:ang+(Math.random()-.5)*A.cono*1.7,d:A.alcance*(.4+Math.random()*.6),s:6+Math.random()*9,t:Math.random()-.5}))});
  for(let i=0;i<18;i++){const a=ang+(Math.random()-.5)*A.cono*2,sp=260+Math.random()*320;A.vientos.push({x:ox+Math.cos(a)*10,y:oy+Math.sin(a)*10,a,sp,r:Math.random()*20,life:0,max:.2+Math.random()*.3,len:8+Math.random()*34,w:(Math.random()-.5)*16,gr:1.2+Math.random()*2.2});}
@@ -49,9 +49,9 @@ A.dibujar=function(g){
 // Habilidad del dragón: CAÑÓN DE FUEGO. Acumula fuego en la boca 1 s y dispara UNA bola que explota en área (350% del daño por segundo del lanzallamas).
 const K={cd:0,t:0,cargando:false,bola:null,ondas:[],chispas:[]};
 K.reset=()=>{K.cd=0;K.t=0;K.cargando=false;K.bola=null;K.ondas.length=0;K.chispas.length=0;};
-K.usar=()=>{if(K.cd>0||K.cargando||K.bola)return;K.cargando=true;K.t=0;};
+K.usar=()=>{if(K.cd>0||K.cargando||K.bola)return;K.cargando=true;K.t=0;S.carga();};
 K.boca=d=>{const k=C.dragon.k;return{x:d.x+d.dirX*14*k+(d.dirY===0?0:d.face*4*k),y:d.y-17*k+d.dirY*10*k};};
-K.explotar=function(x,y,d,hs,fx){const E=C.canon,dm=C.lanza.dano*E.mult*(d.mult||1);
+K.explotar=function(x,y,d,hs,fx){S.boom();const E=C.canon,dm=C.lanza.dano*E.mult*(d.mult||1);
  K.ondas.push({x,y,t:0});for(let i=0;i<22;i++){const a=Math.random()*7,v=60+Math.random()*190;K.chispas.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7,life:0,max:.35+Math.random()*.3,s:2+Math.random()*3});}
  for(const h of hs){if(h.muerto||h.vida<=0||C.salaDe(h.y)!==K.sala)continue;const dx=h.x-x,dy=h.y-y,dist=Math.hypot(dx,dy);
   if(dist<E.radio+10){h.dano(dm);const l=dist||1;h.kx=dx/l*E.empuje;h.ky=dy/l*E.empuje*.8;fx(h.x,h.y-20);}}};

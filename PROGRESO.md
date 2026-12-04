@@ -55,3 +55,7 @@
 - Cañón de fuego (K, tecla R): carga 1 s, una bola con explosión en área, 350% del daño/s del lanzallamas, recarga 9 s.
 - Botones de ataque con íconos dibujados y anillo de recarga. Daño acumulado por esbirros visible (HUD "daño xN" y pequeño sobre cada esbirro).
 - MOCHILA (botón bolso, tecla I): guardar objetos colocados y volver a colocarlos gratis.
+
+## Sonido y esbirros que patrullan (hecho)
+- audio.js (WebAudio sin archivos): música de mazmorra en bucle y efectos (lanzallamas, aleteo, cañón, golpes, muerte, moneda, sala, despertar, clics). Empieza al primer toque; botón de altavoz o tecla M = silencio.
+- Esbirros asignados a una sala dan vueltas lentas alrededor de su puesto cuando no pelean.

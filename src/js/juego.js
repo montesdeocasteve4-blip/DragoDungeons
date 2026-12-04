@@ -7,7 +7,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(ajustar,150
 let dr,es,hs,cola,sp,limpia,fxs,txs,est,t=0,ult=0,tFin=0,espera=0,aviso={txt:'',t:0};
 function iniciar(){
  const s=C.sala;
- dr={x:s.x+s.w/2,y:s.y+s.h-108,vx:0,vy:0,t:0,dirX:1,dirY:0,firing:false,face:1,vida:C.dragon.vida,flash:0,dano:d=>{dr.vida-=d;dr.flash=.15;}};
+ dr={x:s.x+s.w/2,y:s.y+s.h-108,vx:0,vy:0,t:0,dirX:1,dirY:0,firing:false,face:1,vida:C.dragon.vida,flash:0,dano:d=>{dr.vida-=d;dr.flash=.15;S.golpe();}};
  oleadaNueva();fxs=[];txs=[];est='jugando';espera=0;L.reset();A.reset();K.reset();IN.tap=false;IN.compra=false;
 }
 // Oleada: de 1 a 3 soldados (sube 1 cada 2 oleadas), entran separados 1.6 s.
@@ -22,7 +22,7 @@ function comprar(){
  if(E.oro<c){aviso={txt:'Te falta oro: '+(c-E.oro),t:1.6};return;}
  const antes=C.sala.h;E.oro-=c;E.salas++;C.recalc();const dy=C.sala.h-antes; // la nueva sala va arriba: todo baja
  for(const e of[dr,...hs,...es])e.y+=dy;if(K.bola)K.bola.y+=dy;K.sala=C.salaDe(dr.y);for(const c of E.cuerpos)c.y+=dy;for(const d of E.deco)d.y+=dy;for(const f of fxs)f.y+=dy;for(const q of L.p)q.y+=dy;for(const x of txs)x.y+=dy;
- MAPA=D.mapa(Q);C.guardar();aviso={txt:'¡Nueva sala! Mazmorra: '+E.salas+' salas',t:2.2};
+ S.sala();MAPA=D.mapa(Q);C.guardar();aviso={txt:'¡Nueva sala! Mazmorra: '+E.salas+' salas',t:2.2};
 }
 function actualizar(dt){
  IN.leer();const s=C.sala,R=C.dragon.r;
@@ -33,11 +33,11 @@ function actualizar(dt){
  dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;
  dr.x=Math.max(s.x+R+8,Math.min(s.x+s.w-R-8,dr.x));dr.y=Math.max(s.y+R+30,Math.min(s.y+s.h-12,dr.y));C.chocar(dr,yAntes);
  dr.flash=Math.max(0,dr.flash-dt);aviso.t=Math.max(0,aviso.t-dt);
- dr.mult=C.bonoEsb(dr);L.actualizar(dt,dr,hs,IN.fire&&!K.cargando,chispa);if(IN.aleteo){IN.aleteo=false;A.usar();}A.actualizar(dt,dr,hs,chispa);if(IN.canon){IN.canon=false;K.usar();}K.actualizar(dt,dr,hs,chispa);
+ dr.mult=C.bonoEsb(dr);S.llamas(dr.firing);L.actualizar(dt,dr,hs,IN.fire&&!K.cargando,chispa);if(IN.aleteo){IN.aleteo=false;A.usar();}A.actualizar(dt,dr,hs,chispa);if(IN.canon){IN.canon=false;K.usar();}K.actualizar(dt,dr,hs,chispa);
  if(cola>0){sp-=dt;if(sp<=0){hs.push(Heroe(C.estado.oleada,hs.length,tipoHeroe()));cola--;sp=1.6;}}
  for(const e of es)e.actualizar(dt,dr,hs,chispa);
  for(const he of hs){if(he.muerto)continue;he.actualizar(dt,dr,chispa,es);
-  if(he.vida<=0){he.muerto=true;CU.nuevo(he.x,he.y);const E=C.estado,p=C.eco.premio+C.eco.sube*(E.oleada-1);E.oro+=p;
+  if(he.vida<=0){he.muerto=true;CU.nuevo(he.x,he.y);const E=C.estado,p=C.eco.premio+C.eco.sube*(E.oleada-1);E.oro+=p;S.muere();S.moneda();
    txs.push({x:he.x,y:he.y-60,t:0,txt:'+'+p});chispa(he.x,he.y-16,'humo');C.guardar();}}
  for(const a of hs)for(const b of hs)if(a!==b&&!a.muerto&&!b.muerto){const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d<26){const f=(26-d)*dt*6/(d||1);a.x+=(dx||Math.random()-.5)*f;a.y+=dy*f;}} // no se encimen
  if(!limpia&&cola===0&&hs.length&&hs.every(h=>h.muerto)){limpia=true;espera=3;const E=C.estado;aviso={txt:'¡Oleada '+E.oleada+' superada!',t:2.4};E.oleada++;C.guardar();}
@@ -49,7 +49,7 @@ function actualizar(dt){
 function camara(){const M=C.mundo;
  const vw=C.W/C.zoom,vh=C.H/C.zoom;cam.x=Math.max(0,Math.min(M.w-vw,dr.x-vw/2));cam.y=Math.max(-70,Math.min(M.h-vh+50,dr.y-vh*.55));}
 function hpHeroes(){const base=Math.round(C.heroe.vida*(1+C.heroe.subeVida*(C.estado.oleada-1))),n=hs.length+cola;if(limpia||!n)return 0;let v=cola*base,m=n*base;for(const h of hs){m+=h.vidaMax-base;if(!h.muerto)v+=h.vida;}return Math.max(0,v/m);}
-function hud(){
+function hud(){S.dibujar(g);
  g.fillStyle='rgba(25,20,36,.85)';g.fillRect(0,0,C.W,72);
  D.barra(g,20,22,150,dr.vida/C.dragon.vida,C.col.dragon,'DRAGÓN');
  D.moneda(g,28,56,1.5);g.fillStyle='#ffe27a';g.font='bold 15px sans-serif';g.textAlign='left';g.fillText(C.estado.oro,40,61);
@@ -73,7 +73,7 @@ function dibujar(){
  if(est==='derrota'){g.fillStyle='rgba(20,16,28,.7)';g.fillRect(0,0,C.W,C.H);g.fillStyle='#fff';g.textAlign='center';
   g.font='bold 34px sans-serif';g.fillText('DERROTA',C.W/2,290);g.font='16px sans-serif';g.fillText('Toca para reintentar la oleada '+C.estado.oleada,C.W/2,330);}
 }
-function bucle(ms){const dt=Math.min(.05,(ms-ult)/1000||0);ult=ms;t+=dt;
+function bucle(ms){const dt=Math.min(.05,(ms-ult)/1000||0);ult=ms;t+=dt;if(est!=='jugando'||T.abierta||T.col||CU.abierto!==null||EQ.abierto||MO.abierto)S.llamas(false);
  if(est==='jugando'&&!T.abierta&&!T.col&&CU.abierto===null&&!EQ.abierto&&!MO.abierto)actualizar(dt);else if(est==='jugando'&&(IN.tienda||IN.eq||IN.mo)){IN.tienda=IN.eq=IN.mo=false;}else if(IN.tap&&t-tFin>.8)iniciar();
  IN.tap=false;dibujar();requestAnimationFrame(bucle);}
 iniciar();requestAnimationFrame(bucle);
