@@ -14,6 +14,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Calabozo: sala convertible (tecla C), 4 celdas en muros laterales; presos soldado=oro x1.2, lancero=daño x1.2 (se multiplican); solo cuerpos aún no esqueleto. HUD: daño x (esbirros+presos) y oro x.
 - Celdas 68x84 en los muros laterales con cadenas, farol, catre, balde, calavera y reja con candado; presos pasean, sacuden la reja, miran y murmuran.
 - Calabozos = salas convertibles (hasta 3) con un cuarto real de 96x184 a cada lado (muros laterales 152 px); 4 celdas por calabozo; migración de guardados +80 px.
+- Calabozo corregido: es una sala pequeña comprable que se añade arriba del todo (máx 3, 4 celdas cada una); sin alas; muros laterales 72; guardado v3.
 
 ## Héroes y oleadas
 - Soldado Raso copiado (drawSoldier). Ataque básico: alza .25, tajo .12, recupera .5, pausa .45.

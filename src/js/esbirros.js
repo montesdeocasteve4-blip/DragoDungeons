@@ -1,7 +1,7 @@
 // Cuerpos de soldados caídos (oleada 3), su descomposición, el panel de esqueleto y los esbirros reclutados.
 const CU={abierto:null,cerca:null,bAbrir:{x:120,y:508,w:120,h:30}};
 CU.ord=i=>{const o=C.estado.ord[i];return o===undefined?-1:o;}; // orden de cada esbirro: -1 = sigue al dragón; n = vigila la sala n contando desde la de abajo (0 = sala del dragón)
-CU.salaOrden=i=>{const o=CU.ord(i);return o<0||o>=C.estado.salas?null:C.estado.salas-1-o;};
+CU.salaOrden=i=>{const o=CU.ord(i);return o<0||o>=C.estado.salas?null:C.estado.salas-1-o+C.estado.cal;};
 CU.puesto=i=>{let n=0;const o=CU.ord(i);for(let j=0;j<i;j++)if(CU.ord(j)===o)n++;return n;}; // 0 o 1: a qué lado de la sala se queda
 CU.cupo=()=>1+2*C.estado.salas; // 1 sigue + 2 por sala
 CU.libre=function(){const E=C.estado;if(!E.ord.includes(-1))return -1;for(let r=0;r<E.salas;r++)if(E.ord.filter(o=>o===r).length<2)return r;return null;};
@@ -11,7 +11,7 @@ CU.etapa=c=>{const a=CU.edad(c);return a<=1?0:a===2?1:a<C.cuerpo.listo?2:3;}; //
 CU.listo=c=>CU.edad(c)>=C.cuerpo.listo;
 CU.nuevo=function(x,y,tipo){const s=C.sala,L=C.estado.cuerpos,K=C.cuerpo;if(C.estado.oleada<K.desde||L.length>=K.max||L.filter(c=>c.o===C.estado.oleada).length>=K.porOleada||Math.random()>=K.prob)return; // 10% por héroe, máx 2 por oleada
  L.push({x:Math.round(Math.max(s.x+34,Math.min(s.x+s.w-34,x))),y:Math.round(y),o:C.estado.oleada,f:Math.random()<.5?-1:1,t:tipo||'soldado'});};
-CU.celdaLibre=()=>C.estado.pris.length<C.estado.cal.length*4;
+CU.celdaLibre=()=>C.estado.pris.length<C.estado.cal*4;
 CU.revisar=function(d){CU.cerca=null;CU.carcel=null;if(CU.abierto!==null)return;let m=64,m2=64;
  C.estado.cuerpos.forEach((c,i)=>{const q=Math.hypot(c.x-d.x,c.y-d.y);
   if(CU.listo(c)){if(q<m){m=q;CU.cerca=i;}}

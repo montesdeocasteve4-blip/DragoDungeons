@@ -198,7 +198,7 @@ D.presoAnim=function(p,dt,w,sonido){let a=D._pa.get(p);if(!a){a={u:30+Math.rando
  else if(a.st==='shake'){a.sh-=dt;a.sk-=dt;if(a.sk<=0){a.sk=.45;if(sonido)S.clink();}if(a.sh<=0){a.st='idle';a.te=3+Math.random()*4;}}
  return a;};
 D.calabozo=function(g,t){const P=C.estado.pris,dt=Math.min(.1,Math.max(0,t-D._ct));D._ct=t;
- for(let i=0;i<C.estado.cal.length*4;i++){const c=C.celdaGeo(i),w=c.x1-c.x0,h=92,y0=c.cy-h/2,p=P[i],cerca=typeof dr!=='undefined'&&Math.hypot(dr.x-(c.x0+w/2),dr.y-c.cy)<420;
+ for(let i=0;i<C.estado.cal*4;i++){const c=C.celdaGeo(i),w=c.x1-c.x0,h=92,y0=c.cy-h/2,p=P[i],cerca=typeof dr!=='undefined'&&Math.hypot(dr.x-(c.x0+w/2),dr.y-c.cy)<420;
   const a=p?D.presoAnim(p,dt,w,cerca):null;
   g.save();g.translate(c.izq?c.x0:c.x1,y0);if(!c.izq)g.scale(-1,1); // coordenadas locales: u=0 fondo de la celda, u=w reja (da a la sala)
   g.save();g.beginPath();g.rect(0,0,w+1,h);g.clip();
@@ -227,14 +227,6 @@ D.calabozo=function(g,t){const P=C.estado.pris,dt=Math.min(.1,Math.max(0,t-D._ct
   if(p){const o=p.t!=='lanza',tx=o?'x'+C.prision.oro:'x'+C.prision.dano,cx=c.x0+w/2,py=y0+6;g.beginPath();g.roundRect(cx-17,py-1,34,12,6);g.fillStyle=o?'#4a3a10':'#4a1a14';g.fill();g.strokeStyle=o?'#f2c230':'#ff8a6a';g.lineWidth=1.2;g.stroke();
    if(o)D.moneda(g,cx-9,py+5,.9);else{g.fillStyle='#ff8a6a';g.beginPath();g.moveTo(cx-9,py);g.lineTo(cx-6,py+9);g.lineTo(cx-12,py+9);g.closePath();g.fill();}
    g.fillStyle='#fff';g.font='bold 8.5px sans-serif';g.textAlign='left';g.fillText(tx,cx-3,py+8.5);}}};
-// Ala del calabozo (estática, en D.mapa): cuarto real de 96x184 a cada lado de la sala r (el muro lateral es más grueso), con su propio piso, paredes y sombras.
-D.alaCalabozo=function(g,r){const s=C.sala,y0=C.alaY(r),h=184,W=rng(55+r);
- for(const x of[s.x-96,s.x+s.w]){
-  g.save();g.beginPath();g.rect(x,y0,96,h);g.clip();g.fillStyle=P.junta;g.fillRect(x,y0,96,h);D.muroFilas(g,W,x,y0,96,h,26,33,32,62);g.fillStyle='rgba(16,20,34,.2)';g.fillRect(x,y0,96,h);
-  const back=x<s.x?x:x+96; // lado del fondo (más lejos de la sala)
-  let gr=g.createLinearGradient(back,0,back+(x<s.x?36:-36),0);gr.addColorStop(0,'rgba(5,5,8,.75)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(Math.min(back,back+(x<s.x?36:-36)),y0,36,h);
-  gr=g.createLinearGradient(0,y0+h,0,y0+h-26);gr.addColorStop(0,'rgba(5,5,8,.7)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(x,y0+h-26,96,26);g.restore();
-  g.strokeStyle='#161a14';g.lineWidth=4;g.strokeRect(x,y0,96,h);g.strokeStyle='rgba(150,170,140,.25)';g.lineWidth=1.4;g.strokeRect(x-2.5,y0-2.5,101,h+5);}}; // contorno de piedra: se ve como cuarto propio, no pintado sobre el muro
 // Mazmorra completa (inspirada en ref-04). Se prerenderiza a resolución real (q = píxeles por unidad).
 // Muro de piedra (igual para el techo y los divisores): remate de piedras + cara con juntas. Ocupa [y0, y0+112].
 D.pared=function(g,R,y0,W){const h=C.pared;
@@ -258,7 +250,8 @@ D.mapa=function(q){
   if(R()<.55)D.piedra(g,R,x0+2,y+1,x1-x0-4,h-2,45,7);else{const m=x0+(x1-x0)*(.38+R()*.24);D.piedra(g,R,x0+2,y+1,m-x0-3,h-2,45,7);D.piedra(g,R,m+1,y+1,x1-m-3,h-2,45,7);}y+=h;}
  for(let x=-20;x<M.w;){const w=42+R()*18;D.piedra(g,R,x+1,B+3,w-2,30,45,7);D.piedra(g,R,x+1-w*.5,B+33,w-2,30,40,7);x+=w;}
 
- for(const r of C.estado.cal)D.alaCalabozo(g,r); // calabozos: cada uno tiene dos cuartos (alas) a los lados de la sala
+ // calabozos: salas pequeñas arriba del todo, piso más frío y azulado
+ for(let k=0;k<C.estado.cal;k++){const Ft=k===0?T:C.divs[k-1],Fb=C.divs[k]-C.pared;g.fillStyle='rgba(16,20,34,.28)';g.fillRect(L,Ft,s.w,Fb-Ft);}
  // sombras interiores (profundidad de los muros)
  for(const[x0,x1]of[[L,L+34],[Rr,Rr-34]]){gr=g.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,'rgba(5,5,8,.75)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(Math.min(x0,x1),T,34,s.h);}
  gr=g.createLinearGradient(0,T,0,T+44);gr.addColorStop(0,'rgba(5,5,8,.8)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(L,T,s.w,44);
@@ -268,7 +261,7 @@ D.mapa=function(q){
  for(const d of C.divs){D.pared(g,R,d-C.pared,M.w);D.puerta(g,cx,d,true);
   let sg=g.createLinearGradient(0,d,0,d+44);sg.addColorStop(0,'rgba(5,5,8,.8)');sg.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=sg;g.fillRect(L,d,s.w,44);
   sg=g.createLinearGradient(0,d-C.pared,0,d-C.pared-30);sg.addColorStop(0,'rgba(5,5,8,.7)');sg.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=sg;g.fillRect(L,d-C.pared-30,s.w,30);}
- D.puerta(g,cx,T);
+ if(!C.estado.cal)D.puerta(g,cx,T); // los calabozos no tienen entrada exterior
 
  D.telarana(g,L,T,1,1,52);D.telarana(g,Rr,T,-1,1,52);D.telarana(g,0,0,1,1,40);D.telarana(g,M.w,0,-1,1,40);
  // más telarañas: esquinas de cada sala, caras de los muros y rincones del piso (aspecto viejo)

@@ -117,3 +117,7 @@
 ## Calabozos como cuartos reales (hecho)
 - Muros laterales ahora de 152 px (antes 72) para dar espacio real. Cada sala-calabozo (hasta 3, botón de reja / tecla C) tiene un cuarto de 96x184 a cada lado, con piso propio y contorno de piedra; cada cuarto = 2 celdas (4 por calabozo, 12 máx).
 - Presos se asignan a la primera celda libre; bonos se multiplican entre calabozos. Los guardados antiguos se desplazan 80 px automáticamente.
+
+## Calabozo = sala nueva (corrección)
+- Se quitan las alas laterales (muros otra vez de 72 px). Un calabozo es una sala pequeña (5 filas) que se compra en el panel (reja / C: 120, 240, 400 oro, máx 3) y se añade arriba del todo, como las demás salas. Tiene 4 celdas dentro, sin entrada exterior.
+- Los héroes entran por debajo de los calabozos (primera sala de combate). Guardado v3: `cal` = número de calabozos; los guardados de la versión con alas pierden calabozo/presos.
