@@ -1,9 +1,9 @@
 // Bucle principal: oleadas de héroes, oro, compra de salas, cámara que sigue al dragón y reinicio.
 const cv=document.getElementById('c'),g=cv.getContext('2d'),cam={x:0,y:0};let MAPA,Q=1;
 // Nitidez: el lienzo se dibuja a la resolución real de la pantalla (como Dragoncito), no a 360x640 estirado.
-function ajustar(){const dpr=Math.min(devicePixelRatio||1,3),k=Math.min(innerWidth/C.W,innerHeight/C.H);
+function ajustar(){const dpr=Math.min(devicePixelRatio||1,2),k=Math.min(innerWidth/C.W,innerHeight/C.H);
  cv.style.width=C.W*k+'px';cv.style.height=C.H*k+'px';Q=k*dpr;cv.width=Math.round(C.W*Q);cv.height=Math.round(C.H*Q);MAPA=D.mapa(Q);}
-addEventListener('resize',ajustar);ajustar();
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(ajustar,150);});ajustar();
 let dr,es,hs,cola,sp,limpia,fxs,txs,est,t=0,ult=0,tFin=0,espera=0,aviso={txt:'',t:0};
 function iniciar(){
  const s=C.sala;
@@ -12,7 +12,7 @@ function iniciar(){
 }
 // Oleada: de 1 a 3 soldados (sube 1 cada 2 oleadas), entran separados 1.6 s.
 const nSold=()=>Math.min(3,1+((C.estado.oleada-1)>>1));
-function esbirrosNuevos(){es=[];for(let i=0;i<C.estado.esb;i++)es.push(Esbirro(i));}
+function esbirrosNuevos(){es=[];for(let i=0;i<C.estado.esb;i++)es.push(Esbirro(i));C.esbVivos=es;}
 function oleadaNueva(){esbirrosNuevos();hs=[];cola=nSold();sp=0;limpia=false;espera=0;}
 const chispa=(x,y,tipo)=>{if(tipo==='humo')fxs.push({x,y,t:0,tipo});}; // sin chispas de golpe (el parpadeo del soldado ya marca el impacto)
 function comprar(){
@@ -32,7 +32,7 @@ function actualizar(dt){
  dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;
  dr.x=Math.max(s.x+R+8,Math.min(s.x+s.w-R-8,dr.x));dr.y=Math.max(s.y+R+30,Math.min(s.y+s.h-12,dr.y));C.chocar(dr,yAntes);
  dr.flash=Math.max(0,dr.flash-dt);aviso.t=Math.max(0,aviso.t-dt);
- L.actualizar(dt,dr,hs,IN.fire,chispa);if(IN.aleteo){IN.aleteo=false;A.usar();}A.actualizar(dt,dr,hs,chispa);
+ dr.mult=C.bonoEsb(dr);L.actualizar(dt,dr,hs,IN.fire,chispa);if(IN.aleteo){IN.aleteo=false;A.usar();}A.actualizar(dt,dr,hs,chispa);
  if(cola>0){sp-=dt;if(sp<=0){hs.push(Heroe(C.estado.oleada,hs.length));cola--;sp=1.6;}}
  for(const e of es)e.actualizar(dt,dr,hs,chispa);
  for(const he of hs){if(he.muerto)continue;he.actualizar(dt,dr,chispa,es);

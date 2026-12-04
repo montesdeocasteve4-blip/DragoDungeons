@@ -42,3 +42,8 @@
 
 ## Cuerpos, esqueletos y esbirros (hecho)
 - Soldados de la oleada 3 dejan cuerpo; se vuelve esqueleto en 5 oleadas; panel para convertir en cráneo decorativo o esbirro aliado. Sala del dragón un poco más grande. Aleteo con más empuje. Sin chispa de golpe; lag del fuego corregido.
+
+## Idle de esbirros, bono por esbirro, carga (hecho)
+- Esbirros parados: respiran (sube/baja) y la espada se mece.
+- Cada esbirro vivo en una sala da +10% de daño a los demás esbirros y al dragón de esa sala (se acumula; C.bonoEsb).
+- Carga: resolución máx 2x (antes 3x) y el reajuste al redimensionar se espera 150 ms (antes reconstruía el mapa en cada evento).
