@@ -1,5 +1,9 @@
 // Bucle principal, cámara que sigue al dragón, estados (jugando/victoria/derrota) y reinicio.
-const cv=document.getElementById('c'),g=cv.getContext('2d'),MAPA=D.mapa(),cam={x:0,y:0};
+const cv=document.getElementById('c'),g=cv.getContext('2d'),cam={x:0,y:0};let MAPA,Q=1;
+// Nitidez: el lienzo se dibuja a la resolución real de la pantalla (como Dragoncito), no a 360x640 estirado.
+function ajustar(){const dpr=Math.min(devicePixelRatio||1,3),k=Math.min(innerWidth/C.W,innerHeight/C.H);
+ cv.style.width=C.W*k+'px';cv.style.height=C.H*k+'px';Q=k*dpr;cv.width=Math.round(C.W*Q);cv.height=Math.round(C.H*Q);MAPA=D.mapa(Q);}
+addEventListener('resize',ajustar);ajustar();
 let dr,he,fxs,est,t=0,ult=0,tFin=0;
 function iniciar(){
  const s=C.sala;
@@ -25,8 +29,8 @@ function actualizar(dt){
 function camara(){const M=C.mundo;
  cam.x=Math.max(0,Math.min(M.w-C.W,dr.x-C.W/2));cam.y=Math.max(-60,Math.min(M.h-C.H+90,dr.y-C.H*.55));}
 function dibujar(){
- g.fillStyle=C.col.oscuro;g.fillRect(0,0,C.W,C.H);camara();
- g.save();g.translate(-Math.round(cam.x),-Math.round(cam.y));g.drawImage(MAPA,0,0);
+ g.setTransform(Q,0,0,Q,0,0);g.fillStyle=C.col.oscuro;g.fillRect(0,0,C.W,C.H);camara();
+ g.save();g.translate(-Math.round(cam.x),-Math.round(cam.y));g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);
  [{y:he.y,f:()=>he.dibujar(g,t)},{y:dr.y,f:()=>{g.globalAlpha=dr.flash>0?.55:1;D.dragon(g,dr);g.globalAlpha=1;}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
  L.dibujar(g);H.dibujar(g,t);fxs.forEach(f=>D.explosion(g,f.x,f.y,f.t/.6));
  g.restore();

@@ -4,7 +4,7 @@
 <title>DragoDungeons - Prueba de pelea</title>
 <style>html,body{margin:0;height:100%;background:#2b2722;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 body{display:flex;align-items:center;justify-content:center}
-canvas{height:100vh;max-width:100vw;aspect-ratio:360/640;background:#2b2722;touch-action:none}
+canvas{background:#2b2722;touch-action:none}
 </style></head>
 <body><canvas id="c" width="360" height="640"></canvas>
 <script>// Configuración y números del juego (ajustar aquí). Escala: 0.5 px de juego por px de los videos de referencia.
@@ -30,8 +30,8 @@ D.ladrillos=function(g,x,y,w,h){const c=C.col,bw=22,bh=8;g.fillStyle=c.mortero;g
  for(let j=0;j*bh<h;j++)for(let i=-1;i*bw<w;i++){g.fillStyle=(i*7+j*3)%5?c.ladrillo:c.ladrillo2;
   g.fillRect(x+i*bw+(j%2?bw/2:0)+1,y+j*bh+1,bw-2,bh-2);}
 };
-D.mapa=function(){
- const o=document.createElement('canvas'),M=C.mundo,s=C.sala,c=C.col,T=C.T;o.width=M.w;o.height=M.h;const g=o.getContext('2d');
+D.mapa=function(q){ // q = píxeles reales por unidad de juego (nitidez)
+ const o=document.createElement('canvas'),M=C.mundo,s=C.sala,c=C.col,T=C.T;o.width=Math.ceil(M.w*q);o.height=Math.ceil(M.h*q);const g=o.getContext('2d');g.scale(q,q);
  g.save();g.beginPath();g.rect(0,0,M.w,M.h);g.clip();D.ladrillos(g,0,0,M.w,M.h);g.restore();
  for(let j=0;j<C.piso.filas;j++)for(let i=0;i<C.piso.cols;i++){g.fillStyle=(i*5+j*3)%4?c.piso:c.piso2;g.fillRect(s.x+i*T,s.y+j*T,T,T);}
  g.fillStyle=c.junta;for(let i=0;i<=C.piso.cols;i++)g.fillRect(s.x+i*T-1.5,s.y,3,s.h);for(let j=0;j<=C.piso.filas;j++)g.fillRect(s.x,s.y+j*T-1.5,s.w,3);
@@ -295,7 +295,11 @@ function Heroe(){
 }
 
 // Bucle principal, cámara que sigue al dragón, estados (jugando/victoria/derrota) y reinicio.
-const cv=document.getElementById('c'),g=cv.getContext('2d'),MAPA=D.mapa(),cam={x:0,y:0};
+const cv=document.getElementById('c'),g=cv.getContext('2d'),cam={x:0,y:0};let MAPA,Q=1;
+// Nitidez: el lienzo se dibuja a la resolución real de la pantalla (como Dragoncito), no a 360x640 estirado.
+function ajustar(){const dpr=Math.min(devicePixelRatio||1,3),k=Math.min(innerWidth/C.W,innerHeight/C.H);
+ cv.style.width=C.W*k+'px';cv.style.height=C.H*k+'px';Q=k*dpr;cv.width=Math.round(C.W*Q);cv.height=Math.round(C.H*Q);MAPA=D.mapa(Q);}
+addEventListener('resize',ajustar);ajustar();
 let dr,he,fxs,est,t=0,ult=0,tFin=0;
 function iniciar(){
  const s=C.sala;
@@ -321,8 +325,8 @@ function actualizar(dt){
 function camara(){const M=C.mundo;
  cam.x=Math.max(0,Math.min(M.w-C.W,dr.x-C.W/2));cam.y=Math.max(-60,Math.min(M.h-C.H+90,dr.y-C.H*.55));}
 function dibujar(){
- g.fillStyle=C.col.oscuro;g.fillRect(0,0,C.W,C.H);camara();
- g.save();g.translate(-Math.round(cam.x),-Math.round(cam.y));g.drawImage(MAPA,0,0);
+ g.setTransform(Q,0,0,Q,0,0);g.fillStyle=C.col.oscuro;g.fillRect(0,0,C.W,C.H);camara();
+ g.save();g.translate(-Math.round(cam.x),-Math.round(cam.y));g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);
  [{y:he.y,f:()=>he.dibujar(g,t)},{y:dr.y,f:()=>{g.globalAlpha=dr.flash>0?.55:1;D.dragon(g,dr);g.globalAlpha=1;}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
  L.dibujar(g);H.dibujar(g,t);fxs.forEach(f=>D.explosion(g,f.x,f.y,f.t/.6));
  g.restore();

@@ -5,8 +5,8 @@ D.ladrillos=function(g,x,y,w,h){const c=C.col,bw=22,bh=8;g.fillStyle=c.mortero;g
  for(let j=0;j*bh<h;j++)for(let i=-1;i*bw<w;i++){g.fillStyle=(i*7+j*3)%5?c.ladrillo:c.ladrillo2;
   g.fillRect(x+i*bw+(j%2?bw/2:0)+1,y+j*bh+1,bw-2,bh-2);}
 };
-D.mapa=function(){
- const o=document.createElement('canvas'),M=C.mundo,s=C.sala,c=C.col,T=C.T;o.width=M.w;o.height=M.h;const g=o.getContext('2d');
+D.mapa=function(q){ // q = píxeles reales por unidad de juego (nitidez)
+ const o=document.createElement('canvas'),M=C.mundo,s=C.sala,c=C.col,T=C.T;o.width=Math.ceil(M.w*q);o.height=Math.ceil(M.h*q);const g=o.getContext('2d');g.scale(q,q);
  g.save();g.beginPath();g.rect(0,0,M.w,M.h);g.clip();D.ladrillos(g,0,0,M.w,M.h);g.restore();
  for(let j=0;j<C.piso.filas;j++)for(let i=0;i<C.piso.cols;i++){g.fillStyle=(i*5+j*3)%4?c.piso:c.piso2;g.fillRect(s.x+i*T,s.y+j*T,T,T);}
  g.fillStyle=c.junta;for(let i=0;i<=C.piso.cols;i++)g.fillRect(s.x+i*T-1.5,s.y,3,s.h);for(let j=0;j<=C.piso.filas;j++)g.fillRect(s.x,s.y+j*T-1.5,s.w,3);
