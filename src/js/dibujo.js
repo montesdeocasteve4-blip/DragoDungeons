@@ -147,6 +147,32 @@ D.tesoro=function(g,R,cx,y0){ // tarima de 2 escalones abajo; el dragón se para
 D.lingote=function(g,x,y,a){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(-10,4);g.lineTo(-7,-4);g.lineTo(7,-4);g.lineTo(10,4);g.closePath();
  g.fillStyle=P.oro;g.fill();g.strokeStyle=P.oroO;g.lineWidth=1.3;g.stroke();g.fillStyle=P.oroL;g.fillRect(-5,-2.6,9,1.6);g.restore();};
 
+// Objetos de PARED (se cuelgan en la cara del muro; ancla = centro del objeto, 1 unidad = 1 px de juego).
+D.estandarteP=function(g){D.estandarte(g,0,-27);};
+D.antorchaP=function(g){D.antorchaSoporte(g,0,2);g.fillStyle='rgba(20,16,12,.35)';g.beginPath();g.ellipse(0,-22,6,10,0,0,7);g.fill();}; // hollín sobre la llama
+D.escudoP=function(g){ // escudo con dos espadas cruzadas detrás
+ for(const a of[-.75,.75]){g.save();g.rotate(a);rr(g,-1.8,-27,3.6,54,1.5,'#d9dee4','#6f7a86',1.1);rr(g,-7,-3,14,3.4,1.5,P.oro,P.oroO,1);rr(g,-1.6,19,3.2,8,1.5,P.madera,P.maderaO,1);g.restore();}
+ g.beginPath();g.moveTo(-14,-13);g.lineTo(14,-13);g.lineTo(14,3);g.quadraticCurveTo(13,15,0,23);g.quadraticCurveTo(-13,15,-14,3);g.closePath();
+ const gr=g.createLinearGradient(-14,-13,14,23);gr.addColorStop(0,'#b3bbc4');gr.addColorStop(1,'#7d8791');g.fillStyle=gr;g.fill();g.strokeStyle='#454d56';g.lineWidth=1.8;g.stroke();
+ g.fillStyle='#c0392b';g.fillRect(-2.6,-9,5.2,26);g.fillRect(-9,-3,18,5.2);g.fillStyle='rgba(255,255,255,.3)';g.fillRect(-12,-11,3,12);};
+D.ventanaP=function(g){ // ventana alta con reja y un poco de luz fría
+ g.beginPath();g.moveTo(-15,24);g.lineTo(-15,-8);g.arc(0,-8,15,Math.PI,0);g.lineTo(15,24);g.closePath();g.fillStyle='#8e9a8a';g.fill();g.strokeStyle='#2b3028';g.lineWidth=2.2;g.stroke();
+ g.beginPath();g.moveTo(-11,22);g.lineTo(-11,-8);g.arc(0,-8,11,Math.PI,0);g.lineTo(11,22);g.closePath();const gr=g.createLinearGradient(0,-19,0,22);gr.addColorStop(0,'#2d3a5c');gr.addColorStop(1,'#10142a');g.fillStyle=gr;g.fill();g.strokeStyle='#1c2019';g.lineWidth=1.4;g.stroke();
+ g.fillStyle='#e8ecc8';g.beginPath();g.arc(4,-9,2.6,0,7);g.fill(); // luna
+ g.strokeStyle='#4a4f56';g.lineWidth=2.2;g.lineCap='round';for(const x of[-5,0,5]){g.beginPath();g.moveTo(x,-18);g.lineTo(x,22);g.stroke();}g.beginPath();g.moveTo(-11,6);g.lineTo(11,6);g.stroke();
+ g.fillStyle='rgba(255,255,255,.18)';g.fillRect(-9,-12,3,30);};
+D.cadenasP=function(g){ // argolla con cadenas colgantes y grilletes
+ g.beginPath();g.arc(0,-24,4.2,0,7);g.strokeStyle=P.hierroO;g.lineWidth=3.2;g.stroke();g.strokeStyle='#8b949c';g.lineWidth=1.6;g.stroke();
+ for(const x of[-9,9]){for(let i=0;i<5;i++){g.beginPath();g.ellipse(x*(.35+i*.13),-18+i*7,2.1,3.2,0,0,7);g.strokeStyle=P.hierroO;g.lineWidth=2.4;g.stroke();g.strokeStyle='#9aa3ab';g.lineWidth=1;g.stroke();}
+  g.beginPath();g.arc(x*1.05,20,5.5,0,7);g.strokeStyle=P.hierroO;g.lineWidth=3.6;g.stroke();g.strokeStyle='#8b949c';g.lineWidth=1.6;g.stroke();}
+ g.fillStyle='rgba(20,16,12,.3)';g.fillRect(-16,-30,32,3);};
+// Poción de curación: frasco redondo con líquido rojo, corcho y brillo (flota un poco).
+D.pocion=function(g,x,y,t){const b=Math.sin(t*3+x)*1.6;D.sombra(g,x,y+3,9,3,.5);g.save();g.translate(x,y-8+b);
+ g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(0,0,2,0,0,20);gl.addColorStop(0,'rgba(255,90,90,'+(.28+.1*Math.sin(t*5))+')');gl.addColorStop(1,'rgba(255,60,60,0)');g.fillStyle=gl;g.beginPath();g.arc(0,0,20,0,7);g.fill();g.restore();
+ g.beginPath();g.arc(0,2,8,0,7);g.fillStyle='rgba(215,235,240,.55)';g.fill();g.strokeStyle='#3a4a52';g.lineWidth=1.5;g.stroke();
+ g.save();g.beginPath();g.arc(0,2,7,0,7);g.clip();g.fillStyle='#d93a3a';g.fillRect(-8,0,16,10);g.fillStyle='#ff7a6a';g.fillRect(-8,0,16,1.6);g.restore();
+ g.fillStyle='rgba(215,235,240,.7)';g.fillRect(-2.6,-9,5.2,7);g.strokeStyle='#3a4a52';g.lineWidth=1.2;g.strokeRect(-2.6,-9,5.2,7);rr(g,-3.4,-12,6.8,4,1.5,'#9a6a3a','#5a3a1a',1.1);
+ g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(-3,-.5,1.5,2.6,.4,0,7);g.fill();g.restore();};
 // Mazmorra completa (inspirada en ref-04). Se prerenderiza a resolución real (q = píxeles por unidad).
 // Muro de piedra (igual para el techo y los divisores): remate de piedras + cara con juntas. Ocupa [y0, y0+112].
 D.pared=function(g,R,y0,W){const h=C.pared;
@@ -182,6 +208,12 @@ D.mapa=function(q){
  D.puerta(g,cx,T);
 
  D.telarana(g,L,T,1,1,52);D.telarana(g,Rr,T,-1,1,52);D.telarana(g,0,0,1,1,40);D.telarana(g,M.w,0,-1,1,40);
+ // más telarañas: esquinas de cada sala, caras de los muros y rincones del piso (aspecto viejo)
+ {const W=rng(77),muros=[0,...C.divs.map(d=>d-C.pared)];
+  for(const y0 of muros){for(let i=0;i<3;i++){const x=L+30+W()*(s.w-60);if(Math.abs(x-cx)<46)continue;D.telarana(g,x,y0+31,W()<.5?1:-1,1,18+W()*26);}}
+  for(const d of C.divs){D.telarana(g,L,d,1,1,44);D.telarana(g,Rr,d,-1,1,44);}
+  D.telarana(g,L,B,1,-1,46);D.telarana(g,Rr,B,-1,-1,46);
+  for(let k=0;k<=C.divs.length;k++){const bot=k===C.divs.length?B:C.divs[k]-C.pared;D.telarana(g,Rr,bot,-1,-1,36);D.telarana(g,L,bot,1,-1,30);}}
  // objetos del piso
 
 
@@ -198,7 +230,7 @@ D.mapa=function(q){
  return o;
 };
 // Luces de la decoración comprada (brasero, antorcha): se animan en D.vivos.
-D.LUZ={brasero:{dy:-6,r:85,k:1.15},antorcha:{dy:-42,r:95,k:1}};
+D.LUZ={brasero:{dy:-6,r:85,k:1.15},antorcha:{dy:-42,r:95,k:1},antorchap:{dy:-10,r:105,k:1}};
 D.luces=()=>C.estado.deco.filter(d=>D.LUZ[d.t]).map(d=>({x:d.x,y:d.y+D.LUZ[d.t].dy,r:D.LUZ[d.t].r,k:D.LUZ[d.t].k}));
 D.llama=function(g,x,fy,k,t){const w=Math.sin(t*12+x)*1.6; // llama que titila, apoyada en (x,fy)
  g.beginPath();g.moveTo(x-6*k,fy);g.quadraticCurveTo(x-7*k+w*.3,fy-10*k,x+w,fy-20*k);g.quadraticCurveTo(x+7*k+w*.3,fy-10*k,x+6*k,fy);g.closePath();g.fillStyle='#ff8a2a';g.fill();g.strokeStyle='#b4481a';g.lineWidth=1;g.stroke();

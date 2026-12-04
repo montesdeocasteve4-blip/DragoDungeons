@@ -39,6 +39,7 @@ S.pulso=p=>{if(ok()){S.tono(180+80*p,90,.16,'sine',.9);S.tono(360+160*p,180,.08,
 S.canon=()=>{if(!ok())return;S.tono(260,45,.55,'sawtooth',.55);S.tono(160,40,.7,'sine',1);S.ruidoFx(.45,3500,250,.9);};
 S.boom=()=>{if(!ok())return;S.tono(150,35,.6,'sine',1);S.ruidoFx(.6,3000,150,.8);};
 S.muere=()=>{if(ok())S.tono(300,90,.3,'triangle',.3);};
+S.pocion=()=>{if(!ok())return;const t=S.ctx.currentTime;for(let i=0;i<3;i++)S.nota(300+i*60,t+i*.09,.12,'sine',.35,S.fx);[784,988,1319].forEach((f,i)=>S.nota(f,t+.3+i*.08,.3,'triangle',.25,S.fx));};
 S.moneda=()=>{if(!ok())return;const t=S.ctx.currentTime;S.nota(988,t,.1,'square',.12,S.fx);S.nota(1319,t+.08,.22,'square',.12,S.fx);};
 S.click=()=>{if(ok())S.tono(520,380,.06,'square',.12);};
 S.despierta=()=>{if(ok()){S.tono(90,260,.7,'sawtooth',.2);S.ruidoFx(.6,500,2000,.2,'bandpass');}};

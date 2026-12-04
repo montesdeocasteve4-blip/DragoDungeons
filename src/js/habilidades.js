@@ -84,7 +84,7 @@ K.plasma=function(g,x,y,r,t,f){K.orbe(g,x,y,r*1.5,.15*f);
  K.orbe(g,x,y,r,f);K.orbe(g,x,y,r*.45,f);};
 K.dibujar=function(g,d,t){const E=C.canon;g.save();g.globalCompositeOperation='lighter';t=t||0;
  if(K.cargando&&d){const m=K.boca(d),p=K.frac(),r=4+9*p,max=K.mult()>=E.multMax-.001;
-  }
+  K.orbe(g,m.x,m.y,2.5+5*p,.95);}
  for(const o of K.pulsos){const f=o.t/.4,rr=3+(9+9*o.p)*Math.sqrt(f);g.strokeStyle='rgba(255,200,110,'+(.55*(1-f))+')';g.lineWidth=2.2*(1-f)+.6;g.beginPath();g.arc(o.x,o.y,rr,0,7);g.stroke();}
  const b=K.bola;if(b){const n=b.estela.length,R=7+6*b.f;b.estela.forEach((e,i)=>{if(i%2)return;K.orbe(g,e.x,e.y-b.alt,(4+.7*R)*i/n+2,.35*i/n);});if(n>14)b.estela.splice(0,n-14);
   K.plasma(g,b.x,b.y-b.alt,R,t,1);}

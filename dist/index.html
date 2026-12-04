@@ -193,6 +193,32 @@ D.tesoro=function(g,R,cx,y0){ // tarima de 2 escalones abajo; el dragón se para
 D.lingote=function(g,x,y,a){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(-10,4);g.lineTo(-7,-4);g.lineTo(7,-4);g.lineTo(10,4);g.closePath();
  g.fillStyle=P.oro;g.fill();g.strokeStyle=P.oroO;g.lineWidth=1.3;g.stroke();g.fillStyle=P.oroL;g.fillRect(-5,-2.6,9,1.6);g.restore();};
 
+// Objetos de PARED (se cuelgan en la cara del muro; ancla = centro del objeto, 1 unidad = 1 px de juego).
+D.estandarteP=function(g){D.estandarte(g,0,-27);};
+D.antorchaP=function(g){D.antorchaSoporte(g,0,2);g.fillStyle='rgba(20,16,12,.35)';g.beginPath();g.ellipse(0,-22,6,10,0,0,7);g.fill();}; // hollín sobre la llama
+D.escudoP=function(g){ // escudo con dos espadas cruzadas detrás
+ for(const a of[-.75,.75]){g.save();g.rotate(a);rr(g,-1.8,-27,3.6,54,1.5,'#d9dee4','#6f7a86',1.1);rr(g,-7,-3,14,3.4,1.5,P.oro,P.oroO,1);rr(g,-1.6,19,3.2,8,1.5,P.madera,P.maderaO,1);g.restore();}
+ g.beginPath();g.moveTo(-14,-13);g.lineTo(14,-13);g.lineTo(14,3);g.quadraticCurveTo(13,15,0,23);g.quadraticCurveTo(-13,15,-14,3);g.closePath();
+ const gr=g.createLinearGradient(-14,-13,14,23);gr.addColorStop(0,'#b3bbc4');gr.addColorStop(1,'#7d8791');g.fillStyle=gr;g.fill();g.strokeStyle='#454d56';g.lineWidth=1.8;g.stroke();
+ g.fillStyle='#c0392b';g.fillRect(-2.6,-9,5.2,26);g.fillRect(-9,-3,18,5.2);g.fillStyle='rgba(255,255,255,.3)';g.fillRect(-12,-11,3,12);};
+D.ventanaP=function(g){ // ventana alta con reja y un poco de luz fría
+ g.beginPath();g.moveTo(-15,24);g.lineTo(-15,-8);g.arc(0,-8,15,Math.PI,0);g.lineTo(15,24);g.closePath();g.fillStyle='#8e9a8a';g.fill();g.strokeStyle='#2b3028';g.lineWidth=2.2;g.stroke();
+ g.beginPath();g.moveTo(-11,22);g.lineTo(-11,-8);g.arc(0,-8,11,Math.PI,0);g.lineTo(11,22);g.closePath();const gr=g.createLinearGradient(0,-19,0,22);gr.addColorStop(0,'#2d3a5c');gr.addColorStop(1,'#10142a');g.fillStyle=gr;g.fill();g.strokeStyle='#1c2019';g.lineWidth=1.4;g.stroke();
+ g.fillStyle='#e8ecc8';g.beginPath();g.arc(4,-9,2.6,0,7);g.fill(); // luna
+ g.strokeStyle='#4a4f56';g.lineWidth=2.2;g.lineCap='round';for(const x of[-5,0,5]){g.beginPath();g.moveTo(x,-18);g.lineTo(x,22);g.stroke();}g.beginPath();g.moveTo(-11,6);g.lineTo(11,6);g.stroke();
+ g.fillStyle='rgba(255,255,255,.18)';g.fillRect(-9,-12,3,30);};
+D.cadenasP=function(g){ // argolla con cadenas colgantes y grilletes
+ g.beginPath();g.arc(0,-24,4.2,0,7);g.strokeStyle=P.hierroO;g.lineWidth=3.2;g.stroke();g.strokeStyle='#8b949c';g.lineWidth=1.6;g.stroke();
+ for(const x of[-9,9]){for(let i=0;i<5;i++){g.beginPath();g.ellipse(x*(.35+i*.13),-18+i*7,2.1,3.2,0,0,7);g.strokeStyle=P.hierroO;g.lineWidth=2.4;g.stroke();g.strokeStyle='#9aa3ab';g.lineWidth=1;g.stroke();}
+  g.beginPath();g.arc(x*1.05,20,5.5,0,7);g.strokeStyle=P.hierroO;g.lineWidth=3.6;g.stroke();g.strokeStyle='#8b949c';g.lineWidth=1.6;g.stroke();}
+ g.fillStyle='rgba(20,16,12,.3)';g.fillRect(-16,-30,32,3);};
+// Poción de curación: frasco redondo con líquido rojo, corcho y brillo (flota un poco).
+D.pocion=function(g,x,y,t){const b=Math.sin(t*3+x)*1.6;D.sombra(g,x,y+3,9,3,.5);g.save();g.translate(x,y-8+b);
+ g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(0,0,2,0,0,20);gl.addColorStop(0,'rgba(255,90,90,'+(.28+.1*Math.sin(t*5))+')');gl.addColorStop(1,'rgba(255,60,60,0)');g.fillStyle=gl;g.beginPath();g.arc(0,0,20,0,7);g.fill();g.restore();
+ g.beginPath();g.arc(0,2,8,0,7);g.fillStyle='rgba(215,235,240,.55)';g.fill();g.strokeStyle='#3a4a52';g.lineWidth=1.5;g.stroke();
+ g.save();g.beginPath();g.arc(0,2,7,0,7);g.clip();g.fillStyle='#d93a3a';g.fillRect(-8,0,16,10);g.fillStyle='#ff7a6a';g.fillRect(-8,0,16,1.6);g.restore();
+ g.fillStyle='rgba(215,235,240,.7)';g.fillRect(-2.6,-9,5.2,7);g.strokeStyle='#3a4a52';g.lineWidth=1.2;g.strokeRect(-2.6,-9,5.2,7);rr(g,-3.4,-12,6.8,4,1.5,'#9a6a3a','#5a3a1a',1.1);
+ g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(-3,-.5,1.5,2.6,.4,0,7);g.fill();g.restore();};
 // Mazmorra completa (inspirada en ref-04). Se prerenderiza a resolución real (q = píxeles por unidad).
 // Muro de piedra (igual para el techo y los divisores): remate de piedras + cara con juntas. Ocupa [y0, y0+112].
 D.pared=function(g,R,y0,W){const h=C.pared;
@@ -228,6 +254,12 @@ D.mapa=function(q){
  D.puerta(g,cx,T);
 
  D.telarana(g,L,T,1,1,52);D.telarana(g,Rr,T,-1,1,52);D.telarana(g,0,0,1,1,40);D.telarana(g,M.w,0,-1,1,40);
+ // más telarañas: esquinas de cada sala, caras de los muros y rincones del piso (aspecto viejo)
+ {const W=rng(77),muros=[0,...C.divs.map(d=>d-C.pared)];
+  for(const y0 of muros){for(let i=0;i<3;i++){const x=L+30+W()*(s.w-60);if(Math.abs(x-cx)<46)continue;D.telarana(g,x,y0+31,W()<.5?1:-1,1,18+W()*26);}}
+  for(const d of C.divs){D.telarana(g,L,d,1,1,44);D.telarana(g,Rr,d,-1,1,44);}
+  D.telarana(g,L,B,1,-1,46);D.telarana(g,Rr,B,-1,-1,46);
+  for(let k=0;k<=C.divs.length;k++){const bot=k===C.divs.length?B:C.divs[k]-C.pared;D.telarana(g,Rr,bot,-1,-1,36);D.telarana(g,L,bot,1,-1,30);}}
  // objetos del piso
 
 
@@ -244,7 +276,7 @@ D.mapa=function(q){
  return o;
 };
 // Luces de la decoración comprada (brasero, antorcha): se animan en D.vivos.
-D.LUZ={brasero:{dy:-6,r:85,k:1.15},antorcha:{dy:-42,r:95,k:1}};
+D.LUZ={brasero:{dy:-6,r:85,k:1.15},antorcha:{dy:-42,r:95,k:1},antorchap:{dy:-10,r:105,k:1}};
 D.luces=()=>C.estado.deco.filter(d=>D.LUZ[d.t]).map(d=>({x:d.x,y:d.y+D.LUZ[d.t].dy,r:D.LUZ[d.t].r,k:D.LUZ[d.t].k}));
 D.llama=function(g,x,fy,k,t){const w=Math.sin(t*12+x)*1.6; // llama que titila, apoyada en (x,fy)
  g.beginPath();g.moveTo(x-6*k,fy);g.quadraticCurveTo(x-7*k+w*.3,fy-10*k,x+w,fy-20*k);g.quadraticCurveTo(x+7*k+w*.3,fy-10*k,x+6*k,fy);g.closePath();g.fillStyle='#ff8a2a';g.fill();g.strokeStyle='#b4481a';g.lineWidth=1;g.stroke();
@@ -740,7 +772,7 @@ K.plasma=function(g,x,y,r,t,f){K.orbe(g,x,y,r*1.5,.15*f);
  K.orbe(g,x,y,r,f);K.orbe(g,x,y,r*.45,f);};
 K.dibujar=function(g,d,t){const E=C.canon;g.save();g.globalCompositeOperation='lighter';t=t||0;
  if(K.cargando&&d){const m=K.boca(d),p=K.frac(),r=4+9*p,max=K.mult()>=E.multMax-.001;
-  }
+  K.orbe(g,m.x,m.y,2.5+5*p,.95);}
  for(const o of K.pulsos){const f=o.t/.4,rr=3+(9+9*o.p)*Math.sqrt(f);g.strokeStyle='rgba(255,200,110,'+(.55*(1-f))+')';g.lineWidth=2.2*(1-f)+.6;g.beginPath();g.arc(o.x,o.y,rr,0,7);g.stroke();}
  const b=K.bola;if(b){const n=b.estela.length,R=7+6*b.f;b.estela.forEach((e,i)=>{if(i%2)return;K.orbe(g,e.x,e.y-b.alt,(4+.7*R)*i/n+2,.35*i/n);});if(n>14)b.estela.splice(0,n-14);
   K.plasma(g,b.x,b.y-b.alt,R,t,1);}
@@ -790,10 +822,18 @@ const T={abierta:false,items:[
  {id:'huesos',n:'Huesos',d:'Restos de un valiente',p:30,s:1.7,oy:0,dib:g=>D.huesos(g,0,0)},
  {id:'espada',n:'Espada',d:'Recuerdo de una batalla',p:40,s:1.05,oy:4,dib:g=>D.espada(g,0,0,.35)},
  {id:'cofre',n:'Cofre',d:'Repleto de monedas',p:120,s:1.3,oy:6,dib:g=>D.cofre(g,0,0)},
+ // Objetos de PARED: se cuelgan en la cara de los muros (arriba de cada sala)
+ {id:'estandartep',n:'Estandarte',d:'Cuelga del muro',p:70,s:.95,oy:0,pared:1,dib:g=>D.estandarteP(g)},
+ {id:'antorchap',n:'Antorcha',d:'Soporte con llama viva',p:50,s:1.5,oy:4,pared:1,dib:g=>D.antorchaP(g)},
+ {id:'escudop',n:'Escudo',d:'Con espadas cruzadas',p:80,s:1.2,oy:0,pared:1,dib:g=>D.escudoP(g)},
+ {id:'ventanap',n:'Ventana',d:'Reja y luz de luna',p:75,s:1.1,oy:0,pared:1,dib:g=>D.ventanaP(g)},
+ {id:'cadenasp',n:'Cadenas',d:'Grilletes oxidados',p:40,s:1.2,oy:0,pared:1,dib:g=>D.cadenasP(g)},
 ]};
 T.extra={craneo:{id:'craneo',n:'Cráneo',p:0,dib:g=>D.craneo(g,0,-8,8)}}; // objetos que no se venden (vienen de esqueletos)
 T.item=id=>T.items.find(i=>i.id===id)||T.extra[id];
 T.cuenta=id=>C.estado.deco.filter(d=>d.t===id).length;
+T.tab=0;T.tabs=[{x:136,y:84,w:98,h:26},{x:238,y:84,w:98,h:26}];
+T.lista=()=>T.items.filter(it=>!!it.pared===(T.tab===1));
 T.card=i=>({x:24+(i%2)*162,y:122+Math.floor(i/2)*112,w:150,h:104});
 T.bDeshacer={x:24,y:574,w:150,h:32};T.bCerrar={x:186,y:574,w:150,h:32};
 T.abrir=()=>{T.abierta=true;T.sel=-1;};T.cerrar=()=>{T.abierta=false;};
@@ -801,12 +841,20 @@ const TIENDA=T;
 const dentro=(p,b)=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
 // Colocación libre: COMPRAR cierra la tienda y entra en modo "colocar"; tocas/arrastras donde quieras y confirmas.
 T.col=null;T.bOk={x:34,y:566,w:140,h:34};T.bNo={x:186,y:566,w:140,h:34};
+// Objetos de pared: se pegan a la cara del muro más cercano (techo de cada sala), fuera del arco de la puerta.
+T.muros=()=>[0,...C.divs.map(d=>d-C.pared)];
+T.ajusta=function(c){const it=T.item(c.id);if(!it||!it.pared)return;const s=C.sala,cx=s.x+s.w/2;let best=0,bd=1e9;for(const y0 of T.muros()){const d=Math.abs(y0+68-c.y);if(d<bd){bd=d;best=y0;}}
+ c.y=best+68;c.x=Math.max(s.x+28,Math.min(s.x+s.w-28,c.x));if(Math.abs(c.x-cx)<54)c.x=cx+(c.x<cx?-54:54);};
+T.validoC=function(c){const it=T.item(c.id);if(!it)return false;
+ if(it.pared)return !C.estado.deco.some(o=>{const q=T.item(o.t);return q&&q.pared&&Math.abs(o.x-c.x)<40&&Math.abs(o.y-c.y)<30;});
+ return T.valido(c.x,c.y);};
 T.valido=function(x,y){const s=C.sala,k=C.salaDe(y),top=k===0?s.y+52:C.divs[k-1]+34,bot=k===C.divs.length?s.y+s.h-12:C.divs[k]-C.pared-8;
  if(x<s.x+24||x>s.x+s.w-24||y<top||y>bot)return false;
  if(k===C.divs.length&&y>s.y+s.h-170&&Math.abs(x-(s.x+s.w/2))<140)return false; // sobre el tesoro no
- return !C.estado.deco.some(o=>Math.abs(o.x-x)<22&&Math.abs(o.y-y)<18);};
+ return !C.estado.deco.some(o=>{const q=T.item(o.t);return !(q&&q.pared)&&Math.abs(o.x-x)<22&&Math.abs(o.y-y)<18;});};
 T.mundoDe=p=>({x:p.x/C.zoom+cam.x,y:p.y/C.zoom+cam.y});
-T.empezar=function(id,gratis){let x=Math.round(dr.x+dr.dirX*58),y=Math.round(dr.y+dr.dirY*40); // modo colocar delante del dragón (gratis = sale de la mochila)
+T.empezar=function(id,gratis){const it=T.item(id);if(it&&it.pared){const k=C.salaDe(dr.y);T.col={id,gratis,x:Math.round(dr.x),y:(k===0?0:C.divs[k-1]-C.pared)+68};T.ajusta(T.col);T.cerrar();return;}
+ let x=Math.round(dr.x+dr.dirX*58),y=Math.round(dr.y+dr.dirY*40); // modo colocar delante del dragón (gratis = sale de la mochila)
  for(let k=0;k<30&&!T.valido(x,y);k++){x+=(k%2?-1:1)*30*(k+2>>1);y-=k>8?10:0;}
  T.col={id,gratis,x,y};T.cerrar();};
 T.comprar=function(i){const it=T.items[i],E=C.estado;
@@ -817,17 +865,17 @@ T.toqueCol=function(p,bajar){if(bajar){const b=[T.bOk,T.bNo];
   if(dentro(p,T.bNo)){T.col=null;return;}
   if(dentro(p,T.bOk)){T.confirmar();return;}}
  if(p.y>=548)return; // franja de botones
- const w=T.mundoDe(p);T.col.x=Math.round(w.x);T.col.y=Math.round(w.y);};
+ const w=T.mundoDe(p);T.col.x=Math.round(w.x);T.col.y=Math.round(w.y);T.ajusta(T.col);};
 T.confirmar=function(){const c=T.col,it=T.item(c.id),E=C.estado;
- if(!T.valido(c.x,c.y)){aviso={txt:'Ahí no se puede colocar',t:1.4};return;}
+ if(!T.validoC(c)){aviso={txt:'Ahí no se puede colocar',t:1.4};return;}
  if(E.deco.length>=40){T.col=null;return;}
  if(c.gratis){const k=E.inv.indexOf(c.id);if(k<0){T.col=null;return;}E.inv.splice(k,1);}
  else{if(E.oro<it.p){T.col=null;return;}E.oro-=it.p;}
  E.deco.push({t:c.id,x:c.x,y:c.y});MAPA=D.mapa(Q);C.guardar();T.flash=T.items.indexOf(it);T.tf=.25;T.col=null;aviso={txt:it.n+' colocado',t:1.6};};
-T.fantasma=function(g,t){const c=T.col;if(!c)return;const it=T.item(c.id),ok=T.valido(c.x,c.y);
+T.fantasma=function(g,t){const c=T.col;if(!c)return;const it=T.item(c.id),ok=T.validoC(c);
  g.save();g.translate(c.x,c.y);g.globalAlpha=.8;it.dib(g);g.globalAlpha=1;
- g.beginPath();g.ellipse(0,2,26,10,0,0,7);g.strokeStyle=ok?'#7dff8a':'#ff6a5a';g.lineWidth=3;g.setLineDash([6,5]);g.stroke();g.setLineDash([]);g.restore();};
-T.dibujarCol=function(g){const c=T.col;if(!c)return;const ok=T.valido(c.x,c.y);
+ g.beginPath();if(it.pared)g.roundRect(-26,-34,52,68,8);else g.ellipse(0,2,26,10,0,0,7);g.strokeStyle=ok?'#7dff8a':'#ff6a5a';g.lineWidth=3;g.setLineDash([6,5]);g.stroke();g.setLineDash([]);g.restore();};
+T.dibujarCol=function(g){const c=T.col;if(!c)return;const ok=T.validoC(c);
  g.fillStyle='rgba(25,20,36,.9)';g.fillRect(0,548,C.W,92);
  g.textAlign='center';g.fillStyle='#ffe9b8';g.font='bold 12px sans-serif';g.fillText('Toca o arrastra donde quieras colocar: '+T.item(c.id).n,C.W/2,562);
  boton(g,T.bOk,c.gratis?'COLOCAR':'COLOCAR ('+T.item(c.id).p+')','#7acb5a','#2f6a1e',ok);boton(g,T.bNo,'CANCELAR','#e6d3a2','#8a6a3a',true);
@@ -838,7 +886,8 @@ T.deshacer=function(){const E=C.estado,d=E.deco.pop();if(!d){aviso={txt:'No hay 
 T.tocar=function(x,y){const p={x,y};
  if(dentro(p,T.bCerrar)||x<10||x>350||y<42){T.cerrar();return;}
  if(dentro(p,T.bDeshacer)){T.deshacer();return;}
- for(let i=0;i<T.items.length;i++)if(dentro(p,T.card(i))){T.comprar(i);return;}};
+ T.tabs.forEach((b,i)=>{if(dentro(p,b))T.tab=i;});
+ T.lista().forEach((it,i)=>{if(dentro(p,T.card(i)))T.comprar(T.items.indexOf(it));});};
 function boton(g,b,txt,col,col2,on){g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.fillStyle=on?col:'#8a7456';g.fill();g.strokeStyle=on?col2:'#5e4c34';g.lineWidth=2;g.stroke();
  g.fillStyle=on?'#2a1a05':'#d7c9a8';g.font='bold 12px sans-serif';g.textAlign='center';g.fillText(txt,b.x+b.w/2,b.y+b.h/2+4.5);}
 T.dibujar=function(g,t){const E=C.estado;T.tf=Math.max(0,(T.tf||0)-1/60);
@@ -856,9 +905,10 @@ T.dibujar=function(g,t){const E=C.estado;T.tf=Math.max(0,(T.tf||0)-1/60);
  // oro
  g.beginPath();g.roundRect(24,84,104,26,13);g.fillStyle='#3a2a18';g.fill();g.strokeStyle='#f2c230';g.lineWidth=1.6;g.stroke();
  D.moneda(g,42,97,1.6);g.fillStyle='#ffe27a';g.font='bold 14px sans-serif';g.textAlign='left';g.fillText(E.oro,56,102);
- g.textAlign='right';g.fillStyle='#6a4a2a';g.font='bold 11px sans-serif';g.fillText('Colocados: '+E.deco.length+'/40',336,102);
+ T.tabs.forEach((b,i)=>{const on=T.tab===i;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.fillStyle=on?'#d9a21b':'#b8a97e';g.fill();g.strokeStyle=on?'#8f640c':'#7a5a34';g.lineWidth=2;g.stroke();
+  g.fillStyle=on?'#2a1a05':'#6a5a40';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText(i?'PARED':'SUELO',b.x+b.w/2,b.y+17);});
  // tarjetas
- T.items.forEach((it,i)=>{const c=T.card(i),ok=E.oro>=it.p,pres=T.flash===i&&T.tf>0;
+ T.lista().forEach((it,i)=>{const c=T.card(i),ok=E.oro>=it.p,pres=T.flash===T.items.indexOf(it)&&T.tf>0;
   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,10);gr=g.createLinearGradient(0,c.y,0,c.y+c.h);gr.addColorStop(0,pres?'#fff3c4':'#f8eed0');gr.addColorStop(1,'#eadbb0');g.fillStyle=gr;g.fill();g.strokeStyle=pres?'#f2a31b':'#7a5a34';g.lineWidth=pres?3:2;g.stroke();
   // ventana de vista previa (piedra oscura)
   g.save();g.beginPath();g.roundRect(c.x+8,c.y+8,58,60,8);g.fillStyle='#3a3441';g.fill();g.clip();
@@ -942,7 +992,9 @@ function Esbirro(i){const E=C.esbirro,s=C.sala;
   let ob=null,m=so===null?240:300;for(const h of hs){if(h.muerto)continue;const q=Math.hypot(h.x-e.x,h.y-e.y);if(q<m&&C.salaDe(h.y)===sa){m=q;ob=h;}}
   const mover=(tx,ty,v)=>{const dx=tx-e.x,dy=ty-e.y,l=Math.hypot(dx,dy)||1;e.x+=dx/l*v*dt;e.y+=dy/l*v*dt;e.mov=true;if(Math.abs(dx)>3)e.face=dx>0?1:-1;};
   if(e.est==='sigue'){
-   if(ob){const dx=ob.x-e.x,dy=ob.y-e.y,l=Math.hypot(dx,dy);if(Math.abs(dx)>3)e.face=dx>0?1:-1;
+   const bd=C.divs.findIndex(d=>e.y>d-C.pared-8&&e.y<d+10); // dentro del muro (cruzando el arco): termina de cruzar antes de decidir otra cosa
+   if(bd>=0){const d=C.divs[bd],bb=so===null?C.salaDe(dr.y):so;mover(s.x+s.w/2,bb<=bd?d-C.pared-16:d+16,E.vel);}
+   else if(ob){const dx=ob.x-e.x,dy=ob.y-e.y,l=Math.hypot(dx,dy);if(Math.abs(dx)>3)e.face=dx>0?1:-1;
     if(l<=E.alcance){if(e.t>=E.pausa){e.est='alza';e.t=0;}}else mover(ob.x,ob.y,E.vel);}
    else{const b=so===null?C.salaDe(dr.y):so,cx=s.x+s.w/2;
     if(sa!==b){const dv=C.divs[b>sa?sa:sa-1];mover(cx,b>sa?dv+16:dv-C.pared-16,E.vel);}
@@ -1111,6 +1163,7 @@ S.pulso=p=>{if(ok()){S.tono(180+80*p,90,.16,'sine',.9);S.tono(360+160*p,180,.08,
 S.canon=()=>{if(!ok())return;S.tono(260,45,.55,'sawtooth',.55);S.tono(160,40,.7,'sine',1);S.ruidoFx(.45,3500,250,.9);};
 S.boom=()=>{if(!ok())return;S.tono(150,35,.6,'sine',1);S.ruidoFx(.6,3000,150,.8);};
 S.muere=()=>{if(ok())S.tono(300,90,.3,'triangle',.3);};
+S.pocion=()=>{if(!ok())return;const t=S.ctx.currentTime;for(let i=0;i<3;i++)S.nota(300+i*60,t+i*.09,.12,'sine',.35,S.fx);[784,988,1319].forEach((f,i)=>S.nota(f,t+.3+i*.08,.3,'triangle',.25,S.fx));};
 S.moneda=()=>{if(!ok())return;const t=S.ctx.currentTime;S.nota(988,t,.1,'square',.12,S.fx);S.nota(1319,t+.08,.22,'square',.12,S.fx);};
 S.click=()=>{if(ok())S.tono(520,380,.06,'square',.12);};
 S.despierta=()=>{if(ok()){S.tono(90,260,.7,'sawtooth',.2);S.ruidoFx(.6,500,2000,.2,'bandpass');}};
@@ -1130,11 +1183,11 @@ const cv=document.getElementById('c'),g=cv.getContext('2d'),cam={x:0,y:0};let MA
 function ajustar(){const dpr=Math.min(devicePixelRatio||1,2),k=Math.min(innerWidth/C.W,innerHeight/C.H);
  cv.style.width=C.W*k+'px';cv.style.height=C.H*k+'px';Q=k*dpr;cv.width=Math.round(C.W*Q);cv.height=Math.round(C.H*Q);MAPA=D.mapa(Q);}
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(ajustar,150);});ajustar();
-let dr,es,hs,cola,sp,limpia,fxs,txs,est,t=0,ult=0,tFin=0,espera=0,aviso={txt:'',t:0};
+let pots=[],dr,es,hs,cola,sp,limpia,fxs,txs,est,t=0,ult=0,tFin=0,espera=0,aviso={txt:'',t:0};
 function iniciar(){
  const s=C.sala;
  dr={x:s.x+s.w/2,y:s.y+s.h-108,vx:0,vy:0,t:0,dirX:1,dirY:0,firing:false,face:1,vida:C.dragon.vida,flash:0,dano:d=>{dr.vida-=d;dr.flash=.15;S.golpe();}};
- oleadaNueva(true);fxs=[];txs=[];est='jugando';espera=0;L.reset();A.reset();K.reset();IN.tap=false;IN.compra=false;
+ pots=[];oleadaNueva(true);fxs=[];txs=[];est='jugando';espera=0;L.reset();A.reset();K.reset();IN.tap=false;IN.compra=false;
 }
 // Oleada: de 1 a 3 soldados (sube 1 cada 2 oleadas), entran separados 1.6 s.
 const tipoHeroe=()=>{const o=C.estado.oleada;return o>=2&&(o===2||hs.length%2===1)?'lanza':'soldado';}; // lanceros desde la oleada 2
@@ -1150,7 +1203,7 @@ function comprar(){
  if(E.salas>=C.eco.max){aviso={txt:'Mazmorra al máximo',t:1.6};return;}
  if(E.oro<c){aviso={txt:'Te falta oro: '+(c-E.oro),t:1.6};return;}
  const antes=C.sala.h;E.oro-=c;E.salas++;C.recalc();const dy=C.sala.h-antes; // la nueva sala va arriba: todo baja
- for(const e of[dr,...hs,...es])e.y+=dy;if(K.bola)K.bola.y+=dy;K.sala=C.salaDe(dr.y);for(const c of E.cuerpos)c.y+=dy;for(const d of E.deco)d.y+=dy;for(const f of fxs)f.y+=dy;for(const q of L.p)q.y+=dy;for(const x of txs)x.y+=dy;
+ for(const e of[dr,...hs,...es,...pots])e.y+=dy;if(K.bola)K.bola.y+=dy;K.sala=C.salaDe(dr.y);for(const c of E.cuerpos)c.y+=dy;for(const d of E.deco)d.y+=dy;for(const f of fxs)f.y+=dy;for(const q of L.p)q.y+=dy;for(const x of txs)x.y+=dy;
  S.sala();MAPA=D.mapa(Q);C.guardar();aviso={txt:'¡Nueva sala! Mazmorra: '+E.salas+' salas',t:2.2};
 }
 function actualizar(dt){
@@ -1166,10 +1219,12 @@ function actualizar(dt){
  if(cola>0){sp-=dt;if(sp<=0){hs.push(Heroe(C.estado.oleada,hs.length,tipoHeroe()));cola--;sp=1.6;}}
  for(const e of es)e.actualizar(dt,dr,hs,chispa);
  for(const he of hs){if(he.muerto)continue;he.actualizar(dt,dr,chispa,es);
-  if(he.vida<=0){he.muerto=true;CU.nuevo(he.x,he.y);const E=C.estado,p=C.eco.premio+C.eco.sube*(E.oleada-1);E.oro+=p;S.muere();S.moneda();
+  if(he.vida<=0){he.muerto=true;CU.nuevo(he.x,he.y);const E=C.estado,p=C.eco.premio+C.eco.sube*(E.oleada-1);E.oro+=p;S.muere();S.moneda();if(Math.random()<.1)pots.push({x:he.x,y:he.y}); // 10%: suelta una poción que cura 50%
+
    txs.push({x:he.x,y:he.y-60,t:0,txt:'+'+p});chispa(he.x,he.y-16,'humo');C.guardar();}}
  for(const a of hs)for(const b of hs)if(a!==b&&!a.muerto&&!b.muerto){const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d<26){const f=(26-d)*dt*6/(d||1);a.x+=(dx||Math.random()-.5)*f;a.y+=dy*f;}} // no se encimen
  if(!limpia&&cola===0&&hs.length&&hs.every(h=>h.muerto)){limpia=true;espera=3;const E=C.estado;aviso={txt:'¡Oleada '+E.oleada+' superada!',t:2.4};E.oleada++;C.guardar();}
+ for(let i=pots.length-1;i>=0;i--){const q=pots[i];if(dr.vida<C.dragon.vida&&Math.hypot(q.x-dr.x,q.y-dr.y)<34){dr.vida=Math.min(C.dragon.vida,dr.vida+C.dragon.vida*.5);pots.splice(i,1);S.pocion();aviso={txt:'¡Poción! +50% de vida',t:1.8};chispa(dr.x,dr.y-16,'humo');}}
  CU.revisar(dr);
  if(limpia){espera-=dt;if(espera<=0)oleadaNueva();}
  fxs.forEach(f=>f.t+=dt);fxs=fxs.filter(f=>f.t<.6);txs.forEach(x=>{x.t+=dt;x.y-=22*dt;});txs=txs.filter(x=>x.t<1.4);
@@ -1195,7 +1250,7 @@ function hud(){S.dibujar(g);
 function dibujar(){
  const fz=dr.firing;if(K.cargando)dr.firing=true; // boca abierta mientras carga el cañón
  g.setTransform(Q,0,0,Q,0,0);g.fillStyle=C.col.oscuro;g.fillRect(0,0,C.W,C.H);camara();
- g.save();g.scale(C.zoom,C.zoom);g.translate(-cam.x,-cam.y);g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);for(const c of C.estado.cuerpos)D.cadaver(g,c,CU.etapa(c));D.vivos(g,t);
+ g.save();g.scale(C.zoom,C.zoom);g.translate(-cam.x,-cam.y);g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);for(const c of C.estado.cuerpos)D.cadaver(g,c,CU.etapa(c));for(const q of pots)D.pocion(g,q.x,q.y,t);D.vivos(g,t);
  [...hs.map(h=>({y:h.y,f:()=>h.dibujar(g)})),...es.map(e=>({y:e.y,f:()=>e.dibujar(g)})),{y:dr.y,f:()=>{if(dr.flash>0)D.destello(g,dr.x,dr.y-10,C.dragon.k,90,80,c=>drawDragon(c,Object.assign(Object.create(dr),{x:0,y:-3})),t);else D.dragon(g,dr);}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
  L.dibujar(g);A.dibujar(g);K.dibujar(g,dr,t);dr.firing=fz;T.fantasma(g,t);D.mira(g,dr);fxs.forEach(f=>D.humo(g,f.x,f.y,f.t/.6));
  for(const x of txs){g.globalAlpha=Math.min(1,(1.4-x.t)*2);D.moneda(g,x.x-16,x.y-5,1.6);g.fillStyle='#ffe27a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=3;g.font='bold 20px sans-serif';g.textAlign='left';g.strokeText(x.txt,x.x-6,x.y);g.fillText(x.txt,x.x-6,x.y);g.globalAlpha=1;}

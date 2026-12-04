@@ -76,3 +76,10 @@
 ## Cañón: pulsaciones y sonido (hecho)
 - Sin esfera mientras se carga: ahora pulsaciones suaves (anillos pequeños) en la boca, más rápidas con más carga.
 - Sonido: zumbido grave que sube, latido en cada pulsación y disparo/explosión más fuertes.
+
+## Puertas, pociones, pared y telarañas (hecho)
+- Arreglo: el esbirro ya no se atora en el arco al cambiar de sala (termina de cruzar el muro antes de decidir).
+- Cañón: las pulsaciones llevan una bolita de fuego que crece con la carga.
+- Más telarañas: esquinas de cada sala, caras de los muros y rincones.
+- Poción: 10% al caer un héroe; al pisarla cura 50% (si no estás lleno, se queda en el suelo).
+- Decoración de PARED (pestaña PARED en la tienda): estandarte colgante, antorcha (con luz), escudo con espadas, ventana con reja, cadenas. Se pegan a la cara del muro de cada sala, fuera del arco, sin encimarse; funcionan con la mochila.

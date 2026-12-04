@@ -9,10 +9,18 @@ const T={abierta:false,items:[
  {id:'huesos',n:'Huesos',d:'Restos de un valiente',p:30,s:1.7,oy:0,dib:g=>D.huesos(g,0,0)},
  {id:'espada',n:'Espada',d:'Recuerdo de una batalla',p:40,s:1.05,oy:4,dib:g=>D.espada(g,0,0,.35)},
  {id:'cofre',n:'Cofre',d:'Repleto de monedas',p:120,s:1.3,oy:6,dib:g=>D.cofre(g,0,0)},
+ // Objetos de PARED: se cuelgan en la cara de los muros (arriba de cada sala)
+ {id:'estandartep',n:'Estandarte',d:'Cuelga del muro',p:70,s:.95,oy:0,pared:1,dib:g=>D.estandarteP(g)},
+ {id:'antorchap',n:'Antorcha',d:'Soporte con llama viva',p:50,s:1.5,oy:4,pared:1,dib:g=>D.antorchaP(g)},
+ {id:'escudop',n:'Escudo',d:'Con espadas cruzadas',p:80,s:1.2,oy:0,pared:1,dib:g=>D.escudoP(g)},
+ {id:'ventanap',n:'Ventana',d:'Reja y luz de luna',p:75,s:1.1,oy:0,pared:1,dib:g=>D.ventanaP(g)},
+ {id:'cadenasp',n:'Cadenas',d:'Grilletes oxidados',p:40,s:1.2,oy:0,pared:1,dib:g=>D.cadenasP(g)},
 ]};
 T.extra={craneo:{id:'craneo',n:'Cráneo',p:0,dib:g=>D.craneo(g,0,-8,8)}}; // objetos que no se venden (vienen de esqueletos)
 T.item=id=>T.items.find(i=>i.id===id)||T.extra[id];
 T.cuenta=id=>C.estado.deco.filter(d=>d.t===id).length;
+T.tab=0;T.tabs=[{x:136,y:84,w:98,h:26},{x:238,y:84,w:98,h:26}];
+T.lista=()=>T.items.filter(it=>!!it.pared===(T.tab===1));
 T.card=i=>({x:24+(i%2)*162,y:122+Math.floor(i/2)*112,w:150,h:104});
 T.bDeshacer={x:24,y:574,w:150,h:32};T.bCerrar={x:186,y:574,w:150,h:32};
 T.abrir=()=>{T.abierta=true;T.sel=-1;};T.cerrar=()=>{T.abierta=false;};
@@ -20,12 +28,20 @@ const TIENDA=T;
 const dentro=(p,b)=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
 // Colocación libre: COMPRAR cierra la tienda y entra en modo "colocar"; tocas/arrastras donde quieras y confirmas.
 T.col=null;T.bOk={x:34,y:566,w:140,h:34};T.bNo={x:186,y:566,w:140,h:34};
+// Objetos de pared: se pegan a la cara del muro más cercano (techo de cada sala), fuera del arco de la puerta.
+T.muros=()=>[0,...C.divs.map(d=>d-C.pared)];
+T.ajusta=function(c){const it=T.item(c.id);if(!it||!it.pared)return;const s=C.sala,cx=s.x+s.w/2;let best=0,bd=1e9;for(const y0 of T.muros()){const d=Math.abs(y0+68-c.y);if(d<bd){bd=d;best=y0;}}
+ c.y=best+68;c.x=Math.max(s.x+28,Math.min(s.x+s.w-28,c.x));if(Math.abs(c.x-cx)<54)c.x=cx+(c.x<cx?-54:54);};
+T.validoC=function(c){const it=T.item(c.id);if(!it)return false;
+ if(it.pared)return !C.estado.deco.some(o=>{const q=T.item(o.t);return q&&q.pared&&Math.abs(o.x-c.x)<40&&Math.abs(o.y-c.y)<30;});
+ return T.valido(c.x,c.y);};
 T.valido=function(x,y){const s=C.sala,k=C.salaDe(y),top=k===0?s.y+52:C.divs[k-1]+34,bot=k===C.divs.length?s.y+s.h-12:C.divs[k]-C.pared-8;
  if(x<s.x+24||x>s.x+s.w-24||y<top||y>bot)return false;
  if(k===C.divs.length&&y>s.y+s.h-170&&Math.abs(x-(s.x+s.w/2))<140)return false; // sobre el tesoro no
- return !C.estado.deco.some(o=>Math.abs(o.x-x)<22&&Math.abs(o.y-y)<18);};
+ return !C.estado.deco.some(o=>{const q=T.item(o.t);return !(q&&q.pared)&&Math.abs(o.x-x)<22&&Math.abs(o.y-y)<18;});};
 T.mundoDe=p=>({x:p.x/C.zoom+cam.x,y:p.y/C.zoom+cam.y});
-T.empezar=function(id,gratis){let x=Math.round(dr.x+dr.dirX*58),y=Math.round(dr.y+dr.dirY*40); // modo colocar delante del dragón (gratis = sale de la mochila)
+T.empezar=function(id,gratis){const it=T.item(id);if(it&&it.pared){const k=C.salaDe(dr.y);T.col={id,gratis,x:Math.round(dr.x),y:(k===0?0:C.divs[k-1]-C.pared)+68};T.ajusta(T.col);T.cerrar();return;}
+ let x=Math.round(dr.x+dr.dirX*58),y=Math.round(dr.y+dr.dirY*40); // modo colocar delante del dragón (gratis = sale de la mochila)
  for(let k=0;k<30&&!T.valido(x,y);k++){x+=(k%2?-1:1)*30*(k+2>>1);y-=k>8?10:0;}
  T.col={id,gratis,x,y};T.cerrar();};
 T.comprar=function(i){const it=T.items[i],E=C.estado;
@@ -36,17 +52,17 @@ T.toqueCol=function(p,bajar){if(bajar){const b=[T.bOk,T.bNo];
   if(dentro(p,T.bNo)){T.col=null;return;}
   if(dentro(p,T.bOk)){T.confirmar();return;}}
  if(p.y>=548)return; // franja de botones
- const w=T.mundoDe(p);T.col.x=Math.round(w.x);T.col.y=Math.round(w.y);};
+ const w=T.mundoDe(p);T.col.x=Math.round(w.x);T.col.y=Math.round(w.y);T.ajusta(T.col);};
 T.confirmar=function(){const c=T.col,it=T.item(c.id),E=C.estado;
- if(!T.valido(c.x,c.y)){aviso={txt:'Ahí no se puede colocar',t:1.4};return;}
+ if(!T.validoC(c)){aviso={txt:'Ahí no se puede colocar',t:1.4};return;}
  if(E.deco.length>=40){T.col=null;return;}
  if(c.gratis){const k=E.inv.indexOf(c.id);if(k<0){T.col=null;return;}E.inv.splice(k,1);}
  else{if(E.oro<it.p){T.col=null;return;}E.oro-=it.p;}
  E.deco.push({t:c.id,x:c.x,y:c.y});MAPA=D.mapa(Q);C.guardar();T.flash=T.items.indexOf(it);T.tf=.25;T.col=null;aviso={txt:it.n+' colocado',t:1.6};};
-T.fantasma=function(g,t){const c=T.col;if(!c)return;const it=T.item(c.id),ok=T.valido(c.x,c.y);
+T.fantasma=function(g,t){const c=T.col;if(!c)return;const it=T.item(c.id),ok=T.validoC(c);
  g.save();g.translate(c.x,c.y);g.globalAlpha=.8;it.dib(g);g.globalAlpha=1;
- g.beginPath();g.ellipse(0,2,26,10,0,0,7);g.strokeStyle=ok?'#7dff8a':'#ff6a5a';g.lineWidth=3;g.setLineDash([6,5]);g.stroke();g.setLineDash([]);g.restore();};
-T.dibujarCol=function(g){const c=T.col;if(!c)return;const ok=T.valido(c.x,c.y);
+ g.beginPath();if(it.pared)g.roundRect(-26,-34,52,68,8);else g.ellipse(0,2,26,10,0,0,7);g.strokeStyle=ok?'#7dff8a':'#ff6a5a';g.lineWidth=3;g.setLineDash([6,5]);g.stroke();g.setLineDash([]);g.restore();};
+T.dibujarCol=function(g){const c=T.col;if(!c)return;const ok=T.validoC(c);
  g.fillStyle='rgba(25,20,36,.9)';g.fillRect(0,548,C.W,92);
  g.textAlign='center';g.fillStyle='#ffe9b8';g.font='bold 12px sans-serif';g.fillText('Toca o arrastra donde quieras colocar: '+T.item(c.id).n,C.W/2,562);
  boton(g,T.bOk,c.gratis?'COLOCAR':'COLOCAR ('+T.item(c.id).p+')','#7acb5a','#2f6a1e',ok);boton(g,T.bNo,'CANCELAR','#e6d3a2','#8a6a3a',true);
@@ -57,7 +73,8 @@ T.deshacer=function(){const E=C.estado,d=E.deco.pop();if(!d){aviso={txt:'No hay 
 T.tocar=function(x,y){const p={x,y};
  if(dentro(p,T.bCerrar)||x<10||x>350||y<42){T.cerrar();return;}
  if(dentro(p,T.bDeshacer)){T.deshacer();return;}
- for(let i=0;i<T.items.length;i++)if(dentro(p,T.card(i))){T.comprar(i);return;}};
+ T.tabs.forEach((b,i)=>{if(dentro(p,b))T.tab=i;});
+ T.lista().forEach((it,i)=>{if(dentro(p,T.card(i)))T.comprar(T.items.indexOf(it));});};
 function boton(g,b,txt,col,col2,on){g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.fillStyle=on?col:'#8a7456';g.fill();g.strokeStyle=on?col2:'#5e4c34';g.lineWidth=2;g.stroke();
  g.fillStyle=on?'#2a1a05':'#d7c9a8';g.font='bold 12px sans-serif';g.textAlign='center';g.fillText(txt,b.x+b.w/2,b.y+b.h/2+4.5);}
 T.dibujar=function(g,t){const E=C.estado;T.tf=Math.max(0,(T.tf||0)-1/60);
@@ -75,9 +92,10 @@ T.dibujar=function(g,t){const E=C.estado;T.tf=Math.max(0,(T.tf||0)-1/60);
  // oro
  g.beginPath();g.roundRect(24,84,104,26,13);g.fillStyle='#3a2a18';g.fill();g.strokeStyle='#f2c230';g.lineWidth=1.6;g.stroke();
  D.moneda(g,42,97,1.6);g.fillStyle='#ffe27a';g.font='bold 14px sans-serif';g.textAlign='left';g.fillText(E.oro,56,102);
- g.textAlign='right';g.fillStyle='#6a4a2a';g.font='bold 11px sans-serif';g.fillText('Colocados: '+E.deco.length+'/40',336,102);
+ T.tabs.forEach((b,i)=>{const on=T.tab===i;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.fillStyle=on?'#d9a21b':'#b8a97e';g.fill();g.strokeStyle=on?'#8f640c':'#7a5a34';g.lineWidth=2;g.stroke();
+  g.fillStyle=on?'#2a1a05':'#6a5a40';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText(i?'PARED':'SUELO',b.x+b.w/2,b.y+17);});
  // tarjetas
- T.items.forEach((it,i)=>{const c=T.card(i),ok=E.oro>=it.p,pres=T.flash===i&&T.tf>0;
+ T.lista().forEach((it,i)=>{const c=T.card(i),ok=E.oro>=it.p,pres=T.flash===T.items.indexOf(it)&&T.tf>0;
   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,10);gr=g.createLinearGradient(0,c.y,0,c.y+c.h);gr.addColorStop(0,pres?'#fff3c4':'#f8eed0');gr.addColorStop(1,'#eadbb0');g.fillStyle=gr;g.fill();g.strokeStyle=pres?'#f2a31b':'#7a5a34';g.lineWidth=pres?3:2;g.stroke();
   // ventana de vista previa (piedra oscura)
   g.save();g.beginPath();g.roundRect(c.x+8,c.y+8,58,60,8);g.fillStyle='#3a3441';g.fill();g.clip();
