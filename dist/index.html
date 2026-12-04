@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>DragoDungeons - Prueba de pelea</title>
+<style>html,body{margin:0;height:100%;background:#2b2722;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+body{display:flex;align-items:center;justify-content:center}
+canvas{height:100vh;max-width:100vw;aspect-ratio:360/640;background:#2b2722;touch-action:none}
+</style></head>
+<body><canvas id="c" width="360" height="640"></canvas>
+<script>// Configuración y números del juego (ajustar aquí).
+const C={
+ W:360,H:640,
+ sala:{x:20,y:100,w:320,h:420},
+ col:{piso:'#7a7162',junta:'#71675b',mancha:'#6a6154',madera:'#634427',maderaL:'#7a6045',crema:'#ded3b7',
+  teja:'#823428',pasto:'#3f5f2d',dragon:'#4cae3c',dragonO:'#3a8f2e',panza:'#edd389',cuerno:'#dfd9b9',pua:'#e2573a',
+  aro:'#6c8366',aroSombra:'#495443',pelo:'#271910',ropa:'#834882',piel:'#c9a051',fuego:'#ff8a2a',fuegoC:'#ffd35c'},
+ dragon:{vida:100,vel:130,r:16,mordida:{dano:6,rango:36,cd:.6}},
+ heroe:{vida:120,vel:62,r:11,dano:14,area:46,aviso:.75,cansancio:1.1,pausa:.5},
+ brasa:{dano:18,vel:250,rebotes:3,cd:3,r:8},
+};
+
+// Piezas visuales aprobadas (seguir ESTILO.md). Reutilizar en mapas nuevos.
+const D={};
+D.sala=function(){ // se dibuja una vez en un canvas aparte
+ const o=document.createElement('canvas');o.width=C.W;o.height=C.H;const g=o.getContext('2d'),s=C.sala,c=C.col;
+ g.fillStyle=c.pasto;g.fillRect(0,0,C.W,C.H);
+ g.fillStyle=c.piso;g.fillRect(s.x,s.y,s.w,s.h);
+ g.strokeStyle=c.junta;g.lineWidth=3;
+ for(let j=0,y=s.y;y<s.y+s.h;y+=70,j++){g.beginPath();g.moveTo(s.x,y);g.lineTo(s.x+s.w,y);g.stroke();
+  for(let x=s.x+(j%2?40:0);x<s.x+s.w;x+=80){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+70);g.stroke();}}
+ g.fillStyle=c.mancha;for(const[p,q,w]of[[90,180,16],[250,330,12],[150,460,14]]){g.beginPath();g.ellipse(p,q,w,w/2,0,0,7);g.fill();}
+ // pared superior de madera (frente visible, 3/4)
+ g.fillStyle=c.madera;g.fillRect(s.x-8,s.y-60,s.w+16,60);
+ g.fillStyle=c.maderaL;for(let y=s.y-52;y<s.y;y+=14)g.fillRect(s.x-8,y,s.w+16,2);
+ g.fillStyle=c.crema;for(let x=s.x+6;x<s.x+s.w-20;x+=58)g.fillRect(x,s.y-24,24,16);
+ g.fillStyle='rgba(0,0,0,.18)';g.fillRect(s.x,s.y,s.w,8); // sombra plana
+ // pared inferior de teja roja
+ g.fillStyle=c.teja;g.fillRect(s.x-8,s.y+s.h,s.w+16,40);
+ g.fillStyle='rgba(0,0,0,.2)';for(let y=s.y+s.h+10;y<s.y+s.h+40;y+=10)g.fillRect(s.x-8,y,s.w+16,2);
+ g.fillStyle=c.madera;g.fillRect(s.x-12,s.y-60,6,s.h+100);g.fillRect(s.x+s.w+6,s.y-60,6,s.h+100);
+ return o;
+};
+D.sombra=(g,x,y,r)=>{g.fillStyle='rgba(40,34,28,.35)';g.beginPath();g.ellipse(x,y+r*.8,r*1.1,r*.45,0,0,7);g.fill();};
+D.dragon=function(g,x,y,face,t,mov){
+ const c=C.col,b=mov?Math.sin(t*14)*1.5:Math.sin(t*3)*1;
+ g.fillStyle=c.aroSombra;g.beginPath();g.ellipse(x,y+16,22,9,0,0,7);g.fill();
+ g.strokeStyle=c.aro;g.lineWidth=3;g.beginPath();g.ellipse(x,y+16,25,11,0,0,7);g.stroke();
+ g.save();g.translate(x,y+b);g.scale(face,1);
+ g.fillStyle=c.dragon; // cola
+ g.beginPath();g.moveTo(-8,6);g.quadraticCurveTo(-26,10,-30,-4);g.quadraticCurveTo(-18,4,-8,-2);g.fill();
+ g.fillStyle=c.pua;g.beginPath();g.moveTo(-30,-4);g.lineTo(-36,-9);g.lineTo(-30,-12);g.fill();
+ for(const p of[-10,-3,4]){g.beginPath();g.moveTo(p-3,-8);g.lineTo(p,-15);g.lineTo(p+3,-8);g.fill();}
+ g.fillStyle=c.dragon;g.beginPath();g.ellipse(0,2,15,13,0,0,7);g.fill(); // cuerpo
+ g.fillStyle=c.panza;g.beginPath();g.ellipse(3,5,9,9,0,0,7);g.fill();
+ g.fillStyle=c.dragonO;g.fillRect(-7,12,6,4);g.fillRect(3,12,6,4); // patas
+ g.fillStyle=c.dragon;g.beginPath();g.ellipse(5,-10,15,12,0,0,7);g.fill(); // cabeza
+ g.beginPath();g.ellipse(17,-6,8,6,0,0,7);g.fill(); // hocico
+ g.fillStyle=c.cuerno;for(const p of[-1,7]){g.beginPath();g.moveTo(p,-18);g.lineTo(p-1,-30);g.lineTo(p+6,-19);g.fill();}
+ g.fillStyle='#fff';g.beginPath();g.ellipse(9,-12,5,5.5,0,0,7);g.fill();
+ g.fillStyle='#111';g.beginPath();g.arc(10.5,-12,2.5,0,7);g.fill();
+ g.fillStyle=c.dragonO;g.fillRect(19,-7,3,2);
+ g.restore();
+};
+D.heroe=function(g,x,y,t,mov,flash){
+ const c=C.col,k=mov?Math.sin(t*12)*2:0;D.sombra(g,x,y,10);
+ g.fillStyle=flash?'#fff':'#4a3a52';g.fillRect(x-5,y+4,4,8+k);g.fillRect(x+1,y+4,4,8-k);
+ g.fillStyle=flash?'#fff':c.ropa;g.fillRect(x-7,y-6,14,12);
+ g.fillStyle=flash?'#fff':c.piel;g.fillRect(x-6,y-16,12,10);
+ g.fillStyle=flash?'#fff':c.pelo;g.fillRect(x-7,y-19,14,6);g.fillRect(x-7,y-14,3,5);
+ g.fillStyle='#ccc';g.fillRect(x+8,y-8,3,16); // espada
+};
+D.barra=function(g,x,y,w,p,col,txt){
+ g.fillStyle=C.col.aroSombra;g.fillRect(x,y,w,12);g.fillStyle=col;g.fillRect(x+2,y+2,(w-4)*Math.max(0,p),8);
+ g.fillStyle='#fff';g.font='bold 10px sans-serif';g.textAlign='left';g.fillText(txt,x,y-3);
+};
+D.fuego=function(g,x,y,r,t){
+ g.fillStyle=C.col.fuego;g.beginPath();g.arc(x,y,r+Math.sin(t*30)*1.5,0,7);g.fill();
+ g.fillStyle=C.col.fuegoC;g.beginPath();g.arc(x,y,r*.55,0,7);g.fill();
+};
+
+// Joystick virtual (mitad izquierda) + botón de habilidad. Teclado WASD/Espacio para PC.
+const IN={dx:0,dy:0,skill:false,tap:false,_o:null,_id:null,_k:{}};
+IN.btn={x:296,y:570,r:36};
+(function(){
+ const cv=document.getElementById('c');
+ const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*C.W/r.width,y:(e.clientY-r.top)*C.H/r.height};};
+ cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=pos(e);IN.tap=true;
+  if(Math.hypot(p.x-IN.btn.x,p.y-IN.btn.y)<IN.btn.r+10){IN.skill=true;return;}
+  if(p.x<C.W*.62&&IN._id===null){IN._id=e.pointerId;IN._o=p;IN.cur=p;cv.setPointerCapture(e.pointerId);}});
+ cv.addEventListener('pointermove',e=>{if(e.pointerId!==IN._id)return;const p=pos(e),dx=p.x-IN._o.x,dy=p.y-IN._o.y,l=Math.hypot(dx,dy),m=Math.min(l,40);
+  IN.cur=p;IN.dx=l>6?dx/l*m/40:0;IN.dy=l>6?dy/l*m/40:0;});
+ const fin=e=>{if(e.pointerId===IN._id){IN._id=null;IN._o=null;IN.dx=IN.dy=0;}};
+ cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
+ addEventListener('keydown',e=>{IN._k[e.key.toLowerCase()]=1;if(e.key===' ')IN.skill=true;IN.tap=true;});
+ addEventListener('keyup',e=>{IN._k[e.key.toLowerCase()]=0;});
+})();
+IN.leer=function(){
+ if(IN._id===null){const k=IN._k;IN.dx=(k.d||k.arrowright?1:0)-(k.a||k.arrowleft?1:0);IN.dy=(k.s||k.arrowdown?1:0)-(k.w||k.arrowup?1:0);
+  const l=Math.hypot(IN.dx,IN.dy);if(l>1){IN.dx/=l;IN.dy/=l;}}
+};
+IN.dibujar=function(g,cd){
+ if(IN._o){g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(IN._o.x,IN._o.y,40,0,7);g.fill();
+  g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(IN._o.x+IN.dx*40,IN._o.y+IN.dy*40,16,0,7);g.fill();}
+ const b=IN.btn;g.fillStyle=cd>0?'#495443':C.col.fuego;g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill();
+ g.strokeStyle=C.col.aro;g.lineWidth=4;g.stroke();
+ g.fillStyle='#fff';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('BRASA',b.x,b.y-2);g.fillText(cd>0?cd.toFixed(1):'REBOTE',b.x,b.y+12);
+};
+
+// Habilidades del dragón. Cada una: {cd, usar(), actualizar(dt), dibujar(g)}.
+// BRASA REBOTE: bola de fuego que rebota en las paredes y daña al héroe en cada choque.
+const H={bolas:[],cd:0};
+H.reset=()=>{H.bolas.length=0;H.cd=0;};
+H.usar=function(dr,heroe){
+ if(H.cd>0)return;H.cd=C.brasa.cd;
+ let dx=dr.fx,dy=dr.fy;const l=Math.hypot(dx,dy)||1;
+ H.bolas.push({x:dr.x,y:dr.y-4,vx:dx/l*C.brasa.vel,vy:dy/l*C.brasa.vel,n:C.brasa.rebotes,gol:0});
+};
+H.actualizar=function(dt,heroe,fx){
+ H.cd=Math.max(0,H.cd-dt);const s=C.sala,r=C.brasa.r;
+ for(const b of H.bolas){
+  b.x+=b.vx*dt;b.y+=b.vy*dt;b.gol-=dt;
+  let reb=false;
+  if(b.x<s.x+r){b.x=s.x+r;b.vx=Math.abs(b.vx);reb=true;}
+  if(b.x>s.x+s.w-r){b.x=s.x+s.w-r;b.vx=-Math.abs(b.vx);reb=true;}
+  if(b.y<s.y+r){b.y=s.y+r;b.vy=Math.abs(b.vy);reb=true;}
+  if(b.y>s.y+s.h-r){b.y=s.y+s.h-r;b.vy=-Math.abs(b.vy);reb=true;}
+  if(reb){b.n--;fx(b.x,b.y);}
+  if(heroe.vida>0&&b.gol<=0&&Math.hypot(b.x-heroe.x,b.y+4-heroe.y)<r+C.heroe.r+4){heroe.dano(C.brasa.dano);b.gol=.4;fx(b.x,b.y);}
+ }
+ H.bolas=H.bolas.filter(b=>b.n>=0);
+};
+H.dibujar=function(g,t){for(const b of H.bolas)D.fuego(g,b.x,b.y,C.brasa.r,t);};
+
+// Héroe de prueba: persigue, AVISA su golpe (zona roja), golpea y queda cansado (castigable).
+function Heroe(){
+ const h={x:180,y:200,vida:C.heroe.vida,est:'persigue',t:0,flash:0,mov:false,ax:0,ay:0};
+ h.dano=(d,m)=>{h.vida-=d*(h.est==='cansado'?1.5:1)*(m||1);h.flash=.12;};
+ h.actualizar=function(dt,dr,fx){
+  h.flash=Math.max(0,h.flash-dt);h.t+=dt;h.mov=false;
+  const dx=dr.x-h.x,dy=dr.y-h.y,d=Math.hypot(dx,dy)||1,s=C.sala,E=C.heroe;
+  if(h.est==='persigue'){
+   if(d>E.area*.7){h.x+=dx/d*E.vel*dt;h.y+=dy/d*E.vel*dt;h.mov=true;}
+   else{h.est='aviso';h.t=0;h.ax=h.x+dx/d*22;h.ay=h.y+dy/d*22;}
+  }else if(h.est==='aviso'){
+   if(h.t>=E.aviso){if(Math.hypot(dr.x-h.ax,dr.y-h.ay)<E.area+C.dragon.r*.6)dr.dano(E.dano);fx(h.ax,h.ay);h.est='cansado';h.t=0;}
+  }else if(h.est==='cansado'){if(h.t>=E.cansancio){h.est='persigue';h.t=0;}}
+  h.x=Math.max(s.x+E.r,Math.min(s.x+s.w-E.r,h.x));h.y=Math.max(s.y+E.r,Math.min(s.y+s.h-E.r,h.y));
+ };
+ h.dibujar=function(g,t){
+  if(h.est==='aviso'){const p=h.t/C.heroe.aviso;
+   g.fillStyle='rgba(200,50,40,.25)';g.beginPath();g.arc(h.ax,h.ay,C.heroe.area,0,7);g.fill();
+   g.fillStyle='rgba(220,60,40,.45)';g.beginPath();g.arc(h.ax,h.ay,C.heroe.area*p,0,7);g.fill();}
+  D.heroe(g,h.x,h.y,t,h.mov,h.flash>0);
+  if(h.est==='cansado'){g.fillStyle='#ffd35c';g.font='bold 14px sans-serif';g.textAlign='center';g.fillText('¡cansado!',h.x,h.y-26);}
+ };
+ return h;
+}
+
+// Bucle principal, estados (jugando/victoria/derrota) y reinicio.
+const cv=document.getElementById('c'),g=cv.getContext('2d'),FONDO=D.sala();
+let dr,he,fxs,est,t=0,ult=0,tFin=0;
+function iniciar(){
+ dr={x:180,y:420,fx:0,fy:-1,face:1,vida:C.dragon.vida,cdM:0,flash:0,mov:false,dano:d=>{dr.vida-=d;dr.flash=.15;}};
+ he=Heroe();fxs=[];est='jugando';H.reset();IN.tap=false;IN.skill=false;
+}
+const chispa=(x,y)=>fxs.push({x,y,t:.25});
+function actualizar(dt){
+ IN.leer();const s=C.sala,R=C.dragon.r;
+ if(IN.skill){H.usar(dr,he);IN.skill=false;}
+ const l=Math.hypot(IN.dx,IN.dy);dr.mov=l>.05;
+ if(dr.mov){dr.x+=IN.dx*C.dragon.vel*dt;dr.y+=IN.dy*C.dragon.vel*dt;dr.fx=IN.dx/l;dr.fy=IN.dy/l;if(Math.abs(IN.dx)>.1)dr.face=IN.dx>0?1:-1;}
+ dr.x=Math.max(s.x+R,Math.min(s.x+s.w-R,dr.x));dr.y=Math.max(s.y+R,Math.min(s.y+s.h-R,dr.y));
+ dr.flash=Math.max(0,dr.flash-dt);dr.cdM=Math.max(0,dr.cdM-dt);
+ const M=C.dragon.mordida;
+ if(dr.cdM<=0&&Math.hypot(he.x-dr.x,he.y-dr.y)<M.rango){he.dano(M.dano);dr.cdM=M.cd;chispa((he.x+dr.x)/2,(he.y+dr.y)/2);}
+ he.actualizar(dt,dr,chispa);H.actualizar(dt,he,chispa);
+ fxs.forEach(f=>f.t-=dt);fxs=fxs.filter(f=>f.t>0);
+ if(he.vida<=0)est='victoria';else if(dr.vida<=0)est='derrota';if(est!=='jugando')tFin=t;
+}
+function dibujar(){
+ g.clearRect(0,0,C.W,C.H);g.drawImage(FONDO,0,0);
+ const a=[{y:he.y,f:()=>he.dibujar(g,t)},{y:dr.y,f:()=>{g.globalAlpha=dr.flash>0?.55:1;D.dragon(g,dr.x,dr.y,dr.face,t,dr.mov);g.globalAlpha=1;}}].sort((p,q)=>p.y-q.y);
+ a.forEach(o=>o.f());H.dibujar(g,t);
+ fxs.forEach(f=>{g.fillStyle='rgba(255,211,92,'+f.t*3+')';g.beginPath();g.arc(f.x,f.y,6+(.25-f.t)*50,0,7);g.fill();});
+ D.barra(g,20,28,150,dr.vida/C.dragon.vida,C.col.dragon,'DRAGÓN');
+ D.barra(g,190,28,150,he.vida/C.heroe.vida,C.col.ropa,'HÉROE');
+ g.fillStyle='#fff';g.font='11px sans-serif';g.textAlign='center';g.fillText('Esquiva la zona roja · muerde y usa Brasa Rebote',C.W/2,66);
+ IN.dibujar(g,H.cd);
+ if(est!=='jugando'){g.fillStyle='rgba(20,16,12,.7)';g.fillRect(0,0,C.W,C.H);g.fillStyle='#fff';g.textAlign='center';
+  g.font='bold 34px sans-serif';g.fillText(est==='victoria'?'¡VICTORIA!':'DERROTA',C.W/2,290);
+  g.font='16px sans-serif';g.fillText('Toca para reiniciar',C.W/2,330);}
+}
+function bucle(ms){const dt=Math.min(.05,(ms-ult)/1000||0);ult=ms;t+=dt;
+ if(est==='jugando')actualizar(dt);else if(IN.tap&&t-tFin>.8)iniciar();
+ IN.tap=false;dibujar();requestAnimationFrame(bucle);}
+iniciar();requestAnimationFrame(bucle);
+</script></body></html>
