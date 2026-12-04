@@ -19,6 +19,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Soldados vencidos en oleada 3 quedan tirados (C.cuerpo): cuerpo → esqueleto con ropa → restos → huesos; a las 5 oleadas aparece botón ESQUELETO con panel: DECORACIÓN (solo cráneo) o RECLUTAR ESBIRRO (máx 3, vida 70, daño 9). Los soldados atacan al más cercano (dragón o esbirro)
 - Cuerpos: desde oleada 3, 1 por oleada (primer soldado vencido), máx 2 a la vez (C.cuerpo). Cráneo rediseñado: más pequeño, sin dientes; ojos verdes solo en esbirros vivos
 - Cráneo vuelve a cabeza redonda original, con boca y dientitos redondeados (cute). Límite de esbirros: 2
+- Cráneo: sin sonrojo; mandíbula del mismo hueso unida al cráneo y dientes tallados (líneas suaves), no pegados
 
 ## Habilidades
 - Lanzallamas (L): mantener botón FUEGO, apunta donde dejaste el joystick, leve empuje.

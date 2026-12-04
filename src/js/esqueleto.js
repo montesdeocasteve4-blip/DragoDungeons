@@ -7,13 +7,15 @@ function hueso(g,x1,y1,x2,y2,w){g.lineCap='round';g.strokeStyle=HU.l;g.lineWidth
 D.craneo=function(g,x,y,r,vivo){
  g.save();g.translate(x,y);g.scale(r/9,r/9);
  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,10,9,3,0,0,7);g.fill();
- const gr=g.createLinearGradient(-8,-9,8,10);gr.addColorStop(0,'#f7f1dc');gr.addColorStop(1,HU.s);
+ const gr=g.createLinearGradient(-8,-9,8,11);gr.addColorStop(0,'#f7f1dc');gr.addColorStop(1,HU.s);
+ rr(g,-5.2,3,10.4,7.8,3,gr,HU.l,1.5); // mandíbula: mismo hueso que el cráneo
  g.beginPath();g.arc(0,-1,9,0,7);g.fillStyle=gr;g.fill();g.strokeStyle=HU.l;g.lineWidth=1.6;g.stroke();
- for(const s of[-1,1]){elip(g,s*3.6,-1.5,2.7,3.2,'#14110c');if(vivo){g.fillStyle=HU.v;g.beginPath();g.arc(s*3.6,-1,.9,0,7);g.fill();}
-  elip(g,s*5.6,3.2,1.7,1,'rgba(255,130,130,.4)');} // mejillas
- g.beginPath();g.moveTo(0,2.2);g.lineTo(-1.3,4.2);g.lineTo(1.3,4.2);g.closePath();g.fillStyle='#14110c';g.fill();
- rr(g,-5,6,10,4.6,2.3,'#2c261c',HU.l,1); // boca con dientitos redondeados
- for(let i=0;i<4;i++)rr(g,-4.1+i*2.15,6.5,1.8,2.7,.9,'#fffdf0');
+ g.fillStyle=gr;g.fillRect(-4.4,3.6,8.8,4); // une cráneo y mandíbula sin costura
+ for(const s of[-1,1]){elip(g,s*3.6,-1.5,2.7,3.2,'#14110c');if(vivo){g.fillStyle=HU.v;g.beginPath();g.arc(s*3.6,-1,.9,0,7);g.fill();}}
+ g.beginPath();g.moveTo(0,2);g.lineTo(-1.2,4);g.lineTo(1.2,4);g.closePath();g.fillStyle='#14110c';g.fill();
+ // dientes tallados en el propio hueso: línea de la boca y separaciones suaves
+ g.strokeStyle='rgba(44,38,28,.85)';g.lineWidth=.9;g.lineCap='round';g.beginPath();g.moveTo(-4,7.4);g.quadraticCurveTo(0,8.3,4,7.4);g.stroke();
+ g.strokeStyle='rgba(44,38,28,.5)';g.lineWidth=.7;g.beginPath();for(const x of[-2.2,0,2.2]){g.moveTo(x,5.8);g.lineTo(x,9.2);}g.stroke();
  g.restore();};
 // Cuerpo caído. etapa 0: soldado tendido; 1: esqueleto con túnica y casco; 2: restos de tela; 3: solo huesos.
 D.cadaver=function(g,c,etapa){const k=C.heroe.k,f=c.f||1;
