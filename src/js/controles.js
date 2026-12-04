@@ -1,19 +1,20 @@
 // Joystick virtual (mitad izquierda) y botón FUEGO (mantener = lanzallamas).
 // Teclado: WASD mover, ESPACIO mantener = fuego.
 const IN={dx:0,dy:0,fire:false,tap:false,_o:null,_id:null,_fid:null,_k:{}};
-IN.bFuego={x:290,y:560,r:44};
+IN.bFuego={x:290,y:560,r:44};IN.bCompra={x:206,y:40,w:134,h:28};IN.compra=false; // botón de comprar sala (arriba, en el HUD)
 (function(){
  const cv=document.getElementById('c');
  const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*C.W/r.width,y:(e.clientY-r.top)*C.H/r.height};};
  const en=(p,b)=>Math.hypot(p.x-b.x,p.y-b.y)<b.r+10;
  cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=pos(e);IN.tap=true;
+  const c=IN.bCompra;if(p.x>c.x&&p.x<c.x+c.w&&p.y>c.y&&p.y<c.y+c.h){IN.compra=true;return;}
   if(en(p,IN.bFuego)){IN.fire=true;IN._fid=e.pointerId;cv.setPointerCapture(e.pointerId);return;}
   if(p.x<C.W*.62&&IN._id===null){IN._id=e.pointerId;IN._o=p;cv.setPointerCapture(e.pointerId);}});
  cv.addEventListener('pointermove',e=>{if(e.pointerId!==IN._id)return;const p=pos(e),dx=p.x-IN._o.x,dy=p.y-IN._o.y,l=Math.hypot(dx,dy),m=Math.min(l,40);
   IN.dx=l>6?dx/l*m/40:0;IN.dy=l>6?dy/l*m/40:0;});
  const fin=e=>{if(e.pointerId===IN._id){IN._id=null;IN._o=null;IN.dx=IN.dy=0;}if(e.pointerId===IN._fid){IN._fid=null;IN.fire=false;}};
  cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
- addEventListener('keydown',e=>{const k=e.key.toLowerCase();IN._k[k]=1;if(k===' '){IN.fire=true;e.preventDefault();}IN.tap=true;});
+ addEventListener('keydown',e=>{const k=e.key.toLowerCase();IN._k[k]=1;if(k===' '){IN.fire=true;e.preventDefault();}if(k==='b')IN.compra=true;IN.tap=true;});
  addEventListener('keyup',e=>{const k=e.key.toLowerCase();IN._k[k]=0;if(k===' ')IN.fire=false;});
 })();
 IN.leer=function(){

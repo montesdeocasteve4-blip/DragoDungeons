@@ -18,7 +18,7 @@
 - Referencias originales en referencias/ (no recrearlas).
 
 ## Estructura
-- src/js/: config, dibujo, dragon, controles, habilidades, heroe, juego (un tema por archivo).
+- src/js/: config (números, economía, salas), dibujo, dragon, controles, habilidades, heroe, juego (un tema por archivo).
 - src/js/dragon.js: dragón copiado de Dragoncito (artifact del usuario). No redibujar. Solo se copió el dragón y el lanzallamas.
 - Soldado (héroe) copiado de "Soldado Raso" en dibujo.js (drawSoldier). No redibujar.
 - src/css/estilo.css, src/index.html (plantilla).

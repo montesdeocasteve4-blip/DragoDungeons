@@ -15,8 +15,12 @@
 - Soldado: un solo ataque básico (alza/tajo/recupera), sin zona roja ni estado cansado.
 - Soldado con contornos/brillos suaves y pausa de 0.45 s entre ataques.
 - FALTA de la prueba inicial: una habilidad NUEVA del dragón (la Brasa Rebote se eliminó a pedido). Hoy solo hay el lanzallamas de Dragoncito.
+- Ojo del soldado visible (casco más arriba). Efecto de golpe sin transparencia (D.destello) en soldado y dragón.
+- Oro por héroe vencido (25 + 8 por oleada), oleadas continuas con héroe más fuerte (+15% vida), y compra de salas hacia arriba (80, 135, 230, 390; máx. 5). El héroe cruza las puertas entre salas. Progreso guardado en localStorage.
 ## Ideas del usuario (pendientes de explicar)
 - Resto del juego, más habilidades, mapas, defensa de mazmorra completa.
 ## Sugerencias de Claude (no aprobadas)
+- Que cada sala extra tenga una trampa o mejora (ahora solo alarga el camino del héroe).
+- Que el oro compre mejoras del dragón (vida, fuego, tanque).
 - Que el héroe intente robar oro del tesoro (defensa real de la mazmorra).
 - Habilidad nueva propia del dragón (pendiente de que el usuario la pida/apruebe) en habilidades.js.

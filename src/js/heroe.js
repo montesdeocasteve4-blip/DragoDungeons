@@ -1,23 +1,26 @@
 // Héroe: Soldado Raso. Solo un ataque básico, con las fases originales: alzar .25 s, tajo .12 s, recuperar .5 s.
-function Heroe(){
- const E=C.heroe,h={x:C.sala.x+C.sala.w/2,y:C.sala.y+40,vida:E.vida,est:'persigue',t:0,flash:0,mov:false,face:-1,kx:0,ky:0};
- h.dano=d=>{h.vida-=d;h.flash=.12;};
+// Entra por la puerta de arriba y baja por las salas (pasando por las puertas de los muros divisores) hasta el dragón.
+function Heroe(oleada){
+ const E=C.heroe,s=C.sala,vida=Math.round(E.vida*(1+E.subeVida*((oleada||1)-1)));
+ const h={x:s.x+s.w/2,y:s.y+40,vida,vidaMax:vida,est:'persigue',t:0,flash:0,mov:false,face:-1,kx:0,ky:0,muerto:false};
+ h.dano=d=>{h.vida-=d;h.flash=.15;};
  h.actualizar=function(dt,dr,fx){
-  h.flash=Math.max(0,h.flash-dt);h.t+=dt;h.mov=false;
-  const dx=dr.x-h.x,dy=dr.y-h.y,d=Math.hypot(dx,dy)||1,s=C.sala;
+  h.flash=Math.max(0,h.flash-dt);h.t+=dt;h.mov=false;const yAntes=h.y;
+  const cx=s.x+s.w/2,a=C.salaDe(h.y),b=C.salaDe(dr.y);let mx=dr.x,my=dr.y;
+  if(a!==b){const dv=C.divs[b>a?a:a-1];mx=cx;my=dv+(b>a?16:-16);} // primero a la puerta
+  const dx=dr.x-h.x,dy=dr.y-h.y,d=Math.hypot(dx,dy)||1;
   if(h.est==='persigue'){
    if(Math.abs(dx)>4)h.face=dx>0?1:-1;
-   if(d<=E.alcance*.9&&h.t<E.pausa){} // pausa entre ataques (cooldown)
-   else if(d>E.alcance*.9){h.x+=dx/d*E.vel*dt;h.y+=dy/d*E.vel*dt;h.mov=true;}
-   else{h.est='alza';h.t=0;}
+   if(a===b&&d<=E.alcance*.9){if(h.t>=E.pausa){h.est='alza';h.t=0;}} // pausa entre ataques (cooldown)
+   else{const ex=mx-h.x,ey=my-h.y,l=Math.hypot(ex,ey)||1;h.x+=ex/l*E.vel*dt;h.y+=ey/l*E.vel*dt;h.mov=true;}
   }else if(h.est==='alza'){
    if(h.t>=E.alza){h.est='tajo';h.t=0; // el golpe cae al empezar el tajo: alcanza lo que esté delante
     if(Math.hypot(dx,dy)<E.alcance+C.dragon.r*.5&&dx*h.face>-12){dr.dano(E.dano);fx(dr.x,dr.y-20);}}
   }else if(h.est==='tajo'){if(h.t>=E.tajo){h.est='recupera';h.t=0;}}
   else if(h.est==='recupera'){if(h.t>=E.recupera){h.est='persigue';h.t=0;}}
   h.x+=h.kx*dt;h.y+=h.ky*dt;const f=Math.pow(.01,dt);h.kx*=f;h.ky*=f; // empuje del fuego
-  h.x=Math.max(s.x+E.r,Math.min(s.x+s.w-E.r,h.x));h.y=Math.max(s.y+E.r+10,Math.min(s.y+s.h-E.r,h.y));
+  h.x=Math.max(s.x+E.r,Math.min(s.x+s.w-E.r,h.x));h.y=Math.max(s.y+E.r+10,Math.min(s.y+s.h-E.r,h.y));C.chocar(h,yAntes);
  };
- h.dibujar=function(g){D.heroe(g,h);};
+ h.dibujar=function(g){if(!h.muerto)D.heroe(g,h);};
  return h;
 }

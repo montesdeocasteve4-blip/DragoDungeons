@@ -10,14 +10,29 @@ canvas{background:#2b2722;touch-action:none}
 <script>// Configuración y números del juego (ajustar aquí).
 const C={
  W:360,H:640,zoom:.78,T:48, // pantalla lógica y tamaño de loseta
- piso:{cols:9,filas:14},muro:{lado:72,arriba:112,abajo:64},
+ piso:{cols:9,filas:8},muro:{lado:72,arriba:112,abajo:64},
  col:{oscuro:'#0e0c11',fuego:['#d06353','#fc825c','#ffc46a','#fff3c8','#ffffff'],humo:'rgba(45,38,52,.55)',dragon:'#54bc5a',heroe:'#b24a32'},
  dragon:{vida:100,vel:130,r:22,k:1.7},
- heroe:{vida:120,vel:62,r:12,dano:14,alcance:62,alza:.25,tajo:.12,recupera:.5,pausa:.45,k:1.7},
+ heroe:{vida:120,subeVida:.15,vel:62,r:12,dano:14,alcance:62,alza:.25,tajo:.12,recupera:.5,pausa:.45,k:1.7},
  lanza:{empuje:75,dano:34,alcance:150,cono:.4,tanque:2.6,recarga:.6,enfria:1.3}, // lanzallamas (números de Dragoncito)
 };
-C.mundo={w:C.piso.cols*C.T+2*C.muro.lado,h:C.piso.filas*C.T+C.muro.arriba+C.muro.abajo};
-C.sala={x:C.muro.lado,y:C.muro.arriba,w:C.piso.cols*C.T,h:C.piso.filas*C.T};
+// Economía: oro por héroe vencido; el oro compra salas hacia arriba (más camino para el héroe).
+C.eco={premio:25,sube:8,sala:{base:80,mult:1.7},max:5};
+C.estado={salas:1,oro:0,oleada:1};
+C.costo=()=>Math.round(C.eco.sala.base*Math.pow(C.eco.sala.mult,C.estado.salas-1)/5)*5;
+// Geometría: sala de abajo = 8 filas (tesoro); cada sala extra = 6 filas, separadas por un muro con puerta.
+C.puerta=42; // medio ancho transitable de la puerta entre salas
+C.recalc=function(){const n=C.estado.salas;C.piso.filas=8+6*(n-1);
+ C.mundo={w:C.piso.cols*C.T+2*C.muro.lado,h:C.piso.filas*C.T+C.muro.arriba+C.muro.abajo};
+ C.sala={x:C.muro.lado,y:C.muro.arriba,w:C.piso.cols*C.T,h:C.piso.filas*C.T};
+ const B=C.sala.y+C.sala.h;C.divs=[];for(let i=n-1;i>=1;i--)C.divs.push(B-8*C.T-(i-1)*6*C.T);}; // y de cada muro divisor, de arriba a abajo
+C.salaDe=y=>{let k=0;for(const d of C.divs)if(y>d)k++;return k;}; // 0 = sala de más arriba
+// Muros divisores: solo se cruzan por la puerta (centro).
+C.chocar=function(e,yAntes){const cx=C.sala.x+C.sala.w/2;
+ for(const d of C.divs)if(Math.abs(e.x-cx)>C.puerta&&e.y>d-14&&e.y<d+14)e.y=yAntes<=d?d-14:d+14;};
+try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.salas=Math.min(C.eco.max,g.salas);C.estado.oro=g.oro||0;C.estado.oleada=g.oleada||1;}catch(e){}
+C.guardar=()=>{try{localStorage.setItem('dd1',JSON.stringify(C.estado));}catch(e){}};
+C.recalc();
 
 // Piezas visuales (seguir ESTILO.md). Estilo: formas planas redondeadas, contorno oscuro, sombreado suave (como el dragón).
 const D={};
@@ -184,23 +199,33 @@ D.mapa=function(q){
  gr=g.createLinearGradient(0,B,0,B-30);gr.addColorStop(0,'rgba(5,5,8,.7)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(L,B-30,s.w,30);
  g.fillStyle='rgba(0,0,0,.45)';g.fillRect(L-3,T,3,s.h);g.fillRect(Rr,T,3,s.h);g.fillRect(L,B,s.w,3);
  // pared: puerta, estandartes, antorchas, telarañas
+ for(const d of C.divs)D.divisor(g,R,d,L,Rr);
  D.puerta(g,cx,T);D.estandarte(g,cx-74,40);D.estandarte(g,cx+74,40);
  for(const p of D.luces(s))if(p.tipo==='antorcha')D.antorchaSoporte(g,p.x,p.y);
  D.telarana(g,L,T,1,1,52);D.telarana(g,Rr,T,-1,1,52);D.telarana(g,0,0,1,1,40);D.telarana(g,M.w,0,-1,1,40);
  // objetos del piso
  D.barril(g,L+28,T+56);D.barril(g,L+60,T+44);D.caja(g,L+26,T+96,24);
  D.caja(g,Rr-30,T+52,28);D.caja(g,Rr-30,T+30,20);D.barril(g,Rr-64,T+50,true);
- D.calavera(g,L+40,T+s.h*.42);D.hueso(g,L+56,T+s.h*.45,.5);D.hueso(g,L+30,T+s.h*.47,-.9);
- D.charco(g,Rr-74,T+s.h*.38,30);D.espada(g,Rr-60,T+s.h*.56,2.6);
- D.escombro(g,R,L+120,T+s.h*.3,5);D.escombro(g,R,Rr-130,T+s.h*.66,4);D.escombro(g,R,L+40,B-170,4);
- for(let i=0;i<6;i++)D.moneda(g,L+90+R()*240,T+120+R()*260,.85);
+ D.calavera(g,L+40,T+190);D.hueso(g,L+56,T+200,.5);D.hueso(g,L+30,T+208,-.9);
+ D.charco(g,Rr-74,T+170,30);D.espada(g,Rr-60,B-230,2.6);
+ D.escombro(g,R,L+120,T+130,5);D.escombro(g,R,Rr-130,B-260,4);D.escombro(g,R,L+40,B-170,4);
+ for(const d of C.divs){D.barril(g,L+30,d+44);D.caja(g,Rr-30,d+44,24);D.escombro(g,R,cx+90,d+60,3);D.hueso(g,L+90,d+70,.7);}
+ for(let i=0;i<6;i++)D.moneda(g,L+90+R()*240,T+120+R()*Math.min(260,s.h-300),.85);
  for(const p of D.luces(s))if(p.tipo==='brasero')D.brasero(g,p.x,p.y);
  D.tesoro(g,R,cx,B-18);
  // viñeta
  gr=g.createRadialGradient(M.w/2,M.h*.55,M.h*.22,M.w/2,M.h*.55,M.h*.72);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gr;g.fillRect(0,0,M.w,M.h);
  return o;
 };
-D.luces=s=>{const cx=s.x+s.w/2,B=s.y+s.h;return[{tipo:'antorcha',x:cx-140,y:s.y-50},{tipo:'antorcha',x:cx+140,y:s.y-50},{tipo:'brasero',x:s.x+30,y:B-56},{tipo:'brasero',x:s.x+s.w-30,y:B-56}];};
+// Muro divisor entre salas: piedras a ambos lados, jambas con arco y umbral en la puerta.
+D.divisor=function(g,R,y,L,Rr){const cx=(L+Rr)/2,pw=C.puerta+8;
+ g.fillStyle=P.junta;g.fillRect(L,y-15,Rr-L,30);
+ for(const[x0,x1]of[[L,cx-pw],[cx+pw,Rr]])for(let x=x0;x<x1;){const w=Math.min(40+R()*18,x1-x);D.piedra(g,R,x+1,y-14,w-2,28,46,6);x+=w;}
+ for(const sg of[-1,1]){D.piedra(g,R,cx+sg*pw-(sg<0?16:0),y-19,16,38,50,5);}
+ let gr=g.createLinearGradient(0,y+14,0,y+40);gr.addColorStop(0,'rgba(5,5,8,.6)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(L,y+14,Rr-L,26);
+ gr=g.createLinearGradient(0,y-14,0,y-30);gr.addColorStop(0,'rgba(5,5,8,.35)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(L,y-30,Rr-L,16);
+ rr(g,cx-pw+8,y-10,pw*2-16,20,5,hsl(100,8,30),P.linea,1.6);};
+D.luces=s=>{const cx=s.x+s.w/2,B=s.y+s.h;return[{tipo:'antorcha',x:cx-140,y:s.y-50},{tipo:'antorcha',x:cx+140,y:s.y-50},{tipo:'brasero',x:s.x+30,y:B-56},{tipo:'brasero',x:s.x+s.w-30,y:B-56},...C.divs.flatMap(d=>[{tipo:'brasero',x:s.x+30,y:d-26},{tipo:'brasero',x:s.x+s.w-30,y:d-26}])];};
 // Elementos vivos: llamas que titilan, luz cálida y polvo flotando.
 D.motas=[];for(let i=0;i<34;i++)D.motas.push({x:Math.random(),y:Math.random(),v:.2+Math.random()*.6,f:Math.random()*6});
 D.vivos=function(g,t){
@@ -249,15 +274,16 @@ function drawSoldier(ctx, h) {
     ctx.fillStyle = 'rgba(255,120,120,.4)'; ctx.beginPath(); ctx.ellipse(3, -8, 1.6, 1, 0, 0, Math.PI * 2); ctx.fill(); // (+) mejilla
     // helmet
     ctx.fillStyle = '#b8c0c8';
-    ctx.beginPath(); ctx.arc(0, -11, 5.5, Math.PI, 0); ctx.fill();
-    ctx.fillRect(-5.5, -11, 11, 2);
-    ctx.strokeStyle = '#69737d'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, -11, 5.5, Math.PI, 0); ctx.stroke(); ctx.strokeRect(-5.5, -11, 11, 2); // (+) contorno
-    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(-2, -14.5, 1.8, .9, -.4, 0, Math.PI * 2); ctx.fill(); // (+) brillo
+    ctx.beginPath(); ctx.arc(0, -12.4, 5.5, Math.PI, 0); ctx.fill();
+    ctx.fillRect(-5.5, -12.4, 11, 1.6);
+    ctx.strokeStyle = '#69737d'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, -12.4, 5.5, Math.PI, 0); ctx.stroke(); ctx.strokeRect(-5.5, -12.4, 11, 1.6); // (+) contorno
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(-2, -15.8, 1.8, .9, -.4, 0, Math.PI * 2); ctx.fill(); // (+) brillo
     ctx.fillStyle = '#e8364f'; // plume
-    ctx.beginPath(); ctx.ellipse(-2, -18, 4, 2, -.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-2, -19.4, 4, 2, -.5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#8f1e30'; ctx.lineWidth = .8; ctx.stroke(); // (+) contorno
     // eye
-    ctx.fillStyle = '#1b1b1b'; ctx.fillRect(2, -10, 1.6, 2);
+    ctx.fillStyle = '#fff'; ctx.fillRect(1.4, -10.6, 3, 3.2); // (+) ojo con blanco, bien visible
+    ctx.fillStyle = '#1b1b1b'; ctx.fillRect(2.6, -10, 1.8, 2.4);
     // sword arm: angle depends on attack phase
     let ang = 0.3;
     if (h.state === 'windup') ang = -1.9 * Math.min(1, h.st / 0.25);
@@ -282,11 +308,17 @@ function drawSoldier(ctx, h) {
     }
     ctx.restore();
 }
+// Destello de golpe: dibuja en un lienzo auxiliar y tiñe SOLO la silueta (nada de transparencia). Parpadea blanco/rojo.
+D.destello=function(g,x,y,k,w,h,fn,t){const sc=g.getTransform().a;D._oc=D._oc||document.createElement('canvas');const o=D._oc;
+ o.width=Math.ceil(w*k*sc);o.height=Math.ceil(h*k*sc);const c=o.getContext('2d');c.setTransform(k*sc,0,0,k*sc,o.width/2,o.height/2);fn(c);
+ c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=Math.floor(t*24)%2?'rgba(255,255,255,.85)':'rgba(255,70,50,.6)';c.fillRect(0,0,o.width,o.height);
+ g.drawImage(o,x-w*k/2,y-h*k/2,w*k,h*k);};
 D.heroe=function(g,h){ // h.est del juego → fase del soldado; los pies quedan en (h.x,h.y)
  const k=C.heroe.k,p=Object.create(h);p.x=0;p.y=0;
  p.vx=h.mov?20:0;p.vy=0;
  p.state={persigue:'walk',alza:'windup',tajo:'swing',recupera:'recover'}[h.est];p.st=h.t;
- g.save();g.translate(h.x,h.y-12*k);g.scale(k,k);g.globalAlpha=h.flash>0?.55:1;drawSoldier(g,p);g.restore();
+ if(h.flash>0)D.destello(g,h.x+(Math.random()-.5)*3,h.y-12*k,k,80,70,c=>drawSoldier(c,p),h.t);
+ else{g.save();g.translate(h.x,h.y-12*k);g.scale(k,k);drawSoldier(g,p);g.restore();}
 };
 D.mira=function(g,d){ // flechita tenue: hacia dónde dispara
  g.save();g.translate(d.x+d.dirX*52,d.y-12+d.dirY*34);g.rotate(Math.atan2(d.dirY,d.dirX));g.globalAlpha=.55;g.fillStyle='#fff3c8';g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1.2;
@@ -421,19 +453,20 @@ D.dragon = function (g, d) { // el aro queda en (d.x,d.y)
 // Joystick virtual (mitad izquierda) y botón FUEGO (mantener = lanzallamas).
 // Teclado: WASD mover, ESPACIO mantener = fuego.
 const IN={dx:0,dy:0,fire:false,tap:false,_o:null,_id:null,_fid:null,_k:{}};
-IN.bFuego={x:290,y:560,r:44};
+IN.bFuego={x:290,y:560,r:44};IN.bCompra={x:206,y:40,w:134,h:28};IN.compra=false; // botón de comprar sala (arriba, en el HUD)
 (function(){
  const cv=document.getElementById('c');
  const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*C.W/r.width,y:(e.clientY-r.top)*C.H/r.height};};
  const en=(p,b)=>Math.hypot(p.x-b.x,p.y-b.y)<b.r+10;
  cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=pos(e);IN.tap=true;
+  const c=IN.bCompra;if(p.x>c.x&&p.x<c.x+c.w&&p.y>c.y&&p.y<c.y+c.h){IN.compra=true;return;}
   if(en(p,IN.bFuego)){IN.fire=true;IN._fid=e.pointerId;cv.setPointerCapture(e.pointerId);return;}
   if(p.x<C.W*.62&&IN._id===null){IN._id=e.pointerId;IN._o=p;cv.setPointerCapture(e.pointerId);}});
  cv.addEventListener('pointermove',e=>{if(e.pointerId!==IN._id)return;const p=pos(e),dx=p.x-IN._o.x,dy=p.y-IN._o.y,l=Math.hypot(dx,dy),m=Math.min(l,40);
   IN.dx=l>6?dx/l*m/40:0;IN.dy=l>6?dy/l*m/40:0;});
  const fin=e=>{if(e.pointerId===IN._id){IN._id=null;IN._o=null;IN.dx=IN.dy=0;}if(e.pointerId===IN._fid){IN._fid=null;IN.fire=false;}};
  cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
- addEventListener('keydown',e=>{const k=e.key.toLowerCase();IN._k[k]=1;if(k===' '){IN.fire=true;e.preventDefault();}IN.tap=true;});
+ addEventListener('keydown',e=>{const k=e.key.toLowerCase();IN._k[k]=1;if(k===' '){IN.fire=true;e.preventDefault();}if(k==='b')IN.compra=true;IN.tap=true;});
  addEventListener('keyup',e=>{const k=e.key.toLowerCase();IN._k[k]=0;if(k===' ')IN.fire=false;});
 })();
 IN.leer=function(){
@@ -472,69 +505,92 @@ L.dibujar=function(g){g.globalCompositeOperation='lighter';
  g.globalCompositeOperation='source-over';};
 
 // Héroe: Soldado Raso. Solo un ataque básico, con las fases originales: alzar .25 s, tajo .12 s, recuperar .5 s.
-function Heroe(){
- const E=C.heroe,h={x:C.sala.x+C.sala.w/2,y:C.sala.y+40,vida:E.vida,est:'persigue',t:0,flash:0,mov:false,face:-1,kx:0,ky:0};
- h.dano=d=>{h.vida-=d;h.flash=.12;};
+// Entra por la puerta de arriba y baja por las salas (pasando por las puertas de los muros divisores) hasta el dragón.
+function Heroe(oleada){
+ const E=C.heroe,s=C.sala,vida=Math.round(E.vida*(1+E.subeVida*((oleada||1)-1)));
+ const h={x:s.x+s.w/2,y:s.y+40,vida,vidaMax:vida,est:'persigue',t:0,flash:0,mov:false,face:-1,kx:0,ky:0,muerto:false};
+ h.dano=d=>{h.vida-=d;h.flash=.15;};
  h.actualizar=function(dt,dr,fx){
-  h.flash=Math.max(0,h.flash-dt);h.t+=dt;h.mov=false;
-  const dx=dr.x-h.x,dy=dr.y-h.y,d=Math.hypot(dx,dy)||1,s=C.sala;
+  h.flash=Math.max(0,h.flash-dt);h.t+=dt;h.mov=false;const yAntes=h.y;
+  const cx=s.x+s.w/2,a=C.salaDe(h.y),b=C.salaDe(dr.y);let mx=dr.x,my=dr.y;
+  if(a!==b){const dv=C.divs[b>a?a:a-1];mx=cx;my=dv+(b>a?16:-16);} // primero a la puerta
+  const dx=dr.x-h.x,dy=dr.y-h.y,d=Math.hypot(dx,dy)||1;
   if(h.est==='persigue'){
    if(Math.abs(dx)>4)h.face=dx>0?1:-1;
-   if(d<=E.alcance*.9&&h.t<E.pausa){} // pausa entre ataques (cooldown)
-   else if(d>E.alcance*.9){h.x+=dx/d*E.vel*dt;h.y+=dy/d*E.vel*dt;h.mov=true;}
-   else{h.est='alza';h.t=0;}
+   if(a===b&&d<=E.alcance*.9){if(h.t>=E.pausa){h.est='alza';h.t=0;}} // pausa entre ataques (cooldown)
+   else{const ex=mx-h.x,ey=my-h.y,l=Math.hypot(ex,ey)||1;h.x+=ex/l*E.vel*dt;h.y+=ey/l*E.vel*dt;h.mov=true;}
   }else if(h.est==='alza'){
    if(h.t>=E.alza){h.est='tajo';h.t=0; // el golpe cae al empezar el tajo: alcanza lo que esté delante
     if(Math.hypot(dx,dy)<E.alcance+C.dragon.r*.5&&dx*h.face>-12){dr.dano(E.dano);fx(dr.x,dr.y-20);}}
   }else if(h.est==='tajo'){if(h.t>=E.tajo){h.est='recupera';h.t=0;}}
   else if(h.est==='recupera'){if(h.t>=E.recupera){h.est='persigue';h.t=0;}}
   h.x+=h.kx*dt;h.y+=h.ky*dt;const f=Math.pow(.01,dt);h.kx*=f;h.ky*=f; // empuje del fuego
-  h.x=Math.max(s.x+E.r,Math.min(s.x+s.w-E.r,h.x));h.y=Math.max(s.y+E.r+10,Math.min(s.y+s.h-E.r,h.y));
+  h.x=Math.max(s.x+E.r,Math.min(s.x+s.w-E.r,h.x));h.y=Math.max(s.y+E.r+10,Math.min(s.y+s.h-E.r,h.y));C.chocar(h,yAntes);
  };
- h.dibujar=function(g){D.heroe(g,h);};
+ h.dibujar=function(g){if(!h.muerto)D.heroe(g,h);};
  return h;
 }
 
-// Bucle principal, cámara que sigue al dragón, estados (jugando/victoria/derrota) y reinicio.
+// Bucle principal: oleadas de héroes, oro, compra de salas, cámara que sigue al dragón y reinicio.
 const cv=document.getElementById('c'),g=cv.getContext('2d'),cam={x:0,y:0};let MAPA,Q=1;
 // Nitidez: el lienzo se dibuja a la resolución real de la pantalla (como Dragoncito), no a 360x640 estirado.
 function ajustar(){const dpr=Math.min(devicePixelRatio||1,3),k=Math.min(innerWidth/C.W,innerHeight/C.H);
  cv.style.width=C.W*k+'px';cv.style.height=C.H*k+'px';Q=k*dpr;cv.width=Math.round(C.W*Q);cv.height=Math.round(C.H*Q);MAPA=D.mapa(Q);}
 addEventListener('resize',ajustar);ajustar();
-let dr,he,fxs,est,t=0,ult=0,tFin=0;
+let dr,he,fxs,txs,est,t=0,ult=0,tFin=0,espera=0,aviso={txt:'',t:0};
 function iniciar(){
  const s=C.sala;
  dr={x:s.x+s.w/2,y:s.y+s.h-108,vx:0,vy:0,t:0,dirX:1,dirY:0,firing:false,face:1,vida:C.dragon.vida,flash:0,dano:d=>{dr.vida-=d;dr.flash=.15;}};
- he=Heroe();fxs=[];est='jugando';L.reset();IN.tap=false;
+ he=Heroe(C.estado.oleada);fxs=[];txs=[];est='jugando';espera=0;L.reset();IN.tap=false;IN.compra=false;
 }
 const chispa=(x,y)=>fxs.push({x,y,t:0});
+function comprar(){
+ const E=C.estado,c=C.costo();
+ if(E.salas>=C.eco.max){aviso={txt:'Mazmorra al máximo',t:1.6};return;}
+ if(E.oro<c){aviso={txt:'Te falta oro: '+(c-E.oro),t:1.6};return;}
+ const antes=C.sala.h;E.oro-=c;E.salas++;C.recalc();const dy=C.sala.h-antes; // la nueva sala va arriba: todo baja
+ for(const e of[dr,he])e.y+=dy;for(const f of fxs)f.y+=dy;for(const q of L.p)q.y+=dy;for(const x of txs)x.y+=dy;
+ MAPA=D.mapa(Q);C.guardar();aviso={txt:'¡Nueva sala! Mazmorra: '+E.salas+' salas',t:2.2};
+}
 function actualizar(dt){
  IN.leer();const s=C.sala,R=C.dragon.r;
- const l=Math.hypot(IN.dx,IN.dy);dr.t+=dt;
+ if(IN.compra){IN.compra=false;comprar();}
+ const l=Math.hypot(IN.dx,IN.dy);dr.t+=dt;const yAntes=dr.y;
  if(l>.15){dr.vx=IN.dx*C.dragon.vel;dr.vy=IN.dy*C.dragon.vel*.8;if(Math.abs(IN.dx)>.15)dr.face=IN.dx>0?1:-1;const a=Math.atan2(IN.dy,IN.dx);dr.dirX=Math.cos(a);dr.dirY=Math.sin(a);}
  else{dr.vx=dr.vy=0;} // la dirección de disparo se queda donde soltaste el joystick
  dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;
- dr.x=Math.max(s.x+R+8,Math.min(s.x+s.w-R-8,dr.x));dr.y=Math.max(s.y+R+30,Math.min(s.y+s.h-12,dr.y));
- dr.flash=Math.max(0,dr.flash-dt);
- L.actualizar(dt,dr,he,IN.fire,chispa);he.actualizar(dt,dr,chispa);
- fxs.forEach(f=>f.t+=dt);fxs=fxs.filter(f=>f.t<.6);
- if(he.vida<=0)est='victoria';else if(dr.vida<=0)est='derrota';if(est!=='jugando')tFin=t;
+ dr.x=Math.max(s.x+R+8,Math.min(s.x+s.w-R-8,dr.x));dr.y=Math.max(s.y+R+30,Math.min(s.y+s.h-12,dr.y));C.chocar(dr,yAntes);
+ dr.flash=Math.max(0,dr.flash-dt);aviso.t=Math.max(0,aviso.t-dt);
+ L.actualizar(dt,dr,he,IN.fire,chispa);
+ if(!he.muerto){he.actualizar(dt,dr,chispa);
+  if(he.vida<=0){he.muerto=true;const E=C.estado,p=C.eco.premio+C.eco.sube*(E.oleada-1);E.oro+=p;
+   txs.push({x:he.x,y:he.y-60,t:0,txt:'+'+p});for(let i=0;i<3;i++)chispa(he.x+(i-1)*14,he.y-14);
+   aviso={txt:'¡Oleada '+E.oleada+' superada!',t:2.4};E.oleada++;C.guardar();espera=3;}}
+ else{espera-=dt;if(espera<=0)he=Heroe(C.estado.oleada);}
+ fxs.forEach(f=>f.t+=dt);fxs=fxs.filter(f=>f.t<.6);txs.forEach(x=>{x.t+=dt;x.y-=22*dt;});txs=txs.filter(x=>x.t<1.4);
+ if(dr.vida<=0){est='derrota';tFin=t;}
 }
 function camara(){const M=C.mundo;
- const vw=C.W/C.zoom,vh=C.H/C.zoom;cam.x=Math.max(0,Math.min(M.w-vw,dr.x-vw/2));cam.y=Math.max(-70,Math.min(M.h-vh+100,dr.y-vh*.55));}
+ const vw=C.W/C.zoom,vh=C.H/C.zoom;cam.x=Math.max(0,Math.min(M.w-vw,dr.x-vw/2));cam.y=Math.max(-70,Math.min(M.h-vh+50,dr.y-vh*.55));}
+function hud(){
+ g.fillStyle='rgba(25,20,36,.85)';g.fillRect(0,0,C.W,72);
+ D.barra(g,20,22,150,dr.vida/C.dragon.vida,C.col.dragon,'DRAGÓN');D.barra(g,190,22,150,he.muerto?0:he.vida/he.vidaMax,C.col.heroe,'HÉROE');
+ D.moneda(g,28,56,1.5);g.fillStyle='#ffe27a';g.font='bold 15px sans-serif';g.textAlign='left';g.fillText(C.estado.oro,40,61);
+ g.fillStyle='#fff';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('OLEADA '+C.estado.oleada,128,60);
+ const b=IN.bCompra,max=C.estado.salas>=C.eco.max,ok=!max&&C.estado.oro>=C.costo();
+ g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle=ok?'#d9a21b':'#3a3340';g.fill();g.strokeStyle=ok?'#fff0a0':'#5a5260';g.lineWidth=2;g.stroke();
+ g.fillStyle=ok?'#2a1a05':'#a59cb0';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText(max?'SALAS AL MÁXIMO':'▲ COMPRAR SALA  '+C.costo(),b.x+b.w/2,b.y+18);
+ if(aviso.t>0){g.globalAlpha=Math.min(1,aviso.t*2);g.fillStyle='#fff';g.font='bold 17px sans-serif';g.textAlign='center';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=4;g.strokeText(aviso.txt,C.W/2,112);g.fillText(aviso.txt,C.W/2,112);g.globalAlpha=1;}
+}
 function dibujar(){
  g.setTransform(Q,0,0,Q,0,0);g.fillStyle=C.col.oscuro;g.fillRect(0,0,C.W,C.H);camara();
  g.save();g.scale(C.zoom,C.zoom);g.translate(-cam.x,-cam.y);g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);D.vivos(g,t);
- [{y:he.y,f:()=>he.dibujar(g)},{y:dr.y,f:()=>{g.globalAlpha=dr.flash>0?.55:1;D.dragon(g,dr);g.globalAlpha=1;}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
+ [{y:he.y,f:()=>he.dibujar(g)},{y:dr.y,f:()=>{if(dr.flash>0)D.destello(g,dr.x,dr.y-10,C.dragon.k,90,80,c=>drawDragon(c,Object.assign(Object.create(dr),{x:0,y:-3})),t);else D.dragon(g,dr);}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
  L.dibujar(g);D.mira(g,dr);fxs.forEach(f=>D.explosion(g,f.x,f.y,f.t/.6));
- g.restore();
- g.fillStyle='rgba(25,20,36,.8)';g.fillRect(0,0,C.W,58);
- D.barra(g,20,24,150,dr.vida/C.dragon.vida,C.col.dragon,'DRAGÓN');D.barra(g,190,24,150,he.vida/C.heroe.vida,C.col.heroe,'HÉROE');
- g.fillStyle='#fff';g.font='11px sans-serif';g.textAlign='center';g.fillText('Defiende tu tesoro · apunta con el joystick · mantén FUEGO',C.W/2,52);
- IN.dibujar(g,L.fuel,L.over>0);
- if(est!=='jugando'){g.fillStyle='rgba(20,16,28,.7)';g.fillRect(0,0,C.W,C.H);g.fillStyle='#fff';g.textAlign='center';
-  g.font='bold 34px sans-serif';g.fillText(est==='victoria'?'¡VICTORIA!':'DERROTA',C.W/2,290);
-  g.font='16px sans-serif';g.fillText('Toca para reiniciar',C.W/2,330);}
+ for(const x of txs){g.globalAlpha=Math.min(1,(1.4-x.t)*2);D.moneda(g,x.x-16,x.y-5,1.6);g.fillStyle='#ffe27a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=3;g.font='bold 20px sans-serif';g.textAlign='left';g.strokeText(x.txt,x.x-6,x.y);g.fillText(x.txt,x.x-6,x.y);g.globalAlpha=1;}
+ g.restore();hud();IN.dibujar(g,L.fuel,L.over>0);
+ if(est==='derrota'){g.fillStyle='rgba(20,16,28,.7)';g.fillRect(0,0,C.W,C.H);g.fillStyle='#fff';g.textAlign='center';
+  g.font='bold 34px sans-serif';g.fillText('DERROTA',C.W/2,290);g.font='16px sans-serif';g.fillText('Toca para reintentar la oleada '+C.estado.oleada,C.W/2,330);}
 }
 function bucle(ms){const dt=Math.min(.05,(ms-ult)/1000||0);ult=ms;t+=dt;
  if(est==='jugando')actualizar(dt);else if(IN.tap&&t-tFin>.8)iniciar();

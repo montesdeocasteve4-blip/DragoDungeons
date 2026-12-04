@@ -163,23 +163,33 @@ D.mapa=function(q){
  gr=g.createLinearGradient(0,B,0,B-30);gr.addColorStop(0,'rgba(5,5,8,.7)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(L,B-30,s.w,30);
  g.fillStyle='rgba(0,0,0,.45)';g.fillRect(L-3,T,3,s.h);g.fillRect(Rr,T,3,s.h);g.fillRect(L,B,s.w,3);
  // pared: puerta, estandartes, antorchas, telarañas
+ for(const d of C.divs)D.divisor(g,R,d,L,Rr);
  D.puerta(g,cx,T);D.estandarte(g,cx-74,40);D.estandarte(g,cx+74,40);
  for(const p of D.luces(s))if(p.tipo==='antorcha')D.antorchaSoporte(g,p.x,p.y);
  D.telarana(g,L,T,1,1,52);D.telarana(g,Rr,T,-1,1,52);D.telarana(g,0,0,1,1,40);D.telarana(g,M.w,0,-1,1,40);
  // objetos del piso
  D.barril(g,L+28,T+56);D.barril(g,L+60,T+44);D.caja(g,L+26,T+96,24);
  D.caja(g,Rr-30,T+52,28);D.caja(g,Rr-30,T+30,20);D.barril(g,Rr-64,T+50,true);
- D.calavera(g,L+40,T+s.h*.42);D.hueso(g,L+56,T+s.h*.45,.5);D.hueso(g,L+30,T+s.h*.47,-.9);
- D.charco(g,Rr-74,T+s.h*.38,30);D.espada(g,Rr-60,T+s.h*.56,2.6);
- D.escombro(g,R,L+120,T+s.h*.3,5);D.escombro(g,R,Rr-130,T+s.h*.66,4);D.escombro(g,R,L+40,B-170,4);
- for(let i=0;i<6;i++)D.moneda(g,L+90+R()*240,T+120+R()*260,.85);
+ D.calavera(g,L+40,T+190);D.hueso(g,L+56,T+200,.5);D.hueso(g,L+30,T+208,-.9);
+ D.charco(g,Rr-74,T+170,30);D.espada(g,Rr-60,B-230,2.6);
+ D.escombro(g,R,L+120,T+130,5);D.escombro(g,R,Rr-130,B-260,4);D.escombro(g,R,L+40,B-170,4);
+ for(const d of C.divs){D.barril(g,L+30,d+44);D.caja(g,Rr-30,d+44,24);D.escombro(g,R,cx+90,d+60,3);D.hueso(g,L+90,d+70,.7);}
+ for(let i=0;i<6;i++)D.moneda(g,L+90+R()*240,T+120+R()*Math.min(260,s.h-300),.85);
  for(const p of D.luces(s))if(p.tipo==='brasero')D.brasero(g,p.x,p.y);
  D.tesoro(g,R,cx,B-18);
  // viñeta
  gr=g.createRadialGradient(M.w/2,M.h*.55,M.h*.22,M.w/2,M.h*.55,M.h*.72);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gr;g.fillRect(0,0,M.w,M.h);
  return o;
 };
-D.luces=s=>{const cx=s.x+s.w/2,B=s.y+s.h;return[{tipo:'antorcha',x:cx-140,y:s.y-50},{tipo:'antorcha',x:cx+140,y:s.y-50},{tipo:'brasero',x:s.x+30,y:B-56},{tipo:'brasero',x:s.x+s.w-30,y:B-56}];};
+// Muro divisor entre salas: piedras a ambos lados, jambas con arco y umbral en la puerta.
+D.divisor=function(g,R,y,L,Rr){const cx=(L+Rr)/2,pw=C.puerta+8;
+ g.fillStyle=P.junta;g.fillRect(L,y-15,Rr-L,30);
+ for(const[x0,x1]of[[L,cx-pw],[cx+pw,Rr]])for(let x=x0;x<x1;){const w=Math.min(40+R()*18,x1-x);D.piedra(g,R,x+1,y-14,w-2,28,46,6);x+=w;}
+ for(const sg of[-1,1]){D.piedra(g,R,cx+sg*pw-(sg<0?16:0),y-19,16,38,50,5);}
+ let gr=g.createLinearGradient(0,y+14,0,y+40);gr.addColorStop(0,'rgba(5,5,8,.6)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(L,y+14,Rr-L,26);
+ gr=g.createLinearGradient(0,y-14,0,y-30);gr.addColorStop(0,'rgba(5,5,8,.35)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(L,y-30,Rr-L,16);
+ rr(g,cx-pw+8,y-10,pw*2-16,20,5,hsl(100,8,30),P.linea,1.6);};
+D.luces=s=>{const cx=s.x+s.w/2,B=s.y+s.h;return[{tipo:'antorcha',x:cx-140,y:s.y-50},{tipo:'antorcha',x:cx+140,y:s.y-50},{tipo:'brasero',x:s.x+30,y:B-56},{tipo:'brasero',x:s.x+s.w-30,y:B-56},...C.divs.flatMap(d=>[{tipo:'brasero',x:s.x+30,y:d-26},{tipo:'brasero',x:s.x+s.w-30,y:d-26}])];};
 // Elementos vivos: llamas que titilan, luz cálida y polvo flotando.
 D.motas=[];for(let i=0;i<34;i++)D.motas.push({x:Math.random(),y:Math.random(),v:.2+Math.random()*.6,f:Math.random()*6});
 D.vivos=function(g,t){
@@ -228,15 +238,16 @@ function drawSoldier(ctx, h) {
     ctx.fillStyle = 'rgba(255,120,120,.4)'; ctx.beginPath(); ctx.ellipse(3, -8, 1.6, 1, 0, 0, Math.PI * 2); ctx.fill(); // (+) mejilla
     // helmet
     ctx.fillStyle = '#b8c0c8';
-    ctx.beginPath(); ctx.arc(0, -11, 5.5, Math.PI, 0); ctx.fill();
-    ctx.fillRect(-5.5, -11, 11, 2);
-    ctx.strokeStyle = '#69737d'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, -11, 5.5, Math.PI, 0); ctx.stroke(); ctx.strokeRect(-5.5, -11, 11, 2); // (+) contorno
-    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(-2, -14.5, 1.8, .9, -.4, 0, Math.PI * 2); ctx.fill(); // (+) brillo
+    ctx.beginPath(); ctx.arc(0, -12.4, 5.5, Math.PI, 0); ctx.fill();
+    ctx.fillRect(-5.5, -12.4, 11, 1.6);
+    ctx.strokeStyle = '#69737d'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, -12.4, 5.5, Math.PI, 0); ctx.stroke(); ctx.strokeRect(-5.5, -12.4, 11, 1.6); // (+) contorno
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(-2, -15.8, 1.8, .9, -.4, 0, Math.PI * 2); ctx.fill(); // (+) brillo
     ctx.fillStyle = '#e8364f'; // plume
-    ctx.beginPath(); ctx.ellipse(-2, -18, 4, 2, -.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-2, -19.4, 4, 2, -.5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#8f1e30'; ctx.lineWidth = .8; ctx.stroke(); // (+) contorno
     // eye
-    ctx.fillStyle = '#1b1b1b'; ctx.fillRect(2, -10, 1.6, 2);
+    ctx.fillStyle = '#fff'; ctx.fillRect(1.4, -10.6, 3, 3.2); // (+) ojo con blanco, bien visible
+    ctx.fillStyle = '#1b1b1b'; ctx.fillRect(2.6, -10, 1.8, 2.4);
     // sword arm: angle depends on attack phase
     let ang = 0.3;
     if (h.state === 'windup') ang = -1.9 * Math.min(1, h.st / 0.25);
@@ -261,11 +272,17 @@ function drawSoldier(ctx, h) {
     }
     ctx.restore();
 }
+// Destello de golpe: dibuja en un lienzo auxiliar y tiñe SOLO la silueta (nada de transparencia). Parpadea blanco/rojo.
+D.destello=function(g,x,y,k,w,h,fn,t){const sc=g.getTransform().a;D._oc=D._oc||document.createElement('canvas');const o=D._oc;
+ o.width=Math.ceil(w*k*sc);o.height=Math.ceil(h*k*sc);const c=o.getContext('2d');c.setTransform(k*sc,0,0,k*sc,o.width/2,o.height/2);fn(c);
+ c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=Math.floor(t*24)%2?'rgba(255,255,255,.85)':'rgba(255,70,50,.6)';c.fillRect(0,0,o.width,o.height);
+ g.drawImage(o,x-w*k/2,y-h*k/2,w*k,h*k);};
 D.heroe=function(g,h){ // h.est del juego → fase del soldado; los pies quedan en (h.x,h.y)
  const k=C.heroe.k,p=Object.create(h);p.x=0;p.y=0;
  p.vx=h.mov?20:0;p.vy=0;
  p.state={persigue:'walk',alza:'windup',tajo:'swing',recupera:'recover'}[h.est];p.st=h.t;
- g.save();g.translate(h.x,h.y-12*k);g.scale(k,k);g.globalAlpha=h.flash>0?.55:1;drawSoldier(g,p);g.restore();
+ if(h.flash>0)D.destello(g,h.x+(Math.random()-.5)*3,h.y-12*k,k,80,70,c=>drawSoldier(c,p),h.t);
+ else{g.save();g.translate(h.x,h.y-12*k);g.scale(k,k);drawSoldier(g,p);g.restore();}
 };
 D.mira=function(g,d){ // flechita tenue: hacia dónde dispara
  g.save();g.translate(d.x+d.dirX*52,d.y-12+d.dirY*34);g.rotate(Math.atan2(d.dirY,d.dirX));g.globalAlpha=.55;g.fillStyle='#fff3c8';g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1.2;

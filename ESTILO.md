@@ -1,6 +1,9 @@
-# ESTILO
-Fuentes: ref-01 (vista de cámara), ref-02/03 (videos, cámara y fuego), ref-04 (mazmorra), código de Dragoncito (dragón).
-Colores muestreados de las referencias.
+# ESTILO (guía base: leer antes de dibujar; sobrevive a /clear)
+**Regla de oro:** formas planas y redondeadas, contorno oscuro del mismo tono (nunca negro puro grueso), un brillo suave arriba-izquierda y sombra abajo-derecha, colores saturados en personajes y apagados/verdosos en el entorno. Cabezas grandes, cuerpos simples ("chibi"). Cámara cenital 3/4 con personajes de lado, que se voltean en espejo.
+**Piezas ya aprobadas (copiar, no redibujar):** dragón (dragon.js, de Dragoncito), soldado (drawSoldier en dibujo.js, de Soldado Raso), lanzallamas (habilidades.js). Cualquier personaje nuevo se pide al usuario como artifact y se copia igual.
+**Efecto de golpe:** destello blanco/rojo parpadeante SOLO sobre la silueta (D.destello). Nunca usar transparencia.
+**Nitidez:** dibujar a resolución real (DPR); lo prerenderizado (mapa) se hace con D.mapa(Q).
+Fuentes: ref-01 (vista de cámara), ref-02/03 (videos, fuego), ref-04 (mazmorra), Dragoncito, Soldado Raso.
 
 ## General
 - Vector plano cartoon, formas redondeadas, sin contornos negros gruesos.
@@ -21,13 +24,16 @@ Colores muestreados de las referencias.
 - Vivo (D.vivos): llamas que titilan, luz cálida "lighter", polvo flotando. Viñeta oscura.
 
 ## Héroe = Soldado Raso (NO redibujar)
-- Se añadieron solo contornos oscuros suaves, brillo en yelmo/túnica y mejilla (marcados con (+) en drawSoldier), al estilo del dragón.
+- El casco va más arriba para no tapar el ojo (ojo con blanco). Se añadieron solo contornos oscuros suaves, brillo en yelmo/túnica y mejilla (marcados con (+) en drawSoldier), al estilo del dragón.
 - Código copiado tal cual de "Soldado Raso" (artifact del usuario, del juego anterior): drawSoldier en src/js/dibujo.js.
 - Túnica azul #2f5fb3, cinturón dorado, escudo gris con cruz roja, yelmo gris con penacho rojo #e8364f, espada con guarda dorada.
 - Animación de ataque original: alzar 0.25 s, tajo 0.12 s (estela blanca), recuperar 0.5 s. Único ataque: tajo básico que daña al caer el tajo si el dragón está al frente y a alcance. Escala C.heroe.k = 1.7.
 
 ## Fuego
 - Solo el lanzallamas de Dragoncito (habilidades.js), apunta hacia donde se soltó el joystick y empuja levemente al héroe: partículas "lighter" blanco → amarillo → naranja → rojo. Chispa de impacto con humo.
+
+## Salas y oro
+- Cada sala extra: 6 filas de piso más un muro divisor con puerta de arco (D.divisor), 2 braseros, barril/caja/huesos. Moneda dorada (D.moneda) para oro y HUD; botón dorado "COMPRAR SALA".
 
 ## PENDIENTE
 - Interfaz/botones, otros enemigos, objetos del mapa, iluminación general, animación del héroe más allá del paso.
