@@ -19,6 +19,7 @@
 
 ## Estructura
 - src/js/: config, dibujo, controles, habilidades, heroe, juego (un tema por archivo).
+- src/img/dragon.png: dragón original recortado (no redibujar).
 - src/css/estilo.css, src/index.html (plantilla).
 - `python3 build.py` une todo en dist/index.html (un solo HTML).
 

@@ -20,25 +20,14 @@ D.sala=function(){ // se dibuja una vez en un canvas aparte
  return o;
 };
 D.sombra=(g,x,y,r)=>{g.fillStyle='rgba(40,34,28,.35)';g.beginPath();g.ellipse(x,y+r*.8,r*1.1,r*.45,0,0,7);g.fill();};
+// Dragón: sprite ORIGINAL recortado de referencias/ref-01 (no redibujar). k = escala de la escena original.
+D.imgDragon=new Image();D.imgDragon.src='/*DRAGON*/';
 D.dragon=function(g,x,y,face,t,mov){
- const c=C.col,b=mov?Math.sin(t*14)*1.5:Math.sin(t*3)*1;
- g.fillStyle=c.aroSombra;g.beginPath();g.ellipse(x,y+16,22,9,0,0,7);g.fill();
- g.strokeStyle=c.aro;g.lineWidth=3;g.beginPath();g.ellipse(x,y+16,25,11,0,0,7);g.stroke();
+ const k=C.W/505,b=mov?Math.abs(Math.sin(t*12))*-2:0;
+ g.fillStyle=C.col.aroSombra;g.beginPath();g.ellipse(x,y,57*k,17*k,0,0,7);g.fill();
+ g.strokeStyle=C.col.aro;g.lineWidth=5*k;g.beginPath();g.ellipse(x,y,61*k,20*k,0,0,7);g.stroke();
  g.save();g.translate(x,y+b);g.scale(face,1);
- g.fillStyle=c.dragon; // cola
- g.beginPath();g.moveTo(-8,6);g.quadraticCurveTo(-26,10,-30,-4);g.quadraticCurveTo(-18,4,-8,-2);g.fill();
- g.fillStyle=c.pua;g.beginPath();g.moveTo(-30,-4);g.lineTo(-36,-9);g.lineTo(-30,-12);g.fill();
- for(const p of[-10,-3,4]){g.beginPath();g.moveTo(p-3,-8);g.lineTo(p,-15);g.lineTo(p+3,-8);g.fill();}
- g.fillStyle=c.dragon;g.beginPath();g.ellipse(0,2,15,13,0,0,7);g.fill(); // cuerpo
- g.fillStyle=c.panza;g.beginPath();g.ellipse(3,5,9,9,0,0,7);g.fill();
- g.fillStyle=c.dragonO;g.fillRect(-7,12,6,4);g.fillRect(3,12,6,4); // patas
- g.fillStyle=c.dragon;g.beginPath();g.ellipse(5,-10,15,12,0,0,7);g.fill(); // cabeza
- g.beginPath();g.ellipse(17,-6,8,6,0,0,7);g.fill(); // hocico
- g.fillStyle=c.cuerno;for(const p of[-1,7]){g.beginPath();g.moveTo(p,-18);g.lineTo(p-1,-30);g.lineTo(p+6,-19);g.fill();}
- g.fillStyle='#fff';g.beginPath();g.ellipse(9,-12,5,5.5,0,0,7);g.fill();
- g.fillStyle='#111';g.beginPath();g.arc(10.5,-12,2.5,0,7);g.fill();
- g.fillStyle=c.dragonO;g.fillRect(19,-7,3,2);
- g.restore();
+ g.drawImage(D.imgDragon,-87*k,-137*k,162*k,123*k);g.restore();
 };
 D.heroe=function(g,x,y,t,mov,flash){
  const c=C.col,k=mov?Math.sin(t*12)*2:0;D.sombra(g,x,y,10);
