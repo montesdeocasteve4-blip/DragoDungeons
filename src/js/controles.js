@@ -1,25 +1,27 @@
 // Joystick virtual (mitad izquierda) y botón FUEGO (mantener = lanzallamas).
 // Teclado: WASD mover, ESPACIO mantener = fuego.
 const IN={dx:0,dy:0,fire:false,tap:false,_o:null,_id:null,_fid:null,_k:{}};
-IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.bDash={x:226,y:520,r:24};IN.dash=false;IN.canon=false;IN.canonSuelta=false;IN._kid=null;IN.bEq={x:156,y:40,w:36,h:28};IN.bMo={x:196,y:40,w:36,h:28};IN.eq=false;IN.mo=false;IN.bCompra={x:240,y:40,w:100,h:28};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:594,r:30};IN.bTienda={x:78,y:40,w:70,h:28}; // botón de comprar sala (arriba, en el HUD)
+IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.bDash={x:226,y:520,r:24};IN.dash=false;IN.canon=false;IN.canonSuelta=false;IN._kid=null;IN.bEq={x:156,y:40,w:36,h:28};IN.bMo={x:196,y:40,w:36,h:28};IN.eq=false;IN.mo=false;IN.cal=false;IN.bCal={x:236,y:40,w:28,h:28};IN.bCompra={x:268,y:40,w:72,h:28};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:594,r:30};IN.bTienda={x:78,y:40,w:70,h:28}; // botón de comprar sala (arriba, en el HUD)
 (function(){
  const cv=document.getElementById('c');
  const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*C.W/r.width,y:(e.clientY-r.top)*C.H/r.height};};
  const en=(p,b)=>Math.hypot(p.x-b.x,p.y-b.y)<b.r+10;
  cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=pos(e);IN.tap=true;S.init();
   if(dentro(p,S.bMute)){S.silencio();return;}
-  if(T.abierta||EQ.abierto||MO.abierto||CU.abierto!==null)S.click();
+  if(T.abierta||EQ.abierto||MO.abierto||CA.abierto||CU.abierto!==null)S.click();
   if(T.abierta){T.tocar(p.x,p.y);return;}
   if(EQ.abierto){EQ.tocar(p.x,p.y);return;}
   if(MO.abierto){MO.tocar(p.x,p.y);return;}
+  if(CA.abierto){CA.tocar(p.x,p.y);return;}
   if(CU.abierto!==null){CU.tocar(p.x,p.y);return;}
-  if(CU.cerca!==null){const b=CU.bAbrir;if(p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h){CU.abrir();return;}}
+  if(CU.cerca!==null||CU.carcel!==null){const b=CU.bAbrir;if(p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h){if(CU.cerca!==null)CU.abrir();else CU.encarcelar();return;}}
   if(T.col){IN._cid=e.pointerId;cv.setPointerCapture(e.pointerId);T.toqueCol(p,true);return;}
   if(en(p,IN.bAleteo)){IN.aleteo=true;return;}
   if(en(p,IN.bDash)){IN.dash=true;return;}
   if(en(p,IN.bCanon)){IN.canon=true;IN._kid=e.pointerId;cv.setPointerCapture(e.pointerId);return;}
   if(dentro(p,IN.bEq)){IN.eq=true;return;}
   if(dentro(p,IN.bMo)){IN.mo=true;return;}
+  if(dentro(p,IN.bCal)){IN.cal=true;return;}
   const tb=IN.bTienda;if(p.x>tb.x&&p.x<tb.x+tb.w&&p.y>tb.y&&p.y<tb.y+tb.h){IN.tienda=true;return;}
   const c=IN.bCompra;if(p.x>c.x&&p.x<c.x+c.w&&p.y>c.y&&p.y<c.y+c.h){IN.compra=true;return;}
   if(en(p,IN.bFuego)){IN.fire=true;IN._fid=e.pointerId;cv.setPointerCapture(e.pointerId);return;}
@@ -28,7 +30,7 @@ IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.bDash={x:226,y:520,
   IN.dx=l>6?dx/l*m/40:0;IN.dy=l>6?dy/l*m/40:0;});
  const fin=e=>{if(e.pointerId===IN._id){IN._id=null;IN._o=null;IN.dx=IN.dy=0;}if(e.pointerId===IN._fid){IN._fid=null;IN.fire=false;}if(e.pointerId===IN._kid){IN._kid=null;IN.canonSuelta=true;}};
  cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
- addEventListener('keydown',e=>{const k=e.key.toLowerCase();S.init();if(k==='m')S.silencio();IN._k[k]=1;if(k===' '){IN.fire=true;e.preventDefault();}if(k==='b')IN.compra=true;if(k==='t')IN.tienda=true;if(k==='e')IN.aleteo=true;if((k==='shift'||k==='x')&&!e.repeat)IN.dash=true;if(k==='r'&&!e.repeat)IN.canon=true;if(k==='q')IN.eq=true;if(k==='i')IN.mo=true;if(k==='escape'){if(T.abierta)T.cerrar();EQ.abierto=false;MO.abierto=false;}IN.tap=true;});
+ addEventListener('keydown',e=>{const k=e.key.toLowerCase();S.init();if(k==='m')S.silencio();IN._k[k]=1;if(k===' '){IN.fire=true;e.preventDefault();}if(k==='b')IN.compra=true;if(k==='t')IN.tienda=true;if(k==='e')IN.aleteo=true;if((k==='shift'||k==='x')&&!e.repeat)IN.dash=true;if(k==='r'&&!e.repeat)IN.canon=true;if(k==='q')IN.eq=true;if(k==='i')IN.mo=true;if(k==='c')IN.cal=true;if(k==='escape'){if(T.abierta)T.cerrar();EQ.abierto=false;MO.abierto=false;CA.abierto=false;}IN.tap=true;});
  addEventListener('keyup',e=>{const k=e.key.toLowerCase();IN._k[k]=0;if(k===' ')IN.fire=false;if(k==='r')IN.canonSuelta=true;});
 })();
 IN.leer=function(){

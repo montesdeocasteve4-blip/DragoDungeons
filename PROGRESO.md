@@ -104,3 +104,8 @@
 - Eventos de oleada: tormenta, héroes con antorcha, asedio con ariete a la puerta.
 - Tesoro: los héroes intentan robar oro; defenderlo da bonos. Más tipos de gemas y reliquias.
 - Salas especiales (calabozo, biblioteca, forja) con bonos y decoración propia.
+
+## Calabozo, presos y lancero esqueleto (hecho)
+- Calabozo (botón de reja, tecla C): conviertes una sala; 4 celdas excavadas en los muros laterales (no estorban). Solo se encarcelan cuerpos 100% suyos (aún no esqueleto) con el botón ENCARCELAR junto al cuerpo. Presos: soldado = oro x1.2, lancero = daño x1.2 (se multiplican). Panel con celdas, liberar y zona de bonos.
+- Multiplicadores arriba: "daño x" incluye esbirros + presos; "oro x" nuevo junto a la vida.
+- Lancero también deja cuerpo y se vuelve esqueleto con lanza: restos de túnica verde, penacho dorado, lanza; esbirro con lanza (más lento, +alcance, menos vida).

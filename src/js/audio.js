@@ -42,6 +42,7 @@ S.muere=()=>{if(ok())S.tono(300,90,.3,'triangle',.3);};
 S.pocion=()=>{if(!ok())return;const t=S.ctx.currentTime;for(let i=0;i<3;i++)S.nota(300+i*60,t+i*.09,.12,'sine',.35,S.fx);[784,988,1319].forEach((f,i)=>S.nota(f,t+.3+i*.08,.3,'triangle',.25,S.fx));};
 S.dash=()=>{if(ok())S.ruidoFx(.22,800,3500,.5,'bandpass',.9);};
 S.choque=()=>{if(ok()){S.tono(180,50,.25,'sine',.9);S.ruidoFx(.15,2000,300,.5);}};
+S.reja=()=>{if(!ok())return;S.tono(700,260,.18,'square',.25);S.tono(180,90,.25,'sine',.6);S.ruidoFx(.12,3000,800,.3);};
 S.moneda=()=>{if(!ok())return;const t=S.ctx.currentTime;S.nota(988,t,.1,'square',.12,S.fx);S.nota(1319,t+.08,.22,'square',.12,S.fx);};
 S.click=()=>{if(ok())S.tono(520,380,.06,'square',.12);};
 S.despierta=()=>{if(ok()){S.tono(90,260,.7,'sawtooth',.2);S.ruidoFx(.6,500,2000,.2,'bandpass');}};

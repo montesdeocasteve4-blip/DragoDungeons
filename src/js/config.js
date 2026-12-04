@@ -10,12 +10,14 @@ const C={
  cuerpo:{desde:1,listo:5,max:6,porOleada:2,prob:.1,esbirros:11}, // cada héroe vencido: 10% de dejar cuerpo (máx 2 por oleada, 6 a la vez); a las 5 oleadas ya es esqueleto. Esbirros: máx 1 te sigue + 2 por sala // desde la oleada 3: 1 cuerpo por oleada (el primer soldado vencido), máx 2 a la vez; a las 5 oleadas ya es esqueleto
  dash:{vel:520,dur:.17,cd:1.3}, // dash: ráfaga corta de velocidad con invulnerabilidad breve
  canon:{min:.3,tMax:1.86,multSeg:3.5,multMax:6.5,recSeg:1.5,radio:80,vel:340,alcance:330,empuje:380}, // cañón de fuego: mantener = cargar; daño 350% del lanzallamas por segundo cargado (máx x6.5), recarga 1.5 s por cada x1, área mayor
+ esbirroL:{vida:56,dano:11,alcance:48,alza:.4,tajo:.12,recupera:.7,pausa:.7}, // esqueleto con lanza: más lento y más alcance, menos vida
+ prision:{celdas:4,oro:1.2,dano:1.2}, // calabozo: 4 celdas laterales; cada soldado preso x1.2 oro, cada lancero preso x1.2 daño
  esbirro:{vida:70,vel:82,dano:9,alcance:34,alza:.3,tajo:.1,recupera:.4,pausa:.5}, // daño extra al estrellar al héroe contra un muro y aturdimiento
  lanza:{empuje:75,dano:34,alcance:150,cono:.4,tanque:2.6,recarga:.6,enfria:1.3}, // lanzallamas (números de Dragoncito)
 };
 // Economía: oro por héroe vencido; el oro compra salas hacia arriba (más camino para el héroe).
 C.eco={premio:25,sube:8,sala:{base:80,mult:1.7},max:5};
-C.estado={salas:1,oro:0,oleada:1,deco:[],cuerpos:[],esb:0,ord:[],inv:[]}; // deco = objetos comprados en la tienda [{t,x,y}]
+C.estado={salas:1,oro:0,oleada:1,deco:[],cuerpos:[],esb:0,ord:[],tip:[],inv:[],cal:null,pris:[]}; // tip = tipo de cada esbirro (soldado|lanza); cal = sala-calabozo (0 = la de abajo); pris = presos [{t}] // deco = objetos comprados en la tienda [{t,x,y}]
 C.costo=()=>Math.round(C.eco.sala.base*Math.pow(C.eco.sala.mult,C.estado.salas-1)/5)*5;
 // Geometría: sala de abajo = 9 filas (tesoro); cada sala extra = 7 filas + un muro igual al de arriba (cara de piedra con arco abierto).
 C.puerta=38;C.pared=112; // medio ancho transitable del arco; alto del muro divisor (igual que el muro superior)
@@ -30,10 +32,13 @@ C.chocar=function(e,yAntes){const cx=C.sala.x+C.sala.w/2;
  for(const d of C.divs){const a=d-C.pared-8,b=d+10;if(Math.abs(e.x-cx)>C.puerta&&e.y>a&&e.y<b){
   if(yAntes>a&&yAntes<b)e.x=cx+(e.x>cx?1:-1)*C.puerta; // ya estaba cruzando el arco: se queda en el arco (antes saltaba al borde del muro)
   else e.y=yAntes<=(a+b)/2?a:b;}}};
-try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.salas=Math.min(C.eco.max,g.salas);C.estado.oro=g.oro||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=Math.min(C.cuerpo.esbirros,g.esb||0);C.estado.ord=Array.isArray(g.ord)?g.ord.slice(0,C.estado.esb):[];while(C.estado.ord.length<C.estado.esb)C.estado.ord.push(-1);C.estado.inv=Array.isArray(g.inv)?g.inv:[];}catch(e){}
+try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.salas=Math.min(C.eco.max,g.salas);C.estado.oro=g.oro||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=Math.min(C.cuerpo.esbirros,g.esb||0);C.estado.ord=Array.isArray(g.ord)?g.ord.slice(0,C.estado.esb):[];while(C.estado.ord.length<C.estado.esb)C.estado.ord.push(-1);C.estado.inv=Array.isArray(g.inv)?g.inv:[];C.estado.tip=Array.isArray(g.tip)?g.tip.slice(0,C.estado.esb):[];while(C.estado.tip.length<C.estado.esb)C.estado.tip.push('soldado');C.estado.cal=Number.isInteger(g.cal)&&g.cal<C.estado.salas?g.cal:null;C.estado.pris=C.estado.cal!==null&&Array.isArray(g.pris)?g.pris.slice(0,C.prision.celdas):[];}catch(e){}
 C.guardar=()=>{try{localStorage.setItem('dd1',JSON.stringify(C.estado));}catch(e){}};
 C.recalc();
 
 // Bono de esbirros: cada esbirro vivo en la sala suma +10% de daño a los demás (y al dragón) de esa sala; se acumula.
 C.bono=.1;C.esbVivos=[];
-C.bonoEsb=u=>{let n=0;const sa=C.salaDe(u.y);for(const e of C.esbVivos)if(e!==u&&!e.muerto&&!(e.desp>0)&&C.salaDe(e.y)===sa)n++;return 1+C.bono*n;};
+C.celdaGeo=function(i){const s=C.sala,k=C.estado.salas-1-C.estado.cal,Ft=k===0?s.y:C.divs[k-1],Fb=k===C.divs.length?s.y+s.h:C.divs[k]-C.pared,izq=i<2; // celdas en los muros laterales de la sala-calabozo (no estorban el combate)
+ return{x0:izq?s.x-46:s.x+s.w,x1:izq?s.x:s.x+s.w+46,cy:Ft+(Fb-Ft)*((i%2)?.7:.3),izq};};
+C.prisBono=()=>{let dano=1,oro=1;for(const p of C.estado.pris){if(p.t==='lanza')dano*=C.prision.dano;else oro*=C.prision.oro;}return{dano,oro};}; // bonos de presos (se multiplican)
+C.bonoEsb=u=>{let n=0;const sa=C.salaDe(u.y);for(const e of C.esbVivos)if(e!==u&&!e.muerto&&!(e.desp>0)&&C.salaDe(e.y)===sa)n++;return (1+C.bono*n)*C.prisBono().dano;};

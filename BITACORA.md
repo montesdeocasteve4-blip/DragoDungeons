@@ -11,6 +11,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Solo hay telarañas de decoración fija; lo demás se compra.
 - Sala del dragón (boss) 8 filas, las demás 7
 - Más telarañas. Arreglos: esbirro atorado en la puerta, teletransporte al pegarse al lado del arco, oleada que se reiniciaba al tocar con panel abierto. Audio sintetizado (música épica relajada, tecla M).
+- Calabozo: sala convertible (tecla C), 4 celdas en muros laterales; presos soldado=oro x1.2, lancero=daño x1.2 (se multiplican); solo cuerpos aún no esqueleto. HUD: daño x (esbirros+presos) y oro x.
 
 ## Héroes y oleadas
 - Soldado Raso copiado (drawSoldier). Ataque básico: alza .25, tajo .12, recupera .5, pausa .45.
@@ -27,6 +28,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Cráneo: sin mandíbula inferior, solo cabeza redonda con dientes. Tirón al inicio de oleada: medido, no reproducible (ni actualizar ni dibujar); sin cambios
 - Esqueleto/esbirro: mini barra de vida sobre cada soldado; cuerpos en vivo; pose de caída conservada
 - Lancero desde oleada 2 (más rango, lento, 85 vida, 19 daño). 10% de dejar cuerpo (máx 2/oleada) y 10% de soltar poción (cura 50%). Esbirros: 1 sigue + 2 por sala, panel EQ, patrullan y persisten entre oleadas.
+- Lancero deja cuerpo y esqueleto con lanza (túnica verde, penacho dorado); esbirro lancero: 56 vida, 11 daño, alcance 48, más lento.
 
 ## Habilidades
 - Lanzallamas (L): mantener botón FUEGO, apunta donde dejaste el joystick, leve empuje.

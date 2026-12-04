@@ -186,6 +186,21 @@ D.pocion=function(g,x,y,t){const b=Math.sin(t*3+x)*1.6;D.sombra(g,x,y+3,9,3,.5);
  g.save();g.beginPath();g.arc(0,2,7,0,7);g.clip();g.fillStyle='#d93a3a';g.fillRect(-8,0,16,10);g.fillStyle='#ff7a6a';g.fillRect(-8,0,16,1.6);g.restore();
  g.fillStyle='rgba(215,235,240,.7)';g.fillRect(-2.6,-9,5.2,7);g.strokeStyle='#3a4a52';g.lineWidth=1.2;g.strokeRect(-2.6,-9,5.2,7);rr(g,-3.4,-12,6.8,4,1.5,'#9a6a3a','#5a3a1a',1.1);
  g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(-3,-.5,1.5,2.6,.4,0,7);g.fill();g.restore();};
+// CALABOZO: 4 celdas excavadas en los muros laterales de la sala elegida (no estorban el combate). Presos de pie tras la reja.
+D.calabozo=function(g,t){const P=C.estado.pris;
+ for(let i=0;i<C.prision.celdas;i++){const c=C.celdaGeo(i),w=c.x1-c.x0,y0=c.cy-34,edge=c.izq?c.x1:c.x0;
+  g.save();g.beginPath();g.roundRect(c.x0,y0,w,68,c.izq?[6,0,0,6]:[0,6,6,0]);const gr=g.createLinearGradient(0,y0,0,y0+68);gr.addColorStop(0,'#0e0c0b');gr.addColorStop(1,'#241e18');g.fillStyle=gr;g.fill();g.clip();
+  g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=1;for(let k=0;k<4;k++){g.beginPath();g.moveTo(c.x0,y0+10+k*16);g.lineTo(c.x1,y0+10+k*16);g.stroke();} // juntas de piedra
+  g.fillStyle='#6a5a30';for(const[dx,dy]of[[8,52],[20,58],[34,50],[14,44]]){g.beginPath();g.ellipse(c.x0+(c.izq?dx:w-dx),y0+dy,5,1.6,0,0,7);g.fill();} // paja
+  const p=P[i];if(p){const k=C.heroe.k,px=c.x0+w/2,py=y0+58;g.save();g.translate(px,py-12*k+Math.sin(t*1.6+i)*.7);g.scale(k,k);(p.t==='lanza'?drawLancero:drawSoldier)(g,{x:0,y:0,face:c.izq?1:-1,vx:0,vy:0,t:0,state:'walk',st:0});g.restore();}
+  g.fillStyle='rgba(0,0,0,.35)';g.fillRect(c.x0,y0,w,8);g.restore();
+  g.strokeStyle='#161a14';g.lineWidth=2.6;g.beginPath();g.roundRect(c.x0,y0,w,68,c.izq?[6,0,0,6]:[0,6,6,0]);g.stroke();
+  // reja: barrotes de hierro en el borde que da a la sala
+  for(let y=y0+4;y<=y0+66;y+=9.5){rr(g,edge-1.4,y-14,2.8,18,1,'#7d868e','#2d3238',.8);g.fillStyle='rgba(255,255,255,.3)';g.fillRect(edge-.9,y-13,.8,14);}
+  rr(g,edge-2.2,y0-1,4.4,70,1.5,'#59616a','#262b30',1);
+  if(p){const o=p.t!=='lanza',tx=o?'x'+C.prision.oro:'x'+C.prision.dano,cx=c.x0+w/2;g.beginPath();g.roundRect(cx-17,y0-15,34,12,6);g.fillStyle=o?'#4a3a10':'#4a1a14';g.fill();g.strokeStyle=o?'#f2c230':'#ff8a6a';g.lineWidth=1.2;g.stroke();
+   if(o)D.moneda(g,cx-9,y0-9,.9);else{g.fillStyle='#ff8a6a';g.beginPath();g.moveTo(cx-9,y0-14);g.lineTo(cx-6,y0-5);g.lineTo(cx-12,y0-5);g.closePath();g.fill();}
+   g.fillStyle='#fff';g.font='bold 8.5px sans-serif';g.textAlign='left';g.fillText(tx,cx-3,y0-6);}}};
 // Mazmorra completa (inspirada en ref-04). Se prerenderiza a resolución real (q = píxeles por unidad).
 // Muro de piedra (igual para el techo y los divisores): remate de piedras + cara con juntas. Ocupa [y0, y0+112].
 D.pared=function(g,R,y0,W){const h=C.pared;
