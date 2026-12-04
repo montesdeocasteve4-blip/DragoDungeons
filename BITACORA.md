@@ -20,6 +20,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Cuerpos: desde oleada 3, 1 por oleada (primer soldado vencido), máx 2 a la vez (C.cuerpo). Cráneo rediseñado: más pequeño, sin dientes; ojos verdes solo en esbirros vivos
 - Cráneo vuelve a cabeza redonda original, con boca y dientitos redondeados (cute). Límite de esbirros: 2
 - Cráneo: sin sonrojo; mandíbula del mismo hueso unida al cráneo y dientes tallados (líneas suaves), no pegados
+- Esbirro: cabeza más pequeña (r 7.6); dientes con borde redondeado (festón)
 
 ## Habilidades
 - Lanzallamas (L): mantener botón FUEGO, apunta donde dejaste el joystick, leve empuje.

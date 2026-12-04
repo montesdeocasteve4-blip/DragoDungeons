@@ -13,9 +13,10 @@ D.craneo=function(g,x,y,r,vivo){
  g.fillStyle=gr;g.fillRect(-4.4,3.6,8.8,4); // une cráneo y mandíbula sin costura
  for(const s of[-1,1]){elip(g,s*3.6,-1.5,2.7,3.2,'#14110c');if(vivo){g.fillStyle=HU.v;g.beginPath();g.arc(s*3.6,-1,.9,0,7);g.fill();}}
  g.beginPath();g.moveTo(0,2);g.lineTo(-1.2,4);g.lineTo(1.2,4);g.closePath();g.fillStyle='#14110c';g.fill();
- // dientes tallados en el propio hueso: línea de la boca y separaciones suaves
- g.strokeStyle='rgba(44,38,28,.85)';g.lineWidth=.9;g.lineCap='round';g.beginPath();g.moveTo(-4,7.4);g.quadraticCurveTo(0,8.3,4,7.4);g.stroke();
- g.strokeStyle='rgba(44,38,28,.5)';g.lineWidth=.7;g.beginPath();for(const x of[-2.2,0,2.2]){g.moveTo(x,5.8);g.lineTo(x,9.2);}g.stroke();
+ // dientes tallados en el hueso: borde de abajo redondeado (festón) y separaciones cortas
+ g.strokeStyle='rgba(44,38,28,.85)';g.lineWidth=.9;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(-4.4,6.6);
+ for(let i=0;i<4;i++){const x=-4.4+i*2.2;g.quadraticCurveTo(x+1.1,8.6,x+2.2,6.6);}g.stroke();
+ g.strokeStyle='rgba(44,38,28,.45)';g.lineWidth=.7;g.beginPath();for(const x of[-2.2,0,2.2]){g.moveTo(x,5.6);g.lineTo(x,6.6);}g.stroke();
  g.restore();};
 // Cuerpo caído. etapa 0: soldado tendido; 1: esqueleto con túnica y casco; 2: restos de tela; 3: solo huesos.
 D.cadaver=function(g,c,etapa){const k=C.heroe.k,f=c.f||1;
@@ -50,5 +51,5 @@ D.esbirro=function(g,e){const k=1.55,mov=e.mov,bob=mov?Math.abs(Math.sin(e.t*10)
  hueso(g,5,-7,hx,hy,2);
  g.save();g.translate(hx,hy);g.rotate(a-Math.PI/2*0);g.lineCap='round';g.strokeStyle=HU.casO;g.lineWidth=4;g.beginPath();g.moveTo(0,0);g.lineTo(13,0);g.stroke();g.strokeStyle='#b4a89a';g.lineWidth=2.2;g.beginPath();g.moveTo(0,0);g.lineTo(13,0);g.stroke();
  g.strokeStyle='#5a3a1c';g.lineWidth=3;g.beginPath();g.moveTo(1,-3);g.lineTo(1,3);g.stroke();g.restore();
- D.craneo(g,0,-17.5,9.5,true);
+ D.craneo(g,0,-15.8,7.6,true);
  g.restore();};

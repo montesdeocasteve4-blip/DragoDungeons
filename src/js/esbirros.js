@@ -63,5 +63,5 @@ function Esbirro(i){const E=C.esbirro,s=C.sala;
   if(e.vida<=0)e.muerto=true;};
  e.dibujar=function(g){if(e.muerto)return;
   if(e.flash>0)D.destello(g,e.x,e.y-12*1.55,1.55,70,70,c=>D.esbirro(c,{x:0,y:12*1.55,face:e.face,est:e.est,mov:e.mov,t:e.t}),e.t);else D.esbirro(g,e);
-  rr(g,e.x-14,e.y-64,28,5,2.5,'#1d1a22','#000',.8);rr(g,e.x-13,e.y-63,26*Math.max(0,e.vida/e.vidaMax),3,1.5,'#7dff8a');};
+  rr(g,e.x-14,e.y-58,28,5,2.5,'#1d1a22','#000',.8);rr(g,e.x-13,e.y-57,26*Math.max(0,e.vida/e.vidaMax),3,1.5,'#7dff8a');};
  return e;}
