@@ -1,22 +1,35 @@
 ---
 name: bitacora
-description: Bitácora de DragoDungeons por partes. Usar cuando el usuario diga "guardar" (guardar un resumen breve de lo hecho), pida leer/editar una parte de la bitácora, o al retomar el proyecto después de /clear.
+description: Mantiene la bitácora técnica de DragoDungeons por partes. Úsala solo al pedir "guardar", consultar una sección o retomar el proyecto.
 ---
-# Bitácora (BITACORA.md, dividida en partes `## `)
 
-Regla: nunca leer el archivo entero. Solo la parte que se necesita.
+# Bitácora
 
-## Comandos (desde la raíz del proyecto)
-- Listar partes: `python3 .claude/skills/bitacora/bitacora.py`
-- Leer una parte: `python3 .claude/skills/bitacora/bitacora.py "Habilidades"`
-- Agregar una línea a una parte (la crea si no existe): `python3 .claude/skills/bitacora/bitacora.py "Parte" "texto"`
-- Reemplazar/editar una parte: leerla con el comando y usar Edit solo sobre ese tramo.
+Primero listar las partes disponibles:
 
-## Cuando el usuario dice "guardar"
-1. Resumir en 1–3 líneas lo hecho desde el último guardado (hechos, números y decisiones; sin repetir).
-2. Agregar cada línea a la parte que corresponda (Dragón, Mazmorra y salas, Héroes y oleadas, Habilidades, Tienda y decoración, Ideas pendientes; crear parte nueva si hace falta).
-3. Separar ideas del usuario de sugerencias de Claude (las de Claude van en "Ideas pendientes", marcadas).
-4. Commit y push a la rama de desarrollo. Responder en una línea.
+```bash
+python3 .claude/skills/bitacora/bitacora.py
+```
 
-## Al retomar tras /clear
-Leer CLAUDE.md y ESTILO.md, listar las partes y leer solo las que la tarea necesite.
+Leer solo una sección necesaria:
+
+```bash
+python3 .claude/skills/bitacora/bitacora.py "Habilidades"
+```
+
+Agregar una línea breve a una sección:
+
+```bash
+python3 .claude/skills/bitacora/bitacora.py "Parte" "texto"
+```
+
+## Guardar
+1. Resumir hechos y decisiones en 1–3 líneas; no repetir información existente.
+2. Agregar solo los detalles técnicos necesarios a `BITACORA.md`.
+3. Actualizar `PROGRESO.md` solo si cambia una función terminada o una decisión aprobada.
+4. No leer `BITACORA.md` ni `PROGRESO.md` completos; usar el script por partes.
+5. Confirmar por escrito después de guardar.
+
+## Retomar
+Leer `CLAUDE.md`, después solo las secciones de `BITACORA.md` necesarias para la tarea actual.
+Leer `ESTILO.md` únicamente para trabajo visual.

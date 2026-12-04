@@ -1,34 +1,40 @@
-# DragoDungeons (juego nuevo)
+# DragoDungeons
 
-## Ideas del usuario
-- Juego de teléfono, en vertical.
-- Soy un dragón y defiendo mi propia mazmorra.
-- Del juego anterior solo se conserva la skin del dragón y la defensa de la mazmorra; pelea y demás son nuevos.
-- Por ahora pelea solo el dragón, con habilidades propias.
-- El resto de ideas las explicará el usuario después.
+## Contexto mínimo
+- Juego vertical: el dragón defiende su mazmorra.
+- Antes de dibujar, leer solo `ESTILO.md`.
+- Trabajar una tarea a la vez y responder breve en español.
+- No leer archivos completos sin necesidad; usar búsqueda por nombre o sección.
+- Reutilizar `src/js/dragon.js`, `drawSoldier` y piezas aprobadas; no redibujarlas.
+- No recrear personajes ni arte de `referencias/`.
 
-## Reglas
-- Una tarea a la vez. Responder breve y en español.
-- No leer archivos innecesarios.
-- Leer ESTILO.md antes de dibujar. No cambiar el estilo sin permiso.
-- Reutilizar piezas aprobadas (dibujo.js) en mapas nuevos.
-- Actualizar PROGRESO.md al terminar cada tarea.
-- Separar sugerencias de Claude de las ideas del usuario (ver PROGRESO.md).
-- Único subagente permitido: `ayudante` (uno a la vez, solo si ahorra trabajo; no dibuja).
-- Referencias originales en referencias/ (no recrearlas).
+## Archivos importantes
+- `src/js/`: código por temas; `build.py` define el orden de unión.
+- `src/css/estilo.css`: estilos.
+- `src/index.html`: plantilla del único HTML.
+- `ESTILO.md`: reglas visuales.
+- `BITACORA.md`: detalles técnicos por secciones; leer solo la sección necesaria.
+- `PROGRESO.md`: historial resumido de lo ya entregado.
 
-## Bitácora
-- Skill `bitacora` (.claude/skills/bitacora): cuando el usuario diga "guardar", úsala. BITACORA.md por partes; leer solo la parte pedida.
+## Revisión y ejecución
+- Compilar: `python3 build.py`
+- Resultado generado: `dist/index.html`
+- Después de cambios visuales, comprobar primero que el build termina y que no aparecieron marcadores `/*CSS*/` o `/*JS*/`.
+- No actualizar ni publicar el Artifact salvo petición explícita.
 
-## Estructura
-- src/js/: config, dibujo, dragon, controles, habilidades, heroe, tienda, juego (un tema por archivo).
-- Habilidades en habilidades.js: lanzallamas (L) y aleteo (A).
-- src/js/dragon.js: dragón copiado de Dragoncito (artifact del usuario). No redibujar. Solo se copió el dragón y el lanzallamas.
-- Soldado (héroe) copiado de "Soldado Raso" en dibujo.js (drawSoldier). No redibujar.
-- src/css/estilo.css, src/index.html (plantilla).
-- `python3 build.py` une todo en dist/index.html (un solo HTML).
+## Progreso y bitácora
+- `PROGRESO.md`: resumen estable de funciones terminadas y decisiones aprobadas.
+- `BITACORA.md`: detalles de implementación por partes.
+- Al finalizar una tarea aprobada: actualizar solo `PROGRESO.md` si cambia el estado del proyecto.
+- Si el usuario dice `guardar`, usar `.claude/skills/bitacora/SKILL.md`.
+- No duplicar en ambos archivos el mismo resumen.
 
-## Artifact (usar siempre el mismo)
-- URL: https://claude.ai/artifact/Lvd4oMo6GeSQhkF6K39PAJ (slug a15a47cf-4cd2-423f-a106-ae3cbceed513)
-- Actualizar sobre esa URL (edit/publish con su slug); nunca crear otro.
-- Publicar una sola vez por tarea, ya probado. Si no se puede actualizar, avisar antes de crear uno nuevo.
+## Commits
+- Hacer commit solo si el usuario lo pide o si una tarea de guardar/entrega lo requiere.
+- Una tarea = un commit, con mensaje corto.
+- No publicar el Artifact automáticamente.
+
+## Artifact
+- URL fija: https://claude.ai/artifact/Lvd4oMo6GeSQhkF6K39PAJ
+- Slug: `a15a47cf-4cd2-423f-a106-ae3cbceed513`
+- Usar solo esa ubicación si el usuario pide publicar.
