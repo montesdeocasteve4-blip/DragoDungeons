@@ -121,3 +121,8 @@
 ## Calabozo = sala nueva (corrección)
 - Se quitan las alas laterales (muros otra vez de 72 px). Un calabozo es una sala pequeña (5 filas) que se compra en el panel (reja / C: 120, 240, 400 oro, máx 3) y se añade arriba del todo, como las demás salas. Tiene 4 celdas dentro, sin entrada exterior.
 - Los héroes entran por debajo de los calabozos (primera sala de combate). Guardado v3: `cal` = número de calabozos; los guardados de la versión con alas pierden calabozo/presos.
+
+## Calabozo = cuarto al lado de la sala elegida
+- Panel CALABOZOS (reja / C): por cada sala hay una flecha izquierda y otra derecha; comprar una crea un cuarto real (144x240, piso propio, muros y arco abierto en el muro lateral) pegado a esa sala. Costos 120/240/400/600, máx 4; cada cuarto tiene 2 celdas.
+- El mundo se ensancha solo del lado que tiene calabozo (el primero de cada lado corre todo). El dragón entra por el arco (C.limita). Los héroes siguen solo en las salas.
+- Guardado v4: `cal` = [{r,s}]. Los de la versión de salas arriba se reembolsan y sus presos se pierden.

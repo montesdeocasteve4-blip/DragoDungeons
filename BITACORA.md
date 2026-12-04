@@ -15,6 +15,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Celdas 68x84 en los muros laterales con cadenas, farol, catre, balde, calavera y reja con candado; presos pasean, sacuden la reja, miran y murmuran.
 - Calabozos = salas convertibles (hasta 3) con un cuarto real de 96x184 a cada lado (muros laterales 152 px); 4 celdas por calabozo; migración de guardados +80 px.
 - Calabozo corregido: es una sala pequeña comprable que se añade arriba del todo (máx 3, 4 celdas cada una); sin alas; muros laterales 72; guardado v3.
+- Calabozo = cuarto lateral (144x240) pegado a la sala elegida, izquierda o derecha, con arco en el muro; 2 celdas; máx 4; guardado v4; el mundo se ensancha por el lado usado.
 
 ## Héroes y oleadas
 - Soldado Raso copiado (drawSoldier). Ataque básico: alza .25, tajo .12, recupera .5, pausa .45.

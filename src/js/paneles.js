@@ -107,19 +107,26 @@ MO.dibujar=function(g,t){const E=C.estado;g.fillStyle='rgba(10,8,14,.82)';g.fill
 // ===== CALABOZO: elige la sala-prisión, mira a tus presos y sus bonos. =====
 const CA={abierto:false,bCerrar:{x:110,y:578,w:140,h:34}};
 CA.abrir=()=>{CA.abierto=true;};CA.cerrar=()=>{CA.abierto=false;};
-CA.bComprar={x:24,y:92,w:312,h:56};
-CA.celda=i=>({x:24+(i%4)*79,y:196+Math.floor(i/4)*60,w:74,h:56});
-CA.tocar=function(x,y){const p={x,y},E=C.estado;
+CA.fila=v=>({x:30,y:92+v*44,w:300,h:40});
+CA.btn=(v,sd)=>{const f=CA.fila(v);return sd===0?{x:f.x,y:f.y,w:106,h:f.h}:{x:f.x+f.w-106,y:f.y,w:106,h:f.h};};
+CA.celda=i=>({x:24+(i%4)*79,y:92+C.estado.salas*44+30+Math.floor(i/4)*60,w:74,h:56});
+CA.tocar=function(x,y){const p={x,y},E=C.estado,n=E.salas;
  if(dentro(p,CA.bCerrar)||x<10||x>350||y<30||y>630){CA.cerrar();return;}
- if(dentro(p,CA.bComprar)){comprarCal();return;}
+ for(let v=0;v<n;v++)for(const sd of[0,1])if(dentro(p,CA.btn(v,sd))){const r=n-1-v;if(E.cal.some(q=>q.r===r&&q.s===sd))return;comprarCal(r,sd);return;}
  E.pris.forEach((q,i)=>{const c=CA.celda(i);if(dentro(p,{x:c.x+c.w-22,y:c.y,w:22,h:22})){E.pris.splice(i,1);C.guardar();aviso={txt:'Preso liberado',t:1.4};}});};
-CA.dibujar=function(g,t){const E=C.estado,B=C.prisBono(),cap=E.cal*4,max=E.cal>=C.prision.max,cost=max?0:C.prision.costo[E.cal],ok=!max&&E.oro>=cost;g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);
- marco(g,{x:12,y:46,w:336,h:584},'CALABOZOS','Cada calabozo es una sala nueva con 4 celdas');
- const b=CA.bComprar;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,10);let gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,ok?'#e6c878':'#b8b0a0');gr.addColorStop(1,ok?'#caa650':'#9a9284');g.fillStyle=gr;g.fill();g.strokeStyle=ok?'#8f640c':'#6a6258';g.lineWidth=2.4;g.stroke();
- HUDIC.cal(g,58,b.y+b.h/2);g.textAlign='left';g.fillStyle='#4a2c14';g.font='bold 13px sans-serif';g.fillText(max?'CALABOZOS AL MÁXIMO':'CONSTRUIR CALABOZO',84,b.y+23);g.font='bold 11px sans-serif';g.fillStyle='#6a4a2a';g.fillText('Salas: '+E.cal+'/'+C.prision.max+' · va arriba del todo',84,b.y+43);
- if(!max){g.textAlign='right';D.moneda(g,b.x+b.w-60,b.y+b.h/2,1.2);g.fillStyle=ok?'#4a2c14':'#8a2a20';g.font='bold 15px sans-serif';g.fillText(cost,b.x+b.w-12,b.y+b.h/2+5);}
- g.textAlign='left';g.fillStyle='#6a4a2a';g.font='bold 10px sans-serif';g.fillText('CELDAS  '+E.pris.length+'/'+cap,26,186);
- if(!cap){g.textAlign='center';g.fillStyle='#8a7a5a';g.font='bold 11px sans-serif';g.fillText('Construye un calabozo para tener celdas',180,230);}
+CA.dibujar=function(g,t){const E=C.estado,n=E.salas,B=C.prisBono(),cap=E.cal.length*2,max=E.cal.length>=C.prision.max,cost=max?0:C.prision.costo[E.cal.length];g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);
+ marco(g,{x:12,y:46,w:336,h:584},'CALABOZOS','Un cuarto nuevo al lado de la sala que elijas · '+E.cal.length+'/'+C.prision.max);
+ for(let v=0;v<n;v++){const f=CA.fila(v),r=n-1-v,cy=f.y+f.h/2;
+  g.beginPath();g.roundRect(f.x+112,f.y+4,f.w-224,f.h-8,8);g.fillStyle='#cdbf98';g.fill();g.strokeStyle='#7a5a34';g.lineWidth=1.6;g.stroke();g.textAlign='center';g.fillStyle='#4a2c14';g.font='bold 9px sans-serif';g.fillText('SALA',180,cy-3);g.font='bold 15px sans-serif';g.fillText(r+1,180,cy+13);
+  for(const sd of[0,1]){const b=CA.btn(v,sd),on=E.cal.some(q=>q.r===r&&q.s===sd),ok=!max&&E.oro>=cost;
+   g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);let gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,on?'#4a3a10':ok?'#f4ead0':'#cfc7b4');gr.addColorStop(1,on?'#3a2c0a':ok?'#dccca2':'#b4ac98');g.fillStyle=gr;g.fill();g.strokeStyle=on?'#f2c230':ok?'#8f640c':'#8a8270';g.lineWidth=2;g.stroke();
+   const ax=sd===0?b.x+16:b.x+b.w-16,dd=sd===0?-1:1;g.fillStyle=on?'#ffe9b8':'#4a2c14';g.beginPath();g.moveTo(ax-dd*5,b.y+b.h/2-8);g.lineTo(ax+dd*7,b.y+b.h/2);g.lineTo(ax-dd*5,b.y+b.h/2+8);g.closePath();g.fill();
+   g.textAlign='center';const mx=b.x+b.w/2+(sd===0?8:-8);
+   if(on){g.fillStyle='#ffe9b8';g.font='bold 10px sans-serif';g.fillText('CALABOZO',mx,b.y+b.h/2+4);}
+   else if(max){g.fillStyle='#8a8270';g.font='bold 9px sans-serif';g.fillText('MÁXIMO',mx,b.y+b.h/2+3);}
+   else{D.moneda(g,mx-14,b.y+b.h/2,1);g.fillStyle=ok?'#4a2c14':'#8a2a20';g.font='bold 13px sans-serif';g.textAlign='left';g.fillText(cost,mx-5,b.y+b.h/2+5);}}}
+ g.textAlign='left';g.fillStyle='#6a4a2a';g.font='bold 10px sans-serif';g.fillText('CELDAS  '+E.pris.length+'/'+cap,26,92+n*44+20);
+ if(!cap){g.textAlign='center';g.fillStyle='#8a7a5a';g.font='bold 11px sans-serif';g.fillText('Compra un cuarto con la flecha del lado que quieras',180,92+n*44+60);}
  for(let i=0;i<cap;i++){const c=CA.celda(i),q=E.pris[i];
   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.fillStyle=q?'#3a3441':'rgba(60,45,30,.18)';g.fill();
   if(!q){g.setLineDash([4,3]);g.strokeStyle='#8a7a5a';g.lineWidth=1.4;g.stroke();g.setLineDash([]);g.fillStyle='#8a7a5a';g.font='bold 9px sans-serif';g.textAlign='center';g.fillText('libre',c.x+c.w/2,c.y+c.h/2+3);continue;}
@@ -128,7 +135,7 @@ CA.dibujar=function(g,t){const E=C.estado,B=C.prisBono(),cap=E.cal*4,max=E.cal>=
   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.strokeStyle='#241309';g.lineWidth=1.8;g.stroke();
   const o=q.t!=='lanza';g.textAlign='right';g.fillStyle=o?'#ffd35c':'#ff9a7a';g.font='bold 10px sans-serif';g.fillText((o?'oro x':'daño x')+(o?C.prision.oro:C.prision.dano),c.x+c.w-4,c.y+c.h-5);
   const x={x:c.x+c.w-22,y:c.y,w:22,h:20};g.beginPath();g.roundRect(x.x,x.y,x.w,x.h,6);g.fillStyle='#c4453a';g.fill();g.strokeStyle='#4a110e';g.lineWidth=1.4;g.stroke();g.strokeStyle='#fff';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(x.x+7,x.y+6);g.lineTo(x.x+15,x.y+14);g.moveTo(x.x+15,x.y+6);g.lineTo(x.x+7,x.y+14);g.stroke();}
- const zy=196+3*60+10;g.beginPath();g.roundRect(24,zy,312,40,10);g.fillStyle='#3a2a18';g.fill();g.strokeStyle='#f2c230';g.lineWidth=1.8;g.stroke();
+ const zy=92+n*44+30+2*60+6;g.beginPath();g.roundRect(24,zy,312,40,10);g.fillStyle='#3a2a18';g.fill();g.strokeStyle='#f2c230';g.lineWidth=1.8;g.stroke();
  g.textAlign='center';g.fillStyle='#ffe9b8';g.font='bold 9px sans-serif';g.fillText('BONOS DE LOS PRESOS',180,zy+12);
  D.moneda(g,78,zy+27,1.3);g.fillStyle='#ffd35c';g.font='bold 14px sans-serif';g.textAlign='left';g.fillText('oro x'+B.oro.toFixed(2),90,zy+32);
  g.fillStyle='#ff9a7a';g.fillText('daño x'+B.dano.toFixed(2),210,zy+32);
