@@ -192,7 +192,6 @@ D.mapa=function(q){
 
 
  D.tesoro(g,R,cx,B-18);
- for(const c of C.estado.cuerpos)D.cadaver(g,c,CU.etapa(c));
  for(const d of C.estado.deco){const it=TIENDA.item(d.t);if(!it)continue;g.save();g.translate(d.x,d.y);it.dib(g);g.restore();} // decoración comprada en la tienda
  // viñeta
  gr=g.createRadialGradient(M.w/2,M.h*.55,M.h*.22,M.w/2,M.h*.55,M.h*.72);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gr;g.fillRect(0,0,M.w,M.h);
