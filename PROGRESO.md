@@ -59,3 +59,7 @@
 ## Sonido y esbirros que patrullan (hecho)
 - audio.js (WebAudio sin archivos): música de mazmorra en bucle y efectos (lanzallamas, aleteo, cañón, golpes, muerte, moneda, sala, despertar, clics). Empieza al primer toque; botón de altavoz o tecla M = silencio.
 - Esbirros asignados a una sala dan vueltas lentas alrededor de su puesto cuando no pelean.
+
+## Esbirros persistentes y música épica relajada (hecho)
+- Entre oleadas los esbirros se quedan donde están (reviven curados); solo se colocan de nuevo al iniciar/reintentar, ya en su sala.
+- Música nueva: Re menor, 66 bpm, pad cálido, bajo, timbal suave, melodía lenta y arpa.

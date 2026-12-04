@@ -3,22 +3,26 @@ const S={ctx:null,mute:false,mus:null,fx:null,fuego:null,paso:0,prox:0};
 S.bMute={x:246,y:14,w:22,h:20};
 S.init=function(){if(S.ctx){if(S.ctx.state==='suspended')S.ctx.resume();return;}
  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{S.ctx=new A();}catch(e){return;}
- const c=S.ctx;S.mus=c.createGain();S.mus.gain.value=S.mute?0:.16;S.mus.connect(c.destination);S.fx=c.createGain();S.fx.gain.value=S.mute?0:.5;S.fx.connect(c.destination);
+ const c=S.ctx;S.mus=c.createGain();S.mus.gain.value=S.mute?0:.2;S.mus.connect(c.destination);S.fx=c.createGain();S.fx.gain.value=S.mute?0:.5;S.fx.connect(c.destination);
  const n=c.createBuffer(1,c.sampleRate,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;S.ruido=n;
  S.prox=c.currentTime+.1;setInterval(S.tictac,200);};
-S.silencio=function(){S.mute=!S.mute;if(S.ctx){S.mus.gain.value=S.mute?0:.16;S.fx.gain.value=S.mute?0:.5;}};
-// Nota suelta: frecuencia, inicio, duración, tipo, volumen.
-S.nota=function(f,t,d,tipo,v,dest){const c=S.ctx,o=c.createOscillator(),g=c.createGain();o.type=tipo;o.frequency.value=f;
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(dest||S.mus);o.start(t);o.stop(t+d+.05);};
-// Música: Lam – Fa – Sol – Mi, bajo grave y arpegio suave (8 corcheas por compás, 4 compases).
-S.acordes=[[110,220,261.6,329.6],[87.3,174.6,220,261.6],[98,196,246.9,293.7],[82.4,164.8,207.7,246.9]];
-S.tictac=function(){const c=S.ctx;if(!c||c.state!=='running')return;const q=.3; // corchea
- while(S.prox<c.currentTime+.6){const i=S.paso,ac=S.acordes[(i>>3)%4],k=i%8;
-  if(k===0)S.nota(ac[0],S.prox,q*7,'triangle',.9);
-  if(k===4)S.nota(ac[0]*1.5,S.prox,q*3,'sine',.4);
-  S.nota(ac[1+[0,1,2,1,3,2,1,2][k]%3]*(k%2?2:1),S.prox,q*1.6,'sine',.32);
-  if((i&31)===16)S.nota(ac[3]*2,S.prox,q*6,'triangle',.22); // melodía lejana
-  S.prox+=q;S.paso++;}};
+S.silencio=function(){S.mute=!S.mute;if(S.ctx){S.mus.gain.value=S.mute?0:.2;S.fx.gain.value=S.mute?0:.5;}};
+// Nota suelta: frecuencia, inicio, duración, tipo, volumen, destino, ataque (s).
+S.nota=function(f,t,d,tipo,v,dest,at){const c=S.ctx,o=c.createOscillator(),g=c.createGain();at=at||.02;o.type=tipo;o.frequency.value=f;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.setTargetAtTime(0,t+Math.max(at,d*.55),d*.22);o.connect(g);g.connect(dest||S.mus);o.start(t);o.stop(t+d+.3);};
+// Música épica y tranquila: Re menor, 66 bpm. Pad cálido, bajo profundo, timbal suave, melodía lenta tipo corno y arpa lejana.
+const N=(n)=>440*Math.pow(2,(n-69)/12); // MIDI → Hz
+S.prog=[[50,[62,65,69]],[46,[58,62,65]],[53,[60,65,69]],[48,[60,64,67]],[50,[62,65,69]],[46,[58,62,65]],[43,[58,62,67]],[45,[61,64,69]]]; // [bajo, acorde]
+S.mel=[[[74,0,2],[72,2,2]],[[70,0,3],[69,3,1]],[[69,0,2],[72,2,2]],[[76,0,4]],[[74,0,2],[77,2,2]],[[74,0,3],[72,3,1]],[[70,0,2],[74,2,2]],[[73,0,3],[69,3,1]]];
+S.tictac=function(){const c=S.ctx;if(!c||c.state!=='running')return;const q=.9; // pulso
+ while(S.prox<c.currentTime+.8){const m=S.paso%8,[bajo,ac]=S.prog[m],t=S.prox,B=q*4;
+  for(const n of ac)S.nota(N(n),t,B+.6,'sine',.2,S.mus,1.1); // pad
+  for(const n of ac)S.nota(N(n)*1.003,t,B+.6,'triangle',.07,S.mus,1.4);
+  S.nota(N(bajo-12),t,B,'triangle',.7,S.mus,.05);S.nota(N(bajo),t,B,'sine',.35,S.mus,.3);
+  const tp=S.ctx.createGain();tp.gain.value=.5;tp.connect(S.mus);const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(48,t+.35);g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g);g.connect(S.mus);o.start(t);o.stop(t+1); // timbal
+  if(S.paso%8>=0)for(const[n,i,d]of S.mel[m])S.nota(N(n),t+i*q,d*q,'triangle',.3,S.mus,.35);
+  ac.forEach((n,k)=>{for(let j=0;j<2;j++)S.nota(N(n+12+(j?12:0)),t+(k*2+j*4+1)*q*.5,1.4,'sine',.1,S.mus,.01);}); // arpa suave
+  S.prox+=B;S.paso++;}};
 S.ruidoFx=function(dur,ini,fin,vol,tipo,q){const c=S.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;s.buffer=S.ruido;s.loop=true;
  f.type=tipo||'lowpass';f.Q.value=q||1;f.frequency.setValueAtTime(ini,t);f.frequency.exponentialRampToValueAtTime(fin,t+dur);
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(S.fx);s.start(t);s.stop(t+dur+.05);};
