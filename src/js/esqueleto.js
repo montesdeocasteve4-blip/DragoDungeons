@@ -3,15 +3,16 @@ const HU={b:'#e9e1c8',s:'#b9ad8c',l:'#2c261c',v:'#7dff8a',tun:'#3f62b8',tunO:'#1
 function hueso(g,x1,y1,x2,y2,w){g.lineCap='round';g.strokeStyle=HU.l;g.lineWidth=w+2.4;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
  g.strokeStyle=HU.b;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
  g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=w*.3;g.beginPath();g.moveTo(x1-.6,y1-.6);g.lineTo(x2-.6,y2-.6);g.stroke();}
-// Cráneo de frente, centrado en (x,y), radio r.
-D.craneo=function(g,x,y,r){
+// Cráneo de frente, centrado en (x,y), radio r. vivo=true: ojos verdes brillantes (solo esbirros revividos).
+D.craneo=function(g,x,y,r,vivo){
  g.save();g.translate(x,y);g.scale(r/9,r/9);
- g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,10,9,3,0,0,7);g.fill();
- let gr=g.createLinearGradient(-8,-9,8,10);gr.addColorStop(0,'#f7f1dc');gr.addColorStop(1,HU.s);
- g.beginPath();g.arc(0,-1,9,0,7);g.fillStyle=gr;g.fill();g.strokeStyle=HU.l;g.lineWidth=1.6;g.stroke();
- rr(g,-5.5,6,11,5.5,2.2,gr,HU.l,1.4);g.strokeStyle=HU.l;g.lineWidth=.9;for(let i=-3;i<=3;i+=2){g.beginPath();g.moveTo(i,7.2);g.lineTo(i,11);g.stroke();}
- for(const s of[-1,1]){elip(g,s*3.6,-1.5,2.7,3.2,'#14110c');g.fillStyle=HU.v;g.beginPath();g.arc(s*3.6,-1,.9,0,7);g.fill();}
- g.beginPath();g.moveTo(0,2.2);g.lineTo(-1.5,5);g.lineTo(1.5,5);g.closePath();g.fillStyle='#14110c';g.fill();
+ g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,9.5,8,2.6,0,0,7);g.fill();
+ rr(g,-5.2,4,10.4,5.6,2.6,HU.s,HU.l,1.4); // mandíbula lisa, sin dientes
+ const gr=g.createLinearGradient(-8,-9,8,7);gr.addColorStop(0,'#f7f1dc');gr.addColorStop(1,HU.s);
+ g.beginPath();g.ellipse(0,-1,8.8,8,0,0,7);g.fillStyle=gr;g.fill();g.strokeStyle=HU.l;g.lineWidth=1.6;g.stroke();
+ g.strokeStyle='rgba(44,38,28,.45)';g.lineWidth=.9;g.beginPath();g.moveTo(2.6,-8.6);g.lineTo(3.6,-5.4);g.lineTo(2.8,-3.6);g.stroke(); // grieta
+ for(const s of[-1,1]){elip(g,s*3.5,-1.4,2.5,3,'#14110c');if(vivo){g.fillStyle='rgba(125,255,138,.28)';g.beginPath();g.arc(s*3.5,-1.2,3.6,0,7);g.fill();g.fillStyle=HU.v;g.beginPath();g.arc(s*3.5,-1.2,1.2,0,7);g.fill();}}
+ g.fillStyle='#14110c';g.beginPath();g.ellipse(-.8,3,.7,1.1,0,0,7);g.ellipse(.8,3,.7,1.1,0,0,7);g.fill();
  g.restore();};
 // Cuerpo caído. etapa 0: soldado tendido; 1: esqueleto con túnica y casco; 2: restos de tela; 3: solo huesos.
 D.cadaver=function(g,c,etapa){const k=C.heroe.k,f=c.f||1;
@@ -46,5 +47,5 @@ D.esbirro=function(g,e){const k=1.55,mov=e.mov,bob=mov?Math.abs(Math.sin(e.t*10)
  hueso(g,5,-7,hx,hy,2);
  g.save();g.translate(hx,hy);g.rotate(a-Math.PI/2*0);g.lineCap='round';g.strokeStyle=HU.casO;g.lineWidth=4;g.beginPath();g.moveTo(0,0);g.lineTo(13,0);g.stroke();g.strokeStyle='#b4a89a';g.lineWidth=2.2;g.beginPath();g.moveTo(0,0);g.lineTo(13,0);g.stroke();
  g.strokeStyle='#5a3a1c';g.lineWidth=3;g.beginPath();g.moveTo(1,-3);g.lineTo(1,3);g.stroke();g.restore();
- D.craneo(g,0,-17.5,9.5);
+ D.craneo(g,0,-15.5,7,true);
  g.restore();};

@@ -1,10 +1,16 @@
 // Cuerpos de soldados caídos (oleada 3), su descomposición, el panel de esqueleto y los esbirros reclutados.
 const CU={abierto:null,cerca:null,bAbrir:{x:120,y:508,w:120,h:30},bDeco:{x:50,y:296,w:260,h:62},bRec:{x:50,y:366,w:260,h:62},bCerrar:{x:110,y:440,w:140,h:30}};
+CU.orden=null; // null = seguir al dragón; n = vigilar la sala n contando desde la de abajo (0 = sala del dragón)
+CU.bOrden={x:12,y:596,w:128,h:30};
+CU.ciclar=function(){const n=C.estado.salas;CU.orden=CU.orden===null?0:CU.orden+1>=n?null:CU.orden+1;aviso={txt:CU.orden===null?'Esbirros: te siguen':'Esbirros: vigilan la sala '+(CU.orden+1),t:1.6};};
+CU.salaOrden=()=>CU.orden===null||CU.orden>=C.estado.salas?null:C.estado.salas-1-CU.orden;
+CU.limites=k=>{const s=C.sala;return{t:k===0?s.y+30:C.divs[k-1]+36,b:k===C.divs.length?s.y+s.h-30:C.divs[k]-C.pared-14};};
+CU.dibujarOrden=function(g){if(!C.estado.esb)return;const b=CU.bOrden;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.fillStyle='rgba(60,90,60,.92)';g.fill();g.strokeStyle='#7dff8a';g.lineWidth=2;g.stroke();
+ g.fillStyle='#e8ffe8';g.font='bold 10.5px sans-serif';g.textAlign='center';g.fillText(CU.orden===null?'ESBIRROS: SÍGUEME':'ESBIRROS: SALA '+(CU.orden+1),b.x+b.w/2,b.y+19);};
 CU.edad=c=>C.estado.oleada-c.o;
 CU.etapa=c=>{const a=CU.edad(c);return a<=1?0:a===2?1:a<C.cuerpo.listo?2:3;}; // cuerpo → esqueleto con ropa → restos → huesos
 CU.listo=c=>CU.edad(c)>=C.cuerpo.listo;
-CU.nuevo=function(x,y){const s=C.sala,k=C.salaDe(y);if(C.estado.oleada!==C.cuerpo.oleada)return;
- const L=C.estado.cuerpos;if(L.length>=C.cuerpo.max)L.shift();
+CU.nuevo=function(x,y){const s=C.sala,k=C.salaDe(y);const L=C.estado.cuerpos;if(C.estado.oleada<C.cuerpo.desde||L.length>=C.cuerpo.max||L.some(c=>c.o===C.estado.oleada))return; // 1 por oleada, máx 2
  L.push({x:Math.round(Math.max(s.x+34,Math.min(s.x+s.w-34,x))),y:Math.round(y),o:C.estado.oleada,f:Math.random()<.5?-1:1});};
 CU.revisar=function(d){CU.cerca=null;if(CU.abierto!==null)return;let m=64;
  C.estado.cuerpos.forEach((c,i)=>{if(!CU.listo(c))return;const q=Math.hypot(c.x-d.x,c.y-d.y);if(q<m){m=q;CU.cerca=i;}});};
@@ -41,14 +47,15 @@ function Esbirro(i){const E=C.esbirro,s=C.sala;
  const e={x:dr.x+(i%2?-1:1)*(34+i*10),y:dr.y+14,vida:E.vida,vidaMax:E.vida,est:'sigue',t:0,face:1,flash:0,mov:false,muerto:false,idx:i};
  e.dano=d=>{e.vida-=d;e.flash=.15;};
  e.actualizar=function(dt,dr,hs,fx){if(e.muerto)return;e.flash=Math.max(0,e.flash-dt);e.t+=dt;e.mov=false;const yA=e.y,sa=C.salaDe(e.y);
-  let ob=null,m=240;for(const h of hs){if(h.muerto)continue;const q=Math.hypot(h.x-e.x,h.y-e.y);if(q<m&&C.salaDe(h.y)===sa){m=q;ob=h;}}
+  let ob=null,m=CU.orden===null?240:300;for(const h of hs){if(h.muerto)continue;const q=Math.hypot(h.x-e.x,h.y-e.y);if(q<m&&C.salaDe(h.y)===sa){m=q;ob=h;}}
   const mover=(tx,ty,v)=>{const dx=tx-e.x,dy=ty-e.y,l=Math.hypot(dx,dy)||1;e.x+=dx/l*v*dt;e.y+=dy/l*v*dt;e.mov=true;if(Math.abs(dx)>3)e.face=dx>0?1:-1;};
   if(e.est==='sigue'){
    if(ob){const dx=ob.x-e.x,dy=ob.y-e.y,l=Math.hypot(dx,dy);if(Math.abs(dx)>3)e.face=dx>0?1:-1;
     if(l<=E.alcance){if(e.t>=E.pausa){e.est='alza';e.t=0;}}else mover(ob.x,ob.y,E.vel);}
-   else{const b=C.salaDe(dr.y),cx=s.x+s.w/2;
+   else{const so=CU.salaOrden(),b=so===null?C.salaDe(dr.y):so,cx=s.x+s.w/2;
     if(sa!==b){const dv=C.divs[b>sa?sa:sa-1];mover(cx,b>sa?dv+16:dv-C.pared-16,E.vel);}
-    else{const tx=dr.x+(i%2?-1:1)*(40+i*12),ty=dr.y+10;if(Math.hypot(tx-e.x,ty-e.y)>26)mover(tx,ty,E.vel);}}
+    else{let tx,ty;if(so===null){tx=dr.x+(i%2?-1:1)*(40+i*12);ty=dr.y+10;}else{const L=CU.limites(b);tx=cx+(i-1)*70;ty=(L.t+L.b)/2;}
+     if(Math.hypot(tx-e.x,ty-e.y)>(so===null?26:10))mover(tx,ty,E.vel);}}
   }else if(e.est==='alza'){if(e.t>=E.alza){e.est='tajo';e.t=0;if(ob&&Math.hypot(ob.x-e.x,ob.y-e.y)<E.alcance+12){ob.dano(E.dano);ob.kx=e.face*60;}}}
   else if(e.est==='tajo'){if(e.t>=E.tajo){e.est='recupera';e.t=0;}}
   else if(e.est==='recupera'){if(e.t>=E.recupera){e.est='sigue';e.t=0;}}

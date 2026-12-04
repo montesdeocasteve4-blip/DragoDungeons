@@ -17,6 +17,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Hasta 3 soldados por oleada, barra HÉROES suma vida (hecho)
 - Lag corregido: D.destello reutiliza un solo lienzo (antes lo recreaba cada cuadro)
 - Soldados vencidos en oleada 3 quedan tirados (C.cuerpo): cuerpo → esqueleto con ropa → restos → huesos; a las 5 oleadas aparece botón ESQUELETO con panel: DECORACIÓN (solo cráneo) o RECLUTAR ESBIRRO (máx 3, vida 70, daño 9). Los soldados atacan al más cercano (dragón o esbirro)
+- Cuerpos: desde oleada 3, 1 por oleada (primer soldado vencido), máx 2 a la vez (C.cuerpo). Cráneo rediseñado: más pequeño, sin dientes; ojos verdes solo en esbirros vivos
 
 ## Habilidades
 - Lanzallamas (L): mantener botón FUEGO, apunta donde dejaste el joystick, leve empuje.
@@ -24,6 +25,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Aleteo mejorado: alas grandes, 2 batidas, viento curvo + polvo (hecho)
 - Aleteo: viento irregular (sin curvas perfectas). Exclusivo: si estrella al héroe contra un muro +14 daño y aturde .9 s (C.aleteo). Fuego = daño continuo; Aleteo = control + choque
 - Aleteo empuje 560/440. Sin chispas de golpe (solecito quitado). Fuego: parpadeo del soldado espaciado (.4 s) para evitar lag
+- Esbirros: botón ESBIRROS (tecla Q) cicla Sígueme / Sala 1..n (desde la del dragón); van a vigilar esa sala y atacan ahí
 
 ## Tienda y decoración
 - Botón TIENDA / tecla T. 8 objetos. COMPRAR → fantasma, tocar/arrastrar y ✔ COLOCAR. Quitar último devuelve 50 %.
