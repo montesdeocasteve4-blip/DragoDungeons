@@ -133,3 +133,7 @@
 
 ## Calabozos mucho más grandes
 - Cuarto 288x320, celdas a escala 1.65 (cama grande con almohada y manta), muros con el mismo remate de piedras que el resto (banda de 24 px), entrada con jambas, umbral, antorchas con brillo y alfombra que sale por el arco. Mundo +320 px por lado usado.
+
+## Presos: tamaño, movimiento y lag
+- El preso se agigantaba porque la escala de la celda (x1.65) se sumaba a la suya: ahora se divide. Se mueven más (caminan más seguido, respiran, se balancean).
+- Lag: la celda se redibujaba entera (degradados, ladrillos, cama, reja) en cada cuadro. Ahora el fondo y la reja se prerenderizan una vez, solo se anima llama, preso y reja sacudida, y las celdas fuera de pantalla no se dibujan. El mapa prerenderizado usa la resolución justa (Q×zoom, máx. 12M px) en vez de superar los límites de memoria del móvil con los cuartos laterales.
