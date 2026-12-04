@@ -1,16 +1,27 @@
-# ESTILO (visto en referencias/ref-01-sala-dragon.jpg)
-Colores aproximados muestreados de la imagen.
+# ESTILO
+Fuentes: referencias/ref-01-sala-dragon.jpg (héroe, primera vista), ref-02-dragon_fuego.mp4 y ref-03-dragon_caminando.mp4 (dragón, mazmorra, fuego).
+Colores muestreados de las referencias.
 
-- Técnica: vector plano, sin contornos negros gruesos; formas redondeadas, cartoon.
-- Cámara: cenital con leve 3/4 (se ve el frente de muebles; personajes de frente/perfil).
-- Piso: losas de piedra grises cálidas #7a7162, juntas más oscuras #71675b, filas desfasadas (ladrillo grande), manchas sutiles oscuras.
-- Madera: #634427 con líneas #7a6045; paneles crema #ded3b7 con marco madera.
-- Techo/teja: rojo #823428, listones horizontales. Pasto: #3f5f2d. Caja: #7c5431.
-- Dragón: SPRITE ORIGINAL recortado de la referencia (src/img/dragon.png, herramientas/recortar_dragon.py). Nunca redibujarlo. Mira a la derecha; se voltea en espejo. Escala del juego = 360/505 de la imagen.
-- Colores del dragón (solo referencia): verde (~#4cae3c), panza crema-naranja (#edd389), cuernos crema (#dfd9b9), púas rojas, ojo blanco grande con pupila negra, hocico redondo, cola con púas, patas cortas.
-- Aro de selección bajo el dragón: elipse verde grisáceo #6c8366, interior sombra #495443.
-- Sombras: elipse oscura suave bajo cada personaje; sombra plana bajo muebles (sin degradado).
-- Héroes: humanos pequeños, estilo pixel/bloques: pelo #271910, ropa morada #834882, piel #c9a051.
-- Proporciones: dragón ≈ 2x el ancho de un héroe, cabeza grande (~45% del cuerpo).
-- Texturas: solo variación sutil de tono; nada fotográfico.
-- PENDIENTE: paleta de UI/botones, efectos de fuego, otros enemigos, paredes de mazmorra, iluminación.
+## General
+- Vector plano cartoon, formas redondeadas, sin contornos negros gruesos.
+- Cámara: cenital con leve 3/4, sigue al dragón. Escala: 0.5 px de juego por px de los videos (loseta 48 px).
+
+## Dragón (NO redibujar)
+- Fotogramas ORIGINALES recortados de los videos: src/img/dragon_quieto|camina|aliento.png (herramientas/extraer_sprites.py).
+- quieto (con parpadeo), camina (aleteo, 10 fps), aliento (ojos cerrados al lanzar fuego). Mira a la derecha; se voltea en espejo.
+- Aro bajo las patas: borde #5f976e, interior oscuro semitransparente.
+
+## Mazmorra (videos)
+- Piso: losetas cuadradas #544d59 / #4f4854, juntas #3f3844 (~3 px).
+- Muros: ladrillo oscuro #30283b / #362d42, mortero #221c2a. Abajo: degradado de sombra #191424.
+
+## Fuego (video)
+- Bolas superpuestas: centro blanco, crema #fff3c8, amarillo #ffc46a, naranja #fc825c, borde #d06353.
+- Luz cálida en el piso alrededor. Final: explosión naranja-roja y humo oscuro #2d2634.
+
+## Héroe (ref-01)
+- Chibi en bloques: pelo castaño grande, cara piel, cuello mostaza, túnica morada redondeada, manos y zapatos blancos, piernas oscuras.
+- Proporción: misma altura que el dragón, ~1/3 de su ancho.
+
+## PENDIENTE
+- Interfaz/botones, otros enemigos, objetos del mapa, iluminación general, animación del héroe más allá del paso.

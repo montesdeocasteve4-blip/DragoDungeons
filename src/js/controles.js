@@ -21,7 +21,7 @@ IN.leer=function(){
 IN.dibujar=function(g,cd){
  if(IN._o){g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(IN._o.x,IN._o.y,40,0,7);g.fill();
   g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(IN._o.x+IN.dx*40,IN._o.y+IN.dy*40,16,0,7);g.fill();}
- const b=IN.btn;g.fillStyle=cd>0?'#495443':C.col.fuego;g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill();
+ const b=IN.btn;g.fillStyle=cd>0?'#3f3844':'#fc825c';g.beginPath();g.arc(b.x,b.y,b.r,0,7);g.fill();
  g.strokeStyle=C.col.aro;g.lineWidth=4;g.stroke();
  g.fillStyle='#fff';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('BRASA',b.x,b.y-2);g.fillText(cd>0?cd.toFixed(1):'REBOTE',b.x,b.y+12);
 };
