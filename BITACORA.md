@@ -19,6 +19,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Calabozos más grandes (192x288, celdas x1.25, rejas gruesas, alfombra); C.limita sin teletransporte al entrar.
 - Calabozos 288x320, celdas x1.65 con cama grande, muros con remate igual al resto, entrada con jambas/antorchas/alfombra.
 - Presos: tamaño arreglado, más movimiento; celdas prerenderizadas + culling y mapa a resolución justa (lag).
+- Bug: D._cc chocaba con D.destello (dragón desaparecía al ser golpeado); caché de celdas renombrada D._celC.
 
 ## Héroes y oleadas
 - Soldado Raso copiado (drawSoldier). Ataque básico: alza .25, tajo .12, recupera .5, pausa .45.

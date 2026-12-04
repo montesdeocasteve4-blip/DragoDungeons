@@ -137,3 +137,6 @@
 ## Presos: tamaño, movimiento y lag
 - El preso se agigantaba porque la escala de la celda (x1.65) se sumaba a la suya: ahora se divide. Se mueven más (caminan más seguido, respiran, se balancean).
 - Lag: la celda se redibujaba entera (degradados, ladrillos, cama, reja) en cada cuadro. Ahora el fondo y la reja se prerenderizan una vez, solo se anima llama, preso y reja sacudida, y las celdas fuera de pantalla no se dibujan. El mapa prerenderizado usa la resolución justa (Q×zoom, máx. 12M px) en vez de superar los límites de memoria del móvil con los cuartos laterales.
+
+## Arreglo: el dragón desaparecía
+- Mi caché de celdas usaba `D._cc`, el mismo nombre que el destello de daño (D.destello): al recibir un golpe con calabozos construidos el dibujo fallaba y no se dibujaba el dragón. Renombrado a `D._celC`. Probado con 4000 cuadros aleatorios sin errores.

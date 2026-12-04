@@ -217,10 +217,10 @@ D._celdaReja=function(g,w,h,sh){
  for(let y=33;y<=h-3;y+=7.5){rr(g,w-1.9+sh,y-13,3.8,17,1.2,'#9aa3ab','#2d3238',.9);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(w-1.2+sh,y-12,1,13);}
  rr(g,w-3.6,h-7,8,5,1.5,'#59616a','#262b30',1);rr(g,w-3.6,38,8,4,1.5,'#59616a','#262b30',1);
  rr(g,w-6+sh*.5,h*.62-5,9,10,2,'#c9a227','#6a520d',1.2);g.strokeStyle='#8b949c';g.lineWidth=1.6;g.beginPath();g.arc(w-1.5+sh*.5,h*.62-5,3,Math.PI,0);g.stroke();};
-D._cc=null;
-D._celdaCache=function(w,h){const S=Math.max(2,Math.min(4,Math.ceil(Q*C.zoom*C.prision.cz)));if(D._cc&&D._cc.S===S)return D._cc;
+D._celC=null;
+D._celdaCache=function(w,h){const S=Math.max(2,Math.min(4,Math.ceil(Q*C.zoom*C.prision.cz)));if(D._celC&&D._celC.S===S)return D._celC;
  const mk=(cw,ch,f)=>{const o=document.createElement('canvas');o.width=Math.ceil(cw*S);o.height=Math.ceil(ch*S);const x=o.getContext('2d');x.scale(S,S);x.lineJoin='round';f(x);return o;};
- return D._cc={S,fondo:mk(w+1,h,x=>D._celdaFondo(x,w,h)),reja:mk(w+12,h+4,x=>{x.translate(8,2);D._celdaReja(x,w,h,0);})};};
+ return D._celC={S,fondo:mk(w+1,h,x=>D._celdaFondo(x,w,h)),reja:mk(w+12,h+4,x=>{x.translate(8,2);D._celdaReja(x,w,h,0);})};};
 D.calabozo=function(g,t){const P=C.estado.pris,dt=Math.min(.1,Math.max(0,t-D._ct));D._ct=t;const Z=C.prision.cz,w=96,h=92,K=D._celdaCache(w,h),vw=C.W/C.zoom,vh=C.H/C.zoom;
  for(let i=0;i<C.estado.cal.length*2;i++){const c=C.celdaGeo(i);
   if(c.x1<cam.x-30||c.x0>cam.x+vw+30||c.cy+h*Z/2<cam.y-30||c.cy-h*Z/2>cam.y+vh+30)continue; // fuera de pantalla: no se dibuja ni se anima
