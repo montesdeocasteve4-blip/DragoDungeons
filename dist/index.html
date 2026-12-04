@@ -15,7 +15,7 @@ const C={
  dragon:{vida:100,vel:130,r:22,k:1.7},
  heroe:{vida:120,subeVida:.15,vel:62,r:12,dano:14,alcance:62,alza:.25,tajo:.12,recupera:.5,pausa:.45,k:1.7},
  aleteo:{choque:14,aturdeChoque:.9},
- cuerpo:{desde:3,listo:5,max:2,esbirros:3}, // desde la oleada 3: 1 cuerpo por oleada (el primer soldado vencido), máx 2 a la vez; a las 5 oleadas ya es esqueleto
+ cuerpo:{desde:3,listo:5,max:2,esbirros:2}, // desde la oleada 3: 1 cuerpo por oleada (el primer soldado vencido), máx 2 a la vez; a las 5 oleadas ya es esqueleto
  esbirro:{vida:70,vel:82,dano:9,alcance:34,alza:.3,tajo:.1,recupera:.4,pausa:.5}, // daño extra al estrellar al héroe contra un muro y aturdimiento
  lanza:{empuje:75,dano:34,alcance:150,cono:.4,tanque:2.6,recarga:.6,enfria:1.3}, // lanzallamas (números de Dragoncito)
 };
@@ -34,7 +34,7 @@ C.salaDe=y=>{let k=0;for(const d of C.divs)if(y>d)k++;return k;}; // 0 = sala de
 // Muros divisores: ocupan [d-pared, d]; solo se cruzan por el arco (centro).
 C.chocar=function(e,yAntes){const cx=C.sala.x+C.sala.w/2;
  for(const d of C.divs){const a=d-C.pared-8,b=d+10;if(Math.abs(e.x-cx)>C.puerta&&e.y>a&&e.y<b)e.y=yAntes<=(a+b)/2?a:b;}};
-try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.salas=Math.min(C.eco.max,g.salas);C.estado.oro=g.oro||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=g.esb||0;}catch(e){}
+try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.salas=Math.min(C.eco.max,g.salas);C.estado.oro=g.oro||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=Math.min(2,g.esb||0);}catch(e){}
 C.guardar=()=>{try{localStorage.setItem('dd1',JSON.stringify(C.estado));}catch(e){}};
 C.recalc();
 
@@ -348,16 +348,17 @@ const HU={b:'#e9e1c8',s:'#b9ad8c',l:'#2c261c',v:'#7dff8a',tun:'#3f62b8',tunO:'#1
 function hueso(g,x1,y1,x2,y2,w){g.lineCap='round';g.strokeStyle=HU.l;g.lineWidth=w+2.4;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
  g.strokeStyle=HU.b;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
  g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=w*.3;g.beginPath();g.moveTo(x1-.6,y1-.6);g.lineTo(x2-.6,y2-.6);g.stroke();}
-// Cráneo de frente, centrado en (x,y), radio r. vivo=true: ojos verdes brillantes (solo esbirros revividos).
+// Cráneo de frente (cabeza redonda como la original), centrado en (x,y), radio r. vivo=true: ojos verdes (solo esbirros revividos).
 D.craneo=function(g,x,y,r,vivo){
  g.save();g.translate(x,y);g.scale(r/9,r/9);
- g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,9.5,8,2.6,0,0,7);g.fill();
- rr(g,-5.2,4,10.4,5.6,2.6,HU.s,HU.l,1.4); // mandíbula lisa, sin dientes
- const gr=g.createLinearGradient(-8,-9,8,7);gr.addColorStop(0,'#f7f1dc');gr.addColorStop(1,HU.s);
- g.beginPath();g.ellipse(0,-1,8.8,8,0,0,7);g.fillStyle=gr;g.fill();g.strokeStyle=HU.l;g.lineWidth=1.6;g.stroke();
- g.strokeStyle='rgba(44,38,28,.45)';g.lineWidth=.9;g.beginPath();g.moveTo(2.6,-8.6);g.lineTo(3.6,-5.4);g.lineTo(2.8,-3.6);g.stroke(); // grieta
- for(const s of[-1,1]){elip(g,s*3.5,-1.4,2.5,3,'#14110c');if(vivo){g.fillStyle='rgba(125,255,138,.28)';g.beginPath();g.arc(s*3.5,-1.2,3.6,0,7);g.fill();g.fillStyle=HU.v;g.beginPath();g.arc(s*3.5,-1.2,1.2,0,7);g.fill();}}
- g.fillStyle='#14110c';g.beginPath();g.ellipse(-.8,3,.7,1.1,0,0,7);g.ellipse(.8,3,.7,1.1,0,0,7);g.fill();
+ g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,10,9,3,0,0,7);g.fill();
+ const gr=g.createLinearGradient(-8,-9,8,10);gr.addColorStop(0,'#f7f1dc');gr.addColorStop(1,HU.s);
+ g.beginPath();g.arc(0,-1,9,0,7);g.fillStyle=gr;g.fill();g.strokeStyle=HU.l;g.lineWidth=1.6;g.stroke();
+ for(const s of[-1,1]){elip(g,s*3.6,-1.5,2.7,3.2,'#14110c');if(vivo){g.fillStyle=HU.v;g.beginPath();g.arc(s*3.6,-1,.9,0,7);g.fill();}
+  elip(g,s*5.6,3.2,1.7,1,'rgba(255,130,130,.4)');} // mejillas
+ g.beginPath();g.moveTo(0,2.2);g.lineTo(-1.3,4.2);g.lineTo(1.3,4.2);g.closePath();g.fillStyle='#14110c';g.fill();
+ rr(g,-5,6,10,4.6,2.3,'#2c261c',HU.l,1); // boca con dientitos redondeados
+ for(let i=0;i<4;i++)rr(g,-4.1+i*2.15,6.5,1.8,2.7,.9,'#fffdf0');
  g.restore();};
 // Cuerpo caído. etapa 0: soldado tendido; 1: esqueleto con túnica y casco; 2: restos de tela; 3: solo huesos.
 D.cadaver=function(g,c,etapa){const k=C.heroe.k,f=c.f||1;
@@ -392,7 +393,7 @@ D.esbirro=function(g,e){const k=1.55,mov=e.mov,bob=mov?Math.abs(Math.sin(e.t*10)
  hueso(g,5,-7,hx,hy,2);
  g.save();g.translate(hx,hy);g.rotate(a-Math.PI/2*0);g.lineCap='round';g.strokeStyle=HU.casO;g.lineWidth=4;g.beginPath();g.moveTo(0,0);g.lineTo(13,0);g.stroke();g.strokeStyle='#b4a89a';g.lineWidth=2.2;g.beginPath();g.moveTo(0,0);g.lineTo(13,0);g.stroke();
  g.strokeStyle='#5a3a1c';g.lineWidth=3;g.beginPath();g.moveTo(1,-3);g.lineTo(1,3);g.stroke();g.restore();
- D.craneo(g,0,-15.5,7,true);
+ D.craneo(g,0,-17.5,9.5,true);
  g.restore();};
 
 // DRAGÓN: copiado tal cual de Dragoncito (artifact del usuario). No modificar el dibujo.
@@ -792,7 +793,7 @@ function Esbirro(i){const E=C.esbirro,s=C.sala;
   if(e.vida<=0)e.muerto=true;};
  e.dibujar=function(g){if(e.muerto)return;
   if(e.flash>0)D.destello(g,e.x,e.y-12*1.55,1.55,70,70,c=>D.esbirro(c,{x:0,y:12*1.55,face:e.face,est:e.est,mov:e.mov,t:e.t}),e.t);else D.esbirro(g,e);
-  rr(g,e.x-14,e.y-54,28,5,2.5,'#1d1a22','#000',.8);rr(g,e.x-13,e.y-53,26*Math.max(0,e.vida/e.vidaMax),3,1.5,'#7dff8a');};
+  rr(g,e.x-14,e.y-64,28,5,2.5,'#1d1a22','#000',.8);rr(g,e.x-13,e.y-63,26*Math.max(0,e.vida/e.vidaMax),3,1.5,'#7dff8a');};
  return e;}
 
 // Bucle principal: oleadas de héroes, oro, compra de salas, cámara que sigue al dragón y reinicio.
