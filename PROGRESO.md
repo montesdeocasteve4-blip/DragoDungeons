@@ -24,3 +24,8 @@
 - Que el oro compre mejoras del dragón (vida, fuego, tanque).
 - Que el héroe intente robar oro del tesoro (defensa real de la mazmorra).
 - Habilidad nueva propia del dragón (pendiente de que el usuario la pida/apruebe) en habilidades.js.
+
+## Tienda de decoración (hecha)
+- Mazmorra limpia: solo telarañas, piedras, puerta, divisores y tesoro. Lo demás se compra en la tienda (botón TIENDA o tecla T).
+- 8 objetos (brasero, antorcha, barril, cajas, estandarte, huesos, espada, cofre); se colocan delante del dragón, se guardan, se pueden quitar (+50%).
+- Efecto de golpe del héroe: estrella blanca (D.golpe), ya no fuego. Ojo del soldado original.

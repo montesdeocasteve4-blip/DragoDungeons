@@ -93,6 +93,16 @@ D.estandarte=function(g,x,y){ // cuelga de y (arriba), con emblema del dragón
  elip(g,x+1.8,y+21,1.4,1.6,P.telaO);};
 D.antorchaSoporte=function(g,x,y){rr(g,x-2.5,y-6,5,18,2,P.madera,P.maderaO,1.3);g.beginPath();g.moveTo(x-7,y-8);g.lineTo(x+7,y-8);g.lineTo(x+4,y-1);g.lineTo(x-4,y-1);g.closePath();
  g.fillStyle=P.hierro;g.fill();g.strokeStyle=P.hierroO;g.lineWidth=1.3;g.stroke();rr(g,x-4,y+8,8,6,2,P.hierro,P.hierroO,1.2);};
+D.antorchaPie=function(g,x,y){D.sombra(g,x,y+14,12,4,.5);rr(g,x-2.4,y-34,4.8,46,2,P.madera,P.maderaO,1.3);D.antorchaSoporte(g,x,y-40);rr(g,x-6,y+8,12,5,2,P.hierro,P.hierroO,1.2);};
+D.estandartePie=function(g,x,y){D.sombra(g,x,y+14,14,4,.5);rr(g,x-1.8,y-44,3.6,56,1.5,P.madera,P.maderaO,1.2);rr(g,x-8,y+9,16,5,2,P.hierro,P.hierroO,1.2);D.estandarte(g,x,y-44);};
+D.cajas=function(g,x,y){D.caja(g,x-9,y+4,24);D.caja(g,x+12,y+6,22);D.caja(g,x+1,y-14,20);};
+D.huesos=function(g,x,y){D.hueso(g,x+10,y+6,.5);D.hueso(g,x-12,y+8,-.9);D.calavera(g,x,y);};
+D.golpe=function(g,x,y,p){ // impacto de espada: estrella blanca con rayos (sin fuego)
+ const q=Math.min(1,p),r=8+q*16;g.save();g.translate(x,y);g.globalAlpha=1-q*q;g.lineCap='round';
+ g.strokeStyle='#2a2630';g.lineWidth=5;for(let i=0;i<8;i++){const a=i*Math.PI/4+.2;g.beginPath();g.moveTo(Math.cos(a)*r*.5,Math.sin(a)*r*.5);g.lineTo(Math.cos(a)*r,Math.sin(a)*r);g.stroke();}
+ g.strokeStyle='#fff';g.lineWidth=2.6;for(let i=0;i<8;i++){const a=i*Math.PI/4+.2;g.beginPath();g.moveTo(Math.cos(a)*r*.5,Math.sin(a)*r*.5);g.lineTo(Math.cos(a)*r,Math.sin(a)*r);g.stroke();}
+ g.beginPath();g.arc(0,0,6*(1-q*.5),0,7);g.fillStyle='#fff6c0';g.fill();g.strokeStyle='#2a2630';g.lineWidth=1.6;g.stroke();g.restore();};
+D.humo=function(g,x,y,p){g.save();g.globalAlpha=(1-p)*.8;for(let i=0;i<4;i++){const a=i*1.6+.4;g.beginPath();g.arc(x+Math.cos(a)*10*p*2,y-p*16+Math.sin(a)*5,9+p*9,0,7);g.fillStyle=i%2?'#cfcbd4':'#aaa5b2';g.fill();}g.restore();};
 D.brasero=function(g,x,y){D.sombra(g,x,y+14,16,5,.6);g.strokeStyle=P.hierroO;g.lineWidth=2.4;g.beginPath();g.moveTo(x-8,y+13);g.lineTo(x-4,y);g.moveTo(x+8,y+13);g.lineTo(x+4,y);g.moveTo(x,y+14);g.lineTo(x,y);g.stroke();
  g.beginPath();g.moveTo(x-12,y-4);g.quadraticCurveTo(x,y+8,x+12,y-4);g.closePath();g.fillStyle='#4a5056';g.fill();g.strokeStyle=P.hierroO;g.lineWidth=1.5;g.stroke();
  elip(g,x,y-4,12,3.5,'#2a1a12',P.hierroO,1.3);for(let i=0;i<4;i++)elip(g,x-6+i*4,y-4,2,1.2,'#ff8a3a');};
@@ -144,19 +154,19 @@ D.mapa=function(q){
  const L=s.x,Rr=s.x+s.w,T=s.y,B=s.y+s.h,cx=s.x+s.w/2;
  // piso
  g.fillStyle=P.junta;g.fillRect(L,T,s.w,s.h);D.muroFilas(g,R,L,T,s.w,s.h,26,33,32,62);
- for(let i=0;i<5;i++)D.musgo(g,L+30+R()*(s.w-60),T+60+R()*(s.h-200),12,R);
+
  // pared superior: cara (más oscura abajo) + remate
  g.fillStyle=P.junta;g.fillRect(0,0,M.w,T);D.muroFilas(g,R,0,30,M.w,T-30,21,27,34,58);
  let gr=g.createLinearGradient(0,30,0,T);gr.addColorStop(0,'rgba(8,8,12,0)');gr.addColorStop(1,'rgba(8,8,12,.55)');g.fillStyle=gr;g.fillRect(0,30,M.w,T-30);
  for(let x=-14;x<M.w;){const w=40+R()*16;D.piedra(g,R,x+1,1,w-2,30,47,6);x+=w;}
  g.fillStyle='rgba(0,0,0,.4)';g.fillRect(0,30,M.w,3);
- for(let i=0;i<7;i++)D.musgo(g,20+R()*(M.w-40),28,14,R,true);
+
  // muros laterales e inferior (remate visto desde arriba)
  g.fillStyle=P.junta;g.fillRect(0,T,L,M.h-T);g.fillRect(Rr,T,M.w-Rr,M.h-T);g.fillRect(0,B,M.w,M.h-B);
  for(const[x0,x1]of[[0,L],[Rr,M.w]])for(let y=T-4;y<M.h;){const h=30+R()*14;
   if(R()<.55)D.piedra(g,R,x0+2,y+1,x1-x0-4,h-2,45,7);else{const m=x0+(x1-x0)*(.38+R()*.24);D.piedra(g,R,x0+2,y+1,m-x0-3,h-2,45,7);D.piedra(g,R,m+1,y+1,x1-m-3,h-2,45,7);}y+=h;}
  for(let x=-20;x<M.w;){const w=42+R()*18;D.piedra(g,R,x+1,B+3,w-2,30,45,7);D.piedra(g,R,x+1-w*.5,B+33,w-2,30,40,7);x+=w;}
- for(let i=0;i<8;i++)D.musgo(g,R()<.5?6+R()*(L-12):Rr+6+R()*(M.w-Rr-12),T+R()*(M.h-T),13,R);
+
  // sombras interiores (profundidad de los muros)
  for(const[x0,x1]of[[L,L+34],[Rr,Rr-34]]){gr=g.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,'rgba(5,5,8,.75)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(Math.min(x0,x1),T,34,s.h);}
  gr=g.createLinearGradient(0,T,0,T+44);gr.addColorStop(0,'rgba(5,5,8,.8)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(L,T,s.w,44);
@@ -164,19 +174,20 @@ D.mapa=function(q){
  g.fillStyle='rgba(0,0,0,.45)';g.fillRect(L-3,T,3,s.h);g.fillRect(Rr,T,3,s.h);g.fillRect(L,B,s.w,3);
  // pared: puerta, estandartes, antorchas, telarañas
  for(const d of C.divs)D.divisor(g,R,d,L,Rr);
- D.puerta(g,cx,T);D.estandarte(g,cx-74,40);D.estandarte(g,cx+74,40);
- for(const p of D.luces(s))if(p.tipo==='antorcha')D.antorchaSoporte(g,p.x,p.y);
+ D.puerta(g,cx,T);
+
  D.telarana(g,L,T,1,1,52);D.telarana(g,Rr,T,-1,1,52);D.telarana(g,0,0,1,1,40);D.telarana(g,M.w,0,-1,1,40);
  // objetos del piso
- D.barril(g,L+28,T+56);D.barril(g,L+60,T+44);D.caja(g,L+26,T+96,24);
- D.caja(g,Rr-30,T+52,28);D.caja(g,Rr-30,T+30,20);D.barril(g,Rr-64,T+50,true);
- D.calavera(g,L+40,T+190);D.hueso(g,L+56,T+200,.5);D.hueso(g,L+30,T+208,-.9);
- D.charco(g,Rr-74,T+170,30);D.espada(g,Rr-60,B-230,2.6);
- D.escombro(g,R,L+120,T+130,5);D.escombro(g,R,Rr-130,B-260,4);D.escombro(g,R,L+40,B-170,4);
- for(const d of C.divs){D.barril(g,L+30,d+44);D.caja(g,Rr-30,d+44,24);D.escombro(g,R,cx+90,d+60,3);D.hueso(g,L+90,d+70,.7);}
- for(let i=0;i<6;i++)D.moneda(g,L+90+R()*240,T+120+R()*Math.min(260,s.h-300),.85);
- for(const p of D.luces(s))if(p.tipo==='brasero')D.brasero(g,p.x,p.y);
+
+
+
+
+
+
+
+
  D.tesoro(g,R,cx,B-18);
+ for(const d of C.estado.deco){const it=TIENDA.item(d.t);if(!it)continue;g.save();g.translate(d.x,d.y);it.dib(g);g.restore();} // decoración comprada en la tienda
  // viñeta
  gr=g.createRadialGradient(M.w/2,M.h*.55,M.h*.22,M.w/2,M.h*.55,M.h*.72);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gr;g.fillRect(0,0,M.w,M.h);
  return o;
@@ -189,19 +200,18 @@ D.divisor=function(g,R,y,L,Rr){const cx=(L+Rr)/2,pw=C.puerta+8;
  let gr=g.createLinearGradient(0,y+14,0,y+40);gr.addColorStop(0,'rgba(5,5,8,.6)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(L,y+14,Rr-L,26);
  gr=g.createLinearGradient(0,y-14,0,y-30);gr.addColorStop(0,'rgba(5,5,8,.35)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(L,y-30,Rr-L,16);
  rr(g,cx-pw+8,y-10,pw*2-16,20,5,hsl(100,8,30),P.linea,1.6);};
-D.luces=s=>{const cx=s.x+s.w/2,B=s.y+s.h;return[{tipo:'antorcha',x:cx-140,y:s.y-50},{tipo:'antorcha',x:cx+140,y:s.y-50},{tipo:'brasero',x:s.x+30,y:B-56},{tipo:'brasero',x:s.x+s.w-30,y:B-56},...C.divs.flatMap(d=>[{tipo:'brasero',x:s.x+30,y:d-26},{tipo:'brasero',x:s.x+s.w-30,y:d-26}])];};
-// Elementos vivos: llamas que titilan, luz cálida y polvo flotando.
-D.motas=[];for(let i=0;i<34;i++)D.motas.push({x:Math.random(),y:Math.random(),v:.2+Math.random()*.6,f:Math.random()*6});
+// Luces de la decoración comprada (brasero, antorcha): se animan en D.vivos.
+D.LUZ={brasero:{dy:-6,r:85,k:1.15},antorcha:{dy:-42,r:95,k:1}};
+D.luces=()=>C.estado.deco.filter(d=>D.LUZ[d.t]).map(d=>({x:d.x,y:d.y+D.LUZ[d.t].dy,r:D.LUZ[d.t].r,k:D.LUZ[d.t].k}));
+D.llama=function(g,x,fy,k,t){const w=Math.sin(t*12+x)*1.6; // llama que titila, apoyada en (x,fy)
+ g.beginPath();g.moveTo(x-6*k,fy);g.quadraticCurveTo(x-7*k+w*.3,fy-10*k,x+w,fy-20*k);g.quadraticCurveTo(x+7*k+w*.3,fy-10*k,x+6*k,fy);g.closePath();g.fillStyle='#ff8a2a';g.fill();g.strokeStyle='#b4481a';g.lineWidth=1;g.stroke();
+ g.beginPath();g.moveTo(x-3*k,fy);g.quadraticCurveTo(x-3.5*k,fy-6*k,x+w*.6,fy-12*k);g.quadraticCurveTo(x+3.5*k,fy-6*k,x+3*k,fy);g.closePath();g.fillStyle='#ffe27a';g.fill();};
 D.vivos=function(g,t){
- const s=C.sala;g.save();g.globalCompositeOperation='lighter';
- for(const p of D.luces(s)){const fy=p.tipo==='antorcha'?p.y-10:p.y-6,fl=1+Math.sin(t*9+p.x)*.06+Math.sin(t*23+p.y)*.04,r=(p.tipo==='antorcha'?95:85)*fl;
-  const gr=g.createRadialGradient(p.x,fy,2,p.x,fy,r);gr.addColorStop(0,'rgba(255,170,80,.32)');gr.addColorStop(.5,'rgba(255,120,40,.12)');gr.addColorStop(1,'rgba(255,100,30,0)');
-  g.fillStyle=gr;g.beginPath();g.arc(p.x,fy,r,0,7);g.fill();}
- for(const m of D.motas){const x=s.x+m.x*s.w+Math.sin(t*.5+m.f)*10,y=s.y+((m.y-t*m.v*.02)%1+1)%1*s.h;g.fillStyle=`rgba(255,230,180,${.08+.06*Math.sin(t*2+m.f)})`;g.beginPath();g.arc(x,y,1.2,0,7);g.fill();}
- g.restore();
- for(const p of D.luces(s)){const fy=p.tipo==='antorcha'?p.y-8:p.y-5,k=p.tipo==='antorcha'?1:1.15,w=Math.sin(t*12+p.x)*1.6;
-  g.beginPath();g.moveTo(p.x-6*k,fy);g.quadraticCurveTo(p.x-7*k+w*.3,fy-10*k,p.x+w,fy-20*k);g.quadraticCurveTo(p.x+7*k+w*.3,fy-10*k,p.x+6*k,fy);g.closePath();g.fillStyle='#ff8a2a';g.fill();g.strokeStyle='#b4481a';g.lineWidth=1;g.stroke();
-  g.beginPath();g.moveTo(p.x-3*k,fy);g.quadraticCurveTo(p.x-3.5*k,fy-6*k,p.x+w*.6,fy-12*k);g.quadraticCurveTo(p.x+3.5*k,fy-6*k,p.x+3*k,fy);g.closePath();g.fillStyle='#ffe27a';g.fill();}
+ const Ls=D.luces();g.save();g.globalCompositeOperation='lighter';
+ for(const p of Ls){const fl=1+Math.sin(t*9+p.x)*.06+Math.sin(t*23+p.y)*.04,r=p.r*fl;
+  const gr=g.createRadialGradient(p.x,p.y,2,p.x,p.y,r);gr.addColorStop(0,'rgba(255,170,80,.32)');gr.addColorStop(.5,'rgba(255,120,40,.12)');gr.addColorStop(1,'rgba(255,100,30,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(p.x,p.y,r,0,7);g.fill();}
+ g.restore();for(const p of Ls)D.llama(g,p.x,p.y+4,p.k,t);
 };
 
 // SOLDADO RASO: copiado de "Soldado Raso" (artifact del usuario). Solo se añadieron contornos y brillos suaves (líneas marcadas con (+)) al estilo del dragón. No redibujar.
@@ -246,8 +256,7 @@ function drawSoldier(ctx, h) {
     ctx.beginPath(); ctx.ellipse(-2, -19.4, 4, 2, -.5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#8f1e30'; ctx.lineWidth = .8; ctx.stroke(); // (+) contorno
     // eye
-    ctx.fillStyle = '#fff'; ctx.fillRect(1.4, -10.6, 3, 3.2); // (+) ojo con blanco, bien visible
-    ctx.fillStyle = '#1b1b1b'; ctx.fillRect(2.6, -10, 1.8, 2.4);
+    ctx.fillStyle = '#1b1b1b'; ctx.fillRect(2, -10, 1.6, 2);
     // sword arm: angle depends on attack phase
     let ang = 0.3;
     if (h.state === 'windup') ang = -1.9 * Math.min(1, h.st / 0.25);
@@ -292,8 +301,4 @@ D.barra=function(g,x,y,w,p,col,txt){
  g.fillStyle='rgba(255,255,255,.25)';if(p>0)g.fillRect(x+5,y+3,(w-10)*p,2);
  g.fillStyle='#fff';g.font='bold 10px sans-serif';g.textAlign='left';g.fillText(txt,x,y-3);
 };
-D.explosion=function(g,x,y,p){ // chispa de impacto: p 0..1
- const f=C.col.fuego;if(p<.55){const q=p/.55;for(let i=0;i<4;i++){g.globalAlpha=1-q*.6;g.fillStyle=f[Math.min(4,i+(i?1:0))];
-  g.beginPath();g.arc(x+Math.cos(i*1.7)*8*q,y+Math.sin(i*2.3)*6*q,(16-i*3)*(1+q*.8),0,7);g.fill();}}
- else{const q=(p-.55)/.45;g.globalAlpha=1-q;g.fillStyle=C.col.humo;for(let i=0;i<3;i++){g.beginPath();g.arc(x+(i-1)*9,y-q*12-i*3,14+q*8,0,7);g.fill();}}
- g.globalAlpha=1;};
+

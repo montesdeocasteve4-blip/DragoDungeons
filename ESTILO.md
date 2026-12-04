@@ -37,3 +37,7 @@ Fuentes: ref-01 (vista de cámara), ref-02/03 (videos, fuego), ref-04 (mazmorra)
 
 ## PENDIENTE
 - Interfaz/botones, otros enemigos, objetos del mapa, iluminación general, animación del héroe más allá del paso.
+
+## Tienda
+- Panel de madera con remaches dorados, cinta roja de título, tarjetas de pergamino, botones dorados (gris si no alcanza el oro). Código: src/js/tienda.js.
+- Golpe de espada = estrella blanca; humo al morir el héroe. Nunca fuego para daño al dragón.

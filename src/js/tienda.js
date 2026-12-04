@@ -1,0 +1,70 @@
+// TIENDA DE DECORACIÓN. Panel de madera con tarjetas de pergamino (estilo tiendas de juegos de mazmorra tipo Kairosoft/Dungeon Keeper).
+// Todo lo que se compra se coloca delante del dragón (hacia donde apunta) y se guarda en C.estado.deco.
+const T={abierta:false,items:[
+ {id:'brasero',n:'Brasero',d:'Luz cálida que titila',p:60,s:1.6,oy:6,dib:g=>D.brasero(g,0,0)},
+ {id:'antorcha',n:'Antorcha',d:'Poste con llama viva',p:45,s:1.15,oy:12,dib:g=>D.antorchaPie(g,0,0)},
+ {id:'barril',n:'Barril',d:'Duelas y aros de hierro',p:25,s:1.45,oy:0,dib:g=>D.barril(g,0,0)},
+ {id:'cajas',n:'Cajas',d:'Madera reforzada',p:30,s:1.35,oy:0,dib:g=>D.cajas(g,0,0)},
+ {id:'estandarte',n:'Estandarte',d:'Con el emblema del dragón',p:70,s:.95,oy:10,dib:g=>D.estandartePie(g,0,0)},
+ {id:'huesos',n:'Huesos',d:'Restos de un valiente',p:30,s:1.7,oy:0,dib:g=>D.huesos(g,0,0)},
+ {id:'espada',n:'Espada',d:'Recuerdo de una batalla',p:40,s:1.05,oy:4,dib:g=>D.espada(g,0,0,.35)},
+ {id:'cofre',n:'Cofre',d:'Repleto de monedas',p:120,s:1.3,oy:6,dib:g=>D.cofre(g,0,0)},
+]};
+T.item=id=>T.items.find(i=>i.id===id);
+T.cuenta=id=>C.estado.deco.filter(d=>d.t===id).length;
+T.card=i=>({x:24+(i%2)*162,y:122+Math.floor(i/2)*112,w:150,h:104});
+T.bDeshacer={x:24,y:574,w:150,h:32};T.bCerrar={x:186,y:574,w:150,h:32};
+T.abrir=()=>{T.abierta=true;T.sel=-1;};T.cerrar=()=>{T.abierta=false;};
+const TIENDA=T;
+const dentro=(p,b)=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
+T.comprar=function(i){const it=T.items[i],E=C.estado;
+ if(E.deco.length>=40){aviso={txt:'Mazmorra llena de decoración',t:1.8};return;}
+ if(E.oro<it.p){aviso={txt:'Te falta oro: '+(it.p-E.oro),t:1.8};return;}
+ const s=C.sala;let x=dr.x+dr.dirX*58,y=dr.y+dr.dirY*40;x=Math.max(s.x+26,Math.min(s.x+s.w-26,x));y=Math.max(s.y+44,Math.min(s.y+s.h-200,y));
+ for(const d of C.divs)if(Math.abs(y-d)<26)y=d+32; // no sobre los muros divisores
+ for(let k=0;k<12&&E.deco.some(o=>Math.abs(o.x-x)<34&&Math.abs(o.y-y)<30);k++){x+=(k%2?-1:1)*40*(k+1>>1);x=Math.max(s.x+26,Math.min(s.x+s.w-26,x));if(k>5)y-=26;} // evita apilar
+ E.oro-=it.p;E.deco.push({t:it.id,x:Math.round(x),y:Math.round(y)});MAPA=D.mapa(Q);C.guardar();T.flash=i;T.tf=.25;
+ aviso={txt:it.n+' colocado',t:1.6};};
+T.deshacer=function(){const E=C.estado,d=E.deco.pop();if(!d){aviso={txt:'No hay nada que quitar',t:1.4};return;}
+ const it=T.item(d.t);E.oro+=Math.floor(it.p/2);MAPA=D.mapa(Q);C.guardar();aviso={txt:it.n+' quitado (+'+Math.floor(it.p/2)+')',t:1.6};};
+T.tocar=function(x,y){const p={x,y};
+ if(dentro(p,T.bCerrar)||x<10||x>350||y<42){T.cerrar();return;}
+ if(dentro(p,T.bDeshacer)){T.deshacer();return;}
+ for(let i=0;i<T.items.length;i++)if(dentro(p,T.card(i))){T.comprar(i);return;}};
+function boton(g,b,txt,col,col2,on){g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.fillStyle=on?col:'#8a7456';g.fill();g.strokeStyle=on?col2:'#5e4c34';g.lineWidth=2;g.stroke();
+ g.fillStyle=on?'#2a1a05':'#d7c9a8';g.font='bold 12px sans-serif';g.textAlign='center';g.fillText(txt,b.x+b.w/2,b.y+b.h/2+4.5);}
+T.dibujar=function(g,t){const E=C.estado;T.tf=Math.max(0,(T.tf||0)-1/60);
+ g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);
+ // marco de madera con remaches dorados
+ g.beginPath();g.roundRect(12,46,336,584,16);let gr=g.createLinearGradient(0,46,0,630);gr.addColorStop(0,'#7a4b2a');gr.addColorStop(1,'#4d2f18');g.fillStyle=gr;g.fill();g.strokeStyle='#241309';g.lineWidth=3;g.stroke();
+ g.strokeStyle='rgba(255,220,150,.25)';g.lineWidth=1.5;g.beginPath();g.roundRect(15,49,330,578,14);g.stroke();
+ g.beginPath();g.roundRect(20,76,320,545,10);gr=g.createLinearGradient(0,76,0,621);gr.addColorStop(0,'#ecdcb2');gr.addColorStop(1,'#d9c58f');g.fillStyle=gr;g.fill();g.strokeStyle='#3a2210';g.lineWidth=2;g.stroke();
+ for(const[x,y]of[[26,56],[334,56],[26,620],[334,620]]){g.beginPath();g.arc(x,y,4,0,7);g.fillStyle='#f2c230';g.fill();g.strokeStyle='#8f640c';g.lineWidth=1.2;g.stroke();}
+ // cinta con el título
+ g.beginPath();g.moveTo(52,28);g.lineTo(308,28);g.lineTo(296,52);g.lineTo(308,76);g.lineTo(52,76);g.lineTo(64,52);g.closePath();gr=g.createLinearGradient(0,28,0,76);gr.addColorStop(0,'#c4453a');gr.addColorStop(1,'#8e2a24');g.fillStyle=gr;g.fill();g.strokeStyle='#4a110e';g.lineWidth=2.5;g.stroke();
+ g.strokeStyle='#f2c230';g.lineWidth=1.4;g.beginPath();g.moveTo(70,33);g.lineTo(290,33);g.moveTo(70,71);g.lineTo(290,71);g.stroke();
+ g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='rgba(60,10,8,.9)';g.lineWidth=4;g.font='bold 19px sans-serif';g.strokeText('TIENDA DEL DRAGÓN',180,52);g.fillText('TIENDA DEL DRAGÓN',180,52);
+ g.font='10px sans-serif';g.fillStyle='#ffe9b8';g.fillText('Decora tu mazmorra',180,66);
+ // oro
+ g.beginPath();g.roundRect(24,84,104,26,13);g.fillStyle='#3a2a18';g.fill();g.strokeStyle='#f2c230';g.lineWidth=1.6;g.stroke();
+ D.moneda(g,42,97,1.6);g.fillStyle='#ffe27a';g.font='bold 14px sans-serif';g.textAlign='left';g.fillText(E.oro,56,102);
+ g.textAlign='right';g.fillStyle='#6a4a2a';g.font='bold 11px sans-serif';g.fillText('Colocados: '+E.deco.length+'/40',336,102);
+ // tarjetas
+ T.items.forEach((it,i)=>{const c=T.card(i),ok=E.oro>=it.p,pres=T.flash===i&&T.tf>0;
+  g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,10);gr=g.createLinearGradient(0,c.y,0,c.y+c.h);gr.addColorStop(0,pres?'#fff3c4':'#f8eed0');gr.addColorStop(1,'#eadbb0');g.fillStyle=gr;g.fill();g.strokeStyle=pres?'#f2a31b':'#7a5a34';g.lineWidth=pres?3:2;g.stroke();
+  // ventana de vista previa (piedra oscura)
+  g.save();g.beginPath();g.roundRect(c.x+8,c.y+8,58,60,8);g.fillStyle='#3a3441';g.fill();g.clip();
+  const lg=g.createRadialGradient(c.x+37,c.y+42,2,c.x+37,c.y+42,40);lg.addColorStop(0,'rgba(120,150,110,.35)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(c.x+8,c.y+8,58,60);
+  g.translate(c.x+37,c.y+44+(it.oy||0));g.scale(it.s,it.s);it.dib(g);
+  if(D.LUZ[it.id]){D.llama(g,0,D.LUZ[it.id].dy+4,D.LUZ[it.id].k,t);}g.restore();
+  g.beginPath();g.roundRect(c.x+8,c.y+8,58,60,8);g.strokeStyle='#241309';g.lineWidth=2;g.stroke();
+  g.textAlign='left';g.fillStyle='#4a2c14';g.font='bold 12px sans-serif';g.fillText(it.n,c.x+72,c.y+24);
+  g.fillStyle='#7a5a3a';g.font='9.5px sans-serif';const w=it.d.split(' ');let l1='',l2='';for(const x of w)(g.measureText(l1+' '+x).width<74&&!l2?l1+=(l1?' ':'')+x:l2+=(l2?' ':'')+x);g.fillText(l1,c.x+72,c.y+38);g.fillText(l2,c.x+72,c.y+49);
+  const n=T.cuenta(it.id);if(n){g.beginPath();g.roundRect(c.x+72,c.y+54,38,14,7);g.fillStyle='#5a7a3a';g.fill();g.fillStyle='#fff';g.font='bold 9px sans-serif';g.textAlign='center';g.fillText('x'+n,c.x+91,c.y+64);}
+  // botón de precio
+  const b={x:c.x+8,y:c.y+74,w:c.w-16,h:24};g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle=ok?'#d9a21b':'#a69880';g.fill();g.strokeStyle=ok?'#8f640c':'#756a58';g.lineWidth=2;g.stroke();
+  g.fillStyle=ok?'#2a1a05':'#e8dfc8';g.font='bold 11px sans-serif';g.textAlign='left';g.fillText('COMPRAR',b.x+10,b.y+16);
+  D.moneda(g,b.x+b.w-38,b.y+12,1.3);g.textAlign='right';g.font='bold 13px sans-serif';g.fillText(it.p,b.x+b.w-8,b.y+17);});
+ boton(g,T.bDeshacer,'QUITAR ÚLTIMO (+50%)','#e6d3a2','#8a6a3a',E.deco.length>0);boton(g,T.bCerrar,'CERRAR','#d9a21b','#8f640c',true);
+ if(aviso.t>0){g.globalAlpha=Math.min(1,aviso.t*2);g.fillStyle='#fff';g.font='bold 15px sans-serif';g.textAlign='center';g.strokeStyle='rgba(0,0,0,.8)';g.lineWidth=4;g.strokeText(aviso.txt,180,568);g.fillText(aviso.txt,180,568);g.globalAlpha=1;}
+};
