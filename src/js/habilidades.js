@@ -30,7 +30,7 @@ A.pulso=function(d,hs,fx,n){const k=C.dragon.k,ox=d.x+d.dirX*12*k,oy=d.y-12*k,an
  for(const heroe of hs){if(heroe.muerto||heroe.vida<=0||C.salaDe(heroe.y)!==C.salaDe(d.y))continue;
   const dx=heroe.x-d.x,dy=(heroe.y-22)-oy,dist=Math.hypot(dx,dy);let da=Math.abs(Math.atan2(dy,dx)-ang);if(da>Math.PI)da=2*Math.PI-da;
   if(dist<A.alcance&&(da<A.cono||dist<45)){heroe.dano(A.dano[n]*(d.mult||1));const l=Math.hypot(dx,dy)||1;heroe.kx=dx/l*A.empuje[n];heroe.ky=dy/l*A.empuje[n]*.8;
-   heroe.est='persigue';heroe.t=-A.aturde;heroe.slam=.9;fx(heroe.x,heroe.y-20);}}};
+   heroe.est='persigue';heroe.t=-A.aturde;heroe.slam=.9;heroe.slamM=d.mult||1;fx(heroe.x,heroe.y-20);}}};
 A.actualizar=function(dt,d,hs,fx){A.cd=Math.max(0,A.cd-dt);
  if(A.t>0){A.t+=dt;while(A.n<A.pulsos.length&&A.t>=A.pulsos[A.n]){A.pulso(d,hs,fx,A.n);A.n++;}if(A.t>=A.dur)A.t=0;}
  d.ale=A.t>0?A.t/A.dur:0;

@@ -5,7 +5,7 @@ const C={
  col:{oscuro:'#0e0c11',humo:'rgba(45,38,52,.55)',dragon:'#54bc5a',heroe:'#b24a32'},
  dragon:{vida:100,vel:130,r:22,k:1.7},
  heroe:{vida:120,subeVida:.15,vel:62,r:12,dano:14,alcance:62,alza:.25,tajo:.12,recupera:.5,pausa:.45,k:1.7},
- aleteo:{choque:14,aturdeChoque:.9},
+ aleteo:{choque:36,aturdeChoque:1.3}, // choque contra muro: daño base 36 (antes 14), sube con la velocidad del empujón y con el bono de esbirros, y aturde más
  lancero:{vida:85,subeVida:.15,vel:58,r:12,dano:19,alcance:86,alza:.45,tajo:.15,recupera:.8,pausa:.7,k:1.7}, // héroe con lanza: ataca más lento, más rango, menos vida, un poco más de daño
  cuerpo:{desde:1,listo:5,max:6,porOleada:2,prob:.1,esbirros:11}, // cada héroe vencido: 10% de dejar cuerpo (máx 2 por oleada, 6 a la vez); a las 5 oleadas ya es esqueleto. Esbirros: máx 1 te sigue + 2 por sala // desde la oleada 3: 1 cuerpo por oleada (el primer soldado vencido), máx 2 a la vez; a las 5 oleadas ya es esqueleto
  dash:{vel:520,dur:.17,cd:1.3}, // dash: ráfaga corta de velocidad con invulnerabilidad breve

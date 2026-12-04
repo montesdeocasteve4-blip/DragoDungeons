@@ -92,3 +92,15 @@
 - Al perder, la oleada vuelve a 1; se conservan oro, salas, objetos, mochila, esqueletos y cuerpos (con su edad).
 - Dash (botón de chevrones, Shift/X): ráfaga corta (0.17 s), invulnerable mientras dura, recarga 1.3 s.
 - Objetos de pared: margen mayor junto a la puerta (la captura anterior los puso encima a mano; en el juego no se puede).
+
+## Choque del aleteo mejorado (hecho)
+- Daño de choque contra muro: 36 base (antes 14), ×0.7–1.5 según la velocidad del empujón, ×bono de esbirros; aturde 1.3 s; impacto visual (estrella) y sonido propio.
+
+## Sugerencias de Claude (lluvia de ideas, NO aprobadas)
+- Trampas en el piso (pinchos, fosos, resortes) que el dragón compra y los héroes activan; combos con el aleteo.
+- Héroes nuevos: arquero (dispara desde lejos), curandero (cura a otros), mago, tanque con escudo, ladrón que roba oro, jefe cada 10 oleadas.
+- Mejoras del dragón con árbol de habilidades (más vida, fuego que quema, aleteo más largo, dash con daño).
+- Tipos de esqueleto: arquero, guerrero con escudo, mago; evolución de esbirros con experiencia.
+- Eventos de oleada: tormenta, héroes con antorcha, asedio con ariete a la puerta.
+- Tesoro: los héroes intentan robar oro; defenderlo da bonos. Más tipos de gemas y reliquias.
+- Salas especiales (calabozo, biblioteca, forja) con bonos y decoración propia.

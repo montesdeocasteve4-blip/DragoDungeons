@@ -47,3 +47,4 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Bitácora lista: decir 'guardar' para añadir resumen
 - Bitácora ahora es la skill 'bitacora' (.claude/skills), sobrevive a /clear
 - Tirón al inicio de oleada: no reproducible en medición (ni actualizar ni dibujar); pendiente saber en qué teléfono ocurre. Posible contador de ms en pantalla
+- (Claude, sin aprobar) Trampas de piso, héroes arquero/curandero/mago/jefe, árbol de mejoras del dragón, tipos de esqueleto, eventos de oleada, robo de tesoro, salas especiales.
