@@ -23,6 +23,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Esbirro: cabeza más pequeña (r 7.6); dientes con borde redondeado (festón)
 - Lag al terminar oleada corregido: cuerpos se dibujan en vivo (antes se reconstruía el mapa). El esqueleto conserva la pose del soldado caído. Barra HÉROES del HUD eliminada: mini barra sobre cada soldado
 - Cráneo: sin mandíbula inferior, solo cabeza redonda con dientes. Tirón al inicio de oleada: medido, no reproducible (ni actualizar ni dibujar); sin cambios
+- Esqueleto/esbirro: mini barra de vida sobre cada soldado; cuerpos en vivo; pose de caída conservada
 
 ## Habilidades
 - Lanzallamas (L): mantener botón FUEGO, apunta donde dejaste el joystick, leve empuje.
@@ -40,3 +41,4 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Gastar oro en mejoras del dragón, trampas por sala (sugerencias de Claude, no del usuario).
 - Bitácora lista: decir 'guardar' para añadir resumen
 - Bitácora ahora es la skill 'bitacora' (.claude/skills), sobrevive a /clear
+- Tirón al inicio de oleada: no reproducible en medición (ni actualizar ni dibujar); pendiente saber en qué teléfono ocurre. Posible contador de ms en pantalla
