@@ -9,12 +9,12 @@ canvas{background:#2b2722;touch-action:none}
 <body><canvas id="c" width="360" height="640"></canvas>
 <script>// Configuración y números del juego (ajustar aquí).
 const C={
- W:360,H:640,T:48, // pantalla lógica y tamaño de loseta
+ W:360,H:640,zoom:.78,T:48, // pantalla lógica y tamaño de loseta
  piso:{cols:9,filas:14},muro:{lado:72,arriba:112,abajo:64},
  col:{oscuro:'#0e0c11',fuego:['#d06353','#fc825c','#ffc46a','#fff3c8','#ffffff'],humo:'rgba(45,38,52,.55)',dragon:'#54bc5a',heroe:'#b24a32'},
  dragon:{vida:100,vel:130,r:22,k:1.7},
- heroe:{vida:120,vel:62,r:12,dano:14,area:50,aviso:.75,cansancio:1.1,k:1.7},
- lanza:{dano:34,alcance:150,cono:.4,tanque:2.6,recarga:.6,enfria:1.3}, // lanzallamas (números de Dragoncito)
+ heroe:{vida:120,vel:62,r:12,dano:14,alcance:62,alza:.25,tajo:.12,recupera:.5,k:1.7},
+ lanza:{empuje:75,dano:34,alcance:150,cono:.4,tanque:2.6,recarga:.6,enfria:1.3}, // lanzallamas (números de Dragoncito)
 };
 C.mundo={w:C.piso.cols*C.T+2*C.muro.lado,h:C.piso.filas*C.T+C.muro.arriba+C.muro.abajo};
 C.sala={x:C.muro.lado,y:C.muro.arriba,w:C.piso.cols*C.T,h:C.piso.filas*C.T};
@@ -273,14 +273,14 @@ function drawSoldier(ctx, h) {
     ctx.restore();
 }
 D.heroe=function(g,h){ // h.est del juego → fase del soldado; los pies quedan en (h.x,h.y)
- const E=C.heroe,k=E.k,p=Object.create(h);p.x=0;p.y=0;
+ const k=C.heroe.k,p=Object.create(h);p.x=0;p.y=0;
  p.vx=h.mov?20:0;p.vy=0;
- if(h.est==='aviso'){p.state='windup';p.st=Math.min(1,h.t/E.aviso)*.25;}
- else if(h.sw>0){p.state='swing';p.st=.12-h.sw;}
- else if(h.est==='cansado'){p.state='recover';p.st=Math.min(1,h.t/E.cansancio)*.5;}
- else p.state='walk';
+ p.state={persigue:'walk',alza:'windup',tajo:'swing',recupera:'recover'}[h.est];p.st=h.t;
  g.save();g.translate(h.x,h.y-12*k);g.scale(k,k);g.globalAlpha=h.flash>0?.55:1;drawSoldier(g,p);g.restore();
 };
+D.mira=function(g,d){ // flechita tenue: hacia dónde dispara
+ g.save();g.translate(d.x+d.dirX*52,d.y-12+d.dirY*34);g.rotate(Math.atan2(d.dirY,d.dirX));g.globalAlpha=.55;g.fillStyle='#fff3c8';g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1.2;
+ g.beginPath();g.moveTo(7,0);g.lineTo(-4,-6);g.lineTo(-1,0);g.lineTo(-4,6);g.closePath();g.fill();g.stroke();g.restore();};
 D.barra=function(g,x,y,w,p,col,txt){
  rr(g,x,y,w,12,6,'#1d1a22','#000',1);if(p>0)rr(g,x+2,y+2,(w-4)*Math.max(0,p),8,4,col);
  g.fillStyle='rgba(255,255,255,.25)';if(p>0)g.fillRect(x+5,y+3,(w-10)*p,2);
@@ -453,7 +453,7 @@ L.actualizar=function(dt,d,heroe,pide,fx){const E=C.lanza;
  if(d.firing){L.acc+=dt*60;while(L.acc>=1){L.acc-=1;L.soplar(d);}
   const dx=heroe.x-d.x,dy=(heroe.y-22)-(d.y-17*C.dragon.k),dist=Math.hypot(dx,dy);
   if(heroe.vida>0&&dist<E.alcance){let da=Math.abs(Math.atan2(dy,dx)-Math.atan2(d.dirY,d.dirX));if(da>Math.PI)da=2*Math.PI-da;
-   if(da<E.cono||dist<40)heroe.dano(E.dano*dt);}}
+   if(da<E.cono||dist<40){heroe.dano(E.dano*dt);heroe.kx=d.dirX*E.empuje;heroe.ky=d.dirY*E.empuje;}}}
  for(let i=L.p.length-1;i>=0;i--){const q=L.p[i];q.life+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.985;q.vy*=.985;q.vy-=20*dt;if(q.life>q.max)L.p.splice(i,1);}
 };
 L.color=k=>k<.2?[255,250,200]:k<.45?[255,210,70]:k<.7?[255,120,30]:[200,50,20];
@@ -461,29 +461,26 @@ L.dibujar=function(g){g.globalCompositeOperation='lighter';
  for(const q of L.p){const k=q.life/q.max,c=L.color(k);g.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${.55*(1-k*.8)})`;g.beginPath();g.arc(q.x,q.y,q.size,0,7);g.fill();}
  g.globalCompositeOperation='source-over';};
 
-// Héroe de prueba: persigue, AVISA su golpe (zona roja), golpea y queda cansado (castigable).
+// Héroe: Soldado Raso. Solo un ataque básico, con las fases originales: alzar .25 s, tajo .12 s, recuperar .5 s.
 function Heroe(){
- const h={x:C.sala.x+C.sala.w/2,y:C.sala.y+40,vida:C.heroe.vida,est:'persigue',t:0,flash:0,mov:false,face:-1,ax:0,ay:0};
- h.dano=(d,m)=>{h.vida-=d*(h.est==='cansado'?1.5:1)*(m||1);h.flash=.12;};
+ const E=C.heroe,h={x:C.sala.x+C.sala.w/2,y:C.sala.y+40,vida:E.vida,est:'persigue',t:0,flash:0,mov:false,face:-1,kx:0,ky:0};
+ h.dano=d=>{h.vida-=d;h.flash=.12;};
  h.actualizar=function(dt,dr,fx){
-  h.flash=Math.max(0,h.flash-dt);h.sw=Math.max(0,(h.sw||0)-dt);h.t+=dt;h.mov=false;
-  const dx=dr.x-h.x,dy=dr.y-h.y,d=Math.hypot(dx,dy)||1,s=C.sala,E=C.heroe;
+  h.flash=Math.max(0,h.flash-dt);h.t+=dt;h.mov=false;
+  const dx=dr.x-h.x,dy=dr.y-h.y,d=Math.hypot(dx,dy)||1,s=C.sala;
   if(h.est==='persigue'){
    if(Math.abs(dx)>4)h.face=dx>0?1:-1;
-   if(d>E.area*.7){h.x+=dx/d*E.vel*dt;h.y+=dy/d*E.vel*dt;h.mov=true;}
-   else{h.est='aviso';h.t=0;h.ax=h.x+dx/d*24;h.ay=h.y+dy/d*24;}
-  }else if(h.est==='aviso'){
-   if(h.t>=E.aviso){if(Math.hypot(dr.x-h.ax,dr.y-h.ay)<E.area+C.dragon.r*.6)dr.dano(E.dano);fx(h.ax,h.ay);h.sw=.12;h.est='cansado';h.t=0;}
-  }else if(h.est==='cansado'){if(h.t>=E.cansancio){h.est='persigue';h.t=0;}}
+   if(d>E.alcance*.9){h.x+=dx/d*E.vel*dt;h.y+=dy/d*E.vel*dt;h.mov=true;}
+   else{h.est='alza';h.t=0;}
+  }else if(h.est==='alza'){
+   if(h.t>=E.alza){h.est='tajo';h.t=0; // el golpe cae al empezar el tajo: alcanza lo que esté delante
+    if(Math.hypot(dx,dy)<E.alcance+C.dragon.r*.5&&dx*h.face>-12){dr.dano(E.dano);fx(dr.x,dr.y-20);}}
+  }else if(h.est==='tajo'){if(h.t>=E.tajo){h.est='recupera';h.t=0;}}
+  else if(h.est==='recupera'){if(h.t>=E.recupera){h.est='persigue';h.t=0;}}
+  h.x+=h.kx*dt;h.y+=h.ky*dt;const f=Math.pow(.01,dt);h.kx*=f;h.ky*=f; // empuje del fuego
   h.x=Math.max(s.x+E.r,Math.min(s.x+s.w-E.r,h.x));h.y=Math.max(s.y+E.r+10,Math.min(s.y+s.h-E.r,h.y));
  };
- h.dibujar=function(g,t){
-  if(h.est==='aviso'){const p=h.t/C.heroe.aviso;
-   g.fillStyle='rgba(200,50,40,.25)';g.beginPath();g.arc(h.ax,h.ay,C.heroe.area,0,7);g.fill();
-   g.fillStyle='rgba(220,60,40,.45)';g.beginPath();g.arc(h.ax,h.ay,C.heroe.area*p,0,7);g.fill();}
-  D.heroe(g,h);
-  if(h.est==='cansado'){g.fillStyle='#ffd35c';g.font='bold 14px sans-serif';g.textAlign='center';g.fillText('¡cansado!',h.x,h.y-78);}
- };
+ h.dibujar=function(g){D.heroe(g,h);};
  return h;
 }
 
@@ -504,7 +501,7 @@ function actualizar(dt){
  IN.leer();const s=C.sala,R=C.dragon.r;
  const l=Math.hypot(IN.dx,IN.dy);dr.t+=dt;
  if(l>.15){dr.vx=IN.dx*C.dragon.vel;dr.vy=IN.dy*C.dragon.vel*.8;if(Math.abs(IN.dx)>.15)dr.face=IN.dx>0?1:-1;const a=Math.atan2(IN.dy,IN.dx);dr.dirX=Math.cos(a);dr.dirY=Math.sin(a);}
- else{dr.vx=dr.vy=0;dr.dirX=dr.face;dr.dirY=0;}
+ else{dr.vx=dr.vy=0;} // la dirección de disparo se queda donde soltaste el joystick
  dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;
  dr.x=Math.max(s.x+R+8,Math.min(s.x+s.w-R-8,dr.x));dr.y=Math.max(s.y+R+30,Math.min(s.y+s.h-12,dr.y));
  dr.flash=Math.max(0,dr.flash-dt);
@@ -513,16 +510,16 @@ function actualizar(dt){
  if(he.vida<=0)est='victoria';else if(dr.vida<=0)est='derrota';if(est!=='jugando')tFin=t;
 }
 function camara(){const M=C.mundo;
- cam.x=Math.max(0,Math.min(M.w-C.W,dr.x-C.W/2));cam.y=Math.max(-60,Math.min(M.h-C.H+90,dr.y-C.H*.55));}
+ const vw=C.W/C.zoom,vh=C.H/C.zoom;cam.x=Math.max(0,Math.min(M.w-vw,dr.x-vw/2));cam.y=Math.max(-70,Math.min(M.h-vh+100,dr.y-vh*.55));}
 function dibujar(){
  g.setTransform(Q,0,0,Q,0,0);g.fillStyle=C.col.oscuro;g.fillRect(0,0,C.W,C.H);camara();
- g.save();g.translate(-Math.round(cam.x),-Math.round(cam.y));g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);D.vivos(g,t);
- [{y:he.y,f:()=>he.dibujar(g,t)},{y:dr.y,f:()=>{g.globalAlpha=dr.flash>0?.55:1;D.dragon(g,dr);g.globalAlpha=1;}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
- L.dibujar(g);fxs.forEach(f=>D.explosion(g,f.x,f.y,f.t/.6));
+ g.save();g.scale(C.zoom,C.zoom);g.translate(-cam.x,-cam.y);g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);D.vivos(g,t);
+ [{y:he.y,f:()=>he.dibujar(g)},{y:dr.y,f:()=>{g.globalAlpha=dr.flash>0?.55:1;D.dragon(g,dr);g.globalAlpha=1;}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
+ L.dibujar(g);D.mira(g,dr);fxs.forEach(f=>D.explosion(g,f.x,f.y,f.t/.6));
  g.restore();
  g.fillStyle='rgba(25,20,36,.8)';g.fillRect(0,0,C.W,58);
  D.barra(g,20,24,150,dr.vida/C.dragon.vida,C.col.dragon,'DRAGÓN');D.barra(g,190,24,150,he.vida/C.heroe.vida,C.col.heroe,'HÉROE');
- g.fillStyle='#fff';g.font='11px sans-serif';g.textAlign='center';g.fillText('Defiende tu tesoro · esquiva la zona roja · mantén FUEGO',C.W/2,52);
+ g.fillStyle='#fff';g.font='11px sans-serif';g.textAlign='center';g.fillText('Defiende tu tesoro · apunta con el joystick · mantén FUEGO',C.W/2,52);
  IN.dibujar(g,L.fuel,L.over>0);
  if(est!=='jugando'){g.fillStyle='rgba(20,16,28,.7)';g.fillRect(0,0,C.W,C.H);g.fillStyle='#fff';g.textAlign='center';
   g.font='bold 34px sans-serif';g.fillText(est==='victoria'?'¡VICTORIA!':'DERROTA',C.W/2,290);

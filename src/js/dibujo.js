@@ -252,14 +252,14 @@ function drawSoldier(ctx, h) {
     ctx.restore();
 }
 D.heroe=function(g,h){ // h.est del juego → fase del soldado; los pies quedan en (h.x,h.y)
- const E=C.heroe,k=E.k,p=Object.create(h);p.x=0;p.y=0;
+ const k=C.heroe.k,p=Object.create(h);p.x=0;p.y=0;
  p.vx=h.mov?20:0;p.vy=0;
- if(h.est==='aviso'){p.state='windup';p.st=Math.min(1,h.t/E.aviso)*.25;}
- else if(h.sw>0){p.state='swing';p.st=.12-h.sw;}
- else if(h.est==='cansado'){p.state='recover';p.st=Math.min(1,h.t/E.cansancio)*.5;}
- else p.state='walk';
+ p.state={persigue:'walk',alza:'windup',tajo:'swing',recupera:'recover'}[h.est];p.st=h.t;
  g.save();g.translate(h.x,h.y-12*k);g.scale(k,k);g.globalAlpha=h.flash>0?.55:1;drawSoldier(g,p);g.restore();
 };
+D.mira=function(g,d){ // flechita tenue: hacia dónde dispara
+ g.save();g.translate(d.x+d.dirX*52,d.y-12+d.dirY*34);g.rotate(Math.atan2(d.dirY,d.dirX));g.globalAlpha=.55;g.fillStyle='#fff3c8';g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1.2;
+ g.beginPath();g.moveTo(7,0);g.lineTo(-4,-6);g.lineTo(-1,0);g.lineTo(-4,6);g.closePath();g.fill();g.stroke();g.restore();};
 D.barra=function(g,x,y,w,p,col,txt){
  rr(g,x,y,w,12,6,'#1d1a22','#000',1);if(p>0)rr(g,x+2,y+2,(w-4)*Math.max(0,p),8,4,col);
  g.fillStyle='rgba(255,255,255,.25)';if(p>0)g.fillRect(x+5,y+3,(w-10)*p,2);

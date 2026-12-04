@@ -11,9 +11,10 @@
 - Tesoro movido abajo (el dragón empieza sobre el oro); héroe entra por la puerta de arriba.
 - Mazmorra rehecha con detalle (piedras biseladas, estandartes, antorchas vivas, braseros, objetos) y héroe chibi más simple.
 - Héroe sustituido por el Soldado Raso original (oleadas 1 y 2 del juego anterior), con su animación de ataque.
+- Fuego apunta donde se soltó el joystick (flecha tenue de mira) y empuja levemente al héroe. Cámara más lejos (C.zoom .78).
+- Soldado: un solo ataque básico (alza/tajo/recupera), sin zona roja ni estado cansado.
 ## Ideas del usuario (pendientes de explicar)
 - Resto del juego, más habilidades, mapas, defensa de mazmorra completa.
 ## Sugerencias de Claude (no aprobadas)
-- Pelea "esquiva y castiga": el héroe avisa su golpe y queda cansado después.
 - Que el héroe intente robar oro del tesoro (defensa real de la mazmorra).
 - Habilidad nueva propia del dragón (pendiente de que el usuario la pida/apruebe) en habilidades.js.

@@ -15,7 +15,7 @@ function actualizar(dt){
  IN.leer();const s=C.sala,R=C.dragon.r;
  const l=Math.hypot(IN.dx,IN.dy);dr.t+=dt;
  if(l>.15){dr.vx=IN.dx*C.dragon.vel;dr.vy=IN.dy*C.dragon.vel*.8;if(Math.abs(IN.dx)>.15)dr.face=IN.dx>0?1:-1;const a=Math.atan2(IN.dy,IN.dx);dr.dirX=Math.cos(a);dr.dirY=Math.sin(a);}
- else{dr.vx=dr.vy=0;dr.dirX=dr.face;dr.dirY=0;}
+ else{dr.vx=dr.vy=0;} // la dirección de disparo se queda donde soltaste el joystick
  dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;
  dr.x=Math.max(s.x+R+8,Math.min(s.x+s.w-R-8,dr.x));dr.y=Math.max(s.y+R+30,Math.min(s.y+s.h-12,dr.y));
  dr.flash=Math.max(0,dr.flash-dt);
@@ -24,16 +24,16 @@ function actualizar(dt){
  if(he.vida<=0)est='victoria';else if(dr.vida<=0)est='derrota';if(est!=='jugando')tFin=t;
 }
 function camara(){const M=C.mundo;
- cam.x=Math.max(0,Math.min(M.w-C.W,dr.x-C.W/2));cam.y=Math.max(-60,Math.min(M.h-C.H+90,dr.y-C.H*.55));}
+ const vw=C.W/C.zoom,vh=C.H/C.zoom;cam.x=Math.max(0,Math.min(M.w-vw,dr.x-vw/2));cam.y=Math.max(-70,Math.min(M.h-vh+100,dr.y-vh*.55));}
 function dibujar(){
  g.setTransform(Q,0,0,Q,0,0);g.fillStyle=C.col.oscuro;g.fillRect(0,0,C.W,C.H);camara();
- g.save();g.translate(-Math.round(cam.x),-Math.round(cam.y));g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);D.vivos(g,t);
- [{y:he.y,f:()=>he.dibujar(g,t)},{y:dr.y,f:()=>{g.globalAlpha=dr.flash>0?.55:1;D.dragon(g,dr);g.globalAlpha=1;}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
- L.dibujar(g);fxs.forEach(f=>D.explosion(g,f.x,f.y,f.t/.6));
+ g.save();g.scale(C.zoom,C.zoom);g.translate(-cam.x,-cam.y);g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);D.vivos(g,t);
+ [{y:he.y,f:()=>he.dibujar(g)},{y:dr.y,f:()=>{g.globalAlpha=dr.flash>0?.55:1;D.dragon(g,dr);g.globalAlpha=1;}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
+ L.dibujar(g);D.mira(g,dr);fxs.forEach(f=>D.explosion(g,f.x,f.y,f.t/.6));
  g.restore();
  g.fillStyle='rgba(25,20,36,.8)';g.fillRect(0,0,C.W,58);
  D.barra(g,20,24,150,dr.vida/C.dragon.vida,C.col.dragon,'DRAGÓN');D.barra(g,190,24,150,he.vida/C.heroe.vida,C.col.heroe,'HÉROE');
- g.fillStyle='#fff';g.font='11px sans-serif';g.textAlign='center';g.fillText('Defiende tu tesoro · esquiva la zona roja · mantén FUEGO',C.W/2,52);
+ g.fillStyle='#fff';g.font='11px sans-serif';g.textAlign='center';g.fillText('Defiende tu tesoro · apunta con el joystick · mantén FUEGO',C.W/2,52);
  IN.dibujar(g,L.fuel,L.over>0);
  if(est!=='jugando'){g.fillStyle='rgba(20,16,28,.7)';g.fillRect(0,0,C.W,C.H);g.fillStyle='#fff';g.textAlign='center';
   g.font='bold 34px sans-serif';g.fillText(est==='victoria'?'¡VICTORIA!':'DERROTA',C.W/2,290);
