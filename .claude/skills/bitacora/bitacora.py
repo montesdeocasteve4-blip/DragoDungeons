@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Bitácora por partes. Uso:
-  python3 bitacora.py                      -> lista las partes
+  python3 .claude/skills/bitacora/bitacora.py                      -> lista las partes
   python3 bitacora.py "Parte"              -> imprime solo esa parte
   python3 bitacora.py "Parte" "texto"      -> agrega "- texto" al final de esa parte (la crea si no existe)
 Reemplazar una parte entera: editarla con Read(offset/limit) + Edit, solo ese tramo."""
-import sys,re
-F='BITACORA.md';s=open(F,encoding='utf-8').read()
+import sys,re,os
+F=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','BITACORA.md');s=open(F,encoding='utf-8').read()
 m=list(re.finditer(r'^## (.+)$',s,re.M))
 def rango(n):
     for i,x in enumerate(m):

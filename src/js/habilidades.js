@@ -24,13 +24,13 @@ const A={cd:0,rec:2.6,dur:.55,t:0,pulsos:[.17,.38],n:0,alcance:175,cono:.8,dano:
 A.reset=()=>{A.cd=0;A.t=0;A.ondas.length=0;A.vientos.length=0;A.polvo.length=0;};
 A.usar=function(){if(A.cd>0||A.t>0)return false;A.cd=A.rec;A.t=.0001;A.n=0;return true;};
 A.pulso=function(d,hs,fx,n){const k=C.dragon.k,ox=d.x+d.dirX*12*k,oy=d.y-12*k,ang=Math.atan2(d.dirY,d.dirX);
- A.ondas.push({x:ox,y:oy,a:ang,t:0});
- for(let i=0;i<22;i++){const a=ang+(Math.random()-.5)*A.cono*1.8,sp=300+Math.random()*260;A.vientos.push({x:ox+Math.cos(a)*10,y:oy+Math.sin(a)*10,a,sp,r:0,life:0,max:.28+Math.random()*.22,len:16+Math.random()*26,ph:Math.random()*6,w:(Math.random()-.5)*10});}
+ A.ondas.push({x:ox,y:oy,a:ang,t:0,bolas:Array.from({length:9},()=>({a:ang+(Math.random()-.5)*A.cono*1.7,d:A.alcance*(.4+Math.random()*.6),s:6+Math.random()*9,t:Math.random()-.5}))});
+ for(let i=0;i<18;i++){const a=ang+(Math.random()-.5)*A.cono*2,sp=260+Math.random()*320;A.vientos.push({x:ox+Math.cos(a)*10,y:oy+Math.sin(a)*10,a,sp,r:Math.random()*20,life:0,max:.2+Math.random()*.3,len:8+Math.random()*34,w:(Math.random()-.5)*16,gr:1.2+Math.random()*2.2});}
  for(let i=0;i<7;i++){const a=ang+(Math.random()-.5)*A.cono*1.5,sp=120+Math.random()*120;A.polvo.push({x:d.x+Math.cos(a)*16,y:d.y+4+Math.sin(a)*8,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.5,life:0,max:.45+Math.random()*.25,r:4+Math.random()*4});}
  for(const heroe of hs){if(heroe.muerto||heroe.vida<=0||C.salaDe(heroe.y)!==C.salaDe(d.y))continue;
   const dx=heroe.x-d.x,dy=(heroe.y-22)-oy,dist=Math.hypot(dx,dy);let da=Math.abs(Math.atan2(dy,dx)-ang);if(da>Math.PI)da=2*Math.PI-da;
   if(dist<A.alcance&&(da<A.cono||dist<45)){heroe.dano(A.dano[n]);const l=Math.hypot(dx,dy)||1;heroe.kx=dx/l*A.empuje[n];heroe.ky=dy/l*A.empuje[n]*.8;
-   heroe.est='persigue';heroe.t=-A.aturde;fx(heroe.x,heroe.y-20);}}};
+   heroe.est='persigue';heroe.t=-A.aturde;heroe.slam=.9;fx(heroe.x,heroe.y-20);}}};
 A.actualizar=function(dt,d,hs,fx){A.cd=Math.max(0,A.cd-dt);
  if(A.t>0){A.t+=dt;while(A.n<A.pulsos.length&&A.t>=A.pulsos[A.n]){A.pulso(d,hs,fx,A.n);A.n++;}if(A.t>=A.dur)A.t=0;}
  d.ale=A.t>0?A.t/A.dur:0;
@@ -39,11 +39,9 @@ A.actualizar=function(dt,d,hs,fx){A.cd=Math.max(0,A.cd-dt);
  for(const p of A.polvo){p.life+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.95;p.vy*=.95;}A.polvo=A.polvo.filter(p=>p.life<p.max);};
 A.dibujar=function(g){
  for(const p of A.polvo){const k=p.life/p.max;g.fillStyle=`rgba(200,190,165,${.4*(1-k)})`;g.beginPath();g.arc(p.x,p.y,p.r*(1+k*1.6),0,7);g.fill();}
- for(const o of A.ondas){const k=o.t/.35,r=20+k*A.alcance;g.save();g.translate(o.x,o.y);g.rotate(o.a);
-  const gr=g.createRadialGradient(0,0,r*.35,0,0,r);gr.addColorStop(0,'rgba(220,242,255,0)');gr.addColorStop(.8,`rgba(220,242,255,${.2*(1-k)})`);gr.addColorStop(1,`rgba(255,255,255,${.5*(1-k)})`);
-  g.fillStyle=gr;g.beginPath();g.moveTo(0,0);g.arc(0,0,r,-A.cono,A.cono);g.closePath();g.fill();g.restore();}
- g.lineCap='round';
- for(const v of A.vientos){const k=v.life/v.max,c=Math.cos(v.a),s=Math.sin(v.a),off=Math.sin(v.ph+v.r*.04)*v.w,px=-s,py=c;
-  const x1=v.x+c*v.r+px*off,y1=v.y+s*v.r+py*off,x0=x1-c*v.len,y0=y1-s*v.len;
-  g.strokeStyle=`rgba(238,249,255,${.85*(1-k)})`;g.lineWidth=2.4*(1-k*.5);g.beginPath();g.moveTo(x0,y0);
-  g.quadraticCurveTo((x0+x1)/2+px*4*Math.sin(v.ph),(y0+y1)/2+py*4*Math.sin(v.ph),x1,y1);g.stroke();}};
+ for(const o of A.ondas){const k=o.t/.35; // ráfagas irregulares: soplos sueltos, sin forma geométrica perfecta
+  for(const b of o.bolas){const r=b.d*(.25+k*.9);g.fillStyle=`rgba(235,247,255,${.22*(1-k)})`;g.beginPath();g.ellipse(o.x+Math.cos(b.a)*r,o.y+Math.sin(b.a)*r,b.s*(1+k),b.s*.6*(1+k),b.a+b.t,0,7);g.fill();}}
+ g.lineCap='round';g.lineJoin='round';
+ for(const v of A.vientos){const k=v.life/v.max,c=Math.cos(v.a),s=Math.sin(v.a),px=-s,py=c;
+  const x1=v.x+c*v.r,y1=v.y+s*v.r,x0=x1-c*v.len,y0=y1-s*v.len,mx=(x0+x1)/2+px*v.w*.5,my=(y0+y1)/2+py*v.w*.5; // quiebre irregular en el medio
+  g.strokeStyle=`rgba(238,249,255,${.8*(1-k)})`;g.lineWidth=v.gr*(1-k*.5);g.beginPath();g.moveTo(x0,y0);g.lineTo(mx,my);g.lineTo(x1+px*v.w*.2,y1+py*v.w*.2);g.stroke();}};

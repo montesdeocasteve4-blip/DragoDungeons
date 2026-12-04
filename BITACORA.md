@@ -14,11 +14,13 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Oleadas: 1 soldado, sube 1 cada 2 oleadas, máx 3 (entran cada 1.6 s). Oro por kill: 25 + 8 por oleada.
 - Golpe al dragón = estrella blanca (nunca fuego).
 - Hasta 3 soldados por oleada, barra HÉROES suma vida (hecho)
+- Lag corregido: D.destello reutiliza un solo lienzo (antes lo recreaba cada cuadro)
 
 ## Habilidades
 - Lanzallamas (L): mantener botón FUEGO, apunta donde dejaste el joystick, leve empuje.
 - Aleteo (A): botón azul / tecla E, recarga 2.6 s; 2 batidas de alas con ráfaga en cono (daño 13+9, empuje, aturde .45 s).
 - Aleteo mejorado: alas grandes, 2 batidas, viento curvo + polvo (hecho)
+- Aleteo: viento irregular (sin curvas perfectas). Exclusivo: si estrella al héroe contra un muro +14 daño y aturde .9 s (C.aleteo). Fuego = daño continuo; Aleteo = control + choque
 
 ## Tienda y decoración
 - Botón TIENDA / tecla T. 8 objetos. COMPRAR → fantasma, tocar/arrastrar y ✔ COLOCAR. Quitar último devuelve 50 %.
@@ -27,3 +29,4 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 ## Ideas pendientes
 - Gastar oro en mejoras del dragón, trampas por sala (sugerencias de Claude, no del usuario).
 - Bitácora lista: decir 'guardar' para añadir resumen
+- Bitácora ahora es la skill 'bitacora' (.claude/skills), sobrevive a /clear

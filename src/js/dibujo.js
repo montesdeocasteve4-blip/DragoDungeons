@@ -279,10 +279,12 @@ function drawSoldier(ctx, h) {
     ctx.restore();
 }
 // Destello de golpe: dibuja en un lienzo auxiliar y tiñe SOLO la silueta (nada de transparencia). Parpadea blanco/rojo.
-D.destello=function(g,x,y,k,w,h,fn,t){const sc=g.getTransform().a;D._oc=D._oc||document.createElement('canvas');const o=D._oc;
- o.width=Math.ceil(w*k*sc);o.height=Math.ceil(h*k*sc);const c=o.getContext('2d');c.setTransform(k*sc,0,0,k*sc,o.width/2,o.height/2);fn(c);
- c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=Math.floor(t*24)%2?'rgba(255,255,255,.85)':'rgba(255,70,50,.6)';c.fillRect(0,0,o.width,o.height);
- g.drawImage(o,x-w*k/2,y-h*k/2,w*k,h*k);};
+D.destello=function(g,x,y,k,w,h,fn,t){const sc=g.getTransform().a,W=Math.ceil(w*k*sc),H=Math.ceil(h*k*sc);D._oc=D._oc||document.createElement('canvas');const o=D._oc;
+ if(o.width<W||o.height<H){o.width=Math.max(o.width,W);o.height=Math.max(o.height,H);D._cc=o.getContext('2d');} // el lienzo se reutiliza: solo crece (antes se re-creaba cada cuadro = lag)
+ const c=D._cc||(D._cc=o.getContext('2d'));c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,o.width,o.height);
+ c.setTransform(k*sc,0,0,k*sc,W/2,H/2);fn(c);
+ c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=Math.floor(t*24)%2?'rgba(255,255,255,.85)':'rgba(255,70,50,.6)';c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
+ g.drawImage(o,0,0,W,H,x-w*k/2,y-h*k/2,w*k,h*k);};
 D.heroe=function(g,h){ // h.est del juego → fase del soldado; los pies quedan en (h.x,h.y)
  const k=C.heroe.k,p=Object.create(h);p.x=0;p.y=0;
  p.vx=h.mov?20:0;p.vy=0;

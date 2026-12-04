@@ -18,8 +18,7 @@
 - Referencias originales en referencias/ (no recrearlas).
 
 ## Bitácora
-- BITACORA.md (por partes `## `). Cuando el usuario diga "guardar": resumir breve y añadir a la parte correcta con `python3 bitacora.py "Parte" "texto"`.
-- Para leer/editar: `python3 bitacora.py "Parte"` (solo esa parte). No leer el archivo entero.
+- Skill `bitacora` (.claude/skills/bitacora): cuando el usuario diga "guardar", úsala. BITACORA.md por partes; leer solo la parte pedida.
 
 ## Estructura
 - src/js/: config, dibujo, dragon, controles, habilidades, heroe, tienda, juego (un tema por archivo).
