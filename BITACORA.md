@@ -1,0 +1,26 @@
+# Bitácora de DragoDungeons
+Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.py`).
+
+## Dragón
+- Copiado de Dragoncito (dragon.js), no redibujar. Escala k=1.7, aro bajo los pies. Alas se animan (más grandes y fuertes al usar Aleteo).
+
+## Mazmorra y salas
+- Lienzo 360x640 a resolución real; cámara sigue al dragón (zoom .78).
+- Salas de 10 columnas: abajo 9 filas (tesoro), extras 7 filas. Muro divisor = mismo muro de piedra del techo con arco abierto. Máx 5 salas, costo 80 x1.7.
+- Solo hay telarañas de decoración fija; lo demás se compra.
+
+## Héroes y oleadas
+- Soldado Raso copiado (drawSoldier). Ataque básico: alza .25, tajo .12, recupera .5, pausa .45.
+- Oleadas: 1 soldado, sube 1 cada 2 oleadas, máx 3 (entran cada 1.6 s). Oro por kill: 25 + 8 por oleada.
+- Golpe al dragón = estrella blanca (nunca fuego).
+
+## Habilidades
+- Lanzallamas (L): mantener botón FUEGO, apunta donde dejaste el joystick, leve empuje.
+- Aleteo (A): botón azul / tecla E, recarga 2.6 s; 2 batidas de alas con ráfaga en cono (daño 13+9, empuje, aturde .45 s).
+
+## Tienda y decoración
+- Botón TIENDA / tecla T. 8 objetos. COMPRAR → fantasma, tocar/arrastrar y ✔ COLOCAR. Quitar último devuelve 50 %.
+
+## Ideas pendientes
+- Gastar oro en mejoras del dragón, trampas por sala (sugerencias de Claude, no del usuario).
+- Bitácora lista: decir 'guardar' para añadir resumen

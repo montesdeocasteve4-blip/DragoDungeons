@@ -17,6 +17,10 @@
 - Único subagente permitido: `ayudante` (uno a la vez, solo si ahorra trabajo; no dibuja).
 - Referencias originales en referencias/ (no recrearlas).
 
+## Bitácora
+- BITACORA.md (por partes `## `). Cuando el usuario diga "guardar": resumir breve y añadir a la parte correcta con `python3 bitacora.py "Parte" "texto"`.
+- Para leer/editar: `python3 bitacora.py "Parte"` (solo esa parte). No leer el archivo entero.
+
 ## Estructura
 - src/js/: config, dibujo, dragon, controles, habilidades, heroe, tienda, juego (un tema por archivo).
 - Habilidades en habilidades.js: lanzallamas (L) y aleteo (A).

@@ -29,7 +29,7 @@ function drawDragon(ctx, d) {
     ctx.fillStyle = '#e8573c';
     ctx.beginPath(); ctx.moveTo(-21, tw); ctx.lineTo(-26, -3 + tw); ctx.lineTo(-23, 3 + tw); ctx.closePath(); ctx.fill();
     // back wing (flapping)
-    const flap = Math.sin(d.t * (moving ? 14 : 4)) * (moving ? 5 : 2);
+    const al = d.ale || 0, flap = al > 0 ? Math.sin(al * Math.PI * 4) * 15 : Math.sin(d.t * (moving ? 14 : 4)) * (moving ? 5 : 2), wk = al > 0 ? 1.45 : 1; // aleteo: alas grandes y batida fuerte
     function wing(ox, oy, s, col) {
       ctx.fillStyle = col; ctx.strokeStyle = dark; ctx.lineWidth = 1.3;
       ctx.beginPath();
@@ -42,7 +42,7 @@ function drawDragon(ctx, d) {
       ctx.lineTo(ox - 1, oy + 2);
       ctx.closePath(); ctx.fill(); ctx.stroke();
     }
-    wing(-1, -3, 1.1, '#3ea34c');
+    wing(-1, -3, 1.1 * wk, '#3ea34c');
     // legs (stubby)
     const step = moving ? Math.sin(d.t * 9) * 2 : 0;
     ctx.fillStyle = dark;
@@ -106,7 +106,7 @@ function drawDragon(ctx, d) {
     // cheek blush
     ctx.fillStyle = 'rgba(255,120,120,.45)'; ctx.beginPath(); ctx.ellipse(hx + 4, hy + 3, 2.2, 1.3, 0, 0, Math.PI * 2); ctx.fill();
     // front wing
-    wing(-3, -2, 0.85, '#5fd06a');
+    wing(-3, -2, 0.85 * wk, '#5fd06a');
     ctx.restore();
 }
 D.dragon = function (g, d) { // el aro queda en (d.x,d.y)

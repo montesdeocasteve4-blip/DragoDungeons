@@ -34,3 +34,8 @@
 - Tienda: COMPRAR → modo colocar (tocar/arrastrar, ✔ COLOCAR / ✖ CANCELAR); verde = válido. Se coloca en la sala visible del dragón (mover al dragón para otra sala).
 - Salas: cada muro divisor es el mismo muro de piedra del techo, con arco abierto. Salas más grandes (10 columnas; 9 filas abajo, 7 las demás).
 - Habilidad ALETEO (botón azul o tecla E, recarga 2.6 s): ráfaga en cono, 20 de daño, empuje fuerte y aturde .5 s.
+
+## Aleteo mejorado, hasta 3 soldados, bitácora (hecho)
+- Aleteo: el dragón agranda y bate las alas 2 veces; cada batida suelta ráfaga con rayas de viento curvas, onda en cono y polvo.
+- Oleadas con 1–3 soldados (entran escalonados); barra "HÉROES" suma la vida.
+- BITACORA.md + bitacora.py (por partes).
