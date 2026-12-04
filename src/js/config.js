@@ -11,7 +11,7 @@ const C={
  dash:{vel:520,dur:.17,cd:1.3}, // dash: ráfaga corta de velocidad con invulnerabilidad breve
  canon:{min:.3,tMax:1.86,multSeg:3.5,multMax:6.5,recSeg:1.5,radio:80,vel:340,alcance:330,empuje:380}, // cañón de fuego: mantener = cargar; daño 350% del lanzallamas por segundo cargado (máx x6.5), recarga 1.5 s por cada x1, área mayor
  esbirroL:{vida:56,dano:11,alcance:48,alza:.4,tajo:.12,recupera:.7,pausa:.7}, // esqueleto con lanza: más lento y más alcance, menos vida
- prision:{max:4,costo:[120,240,400,600],w:192,h:288,lado:220,cz:1.25,gap:52,oro:1.2,dano:1.2}, // calabozo = sala lateral (192x288) pegada a una sala de tu elección, por la izquierda o la derecha, con 2 celdas; soldado preso x1.2 oro, lancero preso x1.2 daño
+ prision:{max:4,costo:[120,240,400,600],w:288,h:320,lado:320,cz:1.65,gap:60,oro:1.2,dano:1.2}, // calabozo = sala lateral (288x320) pegada a una sala de tu elección, por la izquierda o la derecha, con 2 celdas; soldado preso x1.2 oro, lancero preso x1.2 daño
  esbirro:{vida:70,vel:82,dano:9,alcance:34,alza:.3,tajo:.1,recupera:.4,pausa:.5}, // daño extra al estrellar al héroe contra un muro y aturdimiento
  lanza:{empuje:75,dano:34,alcance:150,cono:.4,tanque:2.6,recarga:.6,enfria:1.3}, // lanzallamas (números de Dragoncito)
 };

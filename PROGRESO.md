@@ -130,3 +130,6 @@
 ## Calabozos más grandes y arreglo de entrada
 - Cuarto 192x288 (antes 144x240); celdas a escala 1.25 (120x115), barrotes más gruesos y con rieles, alfombra en el pasillo; el mundo se ensancha 220 px por lado usado.
 - C.limita reescrito: sin saltos al cruzar el arco (antes lo sacaba de golpe si se desalineaba la altura); margen de entrada más tolerante; el dragón se queda en el pasillo (no entra a las celdas).
+
+## Calabozos mucho más grandes
+- Cuarto 288x320, celdas a escala 1.65 (cama grande con almohada y manta), muros con el mismo remate de piedras que el resto (banda de 24 px), entrada con jambas, umbral, antorchas con brillo y alfombra que sale por el arco. Mundo +320 px por lado usado.
