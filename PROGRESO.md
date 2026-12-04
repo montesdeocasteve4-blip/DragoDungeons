@@ -67,3 +67,8 @@
 ## Cañón cargado y fallo de reinicio (hecho)
 - Fallo: tocar con un panel abierto (esqueletos, mochila...) reiniciaba la oleada (el bucle llamaba a iniciar()). Ahora solo reinicia tras DERROTA.
 - Cañón: mantener el botón (o R) para cargar, soltar para disparar. Daño x3.5 por segundo cargado (máx x6.5 a 1.86 s); recarga 2.6 s por cada x1 (máx 17 s); área 80 px (+35% al máximo). Dragón con boca abierta, calor, aros de energía, plasma giratorio y chispas; indicador "xN" sobre el botón.
+
+## Ajustes del cañón y esqueleto (hecho)
+- Arreglo: el esqueleto se agrandaba al recibir golpe (escala doble en el destello).
+- Sonido de carga más suave: sube y se calma al sostenerlo.
+- Cañón: recarga 1.5 s por cada x1 (máx ~10 s); esfera y efectos mucho más pequeños, sin aura ni aros sobre el dragón.

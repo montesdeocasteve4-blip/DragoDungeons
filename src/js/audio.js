@@ -31,7 +31,7 @@ S.tono=function(f0,f1,dur,tipo,vol){const c=S.ctx,o=c.createOscillator(),g=c.cre
 const ok=()=>S.ctx&&S.ctx.state==='running';
 S.golpe=()=>{if(!ok())return;S.tono(220,70,.12,'square',.25);S.ruidoFx(.1,2500,400,.3);};
 S.ale=()=>{if(ok())S.ruidoFx(.5,300,1800,.45,'bandpass',.8);};
-S.carga=()=>{if(!ok()||S.cg)return;const c=S.ctx,o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(520,t+1.9);g.gain.value=.0;g.gain.linearRampToValueAtTime(.18,t+.15);o.connect(g);g.connect(S.fx);o.start(t);S.cg={o,g};};
+S.carga=()=>{if(!ok()||S.cg)return;const c=S.ctx,o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type='triangle';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(340,t+1.86);g.gain.value=.0;g.gain.linearRampToValueAtTime(.15,t+.15);g.gain.linearRampToValueAtTime(.04,t+1.9);o.connect(g);g.connect(S.fx);o.start(t);S.cg={o,g};};
 S.cargaFin=()=>{const q=S.cg;if(!q)return;S.cg=null;const t=S.ctx.currentTime;q.g.gain.cancelScheduledValues(t);q.g.gain.setValueAtTime(q.g.gain.value,t);q.g.gain.linearRampToValueAtTime(0,t+.08);q.o.stop(t+.1);};
 S.canon=()=>{if(ok()){S.tono(300,90,.4,'sawtooth',.3);S.ruidoFx(.35,2500,300,.4);}};
 S.boom=()=>{if(!ok())return;S.tono(150,35,.5,'sine',.7);S.ruidoFx(.55,3000,150,.6);};
