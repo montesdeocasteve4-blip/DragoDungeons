@@ -21,6 +21,7 @@ Colores muestreados de las referencias.
 - Vivo (D.vivos): llamas que titilan, luz cálida "lighter", polvo flotando. Viñeta oscura.
 
 ## Héroe = Soldado Raso (NO redibujar)
+- Se añadieron solo contornos oscuros suaves, brillo en yelmo/túnica y mejilla (marcados con (+) en drawSoldier), al estilo del dragón.
 - Código copiado tal cual de "Soldado Raso" (artifact del usuario, del juego anterior): drawSoldier en src/js/dibujo.js.
 - Túnica azul #2f5fb3, cinturón dorado, escudo gris con cruz roja, yelmo gris con penacho rojo #e8364f, espada con guarda dorada.
 - Animación de ataque original: alzar 0.25 s, tajo 0.12 s (estela blanca), recuperar 0.5 s. Único ataque: tajo básico que daña al caer el tajo si el dragón está al frente y a alcance. Escala C.heroe.k = 1.7.

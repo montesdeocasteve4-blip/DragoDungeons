@@ -194,7 +194,7 @@ D.vivos=function(g,t){
   g.beginPath();g.moveTo(p.x-3*k,fy);g.quadraticCurveTo(p.x-3.5*k,fy-6*k,p.x+w*.6,fy-12*k);g.quadraticCurveTo(p.x+3.5*k,fy-6*k,p.x+3*k,fy);g.closePath();g.fillStyle='#ffe27a';g.fill();}
 };
 
-// SOLDADO RASO: copiado tal cual de "Soldado Raso" (artifact del usuario, sacado del juego anterior). No redibujar.
+// SOLDADO RASO: copiado de "Soldado Raso" (artifact del usuario). Solo se añadieron contornos y brillos suaves (líneas marcadas con (+)) al estilo del dragón. No redibujar.
 // Unidades originales; se escala con C.heroe.k y se apoya en (h.x,h.y). Necesita: x,y,vx,vy,t,face,state('walk'|'windup'|'swing'|'recover'),st.
 function drawSoldier(ctx, h) {
     ctx.save();
@@ -209,23 +209,32 @@ function drawSoldier(ctx, h) {
     // legs
     ctx.fillStyle = '#3b2b22';
     ctx.fillRect(-4 + step, 6, 3, 6); ctx.fillRect(1 - step, 6, 3, 6);
+    ctx.strokeStyle = '#1f1611'; ctx.lineWidth = .8; ctx.strokeRect(-4 + step, 6, 3, 6); ctx.strokeRect(1 - step, 6, 3, 6); // (+) contorno
     // body (tunic)
     ctx.fillStyle = '#2f5fb3';
     ctx.beginPath(); ctx.roundRect(-6, -5, 12, 13, 3); ctx.fill();
+    ctx.strokeStyle = '#1b3a78'; ctx.lineWidth = 1; ctx.stroke(); // (+) contorno
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(-4.5, -4, 2, 6); // (+) brillo
     ctx.fillStyle = '#f0c040'; ctx.fillRect(-6, 3, 12, 2); // belt
     // shield (back arm)
     ctx.fillStyle = '#9aa3ad';
     ctx.beginPath(); ctx.moveTo(-9, -3); ctx.lineTo(-3, -3); ctx.lineTo(-3, 4); ctx.lineTo(-6, 8); ctx.lineTo(-9, 4); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#5b646d'; ctx.lineWidth = 1; ctx.stroke(); // (+) contorno
     ctx.fillStyle = '#c0392b'; ctx.fillRect(-7, -1, 2, 6); ctx.fillRect(-8, 1, 4, 2);
     // head
     ctx.fillStyle = '#f2c8a0';
     ctx.beginPath(); ctx.arc(0, -10, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#a86f48'; ctx.lineWidth = .9; ctx.stroke(); // (+) contorno
+    ctx.fillStyle = 'rgba(255,120,120,.4)'; ctx.beginPath(); ctx.ellipse(3, -8, 1.6, 1, 0, 0, Math.PI * 2); ctx.fill(); // (+) mejilla
     // helmet
     ctx.fillStyle = '#b8c0c8';
     ctx.beginPath(); ctx.arc(0, -11, 5.5, Math.PI, 0); ctx.fill();
     ctx.fillRect(-5.5, -11, 11, 2);
+    ctx.strokeStyle = '#69737d'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, -11, 5.5, Math.PI, 0); ctx.stroke(); ctx.strokeRect(-5.5, -11, 11, 2); // (+) contorno
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(-2, -14.5, 1.8, .9, -.4, 0, Math.PI * 2); ctx.fill(); // (+) brillo
     ctx.fillStyle = '#e8364f'; // plume
     ctx.beginPath(); ctx.ellipse(-2, -18, 4, 2, -.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#8f1e30'; ctx.lineWidth = .8; ctx.stroke(); // (+) contorno
     // eye
     ctx.fillStyle = '#1b1b1b'; ctx.fillRect(2, -10, 1.6, 2);
     // sword arm: angle depends on attack phase
@@ -242,6 +251,7 @@ function drawSoldier(ctx, h) {
     ctx.fillStyle = '#d4a020'; ctx.fillRect(5, -3.5, 2, 7);     // guard
     ctx.fillStyle = '#e8eef4'; ctx.fillRect(7, -1.2, 14, 2.4);  // blade
     ctx.beginPath(); ctx.moveTo(21, -1.2); ctx.lineTo(24, 0); ctx.lineTo(21, 1.2); ctx.fill();
+    ctx.strokeStyle = '#6f7a86'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(7, -1.2); ctx.lineTo(21, -1.2); ctx.lineTo(24, 0); ctx.lineTo(21, 1.2); ctx.lineTo(7, 1.2); ctx.stroke(); // (+) contorno
     ctx.fillStyle = '#9aa6b2'; ctx.fillRect(7, 0, 14, 1.2);
     ctx.restore();
     // swing trail

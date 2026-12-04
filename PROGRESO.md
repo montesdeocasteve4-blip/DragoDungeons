@@ -13,6 +13,8 @@
 - Héroe sustituido por el Soldado Raso original (oleadas 1 y 2 del juego anterior), con su animación de ataque.
 - Fuego apunta donde se soltó el joystick (flecha tenue de mira) y empuja levemente al héroe. Cámara más lejos (C.zoom .78).
 - Soldado: un solo ataque básico (alza/tajo/recupera), sin zona roja ni estado cansado.
+- Soldado con contornos/brillos suaves y pausa de 0.45 s entre ataques.
+- FALTA de la prueba inicial: una habilidad NUEVA del dragón (la Brasa Rebote se eliminó a pedido). Hoy solo hay el lanzallamas de Dragoncito.
 ## Ideas del usuario (pendientes de explicar)
 - Resto del juego, más habilidades, mapas, defensa de mazmorra completa.
 ## Sugerencias de Claude (no aprobadas)
