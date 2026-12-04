@@ -126,3 +126,7 @@
 - Panel CALABOZOS (reja / C): por cada sala hay una flecha izquierda y otra derecha; comprar una crea un cuarto real (144x240, piso propio, muros y arco abierto en el muro lateral) pegado a esa sala. Costos 120/240/400/600, máx 4; cada cuarto tiene 2 celdas.
 - El mundo se ensancha solo del lado que tiene calabozo (el primero de cada lado corre todo). El dragón entra por el arco (C.limita). Los héroes siguen solo en las salas.
 - Guardado v4: `cal` = [{r,s}]. Los de la versión de salas arriba se reembolsan y sus presos se pierden.
+
+## Calabozos más grandes y arreglo de entrada
+- Cuarto 192x288 (antes 144x240); celdas a escala 1.25 (120x115), barrotes más gruesos y con rieles, alfombra en el pasillo; el mundo se ensancha 220 px por lado usado.
+- C.limita reescrito: sin saltos al cruzar el arco (antes lo sacaba de golpe si se desalineaba la altura); margen de entrada más tolerante; el dragón se queda en el pasillo (no entra a las celdas).

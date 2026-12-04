@@ -198,9 +198,9 @@ D.presoAnim=function(p,dt,w,sonido){let a=D._pa.get(p);if(!a){a={u:30+Math.rando
  else if(a.st==='shake'){a.sh-=dt;a.sk-=dt;if(a.sk<=0){a.sk=.45;if(sonido)S.clink();}if(a.sh<=0){a.st='idle';a.te=3+Math.random()*4;}}
  return a;};
 D.calabozo=function(g,t){const P=C.estado.pris,dt=Math.min(.1,Math.max(0,t-D._ct));D._ct=t;
- for(let i=0;i<C.estado.cal.length*2;i++){const c=C.celdaGeo(i),w=c.x1-c.x0,h=92,y0=c.cy-h/2,p=P[i],cerca=typeof dr!=='undefined'&&Math.hypot(dr.x-(c.x0+w/2),dr.y-c.cy)<420;
+ for(let i=0;i<C.estado.cal.length*2;i++){const c=C.celdaGeo(i),Z=C.prision.cz,w=96,h=92,y0=c.cy-h*Z/2,p=P[i],cerca=typeof dr!=='undefined'&&Math.hypot(dr.x-(c.x0+c.x1)/2,dr.y-c.cy)<420;
   const a=p?D.presoAnim(p,dt,w,cerca):null;
-  g.save();g.translate(c.izq?c.x0:c.x1,y0);if(!c.izq)g.scale(-1,1); // coordenadas locales: u=0 fondo de la celda, u=w reja (da a la sala)
+  g.save();g.translate(c.izq?c.x0:c.x1,y0);if(!c.izq)g.scale(-1,1);g.scale(Z,Z); // coordenadas locales: u=0 fondo de la celda, u=w reja (da a la sala)
   g.save();g.beginPath();g.rect(0,0,w+1,h);g.clip();
   // pared norte de la celda (cara de ladrillo) sobre el piso del ala
   let gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#17130f');gr.addColorStop(1,'#2a251e');g.fillStyle=gr;g.fillRect(0,0,w,27);
@@ -221,14 +221,15 @@ D.calabozo=function(g,t){const P=C.estado.pris,dt=Math.min(.1,Math.max(0,t-D._ct
   // reja con puerta (da a la sala): marco, barrotes que se sacuden y candado
   const sh=a&&a.st==='shake'?Math.sin(t*55)*1.2:0;
   rr(g,w-3,-1,6,h+2,2,'#59616a','#262b30',1.2);rr(g,w-6,25,10,4,1.5,'#6b747d','#262b30',1);
-  for(let y=33;y<=h-3;y+=8.5){rr(g,w-1.4+sh,y-13,2.8,17,1,'#8b949c','#2d3238',.8);g.fillStyle='rgba(255,255,255,.3)';g.fillRect(w-.9+sh,y-12,.8,13);}
+  for(let y=33;y<=h-3;y+=7.5){rr(g,w-1.9+sh,y-13,3.8,17,1.2,'#9aa3ab','#2d3238',.9);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(w-1.2+sh,y-12,1,13);}
+  rr(g,w-3.6,h-7,8,5,1.5,'#59616a','#262b30',1);rr(g,w-3.6,38,8,4,1.5,'#59616a','#262b30',1);
   rr(g,w-6+sh*.5,h*.62-5,9,10,2,'#c9a227','#6a520d',1.2);g.strokeStyle='#8b949c';g.lineWidth=1.6;g.beginPath();g.arc(w-1.5+sh*.5,h*.62-5,3,Math.PI,0);g.stroke();
   g.restore();
-  if(p){const o=p.t!=='lanza',tx=o?'x'+C.prision.oro:'x'+C.prision.dano,cx=c.x0+w/2,py=y0+6;g.beginPath();g.roundRect(cx-17,py-1,34,12,6);g.fillStyle=o?'#4a3a10':'#4a1a14';g.fill();g.strokeStyle=o?'#f2c230':'#ff8a6a';g.lineWidth=1.2;g.stroke();
+  if(p){const o=p.t!=='lanza',tx=o?'x'+C.prision.oro:'x'+C.prision.dano,cx=(c.x0+c.x1)/2,py=y0-2;g.beginPath();g.roundRect(cx-17,py-1,34,12,6);g.fillStyle=o?'#4a3a10':'#4a1a14';g.fill();g.strokeStyle=o?'#f2c230':'#ff8a6a';g.lineWidth=1.2;g.stroke();
    if(o)D.moneda(g,cx-9,py+5,.9);else{g.fillStyle='#ff8a6a';g.beginPath();g.moveTo(cx-9,py);g.lineTo(cx-6,py+9);g.lineTo(cx-12,py+9);g.closePath();g.fill();}
    g.fillStyle='#fff';g.font='bold 8.5px sans-serif';g.textAlign='left';g.fillText(tx,cx-3,py+8.5);}}};
 // Cuarto lateral de un calabozo (estático, en D.mapa): arco en el muro lateral + cuarto con piso propio, muros de piedra y sombras.
-D.salaLateral=function(g,c){const q=C.calGeo(c),s=C.sala,W=rng(55+c.r*2+c.s),w=q.x1-q.x0,h=q.y1-q.y0,gy=q.y0+82,gh=76;
+D.salaLateral=function(g,c){const q=C.calGeo(c),s=C.sala,W=rng(55+c.r*2+c.s),w=q.x1-q.x0,h=q.y1-q.y0,gy=q.gy0,gh=q.gy1-q.gy0;
  const wx=q.L?q.x1:s.x+s.w; // arco: abre el muro entre la sala y el cuarto
  g.save();g.beginPath();g.rect(q.x0,q.y0,w,h);g.rect(wx,gy,72,gh);g.clip();
  g.fillStyle=P.junta;g.fillRect(q.x0,q.y0,w+72,h);D.muroFilas(g,W,q.x0,q.y0,w,h,26,33,32,62);D.muroFilas(g,W,wx,gy,72,gh,26,33,32,62);g.fillStyle='rgba(16,20,34,.2)';g.fillRect(q.x0,q.y0,w,h);
@@ -238,6 +239,9 @@ D.salaLateral=function(g,c){const q=C.calGeo(c),s=C.sala,W=rng(55+c.r*2+c.s),w=q
  g.strokeStyle='#161a14';g.lineWidth=4;g.strokeRect(q.x0,q.y0,w,h);g.strokeStyle='rgba(150,170,140,.25)';g.lineWidth=1.4;g.strokeRect(q.x0-2.5,q.y0-2.5,w+5,h+5);
  g.save();g.beginPath();{const xx=q.L?wx-4:wx;g.rect(xx,gy+2,76,gh-4);g.clip();g.fillStyle=P.junta;g.fillRect(xx,gy,76,gh);D.muroFilas(g,W,xx,gy,76,gh,26,33,32,62);g.fillStyle='rgba(16,20,34,.2)';g.fillRect(xx,gy,76,gh);}g.restore();
  g.strokeStyle='#161a14';g.lineWidth=4;g.beginPath();g.moveTo(wx,gy);g.lineTo(wx+72,gy);g.moveTo(wx,gy+gh);g.lineTo(wx+72,gy+gh);g.stroke();
+ {const cw=96*C.prision.cz,ax=q.L?q.x0+cw:q.x0,aw=w-cw,rx=ax+aw/2-17; // alfombra gastada en el pasillo, frente a las rejas
+  g.fillStyle='#4a1f22';g.fillRect(rx,q.y0+16,34,h-32);g.strokeStyle='#2a1012';g.lineWidth=2;g.strokeRect(rx,q.y0+16,34,h-32);g.strokeStyle='#b08a3a';g.lineWidth=1.4;g.strokeRect(rx+4,q.y0+20,26,h-40);
+  g.fillStyle='rgba(0,0,0,.18)';for(let y=q.y0+24;y<q.y1-24;y+=14)g.fillRect(rx+6,y,22,2);}
 };
 // Mazmorra completa (inspirada en ref-04). Se prerenderiza a resolución real (q = píxeles por unidad).
 // Muro de piedra (igual para el techo y los divisores): remate de piedras + cara con juntas. Ocupa [y0, y0+112].

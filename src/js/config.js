@@ -11,7 +11,7 @@ const C={
  dash:{vel:520,dur:.17,cd:1.3}, // dash: ráfaga corta de velocidad con invulnerabilidad breve
  canon:{min:.3,tMax:1.86,multSeg:3.5,multMax:6.5,recSeg:1.5,radio:80,vel:340,alcance:330,empuje:380}, // cañón de fuego: mantener = cargar; daño 350% del lanzallamas por segundo cargado (máx x6.5), recarga 1.5 s por cada x1, área mayor
  esbirroL:{vida:56,dano:11,alcance:48,alza:.4,tajo:.12,recupera:.7,pausa:.7}, // esqueleto con lanza: más lento y más alcance, menos vida
- prision:{max:4,costo:[120,240,400,600],w:144,h:240,lado:172,oro:1.2,dano:1.2}, // calabozo = sala lateral (144x240) pegada a una sala de tu elección, por la izquierda o la derecha, con 2 celdas; soldado preso x1.2 oro, lancero preso x1.2 daño
+ prision:{max:4,costo:[120,240,400,600],w:192,h:288,lado:220,cz:1.25,gap:52,oro:1.2,dano:1.2}, // calabozo = sala lateral (192x288) pegada a una sala de tu elección, por la izquierda o la derecha, con 2 celdas; soldado preso x1.2 oro, lancero preso x1.2 daño
  esbirro:{vida:70,vel:82,dano:9,alcance:34,alza:.3,tajo:.1,recupera:.4,pausa:.5}, // daño extra al estrellar al héroe contra un muro y aturdimiento
  lanza:{empuje:75,dano:34,alcance:150,cono:.4,tanque:2.6,recarga:.6,enfria:1.3}, // lanzallamas (números de Dragoncito)
 };
@@ -42,19 +42,18 @@ C.recalc();
 
 // Bono de esbirros: cada esbirro vivo en la sala suma +10% de daño a los demás (y al dragón) de esa sala; se acumula.
 C.bono=.1;C.esbVivos=[];
-C.calGeo=function(c){const s=C.sala,P=C.prision,k=C.estado.salas-1-c.r,Ft=k===0?s.y:C.divs[k-1],Fb=k===C.divs.length?s.y+s.h:C.divs[k]-C.pared,y0=Math.round(Ft+(Fb-Ft-P.h)/2),L=c.s===0,x0=L?s.x-72-P.w:s.x+s.w+72;
- return{x0,x1:x0+P.w,y0,y1:y0+P.h,L};}; // cuarto lateral: 72 px de muro con arco y luego el cuarto
-C.celdaGeo=function(i){const q=C.calGeo(C.estado.cal[i>>1]),j=i&1,x0=q.L?q.x0:q.x1-96; // 2 celdas apiladas al fondo del cuarto, con reja hacia la sala
- return{x0,x1:x0+96,cy:q.y0+28+j*92+46,izq:q.L};};
-// Limita a una unidad dentro de la sala y de los cuartos laterales (se entra solo por el arco del muro).
-C.limita=function(e,R){const s=C.sala,P=C.prision,qs=C.estado.cal.map(C.calGeo),ui=72+R*.5,U=q=>q.L?s.x-e.x:e.x-(s.x+s.w),G=(q,m)=>[q.y0+82+R*.4,q.y0+158-R*.4];
- for(const q of qs){if(U(q)>=ui){ // ya dentro del cuarto: se queda dentro (o vuelve por el arco)
-   const[g0,g1]=G(q),gap=e.y>=g0&&e.y<=g1;let u=Math.max(gap?-1e9:ui,Math.min(P.w+72-R,U(q)));
-   if(u<ui)e.y=Math.max(g0,Math.min(g1,e.y));else e.y=Math.max(q.y0+R,Math.min(q.y1-R,e.y));
-   e.x=q.L?s.x-u:s.x+s.w+u;if(u<=0)e.x=Math.max(s.x+R,Math.min(s.x+s.w-R,e.x));return;}}
+C.calGeo=function(c){const s=C.sala,P=C.prision,k=C.estado.salas-1-c.r,Ft=k===0?s.y:C.divs[k-1],Fb=k===C.divs.length?s.y+s.h:C.divs[k]-C.pared,y0=Math.round(Ft+(Fb-Ft-P.h)/2),L=c.s===0,x0=L?s.x-72-P.w:s.x+s.w+72,yc=y0+P.h/2;
+ return{x0,x1:x0+P.w,y0,y1:y0+P.h,L,gy0:yc-P.gap,gy1:yc+P.gap};}; // cuarto lateral: 72 px de muro con arco y luego el cuarto
+C.celdaGeo=function(i){const q=C.calGeo(C.estado.cal[i>>1]),j=i&1,Z=C.prision.cz,w=96*Z,x0=q.L?q.x0:q.x1-w; // 2 celdas apiladas al fondo del cuarto, con reja hacia el pasillo
+ return{x0,x1:x0+w,cy:q.y0+(C.prision.h-184*Z)/2+(j+.5)*92*Z,izq:q.L};};
+// Limita a una unidad dentro de la sala y de los cuartos laterales (se entra solo por el arco, sin saltos).
+C.limita=function(e,R){const s=C.sala,P=C.prision,qs=C.estado.cal.map(C.calGeo),U=q=>q.L?s.x-e.x:e.x-(s.x+s.w),m=R*.55;
  let lo=s.x+R,hi=s.x+s.w-R;
- for(const q of qs){const[g0,g1]=G(q);if(e.y>=g0&&e.y<=g1){if(q.L)lo=q.x0+R;else hi=q.x1-R;}}
- e.x=Math.max(lo,Math.min(hi,e.x));
- for(const q of qs){const u=U(q);if(u>0&&u<ui){const[g0,g1]=G(q);e.y=Math.max(g0,Math.min(g1,e.y));}}};
+ for(const q of qs){const u=U(q),g0=q.gy0+m,g1=q.gy1-m;
+  if(u>0){ // en el arco o dentro del cuarto: nunca se le saca de golpe
+   if(u<72+R*.5)e.y=Math.max(g0,Math.min(g1,e.y));else e.y=Math.max(q.y0+R,Math.min(q.y1-R,e.y));
+   const uu=Math.max(-R,Math.min(72+P.w-96*P.cz-R*.4,u));e.x=q.L?s.x-uu:s.x+s.w+uu;return;}
+  if(e.y>=g0-14&&e.y<=g1+14){if(q.L)lo=q.x0+R;else hi=q.x1-R;}}
+ e.x=Math.max(lo,Math.min(hi,e.x));};
 C.prisBono=()=>{let dano=1,oro=1;for(const p of C.estado.pris){if(p.t==='lanza')dano*=C.prision.dano;else oro*=C.prision.oro;}return{dano,oro};}; // bonos de presos (se multiplican)
 C.bonoEsb=u=>{let n=0;const sa=C.salaDe(u.y);for(const e of C.esbVivos)if(e!==u&&!e.muerto&&!(e.desp>0)&&C.salaDe(e.y)===sa)n++;return (1+C.bono*n)*C.prisBono().dano;};
