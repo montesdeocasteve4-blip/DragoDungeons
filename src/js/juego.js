@@ -4,7 +4,7 @@ const cv=document.getElementById('c'),g=cv.getContext('2d'),cam={x:0,y:0};let MA
 function ajustar(){const dpr=Math.min(devicePixelRatio||1,3),k=Math.min(innerWidth/C.W,innerHeight/C.H);
  cv.style.width=C.W*k+'px';cv.style.height=C.H*k+'px';Q=k*dpr;cv.width=Math.round(C.W*Q);cv.height=Math.round(C.H*Q);MAPA=D.mapa(Q);}
 addEventListener('resize',ajustar);ajustar();
-let dr,hs,cola,sp,limpia,fxs,txs,est,t=0,ult=0,tFin=0,espera=0,aviso={txt:'',t:0};
+let dr,es,hs,cola,sp,limpia,fxs,txs,est,t=0,ult=0,tFin=0,espera=0,aviso={txt:'',t:0};
 function iniciar(){
  const s=C.sala;
  dr={x:s.x+s.w/2,y:s.y+s.h-108,vx:0,vy:0,t:0,dirX:1,dirY:0,firing:false,face:1,vida:C.dragon.vida,flash:0,dano:d=>{dr.vida-=d;dr.flash=.15;}};
@@ -12,14 +12,15 @@ function iniciar(){
 }
 // Oleada: de 1 a 3 soldados (sube 1 cada 2 oleadas), entran separados 1.6 s.
 const nSold=()=>Math.min(3,1+((C.estado.oleada-1)>>1));
-function oleadaNueva(){hs=[];cola=nSold();sp=0;limpia=false;espera=0;}
-const chispa=(x,y,tipo)=>fxs.push({x,y,t:0,tipo:tipo||'golpe'});
+function esbirrosNuevos(){es=[];for(let i=0;i<C.estado.esb;i++)es.push(Esbirro(i));}
+function oleadaNueva(){esbirrosNuevos();hs=[];cola=nSold();sp=0;limpia=false;espera=0;}
+const chispa=(x,y,tipo)=>{if(tipo==='humo')fxs.push({x,y,t:0,tipo});}; // sin chispas de golpe (el parpadeo del soldado ya marca el impacto)
 function comprar(){
  const E=C.estado,c=C.costo();
  if(E.salas>=C.eco.max){aviso={txt:'Mazmorra al máximo',t:1.6};return;}
  if(E.oro<c){aviso={txt:'Te falta oro: '+(c-E.oro),t:1.6};return;}
  const antes=C.sala.h;E.oro-=c;E.salas++;C.recalc();const dy=C.sala.h-antes; // la nueva sala va arriba: todo baja
- for(const e of[dr,...hs])e.y+=dy;for(const d of E.deco)d.y+=dy;for(const f of fxs)f.y+=dy;for(const q of L.p)q.y+=dy;for(const x of txs)x.y+=dy;
+ for(const e of[dr,...hs,...es])e.y+=dy;for(const c of E.cuerpos)c.y+=dy;for(const d of E.deco)d.y+=dy;for(const f of fxs)f.y+=dy;for(const q of L.p)q.y+=dy;for(const x of txs)x.y+=dy;
  MAPA=D.mapa(Q);C.guardar();aviso={txt:'¡Nueva sala! Mazmorra: '+E.salas+' salas',t:2.2};
 }
 function actualizar(dt){
@@ -33,11 +34,13 @@ function actualizar(dt){
  dr.flash=Math.max(0,dr.flash-dt);aviso.t=Math.max(0,aviso.t-dt);
  L.actualizar(dt,dr,hs,IN.fire,chispa);if(IN.aleteo){IN.aleteo=false;A.usar();}A.actualizar(dt,dr,hs,chispa);
  if(cola>0){sp-=dt;if(sp<=0){hs.push(Heroe(C.estado.oleada,hs.length));cola--;sp=1.6;}}
- for(const he of hs){if(he.muerto)continue;he.actualizar(dt,dr,chispa);
-  if(he.vida<=0){he.muerto=true;const E=C.estado,p=C.eco.premio+C.eco.sube*(E.oleada-1);E.oro+=p;
+ for(const e of es)e.actualizar(dt,dr,hs,chispa);
+ for(const he of hs){if(he.muerto)continue;he.actualizar(dt,dr,chispa,es);
+  if(he.vida<=0){he.muerto=true;CU.nuevo(he.x,he.y);const E=C.estado,p=C.eco.premio+C.eco.sube*(E.oleada-1);E.oro+=p;
    txs.push({x:he.x,y:he.y-60,t:0,txt:'+'+p});chispa(he.x,he.y-16,'humo');C.guardar();}}
  for(const a of hs)for(const b of hs)if(a!==b&&!a.muerto&&!b.muerto){const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d<26){const f=(26-d)*dt*6/(d||1);a.x+=(dx||Math.random()-.5)*f;a.y+=dy*f;}} // no se encimen
- if(!limpia&&cola===0&&hs.length&&hs.every(h=>h.muerto)){limpia=true;espera=3;const E=C.estado;aviso={txt:'¡Oleada '+E.oleada+' superada!',t:2.4};E.oleada++;C.guardar();}
+ if(!limpia&&cola===0&&hs.length&&hs.every(h=>h.muerto)){limpia=true;espera=3;const E=C.estado;aviso={txt:'¡Oleada '+E.oleada+' superada!',t:2.4};E.oleada++;C.guardar();if(E.cuerpos.length)MAPA=D.mapa(Q);}
+ CU.revisar(dr);
  if(limpia){espera-=dt;if(espera<=0)oleadaNueva();}
  fxs.forEach(f=>f.t+=dt);fxs=fxs.filter(f=>f.t<.6);txs.forEach(x=>{x.t+=dt;x.y-=22*dt;});txs=txs.filter(x=>x.t<1.4);
  if(dr.vida<=0){est='derrota';tFin=t;}
@@ -59,14 +62,14 @@ function hud(){
 function dibujar(){
  g.setTransform(Q,0,0,Q,0,0);g.fillStyle=C.col.oscuro;g.fillRect(0,0,C.W,C.H);camara();
  g.save();g.scale(C.zoom,C.zoom);g.translate(-cam.x,-cam.y);g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);D.vivos(g,t);
- [...hs.map(h=>({y:h.y,f:()=>h.dibujar(g)})),{y:dr.y,f:()=>{if(dr.flash>0)D.destello(g,dr.x,dr.y-10,C.dragon.k,90,80,c=>drawDragon(c,Object.assign(Object.create(dr),{x:0,y:-3})),t);else D.dragon(g,dr);}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
- L.dibujar(g);A.dibujar(g);T.fantasma(g,t);D.mira(g,dr);fxs.forEach(f=>(f.tipo==='humo'?D.humo:D.golpe)(g,f.x,f.y,f.t/.6));
+ [...hs.map(h=>({y:h.y,f:()=>h.dibujar(g)})),...es.map(e=>({y:e.y,f:()=>e.dibujar(g)})),{y:dr.y,f:()=>{if(dr.flash>0)D.destello(g,dr.x,dr.y-10,C.dragon.k,90,80,c=>drawDragon(c,Object.assign(Object.create(dr),{x:0,y:-3})),t);else D.dragon(g,dr);}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
+ L.dibujar(g);A.dibujar(g);T.fantasma(g,t);D.mira(g,dr);fxs.forEach(f=>D.humo(g,f.x,f.y,f.t/.6));
  for(const x of txs){g.globalAlpha=Math.min(1,(1.4-x.t)*2);D.moneda(g,x.x-16,x.y-5,1.6);g.fillStyle='#ffe27a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=3;g.font='bold 20px sans-serif';g.textAlign='left';g.strokeText(x.txt,x.x-6,x.y);g.fillText(x.txt,x.x-6,x.y);g.globalAlpha=1;}
- g.restore();hud();if(T.col)T.dibujarCol(g);else IN.dibujar(g,L.fuel,L.over>0,1-A.cd/A.rec);if(T.abierta)T.dibujar(g,t);
+ g.restore();hud();if(T.col)T.dibujarCol(g);else{IN.dibujar(g,L.fuel,L.over>0,1-A.cd/A.rec);CU.dibujarAviso(g,t);}if(T.abierta)T.dibujar(g,t);if(CU.abierto!==null)CU.dibujar(g,t);
  if(est==='derrota'){g.fillStyle='rgba(20,16,28,.7)';g.fillRect(0,0,C.W,C.H);g.fillStyle='#fff';g.textAlign='center';
   g.font='bold 34px sans-serif';g.fillText('DERROTA',C.W/2,290);g.font='16px sans-serif';g.fillText('Toca para reintentar la oleada '+C.estado.oleada,C.W/2,330);}
 }
 function bucle(ms){const dt=Math.min(.05,(ms-ult)/1000||0);ult=ms;t+=dt;
- if(est==='jugando'&&!T.abierta&&!T.col)actualizar(dt);else if(est==='jugando'&&IN.tienda){IN.tienda=false;}else if(IN.tap&&t-tFin>.8)iniciar();
+ if(est==='jugando'&&!T.abierta&&!T.col&&CU.abierto===null)actualizar(dt);else if(est==='jugando'&&IN.tienda){IN.tienda=false;}else if(IN.tap&&t-tFin>.8)iniciar();
  IN.tap=false;dibujar();requestAnimationFrame(bucle);}
 iniciar();requestAnimationFrame(bucle);

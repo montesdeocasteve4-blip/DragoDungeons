@@ -10,29 +10,31 @@ canvas{background:#2b2722;touch-action:none}
 <script>// Configuración y números del juego (ajustar aquí).
 const C={
  W:360,H:640,zoom:.78,T:48, // pantalla lógica y tamaño de loseta
- piso:{cols:10,filas:9},muro:{lado:72,arriba:112,abajo:64},
+ piso:{cols:10,filas:8},muro:{lado:72,arriba:112,abajo:64},
  col:{oscuro:'#0e0c11',humo:'rgba(45,38,52,.55)',dragon:'#54bc5a',heroe:'#b24a32'},
  dragon:{vida:100,vel:130,r:22,k:1.7},
  heroe:{vida:120,subeVida:.15,vel:62,r:12,dano:14,alcance:62,alza:.25,tajo:.12,recupera:.5,pausa:.45,k:1.7},
- aleteo:{choque:14,aturdeChoque:.9}, // daño extra al estrellar al héroe contra un muro y aturdimiento
+ aleteo:{choque:14,aturdeChoque:.9},
+ cuerpo:{oleada:3,listo:5,max:8,esbirros:3}, // soldados vencidos en la oleada 3 quedan tirados; a las 5 oleadas ya son esqueleto (decoración o esbirro)
+ esbirro:{vida:70,vel:82,dano:9,alcance:34,alza:.3,tajo:.1,recupera:.4,pausa:.5}, // daño extra al estrellar al héroe contra un muro y aturdimiento
  lanza:{empuje:75,dano:34,alcance:150,cono:.4,tanque:2.6,recarga:.6,enfria:1.3}, // lanzallamas (números de Dragoncito)
 };
 // Economía: oro por héroe vencido; el oro compra salas hacia arriba (más camino para el héroe).
 C.eco={premio:25,sube:8,sala:{base:80,mult:1.7},max:5};
-C.estado={salas:1,oro:0,oleada:1,deco:[]}; // deco = objetos comprados en la tienda [{t,x,y}]
+C.estado={salas:1,oro:0,oleada:1,deco:[],cuerpos:[],esb:0}; // deco = objetos comprados en la tienda [{t,x,y}]
 C.costo=()=>Math.round(C.eco.sala.base*Math.pow(C.eco.sala.mult,C.estado.salas-1)/5)*5;
 // Geometría: sala de abajo = 9 filas (tesoro); cada sala extra = 7 filas + un muro igual al de arriba (cara de piedra con arco abierto).
 C.puerta=38;C.pared=112; // medio ancho transitable del arco; alto del muro divisor (igual que el muro superior)
-C.recalc=function(){const n=C.estado.salas,T=C.T;C.piso.filas=9+7*(n-1);
+C.recalc=function(){const n=C.estado.salas,T=C.T;C.piso.filas=8+7*(n-1);
  const h=C.piso.filas*T+(n-1)*C.pared;
  C.mundo={w:C.piso.cols*T+2*C.muro.lado,h:h+C.muro.arriba+C.muro.abajo};
  C.sala={x:C.muro.lado,y:C.muro.arriba,w:C.piso.cols*T,h:h};
- const B=C.sala.y+C.sala.h;C.divs=[];for(let i=n-1;i>=1;i--)C.divs.push(B-9*T-(i-1)*(7*T+C.pared));}; // y de la base de cada muro divisor, de arriba a abajo
+ const B=C.sala.y+C.sala.h;C.divs=[];for(let i=n-1;i>=1;i--)C.divs.push(B-8*T-(i-1)*(7*T+C.pared));}; // y de la base de cada muro divisor, de arriba a abajo
 C.salaDe=y=>{let k=0;for(const d of C.divs)if(y>d)k++;return k;}; // 0 = sala de más arriba
 // Muros divisores: ocupan [d-pared, d]; solo se cruzan por el arco (centro).
 C.chocar=function(e,yAntes){const cx=C.sala.x+C.sala.w/2;
  for(const d of C.divs){const a=d-C.pared-8,b=d+10;if(Math.abs(e.x-cx)>C.puerta&&e.y>a&&e.y<b)e.y=yAntes<=(a+b)/2?a:b;}};
-try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.salas=Math.min(C.eco.max,g.salas);C.estado.oro=g.oro||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];}catch(e){}
+try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.salas=Math.min(C.eco.max,g.salas);C.estado.oro=g.oro||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=g.esb||0;}catch(e){}
 C.guardar=()=>{try{localStorage.setItem('dd1',JSON.stringify(C.estado));}catch(e){}};
 C.recalc();
 
@@ -230,6 +232,7 @@ D.mapa=function(q){
 
 
  D.tesoro(g,R,cx,B-18);
+ for(const c of C.estado.cuerpos)D.cadaver(g,c,CU.etapa(c));
  for(const d of C.estado.deco){const it=TIENDA.item(d.t);if(!it)continue;g.save();g.translate(d.x,d.y);it.dib(g);g.restore();} // decoración comprada en la tienda
  // viñeta
  gr=g.createRadialGradient(M.w/2,M.h*.55,M.h*.22,M.w/2,M.h*.55,M.h*.72);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=gr;g.fillRect(0,0,M.w,M.h);
@@ -339,6 +342,57 @@ D.barra=function(g,x,y,w,p,col,txt){
  g.fillStyle='#fff';g.font='bold 10px sans-serif';g.textAlign='left';g.fillText(txt,x,y-3);
 };
 
+
+// Piezas del cuerpo caído, el esqueleto y el esbirro (mismo estilo: formas planas, contorno oscuro, luz arriba-izquierda).
+const HU={b:'#e9e1c8',s:'#b9ad8c',l:'#2c261c',v:'#7dff8a',tun:'#3f62b8',tunO:'#1f2f66',cas:'#9aa4ac',casO:'#454c52'};
+function hueso(g,x1,y1,x2,y2,w){g.lineCap='round';g.strokeStyle=HU.l;g.lineWidth=w+2.4;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+ g.strokeStyle=HU.b;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+ g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=w*.3;g.beginPath();g.moveTo(x1-.6,y1-.6);g.lineTo(x2-.6,y2-.6);g.stroke();}
+// Cráneo de frente, centrado en (x,y), radio r.
+D.craneo=function(g,x,y,r){
+ g.save();g.translate(x,y);g.scale(r/9,r/9);
+ g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,10,9,3,0,0,7);g.fill();
+ let gr=g.createLinearGradient(-8,-9,8,10);gr.addColorStop(0,'#f7f1dc');gr.addColorStop(1,HU.s);
+ g.beginPath();g.arc(0,-1,9,0,7);g.fillStyle=gr;g.fill();g.strokeStyle=HU.l;g.lineWidth=1.6;g.stroke();
+ rr(g,-5.5,6,11,5.5,2.2,gr,HU.l,1.4);g.strokeStyle=HU.l;g.lineWidth=.9;for(let i=-3;i<=3;i+=2){g.beginPath();g.moveTo(i,7.2);g.lineTo(i,11);g.stroke();}
+ for(const s of[-1,1]){elip(g,s*3.6,-1.5,2.7,3.2,'#14110c');g.fillStyle=HU.v;g.beginPath();g.arc(s*3.6,-1,.9,0,7);g.fill();}
+ g.beginPath();g.moveTo(0,2.2);g.lineTo(-1.5,5);g.lineTo(1.5,5);g.closePath();g.fillStyle='#14110c';g.fill();
+ g.restore();};
+// Cuerpo caído. etapa 0: soldado tendido; 1: esqueleto con túnica y casco; 2: restos de tela; 3: solo huesos.
+D.cadaver=function(g,c,etapa){const k=C.heroe.k,f=c.f||1;
+ g.save();g.translate(c.x,c.y);
+ if(etapa===0){g.translate(0,-6*k);g.scale(k*f,k);g.rotate(Math.PI/2*0+Math.PI/2);drawSoldier(g,{x:0,y:0,face:1,vx:0,vy:0,t:0,state:'walk',st:0});g.restore();return;}
+ g.scale(k*f,k);
+ g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,2,22,5,0,0,7);g.fill();
+ // columna, costillas, pelvis, piernas y brazos tendidos (cabeza a la izquierda)
+ hueso(g,-10,-2,8,-2,2.2);
+ for(let i=0;i<4;i++){const x=-7+i*3.4;hueso(g,x,-2,x+.8,-6.4+Math.abs(i-1.5)*.9,1.5);hueso(g,x,-2,x+.8,2.4-Math.abs(i-1.5)*.9,1.5);}
+ elip(g,10,-2,3,4,HU.b,HU.l,1.3);
+ hueso(g,12,-3,21,-5,2.2);hueso(g,12,-1,22,2,2.2);
+ hueso(g,-4,-6,2,-10,1.8);hueso(g,-5,2,0,6,1.8);
+ D.craneo(g,-16,-3,6.5);
+ if(etapa===1){rr(g,-9,-8,15,12,3,HU.tun,HU.tunO,1.4);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(-7,-7,11,2);
+  g.beginPath();g.arc(-25,3,5,Math.PI,0);g.closePath();g.fillStyle=HU.cas;g.fill();g.strokeStyle=HU.casO;g.lineWidth=1.3;g.stroke();}
+ if(etapa===2){g.beginPath();g.moveTo(-5,-6);g.lineTo(2,-8);g.lineTo(4,-3);g.lineTo(0,-1);g.lineTo(-4,-3);g.closePath();g.fillStyle=HU.tun;g.fill();g.strokeStyle=HU.tunO;g.lineWidth=1.2;g.stroke();}
+ g.restore();};
+// Esbirro: esqueleto de pie. e.est: 'sigue' | 'alza' | 'tajo' | 'recupera'
+D.esbirro=function(g,e){const k=1.55,mov=e.mov,bob=mov?Math.abs(Math.sin(e.t*10))*1.4:0,st=mov?Math.sin(e.t*10)*2:0;
+ g.save();g.translate(e.x,e.y-12*k);g.scale(k,k);
+ g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,12,10,3.5,0,0,7);g.fill();
+ g.strokeStyle='rgba(125,255,138,.55)';g.lineWidth=1.4;g.beginPath();g.ellipse(0,12,11,4,0,0,7);g.stroke(); // aro verde: es aliado
+ g.scale(e.face,1);g.translate(0,-bob);
+ hueso(g,-2,5,-3+st,11.5,2.2);hueso(g,2,5,3-st,11.5,2.2);elip(g,-3+st,12,2.6,1.4,HU.b,HU.l,1.1);elip(g,3-st,12,2.6,1.4,HU.b,HU.l,1.1);
+ elip(g,0,4.5,5,2.4,HU.b,HU.l,1.3);
+ rr(g,-5.5,-9,11,13,4,HU.s,HU.l,1.4);g.strokeStyle=HU.l;g.lineWidth=1;for(let i=0;i<3;i++){g.beginPath();g.moveTo(-4.2,-5.6+i*3.4);g.lineTo(4.2,-5.6+i*3.4);g.stroke();}
+ g.beginPath();g.moveTo(0,-9);g.lineTo(0,4);g.stroke();
+ hueso(g,-5,-7,-9,0,2);elip(g,-9.4,1,1.6,1.6,HU.b,HU.l,1);
+ // brazo con espada
+ const a=e.est==='alza'?-1.9:e.est==='tajo'?.9:e.est==='recupera'?.3:-.35,hx=5+Math.cos(a)*4,hy=-6+Math.sin(a)*4;
+ hueso(g,5,-7,hx,hy,2);
+ g.save();g.translate(hx,hy);g.rotate(a-Math.PI/2*0);g.lineCap='round';g.strokeStyle=HU.casO;g.lineWidth=4;g.beginPath();g.moveTo(0,0);g.lineTo(13,0);g.stroke();g.strokeStyle='#b4a89a';g.lineWidth=2.2;g.beginPath();g.moveTo(0,0);g.lineTo(13,0);g.stroke();
+ g.strokeStyle='#5a3a1c';g.lineWidth=3;g.beginPath();g.moveTo(1,-3);g.lineTo(1,3);g.stroke();g.restore();
+ D.craneo(g,0,-17.5,9.5);
+ g.restore();};
 
 // DRAGÓN: copiado tal cual de Dragoncito (artifact del usuario). No modificar el dibujo.
 // Unidades originales (loseta de 32 px). D.dragon(g,d) lo escala con C.dragon.k y apoya el aro en (d.x,d.y).
@@ -466,6 +520,8 @@ IN.bFuego={x:290,y:560,r:44};IN.bCompra={x:240,y:40,w:100,h:28};IN.compra=false;
  const en=(p,b)=>Math.hypot(p.x-b.x,p.y-b.y)<b.r+10;
  cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=pos(e);IN.tap=true;
   if(T.abierta){T.tocar(p.x,p.y);return;}
+  if(CU.abierto!==null){CU.tocar(p.x,p.y);return;}
+  if(CU.cerca!==null){const b=CU.bAbrir;if(p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h){CU.abrir();return;}}
   if(T.col){IN._cid=e.pointerId;cv.setPointerCapture(e.pointerId);T.toqueCol(p,true);return;}
   if(en(p,IN.bAleteo)){IN.aleteo=true;return;}
   const tb=IN.bTienda;if(p.x>tb.x&&p.x<tb.x+tb.w&&p.y>tb.y&&p.y<tb.y+tb.h){IN.tienda=true;return;}
@@ -511,7 +567,7 @@ L.actualizar=function(dt,d,hs,pide,fx){const E=C.lanza;
  if(d.firing){L.acc+=dt*60;while(L.acc>=1){L.acc-=1;L.soplar(d);}
   for(const heroe of hs){if(heroe.muerto||heroe.vida<=0)continue;const dx=heroe.x-d.x,dy=(heroe.y-22)-(d.y-17*C.dragon.k),dist=Math.hypot(dx,dy);
    if(dist<E.alcance){let da=Math.abs(Math.atan2(dy,dx)-Math.atan2(d.dirY,d.dirX));if(da>Math.PI)da=2*Math.PI-da;
-    if(da<E.cono||dist<40){heroe.dano(E.dano*dt);heroe.kx=d.dirX*E.empuje;heroe.ky=d.dirY*E.empuje;}}}}
+    if(da<E.cono||dist<40){heroe.dano(E.dano*dt,true);heroe.kx=d.dirX*E.empuje;heroe.ky=d.dirY*E.empuje;}}}}
  for(let i=L.p.length-1;i>=0;i--){const q=L.p[i];q.life+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.985;q.vy*=.985;q.vy-=20*dt;if(q.life>q.max)L.p.splice(i,1);}
 };
 L.color=k=>k<.2?[255,250,200]:k<.45?[255,210,70]:k<.7?[255,120,30]:[200,50,20];
@@ -520,7 +576,7 @@ L.dibujar=function(g){g.globalCompositeOperation='lighter';
  g.globalCompositeOperation='source-over';};
 
 // ALETEO: el dragón levanta las alas y da 2 batidas seguidas; cada una suelta una ráfaga de viento en cono que empuja y daña.
-const A={cd:0,rec:2.6,dur:.55,t:0,pulsos:[.17,.38],n:0,alcance:175,cono:.8,dano:[13,9],empuje:[330,260],aturde:.45,ondas:[],vientos:[],polvo:[]};
+const A={cd:0,rec:2.6,dur:.55,t:0,pulsos:[.17,.38],n:0,alcance:175,cono:.8,dano:[13,9],empuje:[560,440],aturde:.45,ondas:[],vientos:[],polvo:[]};
 A.reset=()=>{A.cd=0;A.t=0;A.ondas.length=0;A.vientos.length=0;A.polvo.length=0;};
 A.usar=function(){if(A.cd>0||A.t>0)return false;A.cd=A.rec;A.t=.0001;A.n=0;return true;};
 A.pulso=function(d,hs,fx,n){const k=C.dragon.k,ox=d.x+d.dirX*12*k,oy=d.y-12*k,ang=Math.atan2(d.dirY,d.dirX);
@@ -551,8 +607,10 @@ A.dibujar=function(g){
 function Heroe(oleada,i){
  const E=C.heroe,s=C.sala,vida=Math.round(E.vida*(1+E.subeVida*((oleada||1)-1)));
  const h={x:s.x+s.w/2+((i||0)%3-1)*36,y:s.y+40,vida,vidaMax:vida,est:'persigue',t:0,flash:0,mov:false,face:-1,kx:0,ky:0,muerto:false};
- h.dano=d=>{h.vida-=d;h.flash=.15;};
- h.actualizar=function(dt,dr,fx){
+ h.fc=0;h.dano=(d,cont)=>{h.vida-=d;if(!cont)h.flash=.15;else if(h.fc<=0){h.flash=.1;h.fc=.4;}}; // fuego continuo: parpadeo espaciado (si no, redibujaba el soldado cada cuadro = lag)
+ h.actualizar=function(dt,dr0,fx,es){
+  h.fc=Math.max(0,h.fc-dt);let dr=dr0,sh=C.salaDe(h.y);
+  if(es&&es.length){let best=Math.hypot(dr0.x-h.x,dr0.y-h.y)+(C.salaDe(dr0.y)===sh?0:999);for(const e of es){if(e.muerto)continue;const q=Math.hypot(e.x-h.x,e.y-h.y)+(C.salaDe(e.y)===sh?0:999);if(q<best-20){best=q;dr=e;}}} // ataca al más cercano: dragón o esbirro
   h.flash=Math.max(0,h.flash-dt);h.t+=dt;h.mov=false;const yAntes=h.y;
   const cx=s.x+s.w/2,a=C.salaDe(h.y),b=C.salaDe(dr.y);let mx=dr.x,my=dr.y;
   if(a!==b){const dv=C.divs[b>a?a:a-1];mx=cx;my=b>a?dv+16:dv-C.pared-16;} // primero a la puerta
@@ -586,7 +644,8 @@ const T={abierta:false,items:[
  {id:'espada',n:'Espada',d:'Recuerdo de una batalla',p:40,s:1.05,oy:4,dib:g=>D.espada(g,0,0,.35)},
  {id:'cofre',n:'Cofre',d:'Repleto de monedas',p:120,s:1.3,oy:6,dib:g=>D.cofre(g,0,0)},
 ]};
-T.item=id=>T.items.find(i=>i.id===id);
+T.extra={craneo:{id:'craneo',n:'Cráneo',p:0,dib:g=>D.craneo(g,0,-8,8)}}; // objetos que no se venden (vienen de esqueletos)
+T.item=id=>T.items.find(i=>i.id===id)||T.extra[id];
 T.cuenta=id=>C.estado.deco.filter(d=>d.t===id).length;
 T.card=i=>({x:24+(i%2)*162,y:122+Math.floor(i/2)*112,w:150,h:104});
 T.bDeshacer={x:24,y:574,w:150,h:32};T.bCerrar={x:186,y:574,w:150,h:32};
@@ -666,13 +725,74 @@ T.dibujar=function(g,t){const E=C.estado;T.tf=Math.max(0,(T.tf||0)-1/60);
  if(aviso.t>0){g.globalAlpha=Math.min(1,aviso.t*2);g.fillStyle='#fff';g.font='bold 15px sans-serif';g.textAlign='center';g.strokeStyle='rgba(0,0,0,.8)';g.lineWidth=4;g.strokeText(aviso.txt,180,568);g.fillText(aviso.txt,180,568);g.globalAlpha=1;}
 };
 
+// Cuerpos de soldados caídos (oleada 3), su descomposición, el panel de esqueleto y los esbirros reclutados.
+const CU={abierto:null,cerca:null,bAbrir:{x:120,y:508,w:120,h:30},bDeco:{x:50,y:296,w:260,h:62},bRec:{x:50,y:366,w:260,h:62},bCerrar:{x:110,y:440,w:140,h:30}};
+CU.edad=c=>C.estado.oleada-c.o;
+CU.etapa=c=>{const a=CU.edad(c);return a<=1?0:a===2?1:a<C.cuerpo.listo?2:3;}; // cuerpo → esqueleto con ropa → restos → huesos
+CU.listo=c=>CU.edad(c)>=C.cuerpo.listo;
+CU.nuevo=function(x,y){const s=C.sala,k=C.salaDe(y);if(C.estado.oleada!==C.cuerpo.oleada)return;
+ const L=C.estado.cuerpos;if(L.length>=C.cuerpo.max)L.shift();
+ L.push({x:Math.round(Math.max(s.x+34,Math.min(s.x+s.w-34,x))),y:Math.round(y),o:C.estado.oleada,f:Math.random()<.5?-1:1});};
+CU.revisar=function(d){CU.cerca=null;if(CU.abierto!==null)return;let m=64;
+ C.estado.cuerpos.forEach((c,i)=>{if(!CU.listo(c))return;const q=Math.hypot(c.x-d.x,c.y-d.y);if(q<m){m=q;CU.cerca=i;}});};
+CU.abrir=function(){if(CU.cerca!==null)CU.abierto=CU.cerca;};
+CU.decoracion=function(){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
+ if(C.estado.deco.length>=40){aviso={txt:'Mazmorra llena de decoración',t:1.8};return;}
+ C.estado.deco.push({t:'craneo',x:c.x,y:c.y});C.estado.cuerpos.splice(CU.abierto,1);CU.abierto=null;MAPA=D.mapa(Q);C.guardar();aviso={txt:'Cabeza colocada como decoración',t:1.8};};
+CU.reclutar=function(){const c=C.estado.cuerpos[CU.abierto],E=C.estado;if(!c)return;
+ if(E.esb>=C.cuerpo.esbirros){aviso={txt:'Ya tienes '+C.cuerpo.esbirros+' esbirros',t:1.8};return;}
+ E.esb++;const e=Esbirro(es.length);e.x=c.x;e.y=c.y;es.push(e);E.cuerpos.splice(CU.abierto,1);CU.abierto=null;MAPA=D.mapa(Q);C.guardar();aviso={txt:'¡Un esbirro se une a ti!',t:2};};
+CU.tocar=function(x,y){const p={x,y};
+ if(dentro(p,CU.bCerrar)||x<20||x>340||y<150||y>490){CU.abierto=null;return;}
+ if(dentro(p,CU.bDeco))CU.decoracion();else if(dentro(p,CU.bRec))CU.reclutar();};
+CU.dibujarAviso=function(g,t){if(CU.cerca===null||CU.abierto!==null)return;const b=CU.bAbrir,p=1+Math.sin(t*6)*.04;
+ g.save();g.translate(b.x+b.w/2,b.y+b.h/2);g.scale(p,p);g.translate(-b.w/2,-b.h/2);
+ g.beginPath();g.roundRect(0,0,b.w,b.h,9);g.fillStyle='#d9a21b';g.fill();g.strokeStyle='#8f640c';g.lineWidth=2;g.stroke();
+ g.fillStyle='#2a1a05';g.font='bold 12px sans-serif';g.textAlign='center';g.fillText('☠ ESQUELETO',b.w/2,b.h/2+4.5);g.restore();};
+CU.dibujar=function(g,t){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
+ g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);
+ g.beginPath();g.roundRect(20,150,320,340,16);let gr=g.createLinearGradient(0,150,0,490);gr.addColorStop(0,'#7a4b2a');gr.addColorStop(1,'#4d2f18');g.fillStyle=gr;g.fill();g.strokeStyle='#241309';g.lineWidth=3;g.stroke();
+ g.beginPath();g.roundRect(28,176,304,306,10);gr=g.createLinearGradient(0,176,0,482);gr.addColorStop(0,'#ecdcb2');gr.addColorStop(1,'#d9c58f');g.fillStyle=gr;g.fill();g.strokeStyle='#3a2210';g.lineWidth=2;g.stroke();
+ g.beginPath();g.moveTo(60,134);g.lineTo(300,134);g.lineTo(290,158);g.lineTo(300,182);g.lineTo(60,182);g.lineTo(70,158);g.closePath();gr=g.createLinearGradient(0,134,0,182);gr.addColorStop(0,'#c4453a');gr.addColorStop(1,'#8e2a24');g.fillStyle=gr;g.fill();g.strokeStyle='#4a110e';g.lineWidth=2.5;g.stroke();
+ g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='rgba(60,10,8,.9)';g.lineWidth=4;g.font='bold 19px sans-serif';g.strokeText('ESQUELETO',180,156);g.fillText('ESQUELETO',180,156);
+ g.font='10px sans-serif';g.fillStyle='#ffe9b8';g.fillText('Un valiente de la oleada '+c.o,180,172);
+ // vista previa
+ g.beginPath();g.roundRect(120,190,120,90,10);g.fillStyle='#3a3441';g.fill();g.strokeStyle='#241309';g.lineWidth=2;g.stroke();
+ g.save();g.translate(180,246);g.scale(1.5,1.5);D.cadaver(g,{x:0,y:0,f:1},3);g.restore();
+ for(const[b,tt,dd,ok]of[[CU.bDeco,'DECORACIÓN','Solo su cabeza como adorno',true],[CU.bRec,'RECLUTAR ESBIRRO','Lucha a tu lado ('+C.estado.esb+'/'+C.cuerpo.esbirros+')',C.estado.esb<C.cuerpo.esbirros]]){
+  g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,10);g.fillStyle=ok?'#f8eed0':'#c9bfa6';g.fill();g.strokeStyle=ok?'#7a5a34':'#8a8068';g.lineWidth=2;g.stroke();
+  g.textAlign='left';g.fillStyle=ok?'#4a2c14':'#7a7058';g.font='bold 13px sans-serif';g.fillText(tt,b.x+14,b.y+25);g.font='10.5px sans-serif';g.fillStyle=ok?'#7a5a3a':'#8a8068';g.fillText(dd,b.x+14,b.y+43);}
+ boton(g,CU.bCerrar,'CERRAR','#d9a21b','#8f640c',true);};
+// Esbirro: esqueleto aliado. Sigue al dragón y ataca al soldado más cercano de su sala.
+function Esbirro(i){const E=C.esbirro,s=C.sala;
+ const e={x:dr.x+(i%2?-1:1)*(34+i*10),y:dr.y+14,vida:E.vida,vidaMax:E.vida,est:'sigue',t:0,face:1,flash:0,mov:false,muerto:false,idx:i};
+ e.dano=d=>{e.vida-=d;e.flash=.15;};
+ e.actualizar=function(dt,dr,hs,fx){if(e.muerto)return;e.flash=Math.max(0,e.flash-dt);e.t+=dt;e.mov=false;const yA=e.y,sa=C.salaDe(e.y);
+  let ob=null,m=240;for(const h of hs){if(h.muerto)continue;const q=Math.hypot(h.x-e.x,h.y-e.y);if(q<m&&C.salaDe(h.y)===sa){m=q;ob=h;}}
+  const mover=(tx,ty,v)=>{const dx=tx-e.x,dy=ty-e.y,l=Math.hypot(dx,dy)||1;e.x+=dx/l*v*dt;e.y+=dy/l*v*dt;e.mov=true;if(Math.abs(dx)>3)e.face=dx>0?1:-1;};
+  if(e.est==='sigue'){
+   if(ob){const dx=ob.x-e.x,dy=ob.y-e.y,l=Math.hypot(dx,dy);if(Math.abs(dx)>3)e.face=dx>0?1:-1;
+    if(l<=E.alcance){if(e.t>=E.pausa){e.est='alza';e.t=0;}}else mover(ob.x,ob.y,E.vel);}
+   else{const b=C.salaDe(dr.y),cx=s.x+s.w/2;
+    if(sa!==b){const dv=C.divs[b>sa?sa:sa-1];mover(cx,b>sa?dv+16:dv-C.pared-16,E.vel);}
+    else{const tx=dr.x+(i%2?-1:1)*(40+i*12),ty=dr.y+10;if(Math.hypot(tx-e.x,ty-e.y)>26)mover(tx,ty,E.vel);}}
+  }else if(e.est==='alza'){if(e.t>=E.alza){e.est='tajo';e.t=0;if(ob&&Math.hypot(ob.x-e.x,ob.y-e.y)<E.alcance+12){ob.dano(E.dano);ob.kx=e.face*60;}}}
+  else if(e.est==='tajo'){if(e.t>=E.tajo){e.est='recupera';e.t=0;}}
+  else if(e.est==='recupera'){if(e.t>=E.recupera){e.est='sigue';e.t=0;}}
+  e.x=Math.max(s.x+14,Math.min(s.x+s.w-14,e.x));e.y=Math.max(s.y+24,Math.min(s.y+s.h-12,e.y));C.chocar(e,yA);
+  if(e.vida<=0)e.muerto=true;};
+ e.dibujar=function(g){if(e.muerto)return;
+  if(e.flash>0)D.destello(g,e.x,e.y-12*1.55,1.55,70,70,c=>D.esbirro(c,{x:0,y:12*1.55,face:e.face,est:e.est,mov:e.mov,t:e.t}),e.t);else D.esbirro(g,e);
+  rr(g,e.x-14,e.y-54,28,5,2.5,'#1d1a22','#000',.8);rr(g,e.x-13,e.y-53,26*Math.max(0,e.vida/e.vidaMax),3,1.5,'#7dff8a');};
+ return e;}
+
 // Bucle principal: oleadas de héroes, oro, compra de salas, cámara que sigue al dragón y reinicio.
 const cv=document.getElementById('c'),g=cv.getContext('2d'),cam={x:0,y:0};let MAPA,Q=1;
 // Nitidez: el lienzo se dibuja a la resolución real de la pantalla (como Dragoncito), no a 360x640 estirado.
 function ajustar(){const dpr=Math.min(devicePixelRatio||1,3),k=Math.min(innerWidth/C.W,innerHeight/C.H);
  cv.style.width=C.W*k+'px';cv.style.height=C.H*k+'px';Q=k*dpr;cv.width=Math.round(C.W*Q);cv.height=Math.round(C.H*Q);MAPA=D.mapa(Q);}
 addEventListener('resize',ajustar);ajustar();
-let dr,hs,cola,sp,limpia,fxs,txs,est,t=0,ult=0,tFin=0,espera=0,aviso={txt:'',t:0};
+let dr,es,hs,cola,sp,limpia,fxs,txs,est,t=0,ult=0,tFin=0,espera=0,aviso={txt:'',t:0};
 function iniciar(){
  const s=C.sala;
  dr={x:s.x+s.w/2,y:s.y+s.h-108,vx:0,vy:0,t:0,dirX:1,dirY:0,firing:false,face:1,vida:C.dragon.vida,flash:0,dano:d=>{dr.vida-=d;dr.flash=.15;}};
@@ -680,14 +800,15 @@ function iniciar(){
 }
 // Oleada: de 1 a 3 soldados (sube 1 cada 2 oleadas), entran separados 1.6 s.
 const nSold=()=>Math.min(3,1+((C.estado.oleada-1)>>1));
-function oleadaNueva(){hs=[];cola=nSold();sp=0;limpia=false;espera=0;}
-const chispa=(x,y,tipo)=>fxs.push({x,y,t:0,tipo:tipo||'golpe'});
+function esbirrosNuevos(){es=[];for(let i=0;i<C.estado.esb;i++)es.push(Esbirro(i));}
+function oleadaNueva(){esbirrosNuevos();hs=[];cola=nSold();sp=0;limpia=false;espera=0;}
+const chispa=(x,y,tipo)=>{if(tipo==='humo')fxs.push({x,y,t:0,tipo});}; // sin chispas de golpe (el parpadeo del soldado ya marca el impacto)
 function comprar(){
  const E=C.estado,c=C.costo();
  if(E.salas>=C.eco.max){aviso={txt:'Mazmorra al máximo',t:1.6};return;}
  if(E.oro<c){aviso={txt:'Te falta oro: '+(c-E.oro),t:1.6};return;}
  const antes=C.sala.h;E.oro-=c;E.salas++;C.recalc();const dy=C.sala.h-antes; // la nueva sala va arriba: todo baja
- for(const e of[dr,...hs])e.y+=dy;for(const d of E.deco)d.y+=dy;for(const f of fxs)f.y+=dy;for(const q of L.p)q.y+=dy;for(const x of txs)x.y+=dy;
+ for(const e of[dr,...hs,...es])e.y+=dy;for(const c of E.cuerpos)c.y+=dy;for(const d of E.deco)d.y+=dy;for(const f of fxs)f.y+=dy;for(const q of L.p)q.y+=dy;for(const x of txs)x.y+=dy;
  MAPA=D.mapa(Q);C.guardar();aviso={txt:'¡Nueva sala! Mazmorra: '+E.salas+' salas',t:2.2};
 }
 function actualizar(dt){
@@ -701,11 +822,13 @@ function actualizar(dt){
  dr.flash=Math.max(0,dr.flash-dt);aviso.t=Math.max(0,aviso.t-dt);
  L.actualizar(dt,dr,hs,IN.fire,chispa);if(IN.aleteo){IN.aleteo=false;A.usar();}A.actualizar(dt,dr,hs,chispa);
  if(cola>0){sp-=dt;if(sp<=0){hs.push(Heroe(C.estado.oleada,hs.length));cola--;sp=1.6;}}
- for(const he of hs){if(he.muerto)continue;he.actualizar(dt,dr,chispa);
-  if(he.vida<=0){he.muerto=true;const E=C.estado,p=C.eco.premio+C.eco.sube*(E.oleada-1);E.oro+=p;
+ for(const e of es)e.actualizar(dt,dr,hs,chispa);
+ for(const he of hs){if(he.muerto)continue;he.actualizar(dt,dr,chispa,es);
+  if(he.vida<=0){he.muerto=true;CU.nuevo(he.x,he.y);const E=C.estado,p=C.eco.premio+C.eco.sube*(E.oleada-1);E.oro+=p;
    txs.push({x:he.x,y:he.y-60,t:0,txt:'+'+p});chispa(he.x,he.y-16,'humo');C.guardar();}}
  for(const a of hs)for(const b of hs)if(a!==b&&!a.muerto&&!b.muerto){const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d<26){const f=(26-d)*dt*6/(d||1);a.x+=(dx||Math.random()-.5)*f;a.y+=dy*f;}} // no se encimen
- if(!limpia&&cola===0&&hs.length&&hs.every(h=>h.muerto)){limpia=true;espera=3;const E=C.estado;aviso={txt:'¡Oleada '+E.oleada+' superada!',t:2.4};E.oleada++;C.guardar();}
+ if(!limpia&&cola===0&&hs.length&&hs.every(h=>h.muerto)){limpia=true;espera=3;const E=C.estado;aviso={txt:'¡Oleada '+E.oleada+' superada!',t:2.4};E.oleada++;C.guardar();if(E.cuerpos.length)MAPA=D.mapa(Q);}
+ CU.revisar(dr);
  if(limpia){espera-=dt;if(espera<=0)oleadaNueva();}
  fxs.forEach(f=>f.t+=dt);fxs=fxs.filter(f=>f.t<.6);txs.forEach(x=>{x.t+=dt;x.y-=22*dt;});txs=txs.filter(x=>x.t<1.4);
  if(dr.vida<=0){est='derrota';tFin=t;}
@@ -727,15 +850,15 @@ function hud(){
 function dibujar(){
  g.setTransform(Q,0,0,Q,0,0);g.fillStyle=C.col.oscuro;g.fillRect(0,0,C.W,C.H);camara();
  g.save();g.scale(C.zoom,C.zoom);g.translate(-cam.x,-cam.y);g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);D.vivos(g,t);
- [...hs.map(h=>({y:h.y,f:()=>h.dibujar(g)})),{y:dr.y,f:()=>{if(dr.flash>0)D.destello(g,dr.x,dr.y-10,C.dragon.k,90,80,c=>drawDragon(c,Object.assign(Object.create(dr),{x:0,y:-3})),t);else D.dragon(g,dr);}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
- L.dibujar(g);A.dibujar(g);T.fantasma(g,t);D.mira(g,dr);fxs.forEach(f=>(f.tipo==='humo'?D.humo:D.golpe)(g,f.x,f.y,f.t/.6));
+ [...hs.map(h=>({y:h.y,f:()=>h.dibujar(g)})),...es.map(e=>({y:e.y,f:()=>e.dibujar(g)})),{y:dr.y,f:()=>{if(dr.flash>0)D.destello(g,dr.x,dr.y-10,C.dragon.k,90,80,c=>drawDragon(c,Object.assign(Object.create(dr),{x:0,y:-3})),t);else D.dragon(g,dr);}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
+ L.dibujar(g);A.dibujar(g);T.fantasma(g,t);D.mira(g,dr);fxs.forEach(f=>D.humo(g,f.x,f.y,f.t/.6));
  for(const x of txs){g.globalAlpha=Math.min(1,(1.4-x.t)*2);D.moneda(g,x.x-16,x.y-5,1.6);g.fillStyle='#ffe27a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=3;g.font='bold 20px sans-serif';g.textAlign='left';g.strokeText(x.txt,x.x-6,x.y);g.fillText(x.txt,x.x-6,x.y);g.globalAlpha=1;}
- g.restore();hud();if(T.col)T.dibujarCol(g);else IN.dibujar(g,L.fuel,L.over>0,1-A.cd/A.rec);if(T.abierta)T.dibujar(g,t);
+ g.restore();hud();if(T.col)T.dibujarCol(g);else{IN.dibujar(g,L.fuel,L.over>0,1-A.cd/A.rec);CU.dibujarAviso(g,t);}if(T.abierta)T.dibujar(g,t);if(CU.abierto!==null)CU.dibujar(g,t);
  if(est==='derrota'){g.fillStyle='rgba(20,16,28,.7)';g.fillRect(0,0,C.W,C.H);g.fillStyle='#fff';g.textAlign='center';
   g.font='bold 34px sans-serif';g.fillText('DERROTA',C.W/2,290);g.font='16px sans-serif';g.fillText('Toca para reintentar la oleada '+C.estado.oleada,C.W/2,330);}
 }
 function bucle(ms){const dt=Math.min(.05,(ms-ult)/1000||0);ult=ms;t+=dt;
- if(est==='jugando'&&!T.abierta&&!T.col)actualizar(dt);else if(est==='jugando'&&IN.tienda){IN.tienda=false;}else if(IN.tap&&t-tFin>.8)iniciar();
+ if(est==='jugando'&&!T.abierta&&!T.col&&CU.abierto===null)actualizar(dt);else if(est==='jugando'&&IN.tienda){IN.tienda=false;}else if(IN.tap&&t-tFin>.8)iniciar();
  IN.tap=false;dibujar();requestAnimationFrame(bucle);}
 iniciar();requestAnimationFrame(bucle);
 </script></body></html>

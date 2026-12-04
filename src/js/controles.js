@@ -8,6 +8,8 @@ IN.bFuego={x:290,y:560,r:44};IN.bCompra={x:240,y:40,w:100,h:28};IN.compra=false;
  const en=(p,b)=>Math.hypot(p.x-b.x,p.y-b.y)<b.r+10;
  cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=pos(e);IN.tap=true;
   if(T.abierta){T.tocar(p.x,p.y);return;}
+  if(CU.abierto!==null){CU.tocar(p.x,p.y);return;}
+  if(CU.cerca!==null){const b=CU.bAbrir;if(p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h){CU.abrir();return;}}
   if(T.col){IN._cid=e.pointerId;cv.setPointerCapture(e.pointerId);T.toqueCol(p,true);return;}
   if(en(p,IN.bAleteo)){IN.aleteo=true;return;}
   const tb=IN.bTienda;if(p.x>tb.x&&p.x<tb.x+tb.w&&p.y>tb.y&&p.y<tb.y+tb.h){IN.tienda=true;return;}

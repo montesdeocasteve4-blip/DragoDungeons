@@ -8,6 +8,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Lienzo 360x640 a resolución real; cámara sigue al dragón (zoom .78).
 - Salas de 10 columnas: abajo 9 filas (tesoro), extras 7 filas. Muro divisor = mismo muro de piedra del techo con arco abierto. Máx 5 salas, costo 80 x1.7.
 - Solo hay telarañas de decoración fija; lo demás se compra.
+- Sala del dragón (boss) 8 filas, las demás 7
 
 ## Héroes y oleadas
 - Soldado Raso copiado (drawSoldier). Ataque básico: alza .25, tajo .12, recupera .5, pausa .45.
@@ -15,12 +16,14 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Golpe al dragón = estrella blanca (nunca fuego).
 - Hasta 3 soldados por oleada, barra HÉROES suma vida (hecho)
 - Lag corregido: D.destello reutiliza un solo lienzo (antes lo recreaba cada cuadro)
+- Soldados vencidos en oleada 3 quedan tirados (C.cuerpo): cuerpo → esqueleto con ropa → restos → huesos; a las 5 oleadas aparece botón ESQUELETO con panel: DECORACIÓN (solo cráneo) o RECLUTAR ESBIRRO (máx 3, vida 70, daño 9). Los soldados atacan al más cercano (dragón o esbirro)
 
 ## Habilidades
 - Lanzallamas (L): mantener botón FUEGO, apunta donde dejaste el joystick, leve empuje.
 - Aleteo (A): botón azul / tecla E, recarga 2.6 s; 2 batidas de alas con ráfaga en cono (daño 13+9, empuje, aturde .45 s).
 - Aleteo mejorado: alas grandes, 2 batidas, viento curvo + polvo (hecho)
 - Aleteo: viento irregular (sin curvas perfectas). Exclusivo: si estrella al héroe contra un muro +14 daño y aturde .9 s (C.aleteo). Fuego = daño continuo; Aleteo = control + choque
+- Aleteo empuje 560/440. Sin chispas de golpe (solecito quitado). Fuego: parpadeo del soldado espaciado (.4 s) para evitar lag
 
 ## Tienda y decoración
 - Botón TIENDA / tecla T. 8 objetos. COMPRAR → fantasma, tocar/arrastrar y ✔ COLOCAR. Quitar último devuelve 50 %.

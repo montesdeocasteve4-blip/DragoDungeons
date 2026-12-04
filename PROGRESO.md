@@ -39,3 +39,6 @@
 - Aleteo: el dragón agranda y bate las alas 2 veces; cada batida suelta ráfaga con rayas de viento curvas, onda en cono y polvo.
 - Oleadas con 1–3 soldados (entran escalonados); barra "HÉROES" suma la vida.
 - BITACORA.md + bitacora.py (por partes).
+
+## Cuerpos, esqueletos y esbirros (hecho)
+- Soldados de la oleada 3 dejan cuerpo; se vuelve esqueleto en 5 oleadas; panel para convertir en cráneo decorativo o esbirro aliado. Sala del dragón un poco más grande. Aleteo con más empuje. Sin chispa de golpe; lag del fuego corregido.
