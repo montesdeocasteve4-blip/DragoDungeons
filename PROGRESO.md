@@ -7,8 +7,12 @@
 - Mapa nuevo estilo mazmorra de los videos, cámara que sigue al dragón; héroe a escala de ref-01; fuego como el video.
 - Nitidez: lienzo a resolución real de pantalla (DPR), mapa regenerado al redimensionar.
 - Mapa y héroe rehechos desde cero (ref-04, estilo del dragón). Brasa Rebote eliminada; solo queda el lanzallamas.
+- Bug: el dragón mordía solo → mordida automática eliminada.
+- Tesoro movido abajo (el dragón empieza sobre el oro); héroe entra por la puerta de arriba.
+- Mazmorra rehecha con detalle (piedras biseladas, estandartes, antorchas vivas, braseros, objetos) y héroe chibi más simple.
 ## Ideas del usuario (pendientes de explicar)
 - Resto del juego, más habilidades, mapas, defensa de mazmorra completa.
 ## Sugerencias de Claude (no aprobadas)
 - Pelea "esquiva y castiga": el héroe avisa su golpe y queda cansado después.
+- Que el héroe intente robar oro del tesoro (defensa real de la mazmorra).
 - Habilidad nueva propia del dragón (pendiente de que el usuario la pida/apruebe) en habilidades.js.

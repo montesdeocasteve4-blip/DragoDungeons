@@ -11,16 +11,19 @@ Colores muestreados de las referencias.
 - Escala en el juego: C.dragon.k (config.js). Aro verde brillante y sombra incluidos; mira a la derecha y se voltea.
 - Colores: verde #4fbf5a, borde #2f8a3f, panza #f5d48a, púas #e8573c, cuernos #f1e6c8, alas #3ea34c/#5fd06a.
 
-## Mazmorra (inspirada en referencias/ref-04, sin goblin)
-- Estilo del dragón: formas planas redondeadas con contorno oscuro (#22271f). Cámara cenital 3/4 (no isométrica).
-- Piso: adoquines gris-verdosos #4d5649/#454e42/#545d4e/#3f483c, filas desfasadas, brillo superior sutil, manchas y musgo (#4f6f38/#78a04a).
-- Muros: cara frontal arriba con remate de piedras claras (#76836f); laterales y abajo con piedras redondeadas; sombra interior; viñeta oscura.
-- Elementos: puerta de madera con hierro, antorchas con luz cálida, telarañas en esquinas, barriles con aros de hierro, oro y lingotes (#f2c230), espadas en el piso, sello de piedra, tarima con tesoro (lo que defiende el dragón).
-- Todo en src/js/dibujo.js (D.mapa). Prerenderizado a resolución real.
+## Mazmorra (inspirada en ref-04, sin goblin) — src/js/dibujo.js
+- Estilo del dragón: formas redondeadas, contorno oscuro #1c2019, sombreado suave. Cámara cenital 3/4.
+- Piedra (D.piedra): verde-gris (hsl 95-120, sat 7-13%), degradado luz arriba-izq / sombra abajo-der, bisel claro arriba, sombra abajo, motas, grietas y musgo ocasional. Juntas #161a14.
+- Pared superior: remate de piedras claras, cara más oscura con degradado, musgo colgante, puerta en arco con dovelas, 2 estandartes rojos con emblema dorado del dragón, 2 antorchas.
+- Muros laterales/inferior: remates de piedra vistos desde arriba; sombra interior fuerte (profundidad).
+- Objetos: barriles (duelas, aros con brillo), cajas con aspa, calavera y huesos, charco con reflejo, espada, escombros, monedas sueltas, telarañas.
+- Tesoro ABAJO: tarima de 2 escalones (losa clara + cara oscura) con montaña de oro, cofre abierto, gemas y lingotes; 2 braseros a los lados. El dragón empieza encima.
+- Vivo (D.vivos): llamas que titilan, luz cálida "lighter", polvo flotando. Viñeta oscura.
 
-## Héroe (caballero)
-- Mismo estilo plano con contorno que el dragón. Yelmo de acero #9aa4ac con visera y penacho rojo, torso #b24a32, capa #8e3a2a, botas #6b4426, espada con brillo verde (como en ref-04).
-- Escala C.heroe.k = 1.7 (igual que el dragón).
+## Héroe (caballerito chibi, simple)
+- Cabeza grande: yelmo de acero con degradado y brillo, visera negra con 2 ojos blancos, penacho rojo #d2493a.
+- Túnica roja #b5402f con cinturón y hebilla dorada, botas #5a3820, mano piel, espada clara con guarda dorada (se alza en el aviso).
+- Contorno #22252a. Escala C.heroe.k = 1.7.
 
 ## Fuego
 - Solo el lanzallamas de Dragoncito (habilidades.js): partículas "lighter" blanco → amarillo → naranja → rojo. Chispa de impacto con humo.

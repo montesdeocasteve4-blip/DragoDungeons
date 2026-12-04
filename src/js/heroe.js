@@ -1,6 +1,6 @@
 // Héroe de prueba: persigue, AVISA su golpe (zona roja), golpea y queda cansado (castigable).
 function Heroe(){
- const h={x:C.sala.x+C.sala.w/2,y:C.sala.y+230,vida:C.heroe.vida,est:'persigue',t:0,flash:0,mov:false,face:-1,ax:0,ay:0};
+ const h={x:C.sala.x+C.sala.w/2,y:C.sala.y+40,vida:C.heroe.vida,est:'persigue',t:0,flash:0,mov:false,face:-1,ax:0,ay:0};
  h.dano=(d,m)=>{h.vida-=d*(h.est==='cansado'?1.5:1)*(m||1);h.flash=.12;};
  h.actualizar=function(dt,dr,fx){
   h.flash=Math.max(0,h.flash-dt);h.t+=dt;h.mov=false;

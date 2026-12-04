@@ -7,7 +7,7 @@ addEventListener('resize',ajustar);ajustar();
 let dr,he,fxs,est,t=0,ult=0,tFin=0;
 function iniciar(){
  const s=C.sala;
- dr={x:s.x+s.w/2,y:s.y+s.h-120,vx:0,vy:0,t:0,dirX:1,dirY:0,firing:false,face:1,vida:C.dragon.vida,cdM:0,flash:0,dano:d=>{dr.vida-=d;dr.flash=.15;}};
+ dr={x:s.x+s.w/2,y:s.y+s.h-108,vx:0,vy:0,t:0,dirX:1,dirY:0,firing:false,face:1,vida:C.dragon.vida,flash:0,dano:d=>{dr.vida-=d;dr.flash=.15;}};
  he=Heroe();fxs=[];est='jugando';L.reset();IN.tap=false;
 }
 const chispa=(x,y)=>fxs.push({x,y,t:0});
@@ -18,9 +18,7 @@ function actualizar(dt){
  else{dr.vx=dr.vy=0;dr.dirX=dr.face;dr.dirY=0;}
  dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;
  dr.x=Math.max(s.x+R+8,Math.min(s.x+s.w-R-8,dr.x));dr.y=Math.max(s.y+R+30,Math.min(s.y+s.h-12,dr.y));
- dr.flash=Math.max(0,dr.flash-dt);dr.cdM=Math.max(0,dr.cdM-dt);
- const M=C.dragon.mordida;
- if(dr.cdM<=0&&Math.hypot(he.x-dr.x,he.y-dr.y)<M.rango){he.dano(M.dano);dr.cdM=M.cd;chispa((he.x+dr.x)/2,(he.y+dr.y)/2-20);}
+ dr.flash=Math.max(0,dr.flash-dt);
  L.actualizar(dt,dr,he,IN.fire,chispa);he.actualizar(dt,dr,chispa);
  fxs.forEach(f=>f.t+=dt);fxs=fxs.filter(f=>f.t<.6);
  if(he.vida<=0)est='victoria';else if(dr.vida<=0)est='derrota';if(est!=='jugando')tFin=t;
@@ -29,13 +27,13 @@ function camara(){const M=C.mundo;
  cam.x=Math.max(0,Math.min(M.w-C.W,dr.x-C.W/2));cam.y=Math.max(-60,Math.min(M.h-C.H+90,dr.y-C.H*.55));}
 function dibujar(){
  g.setTransform(Q,0,0,Q,0,0);g.fillStyle=C.col.oscuro;g.fillRect(0,0,C.W,C.H);camara();
- g.save();g.translate(-Math.round(cam.x),-Math.round(cam.y));g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);
+ g.save();g.translate(-Math.round(cam.x),-Math.round(cam.y));g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);D.vivos(g,t);
  [{y:he.y,f:()=>he.dibujar(g,t)},{y:dr.y,f:()=>{g.globalAlpha=dr.flash>0?.55:1;D.dragon(g,dr);g.globalAlpha=1;}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
  L.dibujar(g);fxs.forEach(f=>D.explosion(g,f.x,f.y,f.t/.6));
  g.restore();
  g.fillStyle='rgba(25,20,36,.8)';g.fillRect(0,0,C.W,58);
  D.barra(g,20,24,150,dr.vida/C.dragon.vida,C.col.dragon,'DRAGÓN');D.barra(g,190,24,150,he.vida/C.heroe.vida,C.col.heroe,'HÉROE');
- g.fillStyle='#fff';g.font='11px sans-serif';g.textAlign='center';g.fillText('Esquiva la zona roja · mantén FUEGO para lanzar llamas',C.W/2,52);
+ g.fillStyle='#fff';g.font='11px sans-serif';g.textAlign='center';g.fillText('Defiende tu tesoro · esquiva la zona roja · mantén FUEGO',C.W/2,52);
  IN.dibujar(g,L.fuel,L.over>0);
  if(est!=='jugando'){g.fillStyle='rgba(20,16,28,.7)';g.fillRect(0,0,C.W,C.H);g.fillStyle='#fff';g.textAlign='center';
   g.font='bold 34px sans-serif';g.fillText(est==='victoria'?'¡VICTORIA!':'DERROTA',C.W/2,290);
