@@ -11,7 +11,7 @@ CU.etapa=c=>{const a=CU.edad(c);return a<=1?0:a===2?1:a<C.cuerpo.listo?2:3;}; //
 CU.listo=c=>CU.edad(c)>=C.cuerpo.listo;
 CU.nuevo=function(x,y,tipo){const s=C.sala,L=C.estado.cuerpos,K=C.cuerpo;if(C.estado.oleada<K.desde||L.length>=K.max||L.filter(c=>c.o===C.estado.oleada).length>=K.porOleada||Math.random()>=K.prob)return; // 10% por héroe, máx 2 por oleada
  L.push({x:Math.round(Math.max(s.x+34,Math.min(s.x+s.w-34,x))),y:Math.round(y),o:C.estado.oleada,f:Math.random()<.5?-1:1,t:tipo||'soldado'});};
-CU.celdaLibre=()=>C.estado.pris.length<C.estado.cal.length*2;
+CU.celdaLibre=()=>C.estado.pris.length<C.estado.cal.length*3;
 CU.revisar=function(d){CU.cerca=null;CU.carcel=null;if(CU.abierto!==null)return;let m=64,m2=64;
  C.estado.cuerpos.forEach((c,i)=>{const q=Math.hypot(c.x-d.x,c.y-d.y);
   if(CU.listo(c)){if(q<m){m=q;CU.cerca=i;}}
@@ -27,7 +27,7 @@ CU.decoracion=function(){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
 CU.reclutar=function(){const c=C.estado.cuerpos[CU.abierto],E=C.estado;if(!c)return;
  const o=CU.libre();if(E.esb>=C.cuerpo.esbirros||o===null){aviso={txt:'No hay lugar: máx 2 por sala y 1 que te siga',t:2};return;}
  E.ord.push(o);E.tip.push(c.t||'soldado');E.esb++;const e=Esbirro(es.length);e.x=c.x;e.y=c.y;e.face=c.f||1;e.desp=1.5;e.est='despierta';es.push(e);C.esbVivos=es; // despierta en el mismo lugar y sigue la oleada (no se reinicia nada)
- E.cuerpos.splice(CU.abierto,1);CU.abierto=null;MAPA=D.mapa(Q);C.guardar();aviso={txt:'¡Un esqueleto despierta!',t:2};S.despierta();};
+ E.cuerpos.splice(CU.abierto,1);CU.abierto=null;C.guardar();aviso={txt:'¡Un esqueleto despierta!',t:2};S.despierta();};
 CU.bCerrar={x:110,y:468,w:140,h:32};CU.bDeco={x:30,y:292,w:150,h:164};CU.bRec={x:180,y:292,w:150,h:164};
 CU.tocar=function(x,y){const p={x,y};
  if(dentro(p,CU.bCerrar)||x<14||x>346||y<120||y>512){CU.abierto=null;return;}

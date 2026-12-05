@@ -20,6 +20,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Calabozos 288x320, celdas x1.65 con cama grande, muros con remate igual al resto, entrada con jambas/antorchas/alfombra.
 - Presos: tamaño arreglado, más movimiento; celdas prerenderizadas + culling y mapa a resolución justa (lag).
 - Bug: D._cc chocaba con D.destello (dragón desaparecía al ser golpeado); caché de celdas renombrada D._celC.
+- Dungeon: modo infinito como esbirro x1.5, gemas rojas, tienda de gemas con Orbe de la vida (20: cura 0.5%/s y daño x1.2). Calabozos de 3 celdas y movibles. Sin soles de golpe. Lag al reclutar arreglado.
 
 ## Héroes y oleadas
 - Soldado Raso copiado (drawSoldier). Ataque básico: alza .25, tajo .12, recupera .5, pausa .45.

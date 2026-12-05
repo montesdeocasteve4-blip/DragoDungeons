@@ -222,7 +222,7 @@ D._celdaCache=function(w,h){const S=Math.max(2,Math.min(4,Math.ceil(Q*C.zoom*C.p
  const mk=(cw,ch,f)=>{const o=document.createElement('canvas');o.width=Math.ceil(cw*S);o.height=Math.ceil(ch*S);const x=o.getContext('2d');x.scale(S,S);x.lineJoin='round';f(x);return o;};
  return D._celC={S,fondo:mk(w+1,h,x=>D._celdaFondo(x,w,h)),reja:mk(w+12,h+4,x=>{x.translate(8,2);D._celdaReja(x,w,h,0);})};};
 D.calabozo=function(g,t){const P=C.estado.pris,dt=Math.min(.1,Math.max(0,t-D._ct));D._ct=t;const Z=C.prision.cz,w=96,h=92,K=D._celdaCache(w,h),vw=C.W/C.zoom,vh=C.H/C.zoom;
- for(let i=0;i<C.estado.cal.length*2;i++){const c=C.celdaGeo(i);
+ for(let i=0;i<C.estado.cal.length*3;i++){const c=C.celdaGeo(i);
   if(c.x1<cam.x-30||c.x0>cam.x+vw+30||c.cy+h*Z/2<cam.y-30||c.cy-h*Z/2>cam.y+vh+30)continue; // fuera de pantalla: no se dibuja ni se anima
   const y0=c.cy-h*Z/2,p=P[i],cerca=Math.hypot(dr.x-(c.x0+c.x1)/2,dr.y-c.cy)<420,a=p?D.presoAnim(p,dt,w,cerca):null;
   g.save();g.translate(c.izq?c.x0:c.x1,y0);if(!c.izq)g.scale(-1,1);g.scale(Z,Z); // coordenadas locales: u=0 fondo de la celda, u=w reja (da al pasillo)
@@ -493,7 +493,7 @@ D.barra=function(g,x,y,w,p,col,txt){
 
 // Efectos del dash: imágenes residuales celestes con brillo, líneas de velocidad y onda de choque al arrancar.
 D.dashBajo=function(g,d){const F=d.fxd;if(!F)return;
- for(const q of F.gh){const a=1-q.t/.3;g.save();g.globalAlpha=.4*a;D.dragon(g,{x:q.x,y:q.y,vx:0,vy:0,t:d.t,face:q.face,dirX:d.dirX,dirY:d.dirY,firing:false,flash:0});g.restore();}
+ for(const q of F.gh){const a=1-q.t/.3;g.save();g.globalAlpha=.4*a;if(d.esb)D.esbirro(g,{x:q.x,y:q.y,k:1.55,face:q.face,est:'sigue',mov:true,t:d.t,idx:0});else D.dragon(g,{x:q.x,y:q.y,vx:0,vy:0,t:d.t,face:q.face,dirX:d.dirX,dirY:d.dirY,firing:false,flash:0});g.restore();}
  if(F.ring){const q=F.ring,p=q.t/.3;g.save();g.translate(q.x,q.y);g.rotate(q.a);g.globalAlpha=(1-p)*.8;g.strokeStyle='#d6f1ff';g.lineWidth=4*(1-p)+1;g.beginPath();g.ellipse(-8*p,0,10+46*p,6+30*p,0,0,7);g.stroke();g.restore();}};
 D.dashAlto=function(g,d){const F=d.fxd;if(!F||!d.dashV)return;const dx=d.dashV.x,dy=d.dashV.y;g.save();g.lineCap='round';
  for(const q of F.ln){const a=1-q.t/.22,l=q.l*(1+q.t*3);g.globalAlpha=a*.85;g.strokeStyle='#e8f8ff';g.lineWidth=2.4*a+.6;g.beginPath();g.moveTo(q.x,q.y);g.lineTo(q.x-dx*l,q.y-dy*l*.8);g.stroke();}

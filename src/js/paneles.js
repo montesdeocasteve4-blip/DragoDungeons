@@ -106,24 +106,28 @@ MO.dibujar=function(g,t){const E=C.estado;g.fillStyle='rgba(10,8,14,.82)';g.fill
 
 // ===== CALABOZO: elige la sala-prisión, mira a tus presos y sus bonos. =====
 const CA={abierto:false,bCerrar:{x:110,y:578,w:140,h:34}};
-CA.abrir=()=>{CA.abierto=true;};CA.cerrar=()=>{CA.abierto=false;};
+CA.mover=null;CA.abrir=()=>{CA.abierto=true;CA.mover=null;};CA.cerrar=()=>{CA.abierto=false;CA.mover=null;};
 CA.fila=v=>({x:30,y:92+v*44,w:300,h:40});
 CA.btn=(v,sd)=>{const f=CA.fila(v);return sd===0?{x:f.x,y:f.y,w:106,h:f.h}:{x:f.x+f.w-106,y:f.y,w:106,h:f.h};};
 CA.celda=i=>({x:24+(i%4)*79,y:92+C.estado.salas*44+30+Math.floor(i/4)*60,w:74,h:56});
 CA.tocar=function(x,y){const p={x,y},E=C.estado,n=E.salas;
  if(dentro(p,CA.bCerrar)||x<10||x>350||y<30||y>630){CA.cerrar();return;}
- for(let v=0;v<n;v++)for(const sd of[0,1])if(dentro(p,CA.btn(v,sd))){const r=n-1-v;if(E.cal.some(q=>q.r===r&&q.s===sd))return;comprarCal(r,sd);return;}
+ for(let v=0;v<n;v++)for(const sd of[0,1])if(dentro(p,CA.btn(v,sd))){const r=n-1-v,i=E.cal.findIndex(q=>q.r===r&&q.s===sd);
+   if(i>=0){CA.mover=CA.mover===i?null:i;aviso=CA.mover===null?{txt:'Movimiento cancelado',t:1.2}:{txt:'Toca el lado donde lo quieres (gratis)',t:2};return;}
+   if(CA.mover!==null){moverCal(CA.mover,r,sd);CA.mover=null;return;}
+   comprarCal(r,sd);return;}
  E.pris.forEach((q,i)=>{const c=CA.celda(i);if(dentro(p,{x:c.x+c.w-22,y:c.y,w:22,h:22})){E.pris.splice(i,1);C.guardar();aviso={txt:'Preso liberado',t:1.4};}});};
-CA.dibujar=function(g,t){const E=C.estado,n=E.salas,B=C.prisBono(),cap=E.cal.length*2,max=E.cal.length>=C.prision.max,cost=max?0:C.prision.costo[E.cal.length];g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);
- marco(g,{x:12,y:46,w:336,h:584},'CALABOZOS','Un cuarto nuevo al lado de la sala que elijas · '+E.cal.length+'/'+C.prision.max);
+CA.dibujar=function(g,t){const E=C.estado,n=E.salas,B=C.prisBono(),cap=E.cal.length*3,max=E.cal.length>=C.prision.max,cost=max?0:C.prision.costo[E.cal.length];g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);
+ marco(g,{x:12,y:46,w:336,h:584},'CALABOZOS','Toca uno hecho para moverlo · '+E.cal.length+'/'+C.prision.max);
  for(let v=0;v<n;v++){const f=CA.fila(v),r=n-1-v,cy=f.y+f.h/2;
   g.beginPath();g.roundRect(f.x+112,f.y+4,f.w-224,f.h-8,8);g.fillStyle='#cdbf98';g.fill();g.strokeStyle='#7a5a34';g.lineWidth=1.6;g.stroke();g.textAlign='center';g.fillStyle='#4a2c14';g.font='bold 9px sans-serif';g.fillText('SALA',180,cy-3);g.font='bold 15px sans-serif';g.fillText(r+1,180,cy+13);
-  for(const sd of[0,1]){const b=CA.btn(v,sd),on=E.cal.some(q=>q.r===r&&q.s===sd),ok=!max&&E.oro>=cost;
-   g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);let gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,on?'#4a3a10':ok?'#f4ead0':'#cfc7b4');gr.addColorStop(1,on?'#3a2c0a':ok?'#dccca2':'#b4ac98');g.fillStyle=gr;g.fill();g.strokeStyle=on?'#f2c230':ok?'#8f640c':'#8a8270';g.lineWidth=2;g.stroke();
+  for(const sd of[0,1]){const b=CA.btn(v,sd),on=E.cal.some(q=>q.r===r&&q.s===sd),sel=on&&CA.mover!==null&&E.cal[CA.mover].r===r&&E.cal[CA.mover].s===sd,mv=!on&&CA.mover!==null,ok=mv||(!max&&E.oro>=cost);
+   g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);let gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,sel?'#1f4a66':on?'#4a3a10':ok?'#f4ead0':'#cfc7b4');gr.addColorStop(1,sel?'#173a50':on?'#3a2c0a':ok?'#dccca2':'#b4ac98');g.fillStyle=gr;g.fill();g.strokeStyle=sel?'#7fd0ff':on?'#f2c230':ok?(mv?'#2f7a3a':'#8f640c'):'#8a8270';g.lineWidth=2;g.stroke();
    const ax=sd===0?b.x+16:b.x+b.w-16,dd=sd===0?-1:1;g.fillStyle=on?'#ffe9b8':'#4a2c14';g.beginPath();g.moveTo(ax-dd*5,b.y+b.h/2-8);g.lineTo(ax+dd*7,b.y+b.h/2);g.lineTo(ax-dd*5,b.y+b.h/2+8);g.closePath();g.fill();
    g.textAlign='center';const mx=b.x+b.w/2+(sd===0?8:-8);
-   if(on){g.fillStyle='#ffe9b8';g.font='bold 10px sans-serif';g.fillText('CALABOZO',mx,b.y+b.h/2+4);}
-   else if(max){g.fillStyle='#8a8270';g.font='bold 9px sans-serif';g.fillText('MÁXIMO',mx,b.y+b.h/2+3);}
+   if(on){g.fillStyle=sel?'#d6f1ff':'#ffe9b8';g.font='bold 10px sans-serif';g.fillText(sel?'MOVIENDO…':'CALABOZO',mx,b.y+b.h/2+4);}
+   else if(mv){g.fillStyle='#2f6a1e';g.font='bold 10px sans-serif';g.fillText('MOVER AQUÍ',mx,b.y+b.h/2+4);}
+   else if(max&&!mv){g.fillStyle='#8a8270';g.font='bold 9px sans-serif';g.fillText('MÁXIMO',mx,b.y+b.h/2+3);}
    else{D.moneda(g,mx-14,b.y+b.h/2,1);g.fillStyle=ok?'#4a2c14':'#8a2a20';g.font='bold 13px sans-serif';g.textAlign='left';g.fillText(cost,mx-5,b.y+b.h/2+5);}}}
  g.textAlign='left';g.fillStyle='#6a4a2a';g.font='bold 10px sans-serif';g.fillText('CELDAS  '+E.pris.length+'/'+cap,26,92+n*44+20);
  if(!cap){g.textAlign='center';g.fillStyle='#8a7a5a';g.font='bold 11px sans-serif';g.fillText('Compra un cuarto con la flecha del lado que quieras',180,92+n*44+60);}
@@ -135,7 +139,7 @@ CA.dibujar=function(g,t){const E=C.estado,n=E.salas,B=C.prisBono(),cap=E.cal.len
   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.strokeStyle='#241309';g.lineWidth=1.8;g.stroke();
   const o=q.t!=='lanza';g.textAlign='right';g.fillStyle=o?'#ffd35c':'#ff9a7a';g.font='bold 10px sans-serif';g.fillText((o?'oro x':'daño x')+(o?C.prision.oro:C.prision.dano),c.x+c.w-4,c.y+c.h-5);
   const x={x:c.x+c.w-22,y:c.y,w:22,h:20};g.beginPath();g.roundRect(x.x,x.y,x.w,x.h,6);g.fillStyle='#c4453a';g.fill();g.strokeStyle='#4a110e';g.lineWidth=1.4;g.stroke();g.strokeStyle='#fff';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(x.x+7,x.y+6);g.lineTo(x.x+15,x.y+14);g.moveTo(x.x+15,x.y+6);g.lineTo(x.x+7,x.y+14);g.stroke();}
- const zy=92+n*44+30+2*60+6;g.beginPath();g.roundRect(24,zy,312,40,10);g.fillStyle='#3a2a18';g.fill();g.strokeStyle='#f2c230';g.lineWidth=1.8;g.stroke();
+ const zy=92+n*44+30+3*60+6;g.beginPath();g.roundRect(24,zy,312,40,10);g.fillStyle='#3a2a18';g.fill();g.strokeStyle='#f2c230';g.lineWidth=1.8;g.stroke();
  g.textAlign='center';g.fillStyle='#ffe9b8';g.font='bold 9px sans-serif';g.fillText('BONOS DE LOS PRESOS',180,zy+12);
  D.moneda(g,78,zy+27,1.3);g.fillStyle='#ffd35c';g.font='bold 14px sans-serif';g.textAlign='left';g.fillText('oro x'+B.oro.toFixed(2),90,zy+32);
  g.fillStyle='#ff9a7a';g.fillText('daño x'+B.dano.toFixed(2),210,zy+32);

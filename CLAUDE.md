@@ -21,7 +21,7 @@
 - Skill `bitacora` (.claude/skills/bitacora): cuando el usuario diga "guardar", úsala. BITACORA.md por partes; leer solo la parte pedida.
 
 ## Estructura
-- src/js/: audio (música y efectos sintetizados), config, dibujo, dragon, controles, habilidades, heroe, tienda, juego (un tema por archivo).
+- src/js/: dungeon (modo Dungeon, gemas rojas, paneles DM/GE), audio (música y efectos sintetizados), config, dibujo, dragon, controles, habilidades, heroe, tienda, juego (un tema por archivo).
 - Habilidades en habilidades.js: lanzallamas (L), aleteo (A) y cañón de fuego (K). Paneles en paneles.js (esqueletos EQ, mochila MO).
 - src/js/dragon.js: dragón copiado de Dragoncito (artifact del usuario). No redibujar. Solo se copió el dragón y el lanzallamas.
 - Soldado (héroe) copiado de "Soldado Raso" en dibujo.js (drawSoldier). No redibujar.

@@ -148,3 +148,10 @@
 
 ## Dash: menos efectos
 - Quitados: humo, brillo celeste de cada imagen residual, segunda onda de choque y la mancha de estela. Quedan imágenes residuales, líneas de velocidad (2 por cuadro) y una onda de choque.
+
+## Modo Dungeon, gemas rojas y mejoras (esta tarea)
+- Quitados los "soles" (D.golpe) del dash y de los choques del aleteo (no quedan más usos).
+- Lag al reclutar un esqueleto: se reconstruía el mapa entero sin necesidad (MAPA=D.mapa); quitado.
+- Calabozos: 3 celdas por cuarto (256x384, celdas x1.33). Se pueden mover: tocar un calabozo hecho y luego el lado/sala destino (gratis, con presos).
+- Modo Dungeon (botón de puerta arriba a la izquierda, panel MODOS): empieza de cero cada vez y no toca tu progreso real (C.guardar no guarda en Dungeon). Juegas como un esbirro con vida y daño x1.5 (botón de espada + dash; sin lanzallamas/aleteo/cañón). Gemas rojas: 1 por oleada, +1 más cada 3 oleadas (1-3:1, 4-6:2...). Al perder vuelves a tu mazmorra.
+- Gemas (guardado aparte 'dd_gem'): la primera desbloquea la tienda de gemas. Orbe de la vida (20 gemas): cura 0.5% de vida por segundo y daño general x1.2 (ambos mapas, sale en el multiplicador de daño).
