@@ -30,10 +30,11 @@ C.salaDe=y=>{let k=0;for(const d of C.divs)if(y>d)k++;return k;}; // 0 = sala de
 // Muros divisores: ocupan [d-pared, d]; solo se cruzan por el arco (centro).
 C.chocar=function(e,yAntes){const cx=C.sala.x+C.sala.w/2;
  for(let k=0;k<C.divs.length;k++){const d=C.divs[k],a=d-C.pared-8,b=d+10,pu=C.puertas[k];
-  if(pu&&pu.hp>0&&Math.abs(e.x-cx)<=C.puerta&&e.y>d-8&&e.y<b){e.y=yAntes<=d-8?d-8:b;continue;} // puerta cerrada: no se cruza
-  if(Math.abs(e.x-cx)>C.puerta&&e.y>a&&e.y<b){
-  if(yAntes>a&&yAntes<b)e.x=cx+(e.x>cx?1:-1)*C.puerta; // ya estaba cruzando el arco: se queda en el arco (antes saltaba al borde del muro)
-  else e.y=yAntes<=(a+b)/2?a:b;}}};
+  if(Math.abs(e.x-cx)>C.puerta&&((yAntes<=a&&e.y>=b)||(yAntes>=b&&e.y<=a)))e.y=yAntes<=a?a:b; // paso grande: no atraviesa el muro
+  else if(Math.abs(e.x-cx)>C.puerta&&e.y>a&&e.y<b){
+   if(yAntes>a&&yAntes<b)e.x=cx+(e.x>cx?1:-1)*C.puerta; // ya estaba cruzando el arco: se queda en el arco (antes saltaba al borde del muro)
+   else e.y=yAntes<=(a+b)/2?a:b;}
+  if(pu&&pu.hp>0&&Math.abs(e.x-cx)<=C.puerta){if(yAntes<=d+1){if(e.y>d-8)e.y=d-8;}else if(e.y<b)e.y=b;}}}; // puerta cerrada: no se cruza ni con pasos grandes (fps bajos); sale por el lado de donde venía // puerta cerrada: no se cruza (se evalúa DESPUÉS de ajustar al arco; si ya estaba en la franja, sale por el lado más cercano)
 C.cargar=function(){C.estado=C.estadoNuevo();
 try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.salas=Math.min(C.eco.max,g.salas);C.estado.oro=g.oro||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=Math.min(C.cuerpo.esbirros,g.esb||0);C.estado.ord=Array.isArray(g.ord)?g.ord.slice(0,C.estado.esb):[];while(C.estado.ord.length<C.estado.esb)C.estado.ord.push(-1);C.estado.inv=Array.isArray(g.inv)?g.inv:[];C.estado.tip=Array.isArray(g.tip)?g.tip.slice(0,C.estado.esb):[];while(C.estado.tip.length<C.estado.esb)C.estado.tip.push('soldado');{const v=g.v;C.estado.cal=v===4&&Array.isArray(g.cal)?g.cal.filter((c,i,a)=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<C.estado.salas&&(c.s===0||c.s===1)&&a.findIndex(d=>d&&d.r===c.r&&d.s===c.s)===i).slice(0,C.prision.max):[];
  if(v===3&&g.cal>0){C.estado.oro+=[0,120,360,760][Math.min(3,g.cal)];for(const o of C.estado.deco.concat(C.estado.cuerpos))o.y-=g.cal*352;}}

@@ -223,3 +223,8 @@
 - Posición por clase (objeto `Pos` en heroe.js): soldado persigue directo; lancero se detiene a media distancia y no pasa de la primera línea; arquero mantiene distancia, retrocede si se acercan y se desplaza buscando línea libre. Igual en esbirros (config: huye, front).
 - Paredes: héroes y esbirros se alejan suavemente de la pared (no terminan pegados), salvo en la banda de las puertas.
 - Sugerencia de Claude: el "ángulo despejado" del arquero solo evita aliados en la línea de tiro.
+
+## Arreglo: héroes atravesaban puertas cerradas (dash + empujón)
+- Causa: C.chocar solo detectaba la franja de la puerta (18 px). Con pasos grandes (empujón/dash a pocos fps) o al deslizarse por el borde del arco, el héroe quedaba dentro de la franja y salía por el lado contrario.
+- Ahora C.chocar es "barrido": usa de qué lado venía (yAntes) y no deja cruzar puerta cerrada ni muro aunque el paso sea grande; evalúa el arco antes que la puerta.
+- Prueba (t14.js, escena jefe+héroes contra la puerta, esbirro dasheando sin parar, CPU x8/x14): de 50 cruces a 0.
