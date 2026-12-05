@@ -52,7 +52,7 @@ C.conq={hp:600}; // Conquista: vida de cada puerta cerrada
 C.puertas=[]; // puertas cerradas en los muros divisores (solo en la Conquista): [{hp,max,fl}] en el mismo orden que C.divs
 C.jefe={vida:600,subeVida:.1,vel:88,r:16,dano:15,alcance:74,alza:.3,tajo:.1,recupera:.5,pausa:.55,k:2.1}; // héroe jefe: más lento, grande y fuerte
 C.arquero={vida:70,subeVida:.15,vel:56,r:12,dano:11,alcance:230,huye:110,alza:.55,tajo:.1,recupera:.6,pausa:1,k:1.7,flecha:300}; // arquero: dispara desde lejos y se aleja si te acercas
-C.dashE={vel:600,dur:.15,cd:1.3,dano:16,empuje:380,alcance:30}; // dash del esbirro: más corto que el del dragón
+C.dashE={vel:520,dur:.11,cd:1.3,dano:16,empuje:380,alcance:30}; // dash del esbirro: más corto que el del dragón
 C.esbirroA={vida:50,vel:70,dano:9,alcance:210,alza:.5,tajo:.1,recupera:.6,pausa:.9}; // el arquero ya esqueleto: dispara flechas a los héroes
 C.esbirroJ={vida:150,vel:70,dano:16,alcance:56,alza:.4,tajo:.12,recupera:.7,pausa:.7}; // el jefe ya esqueleto
 C.recalc();

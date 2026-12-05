@@ -204,3 +204,8 @@
 - Skin nueva (gorro verde con pluma, bandolera con carcaj, arco grande). Esqueleto arquero (C.esbirroA): dispara flechas aliadas (flechas con ally:true); si lo controlas, dispara hacia donde miras.
 - Preso arquero = cadencia x1.2 para todos tus esbirros (C.prision.vel; ataque y recuperación más rápidos). Sugerencia de Claude, cámbiala si prefieres otra.
 - Bug corregido: la separación entre héroes ya no los empuja a través de puertas cerradas (C.chocar tras empujar).
+
+## Ajustes finales de esbirros
+- Puerta x3 de daño: ahora solo cuentan los esbirros vivos de la sala de detrás (el dragón ya no cuenta como defensor; antes anulaba la regla).
+- Esqueleto arquero con pluma roja. Cadencia x1.2 = solo velocidad de ataque (carga, golpe y recuperación de esbirros y del esbirro que controlas).
+- Dash de esbirro más corto (~57 px). Animación de ataque en 3 tiempos con progreso: carga atrás, golpe veloz con avance y estela, recuperación suave.
