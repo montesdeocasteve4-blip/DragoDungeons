@@ -193,3 +193,9 @@
 - Jefe héroe menos duro (daño 15, ataca más lento). Las salas de más abajo quedan ocultas (niebla) hasta que llegan los héroes. Puerta sin defensores en la sala de detrás cae 3 veces más rápido ("SIN DEFENSA").
 - Sala del dragón sin esbirros: se reparten por las otras salas (máx 2 c/u; los que no caben no participan).
 - Fachada nueva de la mazmorra en la animación (castillo con torres, calavera de dragón, rastrillo). Intro del dragón: sin HUD, zoom, temblor y título centrado.
+
+## Ajustes Conquista 3 + arquero
+- Esbirro controlado: pared simple en su sala (sin trabarse en la puerta). El control solo cambia cuando ya no quedan héroes en tu sala (o llegan a la del dragón).
+- Nadie golpea a través de una puerta cerrada (DG.misma). Jefe héroe más rápido (vel 88, ataque .55 s); de preso da daño x2.
+- Sobrantes de la sala del dragón van a la sala de arriba. Dash de esbirro más corto (C.dashE); dash de esbirro y dragón dan 0.5 s de invulnerabilidad (dr.inv).
+- Arquero (drawArquero, C.arquero): dispara flechas (flechas[]), se aleja si te acercas. Sale desde la oleada 4 en normal y en la Conquista.

@@ -2,25 +2,26 @@
 // Los héroes avanzan sala por sala rompiendo puertas. Controlas a un esbirro de la sala donde pelean; en la última sala, al dragón (con mini intro de jefe).
 // No toca tu progreso real, salvo el cuerpo del héroe jefe (una sola vez). Gemas rojas al vencer; la tienda vende poción maldita y veneno.
 const DG={total:0,kd:1,home:{x:0,y:0},ti:0,tiMax:8.4,tj:0,tjMax:3.6,fh:null,jefeVisto:false,gemas:5,nivel:3,jefeNuevo:false};
-DG.grupo=['soldado','soldado','lanza','soldado','lanza','soldado','lanza','soldado','lanza','jefe']; // 9 héroes + el jefe, más lento, que llega casi junto al resto
+DG.grupo=['soldado','soldado','lanza','arquero','soldado','lanza','arquero','soldado','lanza','arquero','jefe']; // 9 héroes + el jefe, más lento, que llega casi junto al resto
 DG.activo=()=>C.modo==='conquista';
 DG.esbJ=()=>!!(typeof dr!=='undefined'&&dr&&dr.esb&&!dr.espec); // botones de esbirro (espada) en vez de los del dragón
 DG.sacude=()=>est==='jefe'&&DG.tj>1.3&&DG.tj<2.9?(Math.random()-.5)*7:0;
+DG.misma=(a,b)=>!DG.activo()||C.salaDe(a.y)===C.salaDe(b.y); // en la Conquista nadie golpea a través de una puerta cerrada
 DG.preparar=function(){C.puertas=C.divs.map(()=>({hp:C.conq.hp,max:C.conq.hp,fl:0}));dr.espec=true;dr.ce=null;DG.home={x:dr.x,y:dr.y};cola=DG.grupo.length;sp=1;DG.jefeVisto=false;DG.total=0;DG.fh=null;DG.jefeNuevo=false;};
 DG.reparte=function(){const E=C.estado,n=E.salas,cnt=r=>E.ord.filter(o=>o===r).length;
  for(let i=E.esb-1;i>=0;i--){if(E.ord[i]>0&&E.ord[i]<n)continue; // ord 0 y -1 = sala del dragón: se reparten por las otras
-  let mejor=-1;for(let r=1;r<n;r++)if(cnt(r)<2&&(mejor<0||cnt(r)<cnt(mejor)))mejor=r;
-  if(mejor>=0)E.ord[i]=mejor;else{E.ord.splice(i,1);E.tip.splice(i,1);E.esb--;}}}; // sin lugar (o una sola sala): no participan
+  if(n<2){E.ord.splice(i,1);E.tip.splice(i,1);E.esb--;continue;} // una sola sala: el dragón pelea solo
+  let r=1;while(r<n&&cnt(r)>=2)r++;E.ord[i]=r<n?r:1;}}; // la primera con lugar, empezando por la de arriba del dragón; si todas están llenas, también a esa
 DG.entrar=function(){C.guardar();C.modo='conquista';DG.reparte();C.recalc();DM.cerrar();MAPA=D.mapa(Q);iniciar();est='intro';DG.ti=0;};
 DG.salir=function(){C.modo='normal';C.cargar();C.recalc();DM.cerrar();C.puertas=[];MAPA=D.mapa(Q);iniciar();};
 // Sala donde está la vanguardia de los héroes (0 = la de arriba). null = ya no quedan.
 DG.sala=function(){let m=-1;for(const h of hs)if(!h.muerto)m=Math.max(m,C.salaDe(h.y));return m<0?(cola>0?0:null):m;};
-DG.tomar=function(e){e.ctl=true;dr.ce=e;dr.esb=true;dr.espec=false;dr.x=e.x;dr.y=e.y;dr.face=e.face||1;dr.vida=e.vida;dr.vidaMax=e.vidaMax;dr.ast='idle';dr.at=0;dr.dashT=0;aviso={txt:'Controlas a un esbirro',t:1.6};};
+DG.tomar=function(e){e.ctl=true;dr.ce=e;dr.esb=true;dr.espec=false;dr.x=e.x;dr.y=e.y;dr.face=e.face||1;dr.sala=C.salaDe(e.y);dr.vida=e.vida;dr.vidaMax=e.vidaMax;dr.ast='idle';dr.at=0;dr.dashT=0;aviso={txt:'Controlas a un esbirro',t:1.6};};
 DG.soltar=function(){const e=dr.ce;if(e){e.ctl=false;e.x=dr.x;e.y=dr.y;e.est='sigue';e.t=0;}dr.ce=null;dr.esb=false;dr.espec=true;dr.x=DG.home.x;dr.y=DG.home.y;dr.vx=dr.vy=0;dr.vida=dr.vidaMax=C.dragon.vida;};
 // Quién controlas: un esbirro de la sala de la vanguardia; si no hay, miras; en la última sala, el dragón.
 DG.ctrl=function(){DG.fh=null;let mx=-1;for(const h of hs)if(!h.muerto){const r=C.salaDe(h.y);if(!DG.fh||r>mx||(r===mx&&h.y>DG.fh.y)){mx=r;DG.fh=h;}}
  const v=DG.sala();if(v===null)return;const ult=C.estado.salas-1;
- if(dr.ce&&(dr.ce.vida<=0||dr.ce.muerto||C.salaDe(dr.ce.y)!==v)){if(dr.ce.vida<=0)dr.ce.muerto=true;DG.soltar();}
+ if(dr.ce){const sa=C.salaDe(dr.ce.y);if(dr.ce.vida<=0||dr.ce.muerto||v===ult||(sa!==v&&!hs.some(h=>!h.muerto&&C.salaDe(h.y)===sa))){if(dr.ce.vida<=0)dr.ce.muerto=true;DG.soltar();}} // solo pierdes el control cuando ya no quedan héroes en tu sala
  if(v===ult){if(dr.esb||dr.espec){DG.soltar();dr.esb=false;dr.espec=false;if(!DG.jefeVisto){DG.jefeVisto=true;est='jefe';DG.tj=0;}}}
  else if(!dr.ce){const e=es.find(q=>!q.muerto&&!(q.desp>0)&&C.salaDe(q.y)===v);if(e)DG.tomar(e);}};
 // Cuerpo del héroe jefe: se queda como los demás; la primera vez se guarda también en tu mazmorra real.
@@ -31,7 +32,7 @@ DG.victoria=function(){est='victoria';tFin=t;DG.nuevaTienda=!C.gem.desbl;C.gem.n
 DG.melee=function(dt){const E=dr.ce?dr.ce.E:C.esbirro;dr.at=(dr.at||0)+dt;dr.ast=dr.ast||'idle';
  if(dr.ast==='idle'){if(IN.fire&&dr.at>=.1){dr.ast='alza';dr.at=0;}}
  else if(dr.ast==='alza'){if(dr.at>=.12){dr.ast='tajo';dr.at=0;S.golpe2&&S.golpe2();
-   for(const h of hs){if(h.muerto)continue;const dx=h.x-dr.x,dy=h.y-dr.y;if(Math.hypot(dx,dy)<70&&dx*dr.face>-14){h.dano(E.dano*(dr.mult||1));h.kx=dr.face*110;h.ky=0;}}}}
+   for(const h of hs){if(h.muerto)continue;const dx=h.x-dr.x,dy=h.y-dr.y;if(DG.misma(h,dr)&&Math.hypot(dx,dy)<70&&dx*dr.face>-14){h.dano(E.dano*(dr.mult||1));h.kx=dr.face*110;h.ky=0;}}}}
  else if(dr.ast==='tajo'){if(dr.at>=.1){dr.ast='recupera';dr.at=0;}}
  else if(dr.at>=.2){dr.ast='idle';dr.at=0;}};
 DG.dibujarJugador=function(g){const ce=dr.ce,jf=!!(ce&&ce.jefe),lz=!!(ce&&ce.lanza),k=jf?1.9:1.55,est2=dr.ast==='alza'||dr.ast==='tajo'||dr.ast==='recupera'?dr.ast:'sigue',mov=Math.hypot(dr.vx,dr.vy)>5;
