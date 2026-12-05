@@ -7,7 +7,11 @@ DG.activo=()=>C.modo==='conquista';
 DG.esbJ=()=>!!(typeof dr!=='undefined'&&dr&&dr.esb&&!dr.espec); // botones de esbirro (espada) en vez de los del dragón
 DG.sacude=()=>est==='jefe'&&DG.tj>1.3&&DG.tj<2.9?(Math.random()-.5)*7:0;
 DG.preparar=function(){C.puertas=C.divs.map(()=>({hp:C.conq.hp,max:C.conq.hp,fl:0}));dr.espec=true;dr.ce=null;DG.home={x:dr.x,y:dr.y};cola=DG.grupo.length;sp=1;DG.jefeVisto=false;DG.total=0;DG.fh=null;DG.jefeNuevo=false;};
-DG.entrar=function(){C.guardar();C.modo='conquista';C.recalc();DM.cerrar();MAPA=D.mapa(Q);iniciar();est='intro';DG.ti=0;};
+DG.reparte=function(){const E=C.estado,n=E.salas,cnt=r=>E.ord.filter(o=>o===r).length;
+ for(let i=E.esb-1;i>=0;i--){if(E.ord[i]>0&&E.ord[i]<n)continue; // ord 0 y -1 = sala del dragón: se reparten por las otras
+  let mejor=-1;for(let r=1;r<n;r++)if(cnt(r)<2&&(mejor<0||cnt(r)<cnt(mejor)))mejor=r;
+  if(mejor>=0)E.ord[i]=mejor;else{E.ord.splice(i,1);E.tip.splice(i,1);E.esb--;}}}; // sin lugar (o una sola sala): no participan
+DG.entrar=function(){C.guardar();C.modo='conquista';DG.reparte();C.recalc();DM.cerrar();MAPA=D.mapa(Q);iniciar();est='intro';DG.ti=0;};
 DG.salir=function(){C.modo='normal';C.cargar();C.recalc();DM.cerrar();C.puertas=[];MAPA=D.mapa(Q);iniciar();};
 // Sala donde está la vanguardia de los héroes (0 = la de arriba). null = ya no quedan.
 DG.sala=function(){let m=-1;for(const h of hs)if(!h.muerto)m=Math.max(m,C.salaDe(h.y));return m<0?(cola>0?0:null):m;};
@@ -31,9 +35,10 @@ DG.melee=function(dt){const E=dr.ce?dr.ce.E:C.esbirro;dr.at=(dr.at||0)+dt;dr.ast
  else if(dr.ast==='tajo'){if(dr.at>=.1){dr.ast='recupera';dr.at=0;}}
  else if(dr.at>=.2){dr.ast='idle';dr.at=0;}};
 DG.dibujarJugador=function(g){const ce=dr.ce,jf=!!(ce&&ce.jefe),lz=!!(ce&&ce.lanza),k=jf?1.9:1.55,est2=dr.ast==='alza'||dr.ast==='tajo'||dr.ast==='recupera'?dr.ast:'sigue',mov=Math.hypot(dr.vx,dr.vy)>5;
- if(dr.flash>0)D.destello(g,dr.x,dr.y-12*k,k,70,70,c=>D.esbirro(c,{x:0,y:12,k:1,face:dr.face,est:est2,mov,t:dr.t,idx:0,lanza:lz,jefe:jf}),dr.t);else D.esbirro(g,{x:dr.x,y:dr.y,k,face:dr.face,est:est2,mov,t:dr.t,idx:0,lanza:lz,jefe:jf});};
+ if(dr.flash>0)D.destello(g,dr.x,dr.y-12*k,k,70,70,c=>D.esbirro(c,{x:0,y:12,k:1,face:dr.face,est:est2,mov,t:dr.t,idx:0,lanza:lz,jefe:jf}),dr.t);else D.esbirro(g,{x:dr.x,y:dr.y,k,face:dr.face,est:est2,mov,t:dr.t,idx:0,lanza:lz,jefe:jf});
+ const by=dr.y-(jf?72:58);rr(g,dr.x-14,by,28,5,2.5,'#1d1a22','#000',.8);rr(g,dr.x-13,by+1,26*Math.max(0,dr.vida/dr.vidaMax),3,1.5,'#7dff8a');};
 // ===== Puertas cerradas (madera con refuerzos de hierro, se agrietan y muestran su vida) =====
-D.puertaCerrada=function(g,x,y,f,fl){const w=84,h=86,ry=y-h+w/2,sh=fl>0?(Math.random()-.5)*2.6:0;
+D.puertaCerrada=function(g,x,y,f,fl,sd){const w=84,h=86,ry=y-h+w/2,sh=fl>0?(Math.random()-.5)*2.6:0;
  g.save();g.translate(sh,0);g.lineJoin='round';
  g.beginPath();g.moveTo(x-w/2,y);g.lineTo(x-w/2,ry);g.arc(x,ry,w/2,Math.PI,0);g.lineTo(x+w/2,y);g.closePath();g.fillStyle='#5a3418';g.fill();
  g.save();g.clip();
@@ -46,9 +51,13 @@ D.puertaCerrada=function(g,x,y,f,fl){const w=84,h=86,ry=y-h+w/2,sh=fl>0?(Math.ra
  g.restore();
  g.beginPath();g.moveTo(x-w/2,y);g.lineTo(x-w/2,ry);g.arc(x,ry,w/2,Math.PI,0);g.lineTo(x+w/2,y);g.closePath();g.strokeStyle='#2c1809';g.lineWidth=2.4;g.stroke();
  g.beginPath();g.arc(x+13,y-38,4.6,0,7);g.strokeStyle='#d6dae0';g.lineWidth=2;g.stroke();
- if(f<1){rr(g,x-24,y-102,48,7,3.5,'#1d1a22','#000',.8);rr(g,x-23,y-101,46*Math.max(0,f),5,2.5,f>.5?'#d9a21b':'#e0563a');}
+ if(f<1){rr(g,x-24,y-102,48,7,3.5,'#1d1a22','#000',.8);rr(g,x-23,y-101,46*Math.max(0,f),5,2.5,sd?'#e0563a':f>.5?'#d9a21b':'#e08a3a');if(sd){g.fillStyle='#ff6a5a';g.font='bold 8px sans-serif';g.textAlign='center';g.fillText('SIN DEFENSA',x,y-106);}}
  g.restore();};
-DG.puertasDibujar=function(g,t){const cx=C.sala.x+C.sala.w/2;C.divs.forEach((d,k)=>{const pu=C.puertas[k];if(pu&&pu.hp>0)D.puertaCerrada(g,cx,d,pu.hp/pu.max,pu.fl);});};
+// Una puerta cae 3 veces más rápido si nadie defiende la sala que protege (la de detrás); el dragón defiende la última.
+DG.defiende=k=>k+1>=C.estado.salas-1?true:es.some(e=>!e.muerto&&C.salaDe(e.y)===k+1);
+DG.puertasDibujar=function(g,t){const cx=C.sala.x+C.sala.w/2;C.divs.forEach((d,k)=>{const pu=C.puertas[k];if(pu&&pu.hp>0)D.puertaCerrada(g,cx,d,pu.hp/pu.max,pu.fl,pu.sd&&!DG.defiende(k));});};
+// Las salas de más abajo no se ven hasta que los héroes llegan a ellas.
+DG.niebla=function(g){const v=DG.sala();if(v===null||v>=C.estado.salas-1)return;const y0=C.divs[v];g.fillStyle='#0e0c11';g.fillRect(-60,y0,C.mundo.w+120,C.mundo.h-y0+120);};
 // ===== Iconos =====
 D.gema=function(g,x,y,s){s=s||1;g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='round';
  g.beginPath();g.moveTo(-7,-3);g.lineTo(-4,-8);g.lineTo(4,-8);g.lineTo(7,-3);g.lineTo(0,8);g.closePath();g.fillStyle='#d8243a';g.fill();g.strokeStyle='#4a0a14';g.lineWidth=1.3;g.stroke();
@@ -82,24 +91,41 @@ DG.arbol=function(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='r
  g.fillStyle='#5a3a22';g.fillRect(-5,-34,10,36);g.strokeStyle='#2c1a0e';g.lineWidth=1.6;g.strokeRect(-5,-34,10,36);
  for(const[cx,cy,r,c]of[[-14,-44,19,'#2f5a30'],[14,-46,18,'#2f5a30'],[0,-62,22,'#3a6e38']]){g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle=c;g.fill();g.strokeStyle='#17301a';g.lineWidth=1.8;g.stroke();g.fillStyle='rgba(255,255,255,.1)';g.beginPath();g.arc(cx-r*.3,cy-r*.35,r*.45,0,7);g.fill();}
  g.restore();};
-DG.entrada=function(g,x,y,t){g.save();g.translate(x,y);g.lineJoin='round';
- g.beginPath();g.moveTo(-130,0);g.quadraticCurveTo(-110,-120,0,-132);g.quadraticCurveTo(110,-120,130,0);g.closePath();g.fillStyle='#4a5246';g.fill();g.strokeStyle='#1c2019';g.lineWidth=3;g.stroke();
- g.fillStyle='rgba(255,255,255,.08)';g.beginPath();g.ellipse(-40,-96,50,22,-.3,0,7);g.fill();
- g.beginPath();g.moveTo(-44,0);g.lineTo(-44,-52);g.arc(0,-52,44,Math.PI,0);g.lineTo(44,0);g.closePath();g.fillStyle='#6a7068';g.fill();g.strokeStyle='#1c2019';g.lineWidth=2.6;g.stroke();
- g.beginPath();g.moveTo(-32,0);g.lineTo(-32,-52);g.arc(0,-52,32,Math.PI,0);g.lineTo(32,0);g.closePath();const gr=g.createRadialGradient(0,-20,4,0,-20,60);gr.addColorStop(0,'#ff8a3a');gr.addColorStop(.35,'#7a2a14');gr.addColorStop(1,'#120a08');g.fillStyle=gr;g.fill();g.stroke();
- for(const s of[-1,1]){g.fillStyle='#8f1e30';g.fillRect(s*62-9,-90,18,50);g.beginPath();g.moveTo(s*62-9,-40);g.lineTo(s*62,-30);g.lineTo(s*62+9,-40);g.fill();g.strokeStyle='#4f0f1c';g.lineWidth=1.4;g.strokeRect(s*62-9,-90,18,50);g.fillStyle='#f6c93c';g.beginPath();g.arc(s*62,-68,5,0,7);g.fill();
-  const fl=1+Math.sin(t*12+s)*.15;g.fillStyle='#5a3a22';g.fillRect(s*84-3,-60,6,22);g.fillStyle='#ff8a2a';g.beginPath();g.ellipse(s*84,-66,6*fl,9*fl,0,0,7);g.fill();g.fillStyle='#ffe27a';g.beginPath();g.ellipse(s*84,-64,3*fl,5*fl,0,0,7);g.fill();}
+DG.entrada=function(g,x,y,t){g.save();g.translate(x,y);g.lineJoin='round';const O='#1c2019';
+ const bloques=(x0,y0,w,h)=>{g.save();g.beginPath();g.rect(x0,y0,w,h);g.clip();g.strokeStyle='rgba(28,32,25,.55)';g.lineWidth=1.2;for(let r=0;r*14<h;r++){const yy=y0+r*14;g.beginPath();g.moveTo(x0,yy);g.lineTo(x0+w,yy);for(let c=(r%2)*11;c<w;c+=22){g.moveTo(x0+c,yy);g.lineTo(x0+c,yy+14);}g.stroke();}g.restore();};
+ const torre=(cx,w,h)=>{const x0=cx-w/2,gr=g.createLinearGradient(x0,0,x0+w,0);gr.addColorStop(0,'#8a9084');gr.addColorStop(.55,'#6a7068');gr.addColorStop(1,'#4a5246');
+  g.fillStyle=gr;g.fillRect(x0,-h,w,h);bloques(x0,-h,w,h);g.strokeStyle=O;g.lineWidth=2.6;g.strokeRect(x0,-h,w,h);
+  for(let i=0;i<3;i++){g.fillStyle=gr;g.fillRect(x0+i*(w/3)+1,-h-12,w/3-4,14);g.strokeRect(x0+i*(w/3)+1,-h-12,w/3-4,14);} // almenas
+  g.beginPath();g.moveTo(x0-4,-h-12);g.lineTo(cx,-h-58);g.lineTo(x0+w+4,-h-12);g.closePath();g.fillStyle='#8f1e30';g.fill();g.stroke(); // techo rojo
+  g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.moveTo(x0,-h-12);g.lineTo(cx,-h-58);g.lineTo(cx-6,-h-12);g.fill();
+  g.beginPath();g.roundRect(cx-5,-h*.6,10,20,5);g.fillStyle='#ffb04a';g.fill();g.stroke();}; // ventana con luz
+ g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,4,150,16,0,0,7);g.fill();
+ // cuerpo central
+ const gr=g.createLinearGradient(-90,0,90,0);gr.addColorStop(0,'#868c80');gr.addColorStop(.5,'#6a7068');gr.addColorStop(1,'#52594e');g.fillStyle=gr;g.fillRect(-92,-130,184,130);bloques(-92,-130,184,130);g.strokeStyle=O;g.lineWidth=2.6;g.strokeRect(-92,-130,184,130);
+ for(let i=0;i<5;i++){g.fillStyle=gr;g.fillRect(-92+i*37,-144,30,16);g.strokeRect(-92+i*37,-144,30,16);}
+ torre(-108,46,176);torre(108,46,176);
+ // calavera de dragón sobre la puerta
+ g.save();g.translate(0,-108);g.beginPath();g.arc(0,0,17,0,7);g.fillStyle='#f4efdc';g.fill();g.stroke();for(const s of[-1,1]){g.beginPath();g.moveTo(s*11,-9);g.quadraticCurveTo(s*24,-14,s*21,-26);g.quadraticCurveTo(s*15,-18,s*8,-14);g.fillStyle='#e8e0c4';g.fill();g.stroke();g.beginPath();g.ellipse(s*6,-1,3.6,4.4,0,0,7);g.fillStyle='#8f1e30';g.fill();}g.restore();
+ // arco de entrada con dovelas
+ for(let i=0;i<9;i++){const a=Math.PI+i/9*Math.PI,a2=Math.PI+(i+1)/9*Math.PI;g.beginPath();g.arc(0,-46,50,a,a2);g.arc(0,-46,34,a2,a,true);g.closePath();g.fillStyle=i%2?'#9aa094':'#868c80';g.fill();g.strokeStyle=O;g.lineWidth=1.6;g.stroke();}
+ g.beginPath();g.moveTo(-34,0);g.lineTo(-34,-46);g.arc(0,-46,34,Math.PI,0);g.lineTo(34,0);g.closePath();const gl=g.createRadialGradient(0,-24,4,0,-24,50);gl.addColorStop(0,'#ff9a3a');gl.addColorStop(.4,'#8a2a14');gl.addColorStop(1,'#140a08');g.fillStyle=gl;g.fill();g.strokeStyle=O;g.lineWidth=2.4;g.stroke();
+ g.save();g.clip();g.strokeStyle='#2a2630';g.lineWidth=3;for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(i*9,-84);g.lineTo(i*9,-6);g.stroke();}for(const yy of[-62,-34]){g.beginPath();g.moveTo(-34,yy);g.lineTo(34,yy);g.stroke();}g.restore(); // rastrillo
+ // escalones
+ for(let i=0;i<3;i++){g.fillStyle=i%2?'#7a8074':'#8a9084';g.fillRect(-48-i*8,i*5,96+i*16,6);g.strokeStyle=O;g.lineWidth=1.6;g.strokeRect(-48-i*8,i*5,96+i*16,6);}
+ // estandartes y antorchas
+ for(const s of[-1,1]){const bx=s*62;g.fillStyle='#8f1e30';g.beginPath();g.moveTo(bx-9,-122);g.lineTo(bx+9,-122);g.lineTo(bx+9,-62);g.lineTo(bx,-70);g.lineTo(bx-9,-62);g.closePath();g.fill();g.strokeStyle='#4f0f1c';g.lineWidth=1.4;g.stroke();g.fillStyle='#f6c93c';g.beginPath();g.arc(bx,-100,5,0,7);g.fill();g.strokeStyle='#8f640c';g.stroke();
+  const fl=1+Math.sin(t*12+s)*.15,tx=s*44;g.fillStyle='#5a3a22';g.fillRect(tx-2.5,-34,5,16);g.strokeStyle=O;g.lineWidth=1;g.strokeRect(tx-2.5,-34,5,16);g.fillStyle='#ff8a2a';g.beginPath();g.ellipse(tx,-40,5.5*fl,9*fl,0,0,7);g.fill();g.fillStyle='#ffe27a';g.beginPath();g.ellipse(tx,-38,2.6*fl,5*fl,0,0,7);g.fill();}
  g.restore();};
 DG.introDibujar=function(g,tt){const W=C.W,H=C.H,pan=Math.min(1,Math.max(0,(tt-3)/2.4)),ease=pan*pan*(3-2*pan);
  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#1b2438');gr.addColorStop(.42,'#3a4a4a');gr.addColorStop(1,'#1d2a1c');g.fillStyle=gr;g.fillRect(0,0,W,H);
  g.fillStyle='#e8e4c8';g.beginPath();g.arc(70,92,22,0,7);g.fill();g.fillStyle='#1b2438';g.beginPath();g.arc(79,87,19,0,7);g.fill();
- g.save();g.translate(-ease*210,0);
+ g.save();g.translate(-ease*190,0);
  g.fillStyle='#1f2f1c';g.fillRect(-100,330,W+500,H);
  g.fillStyle='#4a3a28';g.beginPath();g.moveTo(-100,420);g.lineTo(W+400,404);g.lineTo(W+400,474);g.lineTo(-100,494);g.closePath();g.fill();g.strokeStyle='#2c2218';g.lineWidth=2;g.stroke();
  for(let i=0;i<14;i++)DG.arbol(g,-80+i*58+(i%3)*9,352+(i%2)*14,.6);
- DG.entrada(g,500,402,tt);
+ DG.entrada(g,420,436,tt);
  const lst=DG.grupo.map((tp,i)=>{const jf=tp==='jefe',fx=70+(i%5)*38+(jf?18:0),fy=440+Math.floor(i/5)*36;let x,y=fy;
-  const arr=Math.min(1,Math.max(0,(tt-i*.12)/2.3)),marcha=Math.max(0,tt-5.3);x=fx-330*(1-arr*(2-arr))+marcha*95;
+  const arr=Math.min(1,Math.max(0,(tt-i*.12)/2.3)),marcha=Math.max(0,tt-5.3);x=Math.min(fx-330*(1-arr*(2-arr))+marcha*95,400+((i%5)-2)*9);
   const mov=arr<1||marcha>0,prep=!mov&&tt>2.6&&tt<5.2,ph=prep?(tt*1.4+i*.37)%1:0,state=prep?(ph<.35?'windup':ph<.5?'swing':'walk'):'walk',st=prep?(ph<.35?ph:ph-.35):0;
   return{y,f:()=>{const k=jf?2.1*.95:1.6*.95;g.save();g.translate(x,y-12*k);g.scale(k,k);dibH(tp)(g,{x:0,y:0,face:1,vx:mov?20:0,vy:0,t:tt+i,state,st});g.restore();}};});
  lst.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
@@ -113,7 +139,7 @@ DG.introDibujar=function(g,tt){const W=C.W,H=C.H,pan=Math.min(1,Math.max(0,(tt-3
 // ===== Intro del jefe final (el dragón despierta) =====
 DG.jefeDibujar=function(g,tt){const W=C.W,H=C.H,bar=Math.min(1,tt/.5)*60,sal=Math.min(1,Math.max(0,(3.3-tt)/.4));g.fillStyle='#000';g.fillRect(0,0,W,bar*sal);g.fillRect(0,H-bar*sal,W,bar*sal);
  if(tt>1.4&&tt<1.65){g.fillStyle='rgba(255,255,255,'+(1-(tt-1.4)/.25)*.55+')';g.fillRect(0,0,W,H);}
- if(tt>1.5){const a=Math.min(1,(tt-1.5)/.5)*sal,sc=1+Math.max(0,1.9-tt)*.5;g.save();g.globalAlpha=a;g.translate(W/2,H-92);g.scale(sc,sc);g.textAlign='center';g.font='bold 38px sans-serif';g.lineWidth=7;g.strokeStyle='#2a0508';g.fillStyle='#ff4a3a';g.strokeText('DRAGÓN',0,0);g.fillText('DRAGÓN',0,0);
+ if(tt>1.5){const a=Math.min(1,(tt-1.5)/.5)*sal,sc=1+Math.max(0,1.9-tt)*.5;g.save();g.globalAlpha=a*.7;g.fillStyle='#000';g.fillRect(0,H*.5-44,W,92);g.globalAlpha=a;g.translate(W/2,H*.5+6);g.scale(sc,sc);g.textAlign='center';g.font='bold 38px sans-serif';g.lineWidth=7;g.strokeStyle='#2a0508';g.fillStyle='#ff4a3a';g.strokeText('DRAGÓN',0,0);g.fillText('DRAGÓN',0,0);
   g.font='bold 13px sans-serif';g.lineWidth=4;g.fillStyle='#ffe2b0';g.strokeText('Guardián de la mazmorra',0,22);g.fillText('Guardián de la mazmorra',0,22);g.restore();}};
 DG.finDibujar=function(g){const v=est==='victoria';g.fillStyle='rgba(20,16,28,.72)';g.fillRect(0,0,C.W,C.H);g.textAlign='center';g.fillStyle=v?'#ffe27a':'#fff';
  g.font='bold 30px sans-serif';g.fillText(v?'¡MAZMORRA DEFENDIDA!':'EL DRAGÓN HA CAÍDO',C.W/2,270);g.font='16px sans-serif';g.fillStyle='#fff';
@@ -130,7 +156,7 @@ DM.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H)
  g.fillStyle='#ffd8dc';g.font='bold 20px sans-serif';g.textAlign='center';g.fillText('CONQUISTA',180,128);
  g.save();g.translate(180,206);g.scale(1.2,1.2);D.heroe(g,{tipo:'jefe',x:0,y:30,vida:1,vidaMax:1,est:'persigue',t:t,flash:0,mov:false,face:1,muerto:false});g.restore();
  g.textAlign='left';g.font='bold 12px sans-serif';let y=262;
- for(const[ic,tx]of[[0,'Tu mazmorra, con todas las puertas cerradas'],[1,'Una gran oleada avanza sala por sala'],[2,'Controlas un esbirro; en la última, al dragón'],[3,'Gemas rojas al vencer · cae el héroe jefe']]){
+ for(const[ic,tx]of[[0,'Tu mazmorra, con todas las puertas cerradas'],[1,'Una gran oleada avanza sala por sala'],[2,'Esbirros en las otras salas; el dragón, solo'],[3,'Gemas rojas al vencer · cae el héroe jefe']]){
   g.fillStyle='rgba(255,255,255,.08)';g.beginPath();g.roundRect(40,y-14,280,28,8);g.fill();
   if(ic===0)D.puertaIco(g,58,y,.7);else if(ic===1)D.craneo(g,58,y,6);else if(ic===2){g.strokeStyle='#7dff8a';g.lineWidth=2.4;g.beginPath();g.moveTo(52,y);g.lineTo(57,y+5);g.lineTo(65,y-5);g.stroke();}else D.gema(g,58,y,.8);
   g.fillStyle='#f4e6e8';g.font='bold 11px sans-serif';g.textAlign='left';g.fillText(tx,76,y+4);y+=36;}

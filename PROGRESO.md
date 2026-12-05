@@ -187,3 +187,9 @@
 - Héroe jefe (drawJefe, esqueleto jefe, C.jefe / C.esbirroJ): cuerpo en tu mazmorra real la primera vez; se puede reclutar o encarcelar (da oro y daño x1.2).
 - Tienda de gemas: poción maldita (EQ) y veneno (CA). Victoria = 5 gemas.
 - Pendiente de ajustar: balance (hp, daño, cantidad de héroes).
+
+## Conquista: correcciones
+- Sin esbirro que controlar: no salen los botones hasta que sea el dragón. El esbirro controlado ya no entra a calabozos (perdía el control) y tiene barra de vida propia.
+- Jefe héroe menos duro (daño 15, ataca más lento). Las salas de más abajo quedan ocultas (niebla) hasta que llegan los héroes. Puerta sin defensores en la sala de detrás cae 3 veces más rápido ("SIN DEFENSA").
+- Sala del dragón sin esbirros: se reparten por las otras salas (máx 2 c/u; los que no caben no participan).
+- Fachada nueva de la mazmorra en la animación (castillo con torres, calavera de dragón, rastrillo). Intro del dragón: sin HUD, zoom, temblor y título centrado.

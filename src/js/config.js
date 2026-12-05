@@ -50,7 +50,7 @@ try{const q=JSON.parse(localStorage.getItem('dd_gem')||'{}');Object.assign(C.gem
 C.guardarGem=()=>{try{localStorage.setItem('dd_gem',JSON.stringify(C.gem));}catch(e){}};
 C.conq={hp:600}; // Conquista: vida de cada puerta cerrada
 C.puertas=[]; // puertas cerradas en los muros divisores (solo en la Conquista): [{hp,max,fl}] en el mismo orden que C.divs
-C.jefe={vida:600,subeVida:.1,vel:40,r:16,dano:30,alcance:74,alza:.6,tajo:.15,recupera:1,pausa:1.1,k:2.1}; // héroe jefe: más lento, grande y fuerte
+C.jefe={vida:600,subeVida:.1,vel:40,r:16,dano:15,alcance:74,alza:.7,tajo:.15,recupera:1.1,pausa:1.5,k:2.1}; // héroe jefe: más lento, grande y fuerte
 C.esbirroJ={vida:150,vel:70,dano:16,alcance:56,alza:.4,tajo:.12,recupera:.7,pausa:.7}; // el jefe ya esqueleto
 C.recalc();
 
