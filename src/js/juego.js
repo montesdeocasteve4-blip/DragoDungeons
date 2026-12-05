@@ -43,7 +43,7 @@ function comprarCal(r,sd){ // un calabozo = un cuarto nuevo a un lado de la sala
 function actualizar(dt){
  IN.leer();const s=C.sala,R=C.dragon.r;
  if(DG.activo()){IN.compra=IN.tienda=IN.eq=IN.mo=IN.cal=false;DG.ctrl();if(est!=='jugando')return;}
- if(IN.compra){IN.compra=false;comprar();}if(IN.tienda){IN.tienda=false;T.abrir();return;}if(IN.eq){IN.eq=false;EQ.abrir();return;}if(IN.mo){IN.mo=false;MO.abrir();return;}if(IN.cal){IN.cal=false;CA.abrir();return;}
+ if(IN.compra){IN.compra=false;comprar();}if(IN.tienda){IN.tienda=false;T.abrir();return;}if(IN.eq){IN.eq=false;EQ.abrir();return;}if(IN.mo){IN.mo=false;MO.abrir();return;}if(IN.cal){IN.cal=false;CA.abrir();return;}if(IN.stats){IN.stats=false;ST.abrir();return;}
  const l=Math.hypot(IN.dx,IN.dy);dr.t+=dt;const yAntes=dr.y;
  if(l>.15){dr.vx=IN.dx*C.dragon.vel;dr.vy=IN.dy*C.dragon.vel*.8;if(Math.abs(IN.dx)>.15)dr.face=IN.dx>0?1:-1;const a=Math.atan2(IN.dy,IN.dx);dr.dirX=Math.cos(a);dr.dirY=Math.sin(a);}
  else{dr.vx=dr.vy=0;} // la dirección de disparo se queda donde soltaste el joystick
@@ -56,7 +56,9 @@ function actualizar(dt){
  if(dr.fxd){const F=dr.fxd;for(const q of F.gh)q.t+=dt;for(const q of F.ln)q.t+=dt;if(F.ring)F.ring.t+=dt;F.gh=F.gh.filter(q=>q.t<.3);F.ln=F.ln.filter(q=>q.t<.22);if(F.ring&&F.ring.t>.3)F.ring=null;if(!F.gh.length&&!F.ln.length&&!F.ring&&dr.dashT<=0)dr.fxd=null;}
  dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;if(dr.espec){dr.x=DG.home.x;dr.y=DG.home.y;dr.vx=dr.vy=0;dr.dashT=0;}
  dr.y=Math.max(s.y+R+30,Math.min(s.y+s.h-12,dr.y));C.limita(dr,R+8);if(DG.activo())dr.x=Math.max(s.x+R,Math.min(s.x+s.w-R,dr.x));
- if(DG.activo()&&dr.ce){const k=dr.sala,cx=s.x+s.w/2,lo=k===0?s.y+R+30:C.divs[k-1]+10,hi=k===C.divs.length?s.y+s.h-12:(Math.abs(dr.x-cx)<=C.puerta?C.divs[k]-8:C.divs[k]-C.pared-8);dr.y=Math.max(lo,Math.min(hi,dr.y));} // el esbirro que controlas no sube ni baja de sala: pared simple
+ if(DG.activo()&&dr.ce){const k=dr.sala,cx=s.x+s.w/2,lo=k===0?s.y+R+30:C.divs[k-1]+10;let hi=s.y+s.h-12;
+  if(k<C.divs.length){const d=C.divs[k],top=d-C.pared-8,aw=C.puerta-10;if(dr.y>top)dr.x=Math.max(cx-aw,Math.min(cx+aw,dr.x));hi=Math.abs(dr.x-cx)<=aw?d-8:top;} // dentro del arco no puedes salir de lado; fuera de él no puedes entrar: nada de saltos
+  dr.y=Math.max(lo,Math.min(hi,dr.y));} // el esbirro que controlas no sube ni baja de sala: pared simple
  else C.chocar(dr,yAntes); // en la Conquista no se entra a los calabozos (cambiaba de sala y perdías el control)
  dr.flash=Math.max(0,dr.flash-dt);aviso.t=Math.max(0,aviso.t-dt);
  if(dr.ce){dr.ce.x=dr.x;dr.ce.y=dr.y;dr.ce.face=dr.face;dr.vida=dr.ce.vida;} // el esbirro que controlas se mueve contigo
@@ -67,7 +69,7 @@ function actualizar(dt){
  if(cola>0){sp-=dt;if(sp<=0){hs.push(DG.activo()?Heroe(DG.nivel,hs.length,DG.grupo[hs.length]):Heroe(C.estado.oleada,hs.length,tipoHeroe()));cola--;sp=DG.activo()?1.1:1.6;}}
  for(const e of es)e.actualizar(dt,dr,hs,chispa);
  for(const he of hs){if(he.muerto)continue;he.actualizar(dt,dr,chispa,es);
-  if(he.vida<=0){he.muerto=true;if(he.tipo==='jefe')DG.cuerpoJefe(he.x,he.y);else CU.nuevo(he.x,he.y,he.tipo);const E=C.estado,p=DG.activo()?0:Math.round((C.eco.premio+C.eco.sube*(E.oleada-1))*C.prisBono().oro);E.oro+=p;S.muere();S.moneda();if(Math.random()<.1)pots.push({x:he.x,y:he.y}); // 10%: suelta una poción que cura 50%
+  if(he.vida<=0){he.muerto=true;if(he.tipo==='jefe')DG.cuerpoJefe(he.x,he.y);else if(!DG.activo())CU.nuevo(he.x,he.y,he.tipo);const E=C.estado,p=DG.activo()?0:Math.round((C.eco.premio+C.eco.sube*(E.oleada-1))*C.prisBono().oro);E.oro+=p;S.muere();S.moneda();if(Math.random()<.1)pots.push({x:he.x,y:he.y}); // 10%: suelta una poción que cura 50%
 
    if(p>0)txs.push({x:he.x,y:he.y-60,t:0,txt:'+'+p});chispa(he.x,he.y-16,'humo');C.guardar();}}
  const ya=hs.map(h=>h.y);hs.forEach((a,i)=>{if(a.muerto)return;for(const b of hs)if(a!==b&&!b.muerto){const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d<26){const f=(26-d)*dt*6/(d||1);a.x+=(dx||Math.random()-.5)*f;a.y+=dy*f;}}a.x=Math.max(s.x+12,Math.min(s.x+s.w-12,a.x));a.y=Math.max(s.y+22,Math.min(s.y+s.h-12,a.y));C.chocar(a,ya[i]);}); // la separación no los empuja a través de puertas ni muros // no se encimen
@@ -86,23 +88,24 @@ function actualizar(dt){
   C.guardar();}
 }
 function camara(){const M=C.mundo;
- const vw=C.W/C.zoom,vh=C.H/C.zoom;const T0=est==='jefe'?DG.home:(dr.espec&&DG.fh?DG.fh:dr);cam.x=Math.max(0,Math.min(M.w-vw,T0.x-vw/2));cam.y=Math.max(-70,Math.min(M.h-vh+50,T0.y-vh*.55));}
+ const vw=C.W/C.zoom,vh=C.H/C.zoom;const T0=est==='jefe'?DG.home:(dr.espec&&DG.fh?DG.fh:dr),tx=Math.max(0,Math.min(M.w-vw,T0.x-vw/2)),ty=Math.max(-70,Math.min(M.h-vh+50,T0.y-vh*.55));
+ if(DG.activo()&&!DG.snap){cam.x+=(tx-cam.x)*.12;cam.y+=(ty-cam.y)*.12;}else{cam.x=tx;cam.y=ty;DG.snap=false;} // en la Conquista la cámara se desliza (sin saltos al cambiar de sala)
+}
 function hpHeroes(){const base=Math.round(C.heroe.vida*(1+C.heroe.subeVida*(C.estado.oleada-1))),n=hs.length+cola;if(limpia||!n)return 0;let v=cola*base,m=n*base;for(const h of hs){m+=h.vidaMax-base;if(!h.muerto)v+=h.vida;}return Math.max(0,v/m);}
 function hud(){S.dibujar(g);
+ g.fillStyle='rgba(25,20,36,.9)';g.fillRect(0,0,C.W,74);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(0,0,C.W,2);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,74,C.W,2);
  if(DG.activo()){DG.hud(g);return;}
- g.fillStyle='rgba(25,20,36,.85)';g.fillRect(0,0,C.W,72);
- D.barra(g,20,22,150,dr.vida/dr.vidaMax,dr.esb?'#c9d4c0':C.col.dragon,dr.esb?'ESBIRRO':'DRAGÓN');
- D.moneda(g,28,56,1.5);g.fillStyle='#ffe27a';g.font='bold 15px sans-serif';g.textAlign='left';g.fillText(C.estado.oro,40,61);
- const tb=IN.bTienda;g.beginPath();g.roundRect(tb.x,tb.y,tb.w,tb.h,8);g.fillStyle='#7a4b2a';g.fill();g.strokeStyle='#f2c230';g.lineWidth=2;g.stroke();g.fillStyle='#ffe9b8';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('TIENDA',tb.x+tb.w/2,tb.y+18);
- g.fillStyle='#fff';g.font='bold 12px sans-serif';g.textAlign='right';g.fillText('OLEADA '+C.estado.oleada,340,30);
- botonHud(g,IN.bEq,'eq',C.estado.esb||0,true);botonHud(g,IN.bMo,'mo',C.estado.inv.length||0,true);botonHud(g,IN.bCal,'cal',C.estado.pris.length||0,C.estado.cal.length>0);
- {const o=C.prisBono().oro,on=o>1.001;g.beginPath();g.roundRect(84,5,82,13,6.5);g.fillStyle=on?'#4a3a10':'#2a2530';g.fill();g.strokeStyle=on?'#f2c230':'#5a5260';g.lineWidth=1.2;g.stroke();D.moneda(g,93,11.5,1);g.fillStyle=on?'#ffd35c':'#8a8290';g.font='bold 9.5px sans-serif';g.textAlign='left';g.fillText('oro x'+o.toFixed(1),101,15);}
- // daño acumulado por esbirros en la sala (pequeño): cráneo + multiplicador
- {const m=dr.mult||1,on=m>1.001;g.beginPath();g.roundRect(174,17,70,16,8);g.fillStyle=on?'#4a3a10':'#2a2530';g.fill();g.strokeStyle=on?'#f2c230':'#5a5260';g.lineWidth=1.3;g.stroke();D.craneo(g,185,25,5.2);g.fillStyle=on?'#ffd35c':'#8a8290';g.font='bold 10px sans-serif';g.textAlign='left';g.fillText('daño x'+m.toFixed(1),194,28.5);}
+ // fila 1: vida, oro y oleada
+ D.barra(g,12,20,150,dr.vida/dr.vidaMax,dr.esb?'#c9d4c0':C.col.dragon,dr.esb?'ESBIRRO':'DRAGÓN');
+ g.beginPath();g.roundRect(172,8,74,22,11);g.fillStyle='#3a2c10';g.fill();g.strokeStyle='#f2c230';g.lineWidth=1.5;g.stroke();D.moneda(g,186,19,1.3);g.fillStyle='#ffe27a';g.font='bold 13px sans-serif';g.textAlign='left';g.fillText(C.estado.oro,198,24);
+ g.fillStyle='#fff';g.font='bold 12px sans-serif';g.textAlign='right';g.fillText('OLEADA '+C.estado.oleada,322,24);
+ // fila 2: botones
+ const tb=IN.bTienda;g.beginPath();g.roundRect(tb.x,tb.y,tb.w,tb.h,8);g.fillStyle='#7a4b2a';g.fill();g.strokeStyle='#f2c230';g.lineWidth=2;g.stroke();g.fillStyle='#ffe9b8';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('TIENDA',tb.x+tb.w/2,tb.y+19);
+ botonHud(g,IN.bEq,'eq',C.estado.esb||0,true);botonHud(g,IN.bMo,'mo',C.estado.inv.length||0,true);botonHud(g,IN.bCal,'cal',C.estado.pris.length||0,C.estado.cal.length>0);botonHud(g,IN.bStats,'st',0,true);
  const b=IN.bCompra,max=C.estado.salas>=C.eco.max,ok=!max&&C.estado.oro>=C.costo();
  g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle=ok?'#d9a21b':'#3a3340';g.fill();g.strokeStyle=ok?'#fff0a0':'#5a5260';g.lineWidth=2;g.stroke();
- g.fillStyle=ok?'#2a1a05':'#a59cb0';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText(max?'SALAS AL MÁXIMO':'▲ SALA  '+C.costo(),b.x+b.w/2,b.y+18);
- if(aviso.t>0){g.globalAlpha=Math.min(1,aviso.t*2);g.fillStyle='#fff';g.font='bold 17px sans-serif';g.textAlign='center';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=4;g.strokeText(aviso.txt,C.W/2,112);g.fillText(aviso.txt,C.W/2,112);g.globalAlpha=1;}
+ g.fillStyle=ok?'#2a1a05':'#a59cb0';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText(max?'AL MÁXIMO':'▲ SALA  '+C.costo(),b.x+b.w/2,b.y+19);
+ if(aviso.t>0){g.globalAlpha=Math.min(1,aviso.t*2);g.fillStyle='#fff';g.font='bold 17px sans-serif';g.textAlign='center';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=4;g.strokeText(aviso.txt,C.W/2,124);g.fillText(aviso.txt,C.W/2,124);g.globalAlpha=1;}
 }
 function dibujar(){
  if(est==='intro'){g.setTransform(Q,0,0,Q,0,0);DG.introDibujar(g,DG.ti);return;}
@@ -112,12 +115,12 @@ function dibujar(){
  [...hs.map(h=>({y:h.y,f:()=>h.dibujar(g)})),...es.map(e=>({y:e.y,f:()=>e.dibujar(g)})),...flechas.map(f=>({y:f.y,f:()=>D.flecha(g,f)})),...(DG.activo()&&dr.espec?[{y:DG.home.y,f:()=>D.dragon(g,{x:DG.home.x,y:DG.home.y,vx:0,vy:0,t:t,face:1,dirX:1,dirY:0,firing:false,flash:0})}]:[]),{y:dr.y,f:()=>{if(dr.espec)return;if(dr.esb)DG.dibujarJugador(g);else if(dr.flash>0)D.destello(g,dr.x,dr.y-10,C.dragon.k,90,80,c=>drawDragon(c,Object.assign(Object.create(dr),{x:0,y:-3})),t);else D.dragon(g,dr);}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
  if(dr.fxd)D.dashAlto(g,dr);L.dibujar(g);A.dibujar(g);K.dibujar(g,dr,t);dr.firing=fz;T.fantasma(g,t);D.mira(g,dr);fxs.forEach(f=>D.humo(g,f.x,f.y,f.t/.6));if(DG.activo())DG.niebla(g);
  for(const x of txs){g.globalAlpha=Math.min(1,(1.4-x.t)*2);D.moneda(g,x.x-16,x.y-5,1.6);g.fillStyle='#ffe27a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=3;g.font='bold 20px sans-serif';g.textAlign='left';g.strokeText(x.txt,x.x-6,x.y);g.fillText(x.txt,x.x-6,x.y);g.globalAlpha=1;}
- g.restore();if(est!=='jefe'){hud();DG.botones(g);}if(T.col)T.dibujarCol(g);else{if(!(DG.activo()&&(dr.espec||est==='jefe')))IN.dibujar(g,L.fuel,L.over>0,1-A.cd/A.rec,1-dr.dashCd/C.dash.cd);CU.dibujarAviso(g,t);}if(T.abierta)T.dibujar(g,t);if(CU.abierto!==null)CU.dibujar(g,t);if(EQ.abierto)EQ.dibujar(g,t);if(MO.abierto)MO.dibujar(g,t);if(CA.abierto)CA.dibujar(g,t);if(DM.abierto)DM.dibujar(g,t);if(GE.abierto)GE.dibujar(g,t);if(est==='jefe')DG.jefeDibujar(g,DG.tj);
+ g.restore();if(est!=='jefe'){hud();DG.botones(g);}if(T.col)T.dibujarCol(g);else{if(!(DG.activo()&&(dr.espec||est==='jefe')))IN.dibujar(g,L.fuel,L.over>0,1-A.cd/A.rec,1-dr.dashCd/C.dash.cd);CU.dibujarAviso(g,t);}if(T.abierta)T.dibujar(g,t);if(CU.abierto!==null)CU.dibujar(g,t);if(EQ.abierto)EQ.dibujar(g,t);if(MO.abierto)MO.dibujar(g,t);if(CA.abierto)CA.dibujar(g,t);if(DM.abierto)DM.dibujar(g,t);if(ST.abierto)ST.dibujar(g,t);if(GE.abierto)GE.dibujar(g,t);if(est==='jefe')DG.jefeDibujar(g,DG.tj);
  if(est==='victoria'||(est==='derrota'&&DG.activo()))DG.finDibujar(g);else if(est==='derrota'){g.fillStyle='rgba(20,16,28,.7)';g.fillRect(0,0,C.W,C.H);g.fillStyle='#fff';g.textAlign='center';
   g.font='bold 34px sans-serif';g.fillText(DG.activo()?'FIN DEL DUNGEON':'DERROTA',C.W/2,290);g.font='16px sans-serif';if(DG.activo()){g.fillText('Llegaste a la oleada '+perdida,C.W/2,330);g.fillStyle='#ffd8dc';g.fillText('Gemas ganadas: '+DG.total,C.W/2,356);g.fillStyle='#fff';g.fillText('Toca para volver a tu mazmorra',C.W/2,390);}else{g.fillText(perdida>1?'Caíste en la oleada '+perdida+'. Vuelves a la oleada 1':'Perdiste',C.W/2,330);g.fillText('Toca para reintentar',C.W/2,356);}}
 }
-function bucle(ms){const dt=Math.min(.05,(ms-ult)/1000||0);ult=ms;t+=dt;if(est!=='jugando'||T.abierta||T.col||CU.abierto!==null||EQ.abierto||MO.abierto||CA.abierto||DM.abierto||GE.abierto)S.llamas(false);
+function bucle(ms){const dt=Math.min(.05,(ms-ult)/1000||0);ult=ms;t+=dt;if(est!=='jugando'||T.abierta||T.col||CU.abierto!==null||EQ.abierto||MO.abierto||CA.abierto||DM.abierto||GE.abierto||ST.abierto)S.llamas(false);
  if(est==='intro'){DG.ti+=dt;if((IN.tap&&DG.ti>1)||DG.ti>DG.tiMax)est='jugando';}else if(est==='jefe'){DG.tj+=dt;dr.t+=dt;dr.firing=DG.tj>1.5&&DG.tj<2.9&&Math.floor(DG.tj*6)%2===0;if(DG.tj>DG.tjMax){est='jugando';dr.firing=false;}}
- if(est==='jugando'&&!T.abierta&&!T.col&&CU.abierto===null&&!EQ.abierto&&!MO.abierto&&!CA.abierto&&!DM.abierto&&!GE.abierto)actualizar(dt);else if(est==='jugando'&&(IN.tienda||IN.eq||IN.mo||IN.cal)){IN.tienda=IN.eq=IN.mo=IN.cal=false;}else if((est==='derrota'||est==='victoria')&&IN.tap&&t-tFin>.8){if(DG.activo())DG.salir();else iniciar();}
+ if(est==='jugando'&&!T.abierta&&!T.col&&CU.abierto===null&&!EQ.abierto&&!MO.abierto&&!CA.abierto&&!DM.abierto&&!GE.abierto&&!ST.abierto)actualizar(dt);else if(est==='jugando'&&(IN.tienda||IN.eq||IN.mo||IN.cal||IN.stats)){IN.tienda=IN.eq=IN.mo=IN.cal=false;}else if((est==='derrota'||est==='victoria')&&IN.tap&&t-tFin>.8){if(DG.activo())DG.salir();else iniciar();}
  IN.tap=false;dibujar();requestAnimationFrame(bucle);}
 iniciar();requestAnimationFrame(bucle);

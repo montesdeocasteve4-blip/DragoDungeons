@@ -12,8 +12,9 @@ DG.reparte=function(){const E=C.estado,n=E.salas,cnt=r=>E.ord.filter(o=>o===r).l
  for(let i=E.esb-1;i>=0;i--){if(E.ord[i]>0&&E.ord[i]<n)continue; // ord 0 y -1 = sala del dragón: se reparten por las otras
   if(n<2){E.ord.splice(i,1);E.tip.splice(i,1);E.esb--;continue;} // una sola sala: el dragón pelea solo
   let r=1;while(r<n&&cnt(r)>=2)r++;E.ord[i]=r<n?r:1;}}; // la primera con lugar, empezando por la de arriba del dragón; si todas están llenas, también a esa
-DG.entrar=function(){C.guardar();C.modo='conquista';DG.reparte();C.recalc();DM.cerrar();MAPA=D.mapa(Q);iniciar();est='intro';DG.ti=0;};
-DG.salir=function(){C.modo='normal';C.cargar();C.recalc();DM.cerrar();C.puertas=[];MAPA=D.mapa(Q);iniciar();};
+DG.snap=true;
+DG.entrar=function(){DG.snap=true;C.guardar();C.modo='conquista';DG.reparte();C.recalc();DM.cerrar();MAPA=D.mapa(Q);iniciar();est='intro';DG.ti=0;};
+DG.salir=function(){DG.snap=true;C.modo='normal';C.cargar();C.recalc();DM.cerrar();C.puertas=[];MAPA=D.mapa(Q);iniciar();};
 // Sala donde está la vanguardia de los héroes (0 = la de arriba). null = ya no quedan.
 DG.sala=function(){let m=-1;for(const h of hs)if(!h.muerto)m=Math.max(m,C.salaDe(h.y));return m<0?(cola>0?0:null):m;};
 DG.tomar=function(e){e.ctl=true;dr.ce=e;dr.esb=true;dr.espec=false;dr.x=e.x;dr.y=e.y;dr.face=e.face||1;dr.sala=C.salaDe(e.y);dr.vida=e.vida;dr.vidaMax=e.vidaMax;dr.ast='idle';dr.at=0;dr.dashT=0;aviso={txt:'Controlas a un esbirro',t:1.6};};
@@ -55,8 +56,8 @@ D.puertaCerrada=function(g,x,y,f,fl,sd){const w=84,h=86,ry=y-h+w/2,sh=fl>0?(Math
  g.beginPath();g.arc(x+13,y-38,4.6,0,7);g.strokeStyle='#d6dae0';g.lineWidth=2;g.stroke();
  if(f<1){rr(g,x-24,y-102,48,7,3.5,'#1d1a22','#000',.8);rr(g,x-23,y-101,46*Math.max(0,f),5,2.5,sd?'#e0563a':f>.5?'#d9a21b':'#e08a3a');if(sd){g.fillStyle='#ff6a5a';g.font='bold 8px sans-serif';g.textAlign='center';g.fillText('SIN DEFENSA',x,y-106);}}
  g.restore();};
-// Una puerta cae 3 veces más rápido si nadie defiende la sala que protege (la de detrás); el dragón defiende la última.
-DG.defiende=k=>es.some(e=>!e.muerto&&C.salaDe(e.y)===k+1);
+// Una puerta cae 3 veces más rápido si nadie defiende la sala donde están los héroes (ningún esbirro vivo ahí).
+DG.defiende=k=>es.some(e=>!e.muerto&&(e.ctl||C.salaDe(e.y)===k));
 DG.puertasDibujar=function(g,t){const cx=C.sala.x+C.sala.w/2;C.divs.forEach((d,k)=>{const pu=C.puertas[k];if(pu&&pu.hp>0)D.puertaCerrada(g,cx,d,pu.hp/pu.max,pu.fl,pu.sd&&!DG.defiende(k));});};
 // Las salas de más abajo no se ven hasta que los héroes llegan a ellas.
 DG.niebla=function(g){const v=DG.sala();if(v===null||v>=C.estado.salas-1)return;const y0=C.divs[v];g.fillStyle='#0e0c11';g.fillRect(-60,y0,C.mundo.w+120,C.mundo.h-y0+120);};
@@ -75,19 +76,20 @@ D.frasco=function(g,x,y,s,tipo){const ven=tipo==='veneno',c=ven?['#d9ffb0','#6bd
  g.restore();};
 D.puertaIco=function(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='round';g.beginPath();g.moveTo(-8,9);g.lineTo(-8,-3);g.arc(0,-3,8,Math.PI,0);g.lineTo(8,9);g.closePath();g.fillStyle='#2a2036';g.fill();g.strokeStyle='#d6c9a8';g.lineWidth=2;g.stroke();
  g.beginPath();g.moveTo(-4,9);g.lineTo(-4,-2);g.arc(0,-2,4,Math.PI,0);g.lineTo(4,9);g.closePath();g.fillStyle='#d8243a';g.fill();g.restore();};
-IN.bModo={x:8,y:80,w:34,h:28};IN.bGem={x:46,y:80,w:62,h:28};
+IN.bModo={x:8,y:84,w:34,h:28};IN.bGem={x:46,y:84,w:62,h:28};
 DG.botones=function(g){
  for(const[b,ic]of[[IN.bModo,0],[IN.bGem,1]]){if(ic&&!C.gem.desbl)continue;const on=ic?true:DG.activo();
   g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle=on&&!ic?'#5a1a24':'#2a2530';g.fill();g.strokeStyle=ic?'#d8243a':on?'#ff8a6a':'#8a7a9a';g.lineWidth=1.8;g.stroke();
   if(ic){D.gema(g,b.x+16,b.y+14,1.05);g.fillStyle='#ffd8dc';g.font='bold 13px sans-serif';g.textAlign='left';g.fillText(C.gem.n,b.x+29,b.y+19);}else D.puertaIco(g,b.x+17,b.y+15,.95);}
- if(DG.activo()){g.fillStyle='#ff8a6a';g.font='bold 9px sans-serif';g.textAlign='left';g.fillText('CONQUISTA',112,98);}};
+};
 // HUD de la Conquista
 DG.hud=function(g){
- g.fillStyle='rgba(25,20,36,.85)';g.fillRect(0,0,C.W,72);
- D.barra(g,20,22,150,dr.espec?0:dr.vida/dr.vidaMax,dr.esb?'#c9d4c0':C.col.dragon,dr.espec?'SIN ESBIRRO':dr.esb?'ESBIRRO':'DRAGÓN');
- const vivos=hs.filter(h=>!h.muerto).length+cola,v=DG.sala();
- g.textAlign='right';g.fillStyle='#ff8a6a';g.font='bold 12px sans-serif';g.fillText('CONQUISTA',340,30);g.fillStyle='#fff';g.font='bold 11px sans-serif';g.fillText('HÉROES  '+vivos,340,48);g.fillText('SALA  '+((v===null?C.estado.salas:v+1))+' / '+C.estado.salas,340,64);
- if(aviso.t>0){g.globalAlpha=Math.min(1,aviso.t*2);g.fillStyle='#fff';g.font='bold 17px sans-serif';g.textAlign='center';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=4;g.strokeText(aviso.txt,C.W/2,112);g.fillText(aviso.txt,C.W/2,112);g.globalAlpha=1;}};
+ D.barra(g,12,20,150,dr.espec?0:dr.vida/dr.vidaMax,dr.esb?'#c9d4c0':C.col.dragon,dr.espec?'SIN ESBIRRO':dr.esb?'ESBIRRO':'DRAGÓN');
+ const vivos=hs.filter(h=>!h.muerto).length+cola,v=DG.sala(),roto=C.puertas.filter(p=>p.hp<=0).length;
+ g.textAlign='right';g.fillStyle='#ff8a6a';g.font='bold 12px sans-serif';g.fillText('CONQUISTA',322,24);
+ g.textAlign='left';g.fillStyle='#fff';g.font='bold 11px sans-serif';g.fillText('HÉROES  '+vivos,12,50);g.fillText('SALA  '+((v===null?C.estado.salas:v+1))+' / '+C.estado.salas,100,50);g.fillText('PUERTAS  '+roto+' / '+C.puertas.length,12,66);
+ botonHud(g,IN.bStats,'st',0,true);
+ if(aviso.t>0){g.globalAlpha=Math.min(1,aviso.t*2);g.fillStyle='#fff';g.font='bold 17px sans-serif';g.textAlign='center';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=4;g.strokeText(aviso.txt,C.W/2,124);g.fillText(aviso.txt,C.W/2,124);g.globalAlpha=1;}};
 // ===== Mini animación inicial: los héroes se reúnen en el bosque y se topan con tu mazmorra =====
 DG.arbol=function(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(0,2,26,7,0,0,7);g.fill();
  g.fillStyle='#5a3a22';g.fillRect(-5,-34,10,36);g.strokeStyle='#2c1a0e';g.lineWidth=1.6;g.strokeRect(-5,-34,10,36);

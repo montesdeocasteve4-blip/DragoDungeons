@@ -209,3 +209,10 @@
 - Puerta x3 de daño: ahora solo cuentan los esbirros vivos de la sala de detrás (el dragón ya no cuenta como defensor; antes anulaba la regla).
 - Esqueleto arquero con pluma roja. Cadencia x1.2 = solo velocidad de ataque (carga, golpe y recuperación de esbirros y del esbirro que controlas).
 - Dash de esbirro más corto (~57 px). Animación de ataque en 3 tiempos con progreso: carga atrás, golpe veloz con avance y estela, recuperación suave.
+
+## Panel superior, estadísticas y arreglos de Conquista
+- Puerta x3: ahora se considera "defendida" solo si hay esbirros vivos en la sala donde están los héroes (antes miraba la de detrás y casi nunca aplicaba en las primeras salas).
+- Teletransportes: el esbirro controlado ya no es empujado de golpe al salir/entrar del arco de la puerta (se bloquea el movimiento en vez de saltar) y la cámara de la Conquista se desliza (sin saltos al cambiar de sala).
+- Conquista: ya no caen cuerpos, salvo el del jefe.
+- HUD superior reordenado: fila 1 vida, oro y oleada; fila 2 TIENDA, esqueletos, mochila, calabozos, ESTADÍSTICAS y SALA. Silencio a la derecha.
+- Panel ESTADÍSTICAS (ST en paneles.js, botón de barras o tecla P): multiplicadores, daño base→final, cadencia, oro, mazmorra, esbirros, presos, gemas (y héroes/puertas en la Conquista).

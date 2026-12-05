@@ -1,6 +1,6 @@
 // Sonido sintetizado (WebAudio, sin archivos): música de mazmorra en bucle + efectos básicos. Empieza tras el primer toque. Botón/tecla M = silencio.
 const S={ctx:null,mute:false,mus:null,fx:null,fuego:null,paso:0,prox:0};
-S.bMute={x:246,y:14,w:22,h:20};
+S.bMute={x:330,y:9,w:22,h:20};
 S.init=function(){if(S.ctx){if(S.ctx.state==='suspended')S.ctx.resume();return;}
  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{S.ctx=new A();}catch(e){return;}
  const c=S.ctx;S.mus=c.createGain();S.mus.gain.value=S.mute?0:.2;S.mus.connect(c.destination);S.fx=c.createGain();S.fx.gain.value=S.mute?0:.5;S.fx.connect(c.destination);

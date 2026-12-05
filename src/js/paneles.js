@@ -15,6 +15,7 @@ function botonX(g,b,col){g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.fillStyl
  const cx=b.x+b.w/2,cy=b.y+b.h/2;g.strokeStyle='#2a1a05';g.lineWidth=3.2;g.lineCap='round';g.beginPath();g.moveTo(cx-7,cy-7);g.lineTo(cx+7,cy+7);g.moveTo(cx+7,cy-7);g.lineTo(cx-7,cy+7);g.stroke();}
 // Íconos pequeños del HUD (arriba): esqueleto y mochila.
 const HUDIC={
+ st:(g,x,y)=>{g.save();g.translate(x,y);g.fillStyle='#ffe9b8';for(const[i,h]of[[-6,6],[-1,11],[4,16]]){g.beginPath();g.roundRect(i-2,8-h,4.4,h,1.2);g.fill();}g.strokeStyle='#5a3414';g.lineWidth=1.2;g.beginPath();g.moveTo(-9,9);g.lineTo(9,9);g.stroke();g.restore();},
  eq:(g,x,y)=>{D.craneo(g,x,y,8.5);},
  cal:(g,x,y)=>{g.save();g.translate(x,y);g.beginPath();g.roundRect(-8,-9,16,18,3);g.fillStyle='#2b2630';g.fill();g.strokeStyle='#9aa3ab';g.lineWidth=1.6;g.stroke();g.strokeStyle='#c4ccd4';g.lineWidth=1.8;g.lineCap='round';for(const q of[-4,0,4]){g.beginPath();g.moveTo(q,-7);g.lineTo(q,7);g.stroke();}g.beginPath();g.moveTo(-8,-1);g.lineTo(8,-1);g.stroke();g.restore();},
  mo:(g,x,y)=>{g.save();g.translate(x,y);g.beginPath();g.roundRect(-8,-6,16,15,5);g.fillStyle='#b4793a';g.fill();g.strokeStyle='#5a3414';g.lineWidth=1.5;g.stroke();
@@ -155,3 +156,44 @@ CA.dibujar=function(g,t){const E=C.estado,n=E.salas,B=C.prisBono(),cap=E.cal.len
  D.moneda(g,40,zy+27,1.2);g.fillStyle='#ffd35c';g.font='bold 12px sans-serif';g.textAlign='left';g.fillText('oro x'+B.oro.toFixed(2),52,zy+31);
  g.fillStyle='#ff9a7a';g.fillText('daño x'+B.dano.toFixed(2),138,zy+31);g.fillStyle='#8fd0ff';g.fillText('cadencia x'+B.vel.toFixed(2),228,zy+31);
  botonX(g,CA.bCerrar);avisoPanel(g,556);};
+
+// ===== ESTADÍSTICAS: todo lo que influye en ti (multiplicadores, daño final, oro, esbirros, presos, gemas). =====
+const ST={abierto:false,bCerrar:{x:110,y:582,w:140,h:32}};
+ST.abrir=()=>{ST.abierto=true;};ST.cerrar=()=>{ST.abierto=false;};
+ST.tocar=function(x,y){if(dentro({x,y},ST.bCerrar)||x<10||x>350||y<30||y>630)ST.cerrar();};
+ST.filas=function(){const E=C.estado,m=dr.mult||1,B=C.prisBono(),f=n=>(Math.round(n*10)/10).toString(),pv=C.prisBono().vel,sala=C.salaDe(dr.y);
+ let enSala=0;for(const e of es)if(!e.muerto&&!e.ctl&&C.salaDe(e.y)===sala)enSala++;
+ const cnt=t=>E.tip.filter(q=>q===t).length,cap=E.cal.length*3,esb=dr.esb;
+ const base=esb?(dr.ce?dr.ce.E.dano:C.esbirro.dano):C.lanza.dano;
+ const r=[['TÚ'],
+  [esb?'Unidad':'Vida máxima',esb?(dr.ce?(dr.ce.arq?'Esbirro arquero':dr.ce.jefe?'Esbirro jefe':dr.ce.lanza?'Esbirro lancero':'Esbirro'):'Esbirro'):Math.round(C.dragon.vida),'#c9d4c0'],
+  ['Vida actual',Math.max(0,Math.round(dr.vida))+' / '+Math.round(dr.vidaMax),'#7dff8a'],
+  ['Velocidad',Math.round(C.dragon.vel)+' px/s'],
+  ['DAÑO'],
+  ['Multiplicador total','x'+m.toFixed(2),'#ffd35c'],
+  ['  bono de esbirros en tu sala','x'+(1+C.bono*enSala).toFixed(2)+'  ('+enSala+')'],
+  ['  bono de presos','x'+B.dano.toFixed(2)],
+  [esb?'Golpe base → final':'Lanzallamas base → final',f(base)+' → '+f(base*m),'#ff9a7a'],
+  ['Dash base → final',f(esb?C.dashE.dano:C.dash.dano)+' → '+f((esb?C.dashE.dano:C.dash.dano)*m)],
+  ['Choque de aleteo → final',f(C.aleteo.choque)+' → '+f(C.aleteo.choque*m)],
+  ['Cadencia de ataque','x'+pv.toFixed(2),'#8fd0ff'],
+  ['ORO'],
+  ['Oro actual',E.oro,'#ffe27a'],
+  ['Por héroe vencido',Math.round((C.eco.premio+C.eco.sube*(E.oleada-1))*B.oro)+'  (x'+B.oro.toFixed(2)+')'],
+  ['Siguiente sala',E.salas>=C.eco.max?'al máximo':C.costo()],
+  ['MAZMORRA'],
+  ['Salas / calabozos',E.salas+' / '+E.cal.length],
+  ['Esbirros',E.esb+' / '+CU.cupo()+'  (S'+cnt('soldado')+' L'+cnt('lanza')+' A'+cnt('arquero')+' J'+cnt('jefe')+')'],
+  ['Presos',E.pris.length+' / '+cap],
+  ['Oleada / cuerpos',E.oleada+' / '+E.cuerpos.length],
+  ['GEMAS ROJAS'],
+  ['Gemas',C.gem.n,'#ff8a9a'],
+  ['Pociones malditas / venenos',C.gem.pm+' / '+C.gem.ve],
+  ['Héroe jefe',C.gem.jefe?'conseguido':'pendiente']];
+ if(DG.activo())r.splice(13,0,['CONQUISTA'],['Héroes vivos',hs.filter(h=>!h.muerto).length+cola],['Puertas rotas',C.puertas.filter(p=>p.hp<=0).length+' / '+C.puertas.length]);
+ return r;};
+ST.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.84)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:578},'ESTADÍSTICAS','Todo lo que influye en ti');
+ let y=108;for(const f of ST.filas()){
+  if(f.length===1){y+=3;g.fillStyle='#6a4a2a';g.beginPath();g.roundRect(24,y-11,312,15,7);g.fill();g.fillStyle='#f4ead0';g.font='bold 10px sans-serif';g.textAlign='left';g.fillText(f[0],32,y);y+=17;continue;}
+  g.textAlign='left';g.fillStyle='#4a2c14';g.font='11px sans-serif';g.fillText(f[0],30,y);g.textAlign='right';g.fillStyle=f[2]?'#2a1a05':'#2a1a05';g.font='bold 11px sans-serif';g.fillText(f[1],332,y);y+=15.5;}
+ botonX(g,ST.bCerrar);};
