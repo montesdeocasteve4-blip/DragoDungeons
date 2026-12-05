@@ -64,7 +64,7 @@ EQ.dibujar=function(g,t){const E=C.estado;g.fillStyle='rgba(10,8,14,.82)';g.fill
   if(vacio){g.setLineDash([5,4]);g.strokeStyle=meta?'#2f9a3a':'#8a7a5a';g.lineWidth=meta?2.6:1.6;g.stroke();g.setLineDash([]);
    g.strokeStyle=meta?'#2f9a3a':'#9a8a6a';g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(s.x+s.w/2-6,s.y+s.h/2);g.lineTo(s.x+s.w/2+6,s.y+s.h/2);g.moveTo(s.x+s.w/2,s.y+s.h/2-6);g.lineTo(s.x+s.w/2,s.y+s.h/2+6);g.stroke();continue;}
   g.save();g.clip();const lg=g.createRadialGradient(s.x+s.w/2,s.y+s.h/2,2,s.x+s.w/2,s.y+s.h/2,50);lg.addColorStop(0,'rgba(125,255,138,.28)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(s.x,s.y,s.w,s.h);
-  g.translate(s.x+s.w/2-(s.w>90?8:0),s.y+s.h/2+(sel?Math.sin(t*8)*-1.5:0)+6);g.scale(1.3,1.3);D.esqHuesos(g,{vivo:true,a:-.35,lanza:C.estado.tip[s.idx]==='lanza',jefe:C.estado.tip[s.idx]==='jefe'});g.restore();
+  g.translate(s.x+s.w/2-(s.w>90?8:0),s.y+s.h/2+(sel?Math.sin(t*8)*-1.5:0)+6);g.scale(1.3,1.3);D.esqHuesos(g,{vivo:true,a:-.35,lanza:C.estado.tip[s.idx]==='lanza',jefe:C.estado.tip[s.idx]==='jefe',arq:C.estado.tip[s.idx]==='arquero'});g.restore();
   g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,8);g.strokeStyle=sel?'#ffd35c':'#241309';g.lineWidth=sel?3.4:2;g.stroke();
   const e=es[s.idx];if(e){g.fillStyle='#1d1a22';g.beginPath();g.roundRect(s.x+4,s.y+s.h-8,s.w-8,5,2.5);g.fill();g.fillStyle='#7dff8a';g.beginPath();g.roundRect(s.x+5,s.y+s.h-7,(s.w-10)*Math.max(0,e.vida/e.vidaMax),3,1.5);g.fill();}}
  {const b=EQ.bMal,ok=EQ.sel!==null&&C.gem.pm>0&&CU.celdaLibre();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,10);g.fillStyle=ok?'#4a2670':'#3a3441';g.fill();g.strokeStyle=ok?'#c88aff':'#6a6272';g.lineWidth=2;g.stroke();
@@ -152,6 +152,6 @@ CA.dibujar=function(g,t){const E=C.estado,n=E.salas,B=C.prisBono(),cap=E.cal.len
   const x={x:c.x+c.w-22,y:c.y,w:22,h:20};g.beginPath();g.roundRect(x.x,x.y,x.w,x.h,6);g.fillStyle='#c4453a';g.fill();g.strokeStyle='#4a110e';g.lineWidth=1.4;g.stroke();g.strokeStyle='#fff';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(x.x+7,x.y+6);g.lineTo(x.x+15,x.y+14);g.moveTo(x.x+15,x.y+6);g.lineTo(x.x+7,x.y+14);g.stroke();}
  const zy=92+n*44+30+3*60+6;g.beginPath();g.roundRect(24,zy,312,40,10);g.fillStyle='#3a2a18';g.fill();g.strokeStyle='#f2c230';g.lineWidth=1.8;g.stroke();
  g.textAlign='center';g.fillStyle='#ffe9b8';g.font='bold 9px sans-serif';g.fillText('BONOS DE LOS PRESOS',180,zy+12);
- D.moneda(g,78,zy+27,1.3);g.fillStyle='#ffd35c';g.font='bold 14px sans-serif';g.textAlign='left';g.fillText('oro x'+B.oro.toFixed(2),90,zy+32);
- g.fillStyle='#ff9a7a';g.fillText('daño x'+B.dano.toFixed(2),210,zy+32);
+ D.moneda(g,40,zy+27,1.2);g.fillStyle='#ffd35c';g.font='bold 12px sans-serif';g.textAlign='left';g.fillText('oro x'+B.oro.toFixed(2),52,zy+31);
+ g.fillStyle='#ff9a7a';g.fillText('daño x'+B.dano.toFixed(2),138,zy+31);g.fillStyle='#8fd0ff';g.fillText('cadencia x'+B.vel.toFixed(2),228,zy+31);
  botonX(g,CA.bCerrar);avisoPanel(g,556);};

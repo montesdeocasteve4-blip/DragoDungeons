@@ -49,7 +49,7 @@ CU.dibujar=function(g,t){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
  g.beginPath();g.roundRect(60,184,240,96,12);g.strokeStyle='#241309';g.lineWidth=2.5;g.stroke();
  const E=C.estado,libre=CU.libre(),ok2=E.esb<C.cuerpo.esbirros&&libre!==null;
  for(const[b,ok,tit,l1,l2,dib]of[[CU.bDeco,true,'DECORACIÓN','Solo su cabeza','como adorno',g=>{g.translate(0,10);D.craneo(g,0,-4,15);}],
-   [CU.bRec,ok2,'COMPAÑERO','Despierta y pelea','a tu lado ('+E.esb+'/'+CU.cupo()+')',g=>{g.translate(0,26);g.scale(2,2);D.esqHuesos(g,{vivo:true,a:-.35,lanza:c.t==='lanza',jefe:c.t==='jefe'});}]]){
+   [CU.bRec,ok2,'COMPAÑERO','Despierta y pelea','a tu lado ('+E.esb+'/'+CU.cupo()+')',g=>{g.translate(0,26);g.scale(2,2);D.esqHuesos(g,{vivo:true,a:-.35,lanza:c.t==='lanza',jefe:c.t==='jefe',arq:c.t==='arquero'});}]]){
   const bx=b.x+(b===CU.bRec?4:0),bw=b.w-4;
   g.beginPath();g.roundRect(bx,b.y,bw,b.h,12);let gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,ok?'#f8eed0':'#d7ccb0');gr.addColorStop(1,ok?'#eadbb0':'#c0b595');g.fillStyle=gr;g.fill();g.strokeStyle=ok?'#7a5a34':'#8a8068';g.lineWidth=2.5;g.stroke();
   g.save();g.beginPath();g.roundRect(bx+10,b.y+10,bw-20,78,9);g.fillStyle='#3a3441';g.fill();g.clip();
@@ -62,8 +62,8 @@ CU.dibujar=function(g,t){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
   g.fillStyle=ok?'#2a1a05':'#e8dfc8';g.font='bold 9px sans-serif';g.fillText(ok?'ELEGIR':'SIN LUGAR',bx+bw/2,b.y+154.5);}
  boton(g,CU.bCerrar,'CERRAR','#d9a21b','#8f640c',true);};
 // Esbirro: esqueleto aliado. Sigue al dragón y ataca al soldado más cercano de su sala.
-function Esbirro(i){const tp=C.estado.tip[i]||'soldado',E=tp==='lanza'?C.esbirroL:tp==='jefe'?C.esbirroJ:C.esbirro,s=C.sala;
- const e={E,jefe:tp==='jefe',k:tp==='jefe'?1.9:1.55,ctl:false,lanza:tp==='lanza',x:dr.x+(i%2?-1:1)*(34+i*10),y:dr.y+14,vida:E.vida,vidaMax:E.vida,est:'sigue',t:0,face:1,flash:0,mov:false,muerto:false,idx:i};
+function Esbirro(i){const tp=C.estado.tip[i]||'soldado',E=tp==='lanza'?C.esbirroL:tp==='jefe'?C.esbirroJ:tp==='arquero'?C.esbirroA:C.esbirro,s=C.sala;
+ const e={E,arq:tp==='arquero',jefe:tp==='jefe',k:tp==='jefe'?1.9:1.55,ctl:false,lanza:tp==='lanza',x:dr.x+(i%2?-1:1)*(34+i*10),y:dr.y+14,vida:E.vida,vidaMax:E.vida,est:'sigue',t:0,face:1,flash:0,mov:false,muerto:false,idx:i};
  e.dano=d=>{if(e.desp>0)return;e.vida-=d;e.flash=.15;S.golpe();};
  e.actualizar=function(dt,dr,hs,fx){if(e.muerto||e.ctl)return;e.flash=Math.max(0,e.flash-dt);e.t+=dt;e.mov=false;const yA=e.y,sa=C.salaDe(e.y),so=CU.salaOrden(i);
   if(e.desp>0){e.desp-=dt;if(e.desp<=0){e.desp=0;e.est='sigue';e.t=0;}return;} // despertando: aún no pelea
@@ -73,7 +73,7 @@ function Esbirro(i){const tp=C.estado.tip[i]||'soldado',E=tp==='lanza'?C.esbirro
    const bd=C.divs.findIndex(d=>e.y>d-C.pared-8&&e.y<d+10); // dentro del muro (cruzando el arco): termina de cruzar antes de decidir otra cosa
    if(bd>=0){const d=C.divs[bd],bb=so===null?C.salaDe(dr.y):so;mover(s.x+s.w/2,bb<=bd?d-C.pared-16:d+16,E.vel);}
    else if(ob){const dx=ob.x-e.x,dy=ob.y-e.y,l=Math.hypot(dx,dy);if(Math.abs(dx)>3)e.face=dx>0?1:-1;
-    if(l<=E.alcance){if(e.t>=E.pausa){e.est='alza';e.t=0;}}else mover(ob.x,ob.y,E.vel);}
+    if(l<=E.alcance){if(e.t>=E.pausa/C.prisBono().vel){e.est='alza';e.t=0;}}else mover(ob.x,ob.y,E.vel);}
    else{const b=so===null?C.salaDe(dr.y):so,cx=s.x+s.w/2;
     if(sa!==b){const dv=C.divs[b>sa?sa:sa-1];mover(cx,b>sa?dv+16:dv-C.pared-16,E.vel);}
     else{let tx,ty;if(so===null){tx=dr.x+(i%2?-1:1)*(40+i*12);ty=dr.y+10;}else{tx=null;}
@@ -84,13 +84,13 @@ function Esbirro(i){const tp=C.estado.tip[i]||'soldado',E=tp==='lanza'?C.esbirro
       const dd=Math.hypot(e.wx-e.x,e.wy-e.y);
       if(dd>6)mover(e.wx,e.wy,Math.hypot(hx-e.x,hy-e.y)>150?E.vel:30);
       else{e.wt-=dt;if(e.wt<=0){e.wt=.8+Math.random()*2.2;e.wx=cl(hx+(Math.random()-.5)*150,s.x+30,s.x+s.w-30);e.wy=cl(hy+(Math.random()-.5)*140,L.t,L.b);}}}}}
-  }else if(e.est==='alza'){if(e.t>=E.alza){e.est='tajo';e.t=0;if(ob&&Math.hypot(ob.x-e.x,ob.y-e.y)<E.alcance+12){ob.dano(E.dano*C.bonoEsb(e));ob.kx=e.face*60;}}}
+  }else if(e.est==='alza'){if(e.t>=E.alza){e.est='tajo';e.t=0;if(e.arq){if(ob){const l=Math.hypot(ob.x-e.x,ob.y-e.y)||1;flechas.push({ally:true,x:e.x+e.face*12,y:e.y,vx:(ob.x-e.x)/l*300,vy:(ob.y-e.y)/l*300,t:0,d:E.dano*C.bonoEsb(e),sa:C.salaDe(e.y)});}}else if(ob&&Math.hypot(ob.x-e.x,ob.y-e.y)<E.alcance+12){ob.dano(E.dano*C.bonoEsb(e));ob.kx=e.face*60;}}}
   else if(e.est==='tajo'){if(e.t>=E.tajo){e.est='recupera';e.t=0;}}
-  else if(e.est==='recupera'){if(e.t>=E.recupera){e.est='sigue';e.t=0;}}
+  else if(e.est==='recupera'){if(e.t>=E.recupera/C.prisBono().vel){e.est='sigue';e.t=0;}}
   e.x=Math.max(s.x+14,Math.min(s.x+s.w-14,e.x));e.y=Math.max(s.y+24,Math.min(s.y+s.h-12,e.y));C.chocar(e,yA);
   if(e.vida<=0)e.muerto=true;};
  e.dibujar=function(g){if(e.muerto||e.ctl)return;
-  if(e.flash>0)D.destello(g,e.x,e.y-12*e.k,e.k,70,70,c=>D.esbirro(c,{x:0,y:12,k:1,face:e.face,est:e.est,mov:e.mov,t:e.t,desp:e.desp,idx:e.idx,lanza:e.lanza,jefe:e.jefe}),e.t);else D.esbirro(g,e);
+  if(e.flash>0)D.destello(g,e.x,e.y-12*e.k,e.k,70,70,c=>D.esbirro(c,{x:0,y:12,k:1,face:e.face,est:e.est,mov:e.mov,t:e.t,desp:e.desp,idx:e.idx,lanza:e.lanza,jefe:e.jefe,arq:e.arq}),e.t);else D.esbirro(g,e);
   const bo=C.bonoEsb(e);if(bo>1.001){g.fillStyle='#ffd35c';g.font='bold 8px sans-serif';g.textAlign='left';g.fillText('x'+bo.toFixed(1),e.x+15,e.y-52.5);}
   rr(g,e.x-14,e.y-58,28,5,2.5,'#1d1a22','#000',.8);rr(g,e.x-13,e.y-57,26*Math.max(0,e.vida/e.vidaMax),3,1.5,'#7dff8a');};
  return e;}

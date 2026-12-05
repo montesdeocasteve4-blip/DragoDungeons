@@ -11,7 +11,7 @@ const C={
  dash:{vel:680,dur:.2,cd:1.3,dano:16,empuje:480,alcance:30}, // dash: embestida veloz hacia donde miras, con invulnerabilidad breve; golpea a los héroes que atraviesa (una vez cada uno)
  canon:{min:.3,tMax:1.86,multSeg:3.5,multMax:6.5,recSeg:1.5,radio:80,vel:340,alcance:330,empuje:380}, // cañón de fuego: mantener = cargar; daño 350% del lanzallamas por segundo cargado (máx x6.5), recarga 1.5 s por cada x1, área mayor
  esbirroL:{vel:70,vida:56,dano:11,alcance:48,alza:.4,tajo:.12,recupera:.7,pausa:.7}, // esqueleto con lanza: más lento y más alcance, menos vida
- prision:{max:4,costo:[120,240,400,600],w:256,h:384,lado:288,cz:1.33,gap:60,oro:1.2,dano:1.2}, // calabozo = sala lateral (256x384) pegada a una sala de tu elección, por la izquierda o la derecha, con 3 celdas; soldado preso x1.2 oro, lancero preso x1.2 daño
+ prision:{vel:1.2,max:4,costo:[120,240,400,600],w:256,h:384,lado:288,cz:1.33,gap:60,oro:1.2,dano:1.2}, // calabozo = sala lateral (256x384) pegada a una sala de tu elección, por la izquierda o la derecha, con 3 celdas; soldado preso x1.2 oro, lancero preso x1.2 daño
  esbirro:{vida:70,vel:82,dano:9,alcance:34,alza:.3,tajo:.1,recupera:.4,pausa:.5}, // daño extra al estrellar al héroe contra un muro y aturdimiento
  lanza:{empuje:75,dano:34,alcance:150,cono:.4,tanque:2.6,recarga:.6,enfria:1.3}, // lanzallamas (números de Dragoncito)
 };
@@ -53,6 +53,7 @@ C.puertas=[]; // puertas cerradas en los muros divisores (solo en la Conquista):
 C.jefe={vida:600,subeVida:.1,vel:88,r:16,dano:15,alcance:74,alza:.3,tajo:.1,recupera:.5,pausa:.55,k:2.1}; // héroe jefe: más lento, grande y fuerte
 C.arquero={vida:70,subeVida:.15,vel:56,r:12,dano:11,alcance:230,huye:110,alza:.55,tajo:.1,recupera:.6,pausa:1,k:1.7,flecha:300}; // arquero: dispara desde lejos y se aleja si te acercas
 C.dashE={vel:600,dur:.15,cd:1.3,dano:16,empuje:380,alcance:30}; // dash del esbirro: más corto que el del dragón
+C.esbirroA={vida:50,vel:70,dano:9,alcance:210,alza:.5,tajo:.1,recupera:.6,pausa:.9}; // el arquero ya esqueleto: dispara flechas a los héroes
 C.esbirroJ={vida:150,vel:70,dano:16,alcance:56,alza:.4,tajo:.12,recupera:.7,pausa:.7}; // el jefe ya esqueleto
 C.recalc();
 
@@ -71,5 +72,5 @@ C.limita=function(e,R){const s=C.sala,P=C.prision,qs=C.estado.cal.map(C.calGeo),
    const uu=Math.max(-R,Math.min(72+P.w-96*P.cz-R*.4,u));e.x=q.L?s.x-uu:s.x+s.w+uu;return;}
   if(e.y>=g0-14&&e.y<=g1+14){if(q.L)lo=q.x0+R;else hi=q.x1-R;}}
  e.x=Math.max(lo,Math.min(hi,e.x));};
-C.prisBono=()=>{let dano=1,oro=1;for(const p of C.estado.pris){if(p.t==='jefe')dano*=2;else if(p.t==='lanza')dano*=C.prision.dano;else oro*=C.prision.oro;}return{dano,oro};}; // bonos de presos (se multiplican)
+C.prisBono=()=>{let dano=1,oro=1,vel=1;for(const p of C.estado.pris){if(p.t==='arquero')vel*=C.prision.vel;else if(p.t==='jefe')dano*=2;else if(p.t==='lanza')dano*=C.prision.dano;else oro*=C.prision.oro;}return{dano,oro,vel};}; // bonos de presos (se multiplican)
 C.bonoEsb=u=>{let n=0;const sa=C.salaDe(u.y);for(const e of C.esbVivos)if(e!==u&&!e.muerto&&!e.ctl&&!(e.desp>0)&&C.salaDe(e.y)===sa)n++;return (1+C.bono*n)*C.prisBono().dano;};

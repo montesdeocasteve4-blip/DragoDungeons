@@ -199,3 +199,8 @@
 - Nadie golpea a través de una puerta cerrada (DG.misma). Jefe héroe más rápido (vel 88, ataque .55 s); de preso da daño x2.
 - Sobrantes de la sala del dragón van a la sala de arriba. Dash de esbirro más corto (C.dashE); dash de esbirro y dragón dan 0.5 s de invulnerabilidad (dr.inv).
 - Arquero (drawArquero, C.arquero): dispara flechas (flechas[]), se aleja si te acercas. Sale desde la oleada 4 en normal y en la Conquista.
+
+## Arquero v2
+- Skin nueva (gorro verde con pluma, bandolera con carcaj, arco grande). Esqueleto arquero (C.esbirroA): dispara flechas aliadas (flechas con ally:true); si lo controlas, dispara hacia donde miras.
+- Preso arquero = cadencia x1.2 para todos tus esbirros (C.prision.vel; ataque y recuperación más rápidos). Sugerencia de Claude, cámbiala si prefieres otra.
+- Bug corregido: la separación entre héroes ya no los empuja a través de puertas cerradas (C.chocar tras empujar).
