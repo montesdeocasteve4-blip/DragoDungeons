@@ -7,7 +7,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(ajustar,150
 let perdida=1,flechas=[],pots=[],dr,es,hs,cola,sp,limpia,fxs,txs,est,t=0,ult=0,tFin=0,espera=0,aviso={txt:'',t:0};
 function iniciar(){
  const s=C.sala;
- dr={x:s.x+s.w/2,y:s.y+s.h-108,vx:0,vy:0,t:0,dirX:1,dirY:0,firing:false,face:1,vida:C.dragon.vida,vidaMax:C.dragon.vida,esb:false,espec:false,ce:null,ast:'idle',at:0,flash:0,dashT:0,dashCd:0,inv:0,dano:d=>{if(dr.espec||dr.inv>0)return;if(dr.ce){dr.ce.vida-=d;dr.vida=dr.ce.vida;}else dr.vida-=d;dr.flash=.15;S.golpe();}};
+ dr={x:s.x+s.w/2,y:s.y+s.h-108,vx:0,vy:0,t:0,dirX:1,dirY:0,firing:false,face:1,vida:C.dragon.vida,vidaMax:C.dragon.vida,esb:false,espec:false,ce:null,ast:'idle',at:0,flash:0,dashT:0,dashCd:0,inv:0,kx:0,ky:0,dano:d=>{if(dr.espec||dr.inv>0)return;if(dr.ce){dr.ce.vida-=d;dr.vida=dr.ce.vida;}else dr.vida-=d;dr.flash=.15;S.golpe();}};
  pots=[];flechas=[];oleadaNueva(true);fxs=[];txs=[];est='jugando';espera=0;L.reset();A.reset();K.reset();IN.tap=false;IN.compra=false;C.puertas=[];if(DG.activo())DG.preparar();
 }
 // Oleada: de 1 a 3 soldados (sube 1 cada 2 oleadas), entran separados 1.6 s.
@@ -54,7 +54,8 @@ function actualizar(dt){
   for(let i=0;i<2;i++){const o=(Math.random()-.5)*46;F.ln.push({x:dr.x-dr.dashV.x*(10+Math.random()*24)-dr.dashV.y*o,y:dr.y-12-dr.dashV.y*10+dr.dashV.x*o*.6,l:34+Math.random()*50,t:0});}
   for(const h of hs){if(h.muerto||dr.dashHit.has(h)||!DG.misma(h,dr))continue;if(Math.hypot(h.x-dr.x,h.y-dr.y)<D0.alcance+(h.tipo==='lanza'?C.lancero.r:C.heroe.r)){dr.dashHit.add(h);h.dano(D0.dano*(dr.mult||1));h.kx=dr.dashV.x*D0.empuje;h.ky=dr.dashV.y*D0.empuje;h.est='persigue';h.t=-.5;S.dashGolpe();}}}
  if(dr.fxd){const F=dr.fxd;for(const q of F.gh)q.t+=dt;for(const q of F.ln)q.t+=dt;if(F.ring)F.ring.t+=dt;F.gh=F.gh.filter(q=>q.t<.3);F.ln=F.ln.filter(q=>q.t<.22);if(F.ring&&F.ring.t>.3)F.ring=null;if(!F.gh.length&&!F.ln.length&&!F.ring&&dr.dashT<=0)dr.fxd=null;}
- dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;if(dr.espec){dr.x=DG.home.x;dr.y=DG.home.y;dr.vx=dr.vy=0;dr.dashT=0;}
+ dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;if(dr.dashT>0)dr.kx=dr.ky=0;else{dr.x+=dr.kx*dt;dr.y+=dr.ky*dt;}{const fk=Math.pow(.01,dt);dr.kx*=fk;dr.ky*=fk;}
+ if(dr.espec){dr.x=DG.home.x;dr.y=DG.home.y;dr.vx=dr.vy=0;dr.dashT=0;}
  dr.y=Math.max(s.y+R+30,Math.min(s.y+s.h-12,dr.y));C.limita(dr,R+8);if(DG.activo())dr.x=Math.max(s.x+R,Math.min(s.x+s.w-R,dr.x));
  if(DG.activo()&&dr.ce){const k=dr.sala,cx=s.x+s.w/2,lo=k===0?s.y+R+30:C.divs[k-1]+10;let hi=s.y+s.h-12;
   if(k<C.divs.length){const d=C.divs[k],top=d-C.pared-8,aw=C.puerta-10;if(dr.y>top)dr.x=Math.max(cx-aw,Math.min(cx+aw,dr.x));hi=Math.abs(dr.x-cx)<=aw?d-8:top;} // dentro del arco no puedes salir de lado; fuera de él no puedes entrar: nada de saltos
@@ -72,12 +73,12 @@ function actualizar(dt){
   if(he.vida<=0){he.muerto=true;if(he.tipo==='jefe')DG.cuerpoJefe(he.x,he.y);else if(!DG.activo())CU.nuevo(he.x,he.y,he.tipo);const E=C.estado,p=DG.activo()?0:Math.round((C.eco.premio+C.eco.sube*(E.oleada-1))*C.prisBono().oro);E.oro+=p;S.muere();S.moneda();if(Math.random()<.1)pots.push({x:he.x,y:he.y}); // 10%: suelta una poción que cura 50%
 
    if(p>0)txs.push({x:he.x,y:he.y-60,t:0,txt:'+'+p});chispa(he.x,he.y-16,'humo');C.guardar();}}
- const ya=hs.map(h=>h.y);hs.forEach((a,i)=>{if(a.muerto)return;for(const b of hs)if(a!==b&&!b.muerto){const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d<26){const f=(26-d)*dt*6/(d||1);a.x+=(dx||Math.random()-.5)*f;a.y+=dy*f;}}a.x=Math.max(s.x+12,Math.min(s.x+s.w-12,a.x));a.y=Math.max(s.y+22,Math.min(s.y+s.h-12,a.y));C.chocar(a,ya[i]);}); // la separación no los empuja a través de puertas ni muros // no se encimen
+ separa(dt); // separación firme entre héroes, esbirros y tú (sin amontonarse ni atravesar puertas)
  if(!limpia&&cola===0&&hs.length&&hs.every(h=>h.muerto)){if(DG.activo()){DG.victoria();return;}limpia=true;espera=3;const E=C.estado;aviso={txt:'¡Oleada '+E.oleada+' superada!',t:2.4};E.oleada++;C.guardar();}
  for(const f of flechas){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(C.salaDe(f.y)!==f.sa||f.t>1.6||f.x<C.sala.x||f.x>C.sala.x+C.sala.w){f.dead=true;continue;}
-  if(f.ally){for(const h of hs){if(h.muerto||C.salaDe(h.y)!==f.sa)continue;if(Math.hypot(h.x-f.x,h.y-f.y)<(h.tipo==='jefe'?22:16)){h.dano(f.d);f.dead=true;break;}}continue;} // flecha aliada: daña héroes
-  for(const e of es){if(e.muerto||e.ctl||e.desp>0)continue;if(Math.hypot(e.x-f.x,e.y-f.y)<15){e.dano(f.d);f.dead=true;break;}}
-  if(!f.dead&&!dr.espec&&Math.hypot(dr.x-f.x,dr.y-f.y)<17){dr.dano(f.d);f.dead=true;}}
+  if(f.ally){for(const h of hs){if(h.muerto||C.salaDe(h.y)!==f.sa)continue;if(Math.hypot(h.x-f.x,h.y-f.y)<(h.tipo==='jefe'?22:16)){h.dano(f.d);empuja(h,h.x-f.vx,h.y-f.vy,60);f.dead=true;break;}}continue;} // flecha aliada: daña héroes
+  for(const e of es){if(e.muerto||e.ctl||e.desp>0)continue;if(Math.hypot(e.x-f.x,e.y-f.y)<15){e.dano(f.d);empuja(e,e.x-f.vx,e.y-f.vy,70);f.dead=true;break;}}
+  if(!f.dead&&!dr.espec&&Math.hypot(dr.x-f.x,dr.y-f.y)<17){dr.dano(f.d);empuja(dr,dr.x-f.vx,dr.y-f.vy,70);f.dead=true;}}
  flechas=flechas.filter(f=>!f.dead);
  for(let i=pots.length-1;i>=0;i--){const q=pots[i];if(dr.vida<dr.vidaMax&&Math.hypot(q.x-dr.x,q.y-dr.y)<34){dr.vida=Math.min(dr.vidaMax,dr.vida+dr.vidaMax*.5);pots.splice(i,1);S.pocion();aviso={txt:'¡Poción! +50% de vida',t:1.8};chispa(dr.x,dr.y-16,'humo');}}
  if(!DG.activo())CU.revisar(dr);for(const pu of C.puertas)pu.fl=Math.max(0,(pu.fl||0)-dt);
@@ -87,6 +88,16 @@ function actualizar(dt){
  if(dr.vida<=0&&!dr.ce&&!dr.espec){est='derrota';tFin=t;perdida=C.estado.oleada;const o=C.estado.oleada;if(o>1&&!DG.activo()){for(const c of C.estado.cuerpos)c.o-=o-1;C.estado.oleada=1;} // al perder vuelves a la oleada 1: conservas oro, salas, objetos, esqueletos y cuerpos (con su edad)
   C.guardar();}
 }
+// Repulsión entre unidades: corrección suave por cuadro (tope) para que no vibren; en la zona de puertas se limita el empuje lateral (cuello de botella del arco).
+function separa(dt){const U=[],s=C.sala,tope=110*dt;
+ for(const h of hs)if(!h.muerto)U.push({u:h,r:h.tipo==='jefe'?C.jefe.r+4:12,y0:h.y,h:true});
+ for(const e of es)if(!e.muerto&&!e.ctl&&!(e.desp>0))U.push({u:e,r:12,y0:e.y});
+ const mueve=(o,ux,uy,p)=>{const lat=Pos.banda(o.u.y)?.3:1;o.u.x+=ux*p*lat;o.u.y+=uy*p;};
+ for(let i=0;i<U.length;i++){const A=U[i];
+  for(let j=i+1;j<U.length;j++){const B=U[j],R=A.r+B.r+12;let dx=A.u.x-B.u.x,dy=(A.u.y-B.u.y)*1.2,d=Math.hypot(dx,dy);if(d>=R)continue;if(d<.01){dx=Math.random()-.5;dy=Math.random()-.5;d=Math.hypot(dx,dy);}
+   const p=Math.min((R-d)*.5,tope),ux=dx/d,uy=dy/d;mueve(A,ux,uy,p*.5);mueve(B,-ux,-uy,p*.5);}
+  if(!dr.espec){const R=A.r+C.dragon.r*.75+6;let dx=A.u.x-dr.x,dy=(A.u.y-dr.y)*1.2,d=Math.hypot(dx,dy);if(d<R){if(d<.01){dx=1;dy=0;d=1;}mueve(A,dx/d,dy/d,Math.min((R-d)*.5,tope));}}} // yo no me muevo: ellos me rodean
+ for(const o of U){const u=o.u,m=o.h?(u.tipo==='jefe'?C.jefe.r:12):14;u.x=Math.max(s.x+m,Math.min(s.x+s.w-m,u.x));u.y=Math.max(s.y+m+10,Math.min(s.y+s.h-12,u.y));C.chocar(u,o.y0);}} // dentro de la sala y sin cruzar puertas cerradas ni muros
 function camara(){const M=C.mundo;
  const vw=C.W/C.zoom,vh=C.H/C.zoom;const T0=est==='jefe'?DG.home:(dr.espec&&DG.fh?DG.fh:dr),tx=Math.max(0,Math.min(M.w-vw,T0.x-vw/2)),ty=Math.max(-70,Math.min(M.h-vh+50,T0.y-vh*.55));
  if(DG.activo()&&!DG.snap){cam.x+=(tx-cam.x)*.12;cam.y+=(ty-cam.y)*.12;}else{cam.x=tx;cam.y=ty;DG.snap=false;} // en la Conquista la cámara se desliza (sin saltos al cambiar de sala)
