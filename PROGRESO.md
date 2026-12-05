@@ -170,3 +170,12 @@
 ## Orbe de la vida por niveles + control en Dungeon
 - Orbe de la vida mejorable (C.gem.vidaN): costo nivel 1,2,4 y luego +2 por nivel; cada 10 niveles el aumento sube 1 (nivel 11 = +3, 21 = +4). Cada nivel cura 0.5%/s (suma). Guardados viejos = nivel 1.
 - Dungeon: empiezas controlando al dragón; controlas un esbirro solo cuando ya tienes uno (DG.esbJ).
+
+## Sugerencias de Claude (lluvia de ideas, NO son ideas del usuario)
+- Dragón: evolución por etapas, aliento elemental (hielo/rayo/veneno), vuelo rasante, rugido que aturde.
+- Defensa: trampas (pinchos, fosos, lava), puertas que se rompen, torres de esbirros, muros reparables.
+- Héroes: arqueros, magos, ladrones que roban oro, paladines con escudo, jefes por oleada.
+- Economía: tesoro que atrae héroes, mejoras del hoyo de oro, mercader nocturno.
+- Dungeon: salas con eventos, reliquias por oleada, jefes cada 10 oleadas, modificadores diarios.
+- Gemas: más orbes (velocidad, fuego, oro), mejoras por niveles como el de la vida.
+- Extras: logros, misiones diarias, bestiario, clima/día-noche, modo ataque a castillos.
