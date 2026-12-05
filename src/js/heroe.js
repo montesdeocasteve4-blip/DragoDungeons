@@ -3,7 +3,7 @@
 // Posición por clase: soldado = cuerpo a cuerpo directo; lancero = se queda a media distancia, detrás de la primera línea; arquero = distancia larga, retrocede y busca ángulo libre.
 const Pos={
  banda:y=>C.divs.some(d=>y>d-C.pared-36&&y<d+34), // zona de las puertas: ahí no se aplican sesgos (evita atascos)
- pared:function(u,v,dt){if(Pos.banda(u.y))return;const s=C.sala,l=u.x-s.x,r=s.x+s.w-u.x;if(Math.min(l,r)<34)return;u.x+=(l<r?-1:1)*v*dt;}, // preferencia leve por pegarse a la pared más cercana
+ pared:function(u,v,dt){if(Pos.banda(u.y))return;const s=C.sala,l=u.x-s.x,r=s.x+s.w-u.x;if(Math.min(l,r)>80)return;u.x+=(l<r?1:-1)*v*dt;}, // aleja suavemente de la pared más cercana (no pegarse)
  bloqueo:function(a,b,lista){const dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy||1;for(const o of lista){if(o===a||o===b||o.muerto)continue;const t=((o.x-a.x)*dx+(o.y-a.y)*dy)/L2;if(t<.1||t>.95)continue;const px=a.x+dx*t-o.x,py=a.y+dy*t-o.y;if(px*px+py*py<225)return((o.x-a.x)*(-dy)+(o.y-a.y)*dx)>0?-1:1;}return 0;} // 0 = línea libre; ±1 = hacia qué lado desplazarse
 };
 // Micro-retroceso seco al recibir un golpe (velocidad px/s, se amortigua rápido en cada unidad; máx 200).
@@ -27,11 +27,11 @@ function Heroe(oleada,i,tipo){
     else if(h.t>=E.pausa){const lado=E.flecha?Pos.bloqueo(h,dr,hs):0;
      if(lado&&h.stT<1.2){h.stT+=dt;h.x+=-dy/d*lado*E.vel*.7*dt;h.y+=dx/d*lado*E.vel*.7*dt;h.mov=true;} // arquero: se desplaza buscando ángulo libre
      else{h.est='alza';h.t=0;h.huT=0;h.stT=0;}}
-    else if(E.flecha||E.front)Pos.pared(h,12,dt); // espera su turno pegado a la pared
+    else if(E.flecha||E.front)Pos.pared(h,16,dt); // espera su turno lejos de la pared
    }
    else{let hold=false;
     if(E.front&&mismo){let ad=1e9;for(const q of hs)if(q!==h&&!q.muerto&&(q.tipo==='soldado'||q.tipo==='jefe')&&C.salaDe(q.y)===a)ad=Math.min(ad,Math.hypot(dr.x-q.x,dr.y-q.y));if(ad<1e9&&d<ad-12)hold=true;} // el lancero no se adelanta a la primera línea
-    if(!hold){const ex=mx-h.x,ey=my-h.y,l=Math.hypot(ex,ey)||1;h.x+=ex/l*E.vel*dt;h.y+=ey/l*E.vel*dt;h.mov=true;if(mismo&&d>E.alcance*1.4)Pos.pared(h,12,dt);}}
+    if(!hold){const ex=mx-h.x,ey=my-h.y,l=Math.hypot(ex,ey)||1;h.x+=ex/l*E.vel*dt;h.y+=ey/l*E.vel*dt;h.mov=true;if(mismo&&d>E.alcance*1.4)Pos.pared(h,16,dt);}}
   }else if(h.est==='alza'){
    if(h.t>=E.alza){h.est='tajo';h.t=0; // el golpe cae al empezar el tajo: alcanza lo que esté delante
     if(h.pu){if(h.pu.hp>0){const sd=!DG.defiende(h.pk);h.pu.sd=sd;h.pu.hp-=E.dano*(h.tipo==='jefe'?2:1)*(sd?3:1);h.pu.fl=.2;S.choque();}h.pu=null;}

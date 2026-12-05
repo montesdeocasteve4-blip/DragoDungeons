@@ -221,5 +221,5 @@
 - Micro-retroceso (kx/ky, amortiguado con pow(.01,dt), tope 200 px/s) al recibir espada, lanza, flecha o golpe del dragón; `empuja()` en heroe.js. No se aplica con dash/invulnerable ni en espectador.
 - Separación `separa(dt)` (juego.js): héroes y esbirros con radio mayor y fuerza limitada; lateral reducido en la banda de las puertas (cuello de botella sin vibrar); tras empujar se respeta C.chocar y los límites de sala.
 - Posición por clase (objeto `Pos` en heroe.js): soldado persigue directo; lancero se detiene a media distancia y no pasa de la primera línea; arquero mantiene distancia, retrocede si se acercan y se desplaza buscando línea libre. Igual en esbirros (config: huye, front).
-- Pegarse a paredes: sesgo suave al esperar/vagar, desactivado en la banda de las puertas.
+- Paredes: héroes y esbirros se alejan suavemente de la pared (no terminan pegados), salvo en la banda de las puertas.
 - Sugerencia de Claude: el "ángulo despejado" del arquero solo evita aliados en la línea de tiro.
