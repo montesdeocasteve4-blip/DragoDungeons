@@ -28,6 +28,9 @@
 - src/css/estilo.css, src/index.html (plantilla).
 - `python3 build.py` une todo en dist/index.html (un solo HTML).
 
+## Dungeon y gemas
+- Modo Dungeon (dungeon.js): infinito, empieza de cero, juegas como esbirro x1.5; no toca el progreso real. Gemas rojas en C.gem ('dd_gem', no se reinician): orbe de daño (1 gema, x1.5 ambos mapas) y orbe de la vida (20 gemas, 0.5%/s ambos mapas).
+
 ## Artifact (usar siempre el mismo)
 - URL: https://claude.ai/artifact/Lvd4oMo6GeSQhkF6K39PAJ (slug a15a47cf-4cd2-423f-a106-ae3cbceed513)
 - Actualizar sobre esa URL (edit/publish con su slug); nunca crear otro.

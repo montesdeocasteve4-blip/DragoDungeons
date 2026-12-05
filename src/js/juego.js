@@ -56,7 +56,7 @@ function actualizar(dt){
  dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;
  dr.y=Math.max(s.y+R+30,Math.min(s.y+s.h-12,dr.y));C.limita(dr,R+8);C.chocar(dr,yAntes);
  dr.flash=Math.max(0,dr.flash-dt);aviso.t=Math.max(0,aviso.t-dt);
- dr.mult=C.bonoEsb(dr)*(dr.esb?DG.kd:1);if(C.gem.orbe&&dr.vida>0)dr.vida=Math.min(dr.vidaMax,dr.vida+dr.vidaMax*.005*dt); // orbe de la vida: 0.5%/s
+ dr.mult=C.bonoEsb(dr)*(dr.esb?DG.kd:1);if(C.gem.orbeV&&dr.vida>0)dr.vida=Math.min(dr.vidaMax,dr.vida+dr.vidaMax*.005*dt); // orbe de la vida: 0.5%/s
  if(dr.esb){IN.aleteo=IN.canon=IN.canonSuelta=false;DG.melee(dt);}
  else{S.llamas(dr.firing);L.actualizar(dt,dr,hs,IN.fire&&!K.cargando,chispa);if(IN.aleteo){IN.aleteo=false;A.usar();}A.actualizar(dt,dr,hs,chispa);if(IN.canon){IN.canon=false;K.usar();}if(IN.canonSuelta){IN.canonSuelta=false;K.soltar(dr);}K.actualizar(dt,dr,hs,chispa);}
  if(cola>0){sp-=dt;if(sp<=0){hs.push(Heroe(C.estado.oleada,hs.length,tipoHeroe()));cola--;sp=1.6;}}

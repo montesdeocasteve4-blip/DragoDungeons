@@ -41,9 +41,9 @@ try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.sa
 };C.cargar();
 C.guardar=()=>{if(C.modo!=='normal')return;try{localStorage.setItem('dd1',JSON.stringify(C.estado));}catch(e){}}; // el Dungeon nunca toca tu progreso real
 // Gemas rojas (se ganan en el Dungeon; valen en ambos mapas): guardado aparte
-C.gem={n:0,desbl:false,orbe:false,mejor:0};try{Object.assign(C.gem,JSON.parse(localStorage.getItem('dd_gem')||'{}'));}catch(e){}
+C.gem={n:0,desbl:false,orbeD:false,orbeV:false,mejor:0};try{const q=JSON.parse(localStorage.getItem('dd_gem')||'{}');Object.assign(C.gem,q);if(q.orbe){C.gem.orbeD=C.gem.orbeV=true;}delete C.gem.orbe;}catch(e){} // compras de gemas: no se reinician con el Dungeon
 C.guardarGem=()=>{try{localStorage.setItem('dd_gem',JSON.stringify(C.gem));}catch(e){}};
-C.orbeM=()=>C.gem.orbe?1.2:1; // orbe de la vida: multiplicador general x1.2
+C.orbeM=()=>C.gem.orbeD?1.5:1; // orbe de daño: multiplicador general x1.5 (ambos mapas)
 C.recalc();
 
 // Bono de esbirros: cada esbirro vivo en la sala suma +10% de daño a los demás (y al dragón) de esa sala; se acumula.

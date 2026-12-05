@@ -154,4 +154,15 @@
 - Lag al reclutar un esqueleto: se reconstruía el mapa entero sin necesidad (MAPA=D.mapa); quitado.
 - Calabozos: 3 celdas por cuarto (256x384, celdas x1.33). Se pueden mover: tocar un calabozo hecho y luego el lado/sala destino (gratis, con presos).
 - Modo Dungeon (botón de puerta arriba a la izquierda, panel MODOS): empieza de cero cada vez y no toca tu progreso real (C.guardar no guarda en Dungeon). Juegas como un esbirro con vida y daño x1.5 (botón de espada + dash; sin lanzallamas/aleteo/cañón). Gemas rojas: 1 por oleada, +1 más cada 3 oleadas (1-3:1, 4-6:2...). Al perder vuelves a tu mazmorra.
-- Gemas (guardado aparte 'dd_gem'): la primera desbloquea la tienda de gemas. Orbe de la vida (20 gemas): cura 0.5% de vida por segundo y daño general x1.2 (ambos mapas, sale en el multiplicador de daño).
+- Gemas (guardado aparte 'dd_gem'): la primera desbloquea la tienda de gemas. Orbe de daño (1 gema, x1.5) y Orbe de la vida (20 gemas, cura 0.5%/s) (ambos mapas, sale en el multiplicador de daño).
+
+## Tienda de gemas: 2 orbes (corrección)
+- Orbe de daño: 1 gema, daño x1.5 en ambos mapas (C.orbeM, entra en el multiplicador "daño x" de arriba).
+- Orbe de la vida: 20 gemas, cura 0.5% de vida máx por segundo en ambos mapas.
+- Lo comprado vive en C.gem (localStorage 'dd_gem'), separado del progreso: el Dungeon no lo reinicia. Guardados con el antiguo `orbe` único migran a ambos orbes.
+
+## Estado para retomar (después de /clear)
+- Mapas: normal (dragón, guardado 'dd1' v4) y Dungeon (esbirro x1.5, sin guardado, reinicia siempre). C.modo = 'normal'|'dungeon'; C.guardar no guarda en Dungeon; DG.entrar/DG.salir en dungeon.js.
+- Calabozos: cuartos laterales 256x384 con 3 celdas, máx 4 (costos 120/240/400/600), movibles gratis desde el panel C. Estado: C.estado.cal=[{r,s}], pris.
+- Dash: hacia donde miras, 16 de daño, efectos mínimos (residuales, líneas, una onda).
+- Gemas: 1 por oleada, +1 cada 3 oleadas (DG.gemasOleada). La primera desbloquea la tienda (botón de gema).
