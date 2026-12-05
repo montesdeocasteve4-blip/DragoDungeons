@@ -2,6 +2,7 @@
 // Ganas gemas rojas (1 por oleada, +1 más cada 3 oleadas) que valen en ambos mapas: tienda de gemas con el Orbe de la vida.
 const DG={total:0,kd:1.5};
 DG.activo=()=>C.modo==='dungeon';
+DG.esbJ=()=>DG.activo()&&C.estado.esb>0; // controlas un esbirro solo si ya tienes uno
 DG.gemasOleada=w=>1+Math.floor((w-1)/3);
 DG.gana=function(w){const n=DG.gemasOleada(w),nueva=!C.gem.desbl;C.gem.n+=n;DG.total+=n;C.gem.desbl=true;if(w>C.gem.mejor)C.gem.mejor=w;C.guardarGem();return{n,nueva};};
 DG.entrar=function(){C.guardar();C.modo='dungeon';C.estado=C.estadoNuevo();DG.total=0;C.recalc();DM.cerrar();MAPA=D.mapa(Q);iniciar();aviso={txt:'¡Dungeon! Defiende con tu esbirro',t:2.4};};
@@ -43,7 +44,7 @@ DM.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H)
  g.fillStyle='#ffd8dc';g.font='bold 20px sans-serif';g.textAlign='center';g.fillText('DUNGEON',180,128);
  g.save();g.translate(180,206);g.scale(1.2,1.2);D.esbirro(g,{x:0,y:12,k:1.55,face:1,est:'sigue',mov:false,t:t,idx:0});g.restore();
  g.textAlign='left';g.font='bold 12px sans-serif';let y=262;
- for(const[ic,tx]of[[0,'Juegas como un esbirro: vida y daño x1.5'],[1,'Modo infinito: empieza de cero cada vez'],[2,'Tu progreso real no se toca'],[3,'1 gema por oleada, +1 más cada 3 oleadas']]){
+ for(const[ic,tx]of[[0,'Empiezas de dragón; con un esbirro, lo controlas (x1.5)'],[1,'Modo infinito: empieza de cero cada vez'],[2,'Tu progreso real no se toca'],[3,'1 gema por oleada, +1 más cada 3 oleadas']]){
   g.fillStyle='rgba(255,255,255,.08)';g.beginPath();g.roundRect(40,y-14,280,28,8);g.fill();
   if(ic===0)D.craneo(g,58,y,6);else if(ic===1){g.strokeStyle='#ffd8dc';g.lineWidth=2.4;g.beginPath();g.arc(58,y,6,.5,5.8);g.stroke();g.fillStyle='#ffd8dc';g.beginPath();g.moveTo(64,y-6);g.lineTo(66,y+1);g.lineTo(59,y-1);g.fill();}else if(ic===2){g.strokeStyle='#7dff8a';g.lineWidth=2.4;g.beginPath();g.moveTo(52,y);g.lineTo(57,y+5);g.lineTo(65,y-5);g.stroke();}else D.gema(g,58,y,.8);
   g.fillStyle='#f4e6e8';g.font='bold 11px sans-serif';g.textAlign='left';g.fillText(tx,76,y+4);y+=36;}
@@ -54,19 +55,20 @@ DM.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H)
 // ===== Tienda de gemas rojas: lo comprado aquí NO se reinicia con el Dungeon y vale en ambos mapas =====
 const GE={abierto:false,bCerrar:{x:110,y:578,w:140,h:34}};
 GE.items=[{id:'orbeD',tipo:'dano',nombre:'ORBE DE DAÑO',costo:1,desc:['Multiplica tu daño x1.5','en todos los mapas'],ok:'¡Orbe de daño! Daño x1.5'},
- {id:'orbeV',tipo:'vida',nombre:'ORBE DE LA VIDA',costo:20,desc:['Cura 0.5% de tu vida por segundo','en todos los mapas'],ok:'¡Orbe de la vida! Cura 0.5%/s'}];
+ {id:'orbeV',tipo:'vida',nombre:'ORBE DE LA VIDA',costo:1,desc:['Cura 0.5% de tu vida por segundo','en todos los mapas'],ok:'¡Orbe de la vida! Cura 0.5%/s'}];
+GE.costo=it=>it.id==='orbeV'?C.costoV(C.gem.vidaN+1):it.costo;
 GE.card=i=>({x:26,y:140+i*214,w:308,h:200});GE.btn=i=>{const c=GE.card(i);return{x:c.x+34,y:c.y+c.h-58,w:c.w-68,h:46};};
 GE.abrir=()=>{if(C.gem.desbl)GE.abierto=true;};GE.cerrar=()=>{GE.abierto=false;};
 GE.tocar=function(x,y){const p={x,y};if(dentro(p,GE.bCerrar)||x<10||x>350||y<30||y>630){GE.cerrar();return;}
- GE.items.forEach((it,i)=>{if(!dentro(p,GE.btn(i)))return;if(C.gem[it.id]){aviso={txt:'Ya lo tienes',t:1.4};return;}if(C.gem.n<it.costo){aviso={txt:'Te faltan '+(it.costo-C.gem.n)+' gemas',t:1.8};return;}
-  C.gem.n-=it.costo;C.gem[it.id]=true;C.guardarGem();S.pocion();aviso={txt:it.ok,t:2.4};});};
+ GE.items.forEach((it,i)=>{if(!dentro(p,GE.btn(i)))return;const lv=it.id==='orbeV';if(!lv&&C.gem[it.id]){aviso={txt:'Ya lo tienes',t:1.4};return;}const co=GE.costo(it);if(C.gem.n<co){aviso={txt:'Te faltan '+(co-C.gem.n)+' gemas',t:1.8};return;}
+  C.gem.n-=co;if(lv){C.gem.vidaN++;C.gem.orbeV=true;it=Object.assign({},it,{ok:'¡Orbe de la vida nivel '+C.gem.vidaN+'! Cura '+(C.gem.vidaN*.5)+'%/s'});}else C.gem[it.id]=true;C.guardarGem();S.pocion();aviso={txt:it.ok,t:2.4};});};
 GE.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:584},'GEMAS ROJAS','Mejoras permanentes · valen en todos los mapas');
  g.beginPath();g.roundRect(110,92,140,30,15);g.fillStyle='#2a1c2e';g.fill();g.strokeStyle='#d8243a';g.lineWidth=2;g.stroke();D.gema(g,134,107,1.2);g.fillStyle='#ffd8dc';g.font='bold 17px sans-serif';g.textAlign='left';g.fillText(C.gem.n,152,113);
- GE.items.forEach((it,i)=>{const c=GE.card(i),own=C.gem[it.id],b=GE.btn(i),ok=!own&&C.gem.n>=it.costo;
+ GE.items.forEach((it,i)=>{const c=GE.card(i),own=it.id!=='orbeV'&&C.gem[it.id],b=GE.btn(i),co=GE.costo(it),ok=!own&&C.gem.n>=co;
   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,14);let gr=g.createLinearGradient(0,c.y,0,c.y+c.h);gr.addColorStop(0,'#f4ead0');gr.addColorStop(1,'#dccca2');g.fillStyle=gr;g.fill();g.strokeStyle='#7a5a34';g.lineWidth=2.4;g.stroke();
   const gl=g.createRadialGradient(c.x+62,c.y+58,4,c.x+62,c.y+58,50);gl.addColorStop(0,it.tipo==='dano'?'rgba(255,150,70,.45)':'rgba(120,255,140,.45)');gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(c.x+10,c.y+8,104,100);
   D.orbe(g,c.x+62,c.y+58+Math.sin(t*2+i)*2,1.9,it.tipo);
-  g.fillStyle='#4a2c14';g.textAlign='left';g.font='bold 15px sans-serif';g.fillText(it.nombre,c.x+112,c.y+42);g.font='bold 11px sans-serif';it.desc.forEach((d,k)=>g.fillText(d,c.x+112,c.y+64+k*16));
+  g.fillStyle='#4a2c14';g.textAlign='left';g.font='bold 15px sans-serif';g.fillText(it.nombre,c.x+112,c.y+42);g.font='bold 11px sans-serif';(it.id==='orbeV'?['Cura '+(C.gem.vidaN*.5)+'% de vida por segundo','Nivel '+C.gem.vidaN+' → '+(C.gem.vidaN+1)+' (+0.5%/s)']:it.desc).forEach((d,k)=>g.fillText(d,c.x+112,c.y+64+k*16));
   g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,12);const g2=g.createLinearGradient(0,b.y,0,b.y+b.h);g2.addColorStop(0,own?'#7acb5a':ok?'#e0566a':'#b8b0a0');g2.addColorStop(1,own?'#4f9a3a':ok?'#a8243a':'#9a9284');g.fillStyle=g2;g.fill();g.strokeStyle=own?'#2f6a1e':ok?'#4a0a14':'#6a6258';g.lineWidth=3;g.stroke();
-  if(own){g.fillStyle='#fff';g.font='bold 16px sans-serif';g.textAlign='center';g.fillText('COMPRADO',b.x+b.w/2,b.y+b.h/2+6);}else{D.gema(g,b.x+b.w/2-22,b.y+b.h/2,1.4);g.fillStyle=ok?'#fff':'#6a2a20';g.font='bold 22px sans-serif';g.textAlign='left';g.fillText(it.costo,b.x+b.w/2-4,b.y+b.h/2+8);}});
+  if(own){g.fillStyle='#fff';g.font='bold 16px sans-serif';g.textAlign='center';g.fillText('COMPRADO',b.x+b.w/2,b.y+b.h/2+6);}else{D.gema(g,b.x+b.w/2-22,b.y+b.h/2,1.4);g.fillStyle=ok?'#fff':'#6a2a20';g.font='bold 22px sans-serif';g.textAlign='left';g.fillText(co,b.x+b.w/2-4,b.y+b.h/2+8);}});
  botonX(g,GE.bCerrar);avisoPanel(g,556);};

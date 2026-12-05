@@ -7,7 +7,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(ajustar,150
 let perdida=1,pots=[],dr,es,hs,cola,sp,limpia,fxs,txs,est,t=0,ult=0,tFin=0,espera=0,aviso={txt:'',t:0};
 function iniciar(){
  const s=C.sala;
- dr={x:s.x+s.w/2,y:s.y+s.h-108,vx:0,vy:0,t:0,dirX:1,dirY:0,firing:false,face:1,vida:DG.activo()?C.esbirro.vida*DG.kd:C.dragon.vida,vidaMax:DG.activo()?C.esbirro.vida*DG.kd:C.dragon.vida,esb:DG.activo(),ast:'idle',at:0,flash:0,dashT:0,dashCd:0,dano:d=>{if(dr.dashT>0)return;dr.vida-=d;dr.flash=.15;S.golpe();}};
+ dr={x:s.x+s.w/2,y:s.y+s.h-108,vx:0,vy:0,t:0,dirX:1,dirY:0,firing:false,face:1,vida:C.dragon.vida,vidaMax:C.dragon.vida,esb:false,ast:'idle',at:0,flash:0,dashT:0,dashCd:0,dano:d=>{if(dr.dashT>0)return;dr.vida-=d;dr.flash=.15;S.golpe();}};
  pots=[];oleadaNueva(true);fxs=[];txs=[];est='jugando';espera=0;L.reset();A.reset();K.reset();IN.tap=false;IN.compra=false;
 }
 // Oleada: de 1 a 3 soldados (sube 1 cada 2 oleadas), entran separados 1.6 s.
@@ -56,7 +56,8 @@ function actualizar(dt){
  dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;
  dr.y=Math.max(s.y+R+30,Math.min(s.y+s.h-12,dr.y));C.limita(dr,R+8);C.chocar(dr,yAntes);
  dr.flash=Math.max(0,dr.flash-dt);aviso.t=Math.max(0,aviso.t-dt);
- dr.mult=C.bonoEsb(dr)*(dr.esb?DG.kd:1);if(C.gem.orbeV&&dr.vida>0)dr.vida=Math.min(dr.vidaMax,dr.vida+dr.vidaMax*.005*dt); // orbe de la vida: 0.5%/s
+ {const e=DG.esbJ();if(dr.esb!==e){dr.esb=e;dr.vida=dr.vidaMax=e?C.esbirro.vida*DG.kd:C.dragon.vida;}} // en el Dungeon controlas un esbirro solo si ya tienes uno
+ dr.mult=C.bonoEsb(dr)*(dr.esb?DG.kd:1);if(C.gem.vidaN>0&&dr.vida>0)dr.vida=Math.min(dr.vidaMax,dr.vida+dr.vidaMax*.005*C.gem.vidaN*dt); // orbe de la vida: 0.5%/s por nivel
  if(dr.esb){IN.aleteo=IN.canon=IN.canonSuelta=false;DG.melee(dt);}
  else{S.llamas(dr.firing);L.actualizar(dt,dr,hs,IN.fire&&!K.cargando,chispa);if(IN.aleteo){IN.aleteo=false;A.usar();}A.actualizar(dt,dr,hs,chispa);if(IN.canon){IN.canon=false;K.usar();}if(IN.canonSuelta){IN.canonSuelta=false;K.soltar(dr);}K.actualizar(dt,dr,hs,chispa);}
  if(cola>0){sp-=dt;if(sp<=0){hs.push(Heroe(C.estado.oleada,hs.length,tipoHeroe()));cola--;sp=1.6;}}

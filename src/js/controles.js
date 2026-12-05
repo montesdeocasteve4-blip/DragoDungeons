@@ -20,9 +20,9 @@ IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.bDash={x:226,y:520,
   if(T.col){IN._cid=e.pointerId;cv.setPointerCapture(e.pointerId);T.toqueCol(p,true);return;}
   if(dentro(p,IN.bModo)){DM.abrir();return;}
   if(C.gem.desbl&&dentro(p,IN.bGem)){GE.abrir();return;}
-  if(!DG.activo()&&en(p,IN.bAleteo)){IN.aleteo=true;return;}
+  if(!DG.esbJ()&&en(p,IN.bAleteo)){IN.aleteo=true;return;}
   if(en(p,IN.bDash)){IN.dash=true;return;}
-  if(!DG.activo()&&en(p,IN.bCanon)){IN.canon=true;IN._kid=e.pointerId;cv.setPointerCapture(e.pointerId);return;}
+  if(!DG.esbJ()&&en(p,IN.bCanon)){IN.canon=true;IN._kid=e.pointerId;cv.setPointerCapture(e.pointerId);return;}
   if(dentro(p,IN.bEq)){IN.eq=true;return;}
   if(dentro(p,IN.bMo)){IN.mo=true;return;}
   if(dentro(p,IN.bCal)){IN.cal=true;return;}
@@ -73,7 +73,7 @@ IN.dibujar=function(g,combustible,sobrecalent,aleteo,dash){
  if(IN._o){g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(IN._o.x,IN._o.y,40,0,7);g.fill();
   g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(IN._o.x+IN.dx*40,IN._o.y+IN.dy*40,16,0,7);g.fill();}
  // LANZALLAMAS (mantener): anillo = combustible
- let b=IN.bFuego;if(DG.activo()){IN.base(g,b,'#e8e2d0','#7a7488','#fff',true,IN.fire);g.save();g.translate(b.x,b.y);IN.icoEspada(g,1.5);g.restore();
+ let b=IN.bFuego;if(DG.esbJ()){IN.base(g,b,'#e8e2d0','#7a7488','#fff',true,IN.fire);g.save();g.translate(b.x,b.y);IN.icoEspada(g,1.5);g.restore();
   b=IN.bDash;const ld=dash>=1;IN.base(g,b,'#9ad8f2','#2b7aa0','#d6f1ff',ld,false);g.save();g.translate(b.x,b.y);if(!ld)g.globalAlpha=.55;IN.icoDash(g,.85);g.restore();if(!ld)IN.anillo(g,b,dash,'rgba(255,255,255,.9)');return;}
  IN.base(g,b,'#ffb25a','#e0561c','#ffd98a',!sobrecalent,IN.fire);
  g.save();g.translate(b.x,b.y+2);IN.icoLlama(g,1.25,sobrecalent?'#8a8290':'#fff3c8');g.restore();

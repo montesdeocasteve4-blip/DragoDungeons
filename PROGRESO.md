@@ -166,3 +166,7 @@
 - Calabozos: cuartos laterales 256x384 con 3 celdas, máx 4 (costos 120/240/400/600), movibles gratis desde el panel C. Estado: C.estado.cal=[{r,s}], pris.
 - Dash: hacia donde miras, 16 de daño, efectos mínimos (residuales, líneas, una onda).
 - Gemas: 1 por oleada, +1 cada 3 oleadas (DG.gemasOleada). La primera desbloquea la tienda (botón de gema).
+
+## Orbe de la vida por niveles + control en Dungeon
+- Orbe de la vida mejorable (C.gem.vidaN): costo nivel 1,2,4 y luego +2 por nivel; cada 10 niveles el aumento sube 1 (nivel 11 = +3, 21 = +4). Cada nivel cura 0.5%/s (suma). Guardados viejos = nivel 1.
+- Dungeon: empiezas controlando al dragón; controlas un esbirro solo cuando ya tienes uno (DG.esbJ).

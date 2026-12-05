@@ -41,8 +41,10 @@ try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.sa
 };C.cargar();
 C.guardar=()=>{if(C.modo!=='normal')return;try{localStorage.setItem('dd1',JSON.stringify(C.estado));}catch(e){}}; // el Dungeon nunca toca tu progreso real
 // Gemas rojas (se ganan en el Dungeon; valen en ambos mapas): guardado aparte
-C.gem={n:0,desbl:false,orbeD:false,orbeV:false,mejor:0};try{const q=JSON.parse(localStorage.getItem('dd_gem')||'{}');Object.assign(C.gem,q);if(q.orbe){C.gem.orbeD=C.gem.orbeV=true;}delete C.gem.orbe;}catch(e){} // compras de gemas: no se reinician con el Dungeon
+C.gem={n:0,desbl:false,orbeD:false,orbeV:false,vidaN:0,mejor:0};try{const q=JSON.parse(localStorage.getItem('dd_gem')||'{}');Object.assign(C.gem,q);if(q.orbe){C.gem.orbeD=C.gem.orbeV=true;}delete C.gem.orbe;if(C.gem.orbeV&&!C.gem.vidaN)C.gem.vidaN=1;C.gem.orbeV=C.gem.vidaN>0;}catch(e){} // compras de gemas: no se reinician con el Dungeon
 C.guardarGem=()=>{try{localStorage.setItem('dd_gem',JSON.stringify(C.gem));}catch(e){}};
+// Orbe de la vida por niveles: costo del nivel n = 1, 2, 4 y luego +2 por nivel; cada 10 niveles el aumento sube 1 (+3, +4...). Cada nivel cura 0.5%/s
+C.costoV=n=>{let c=1;for(let i=2;i<=n;i++)c+=i<=3?(i===2?1:2):2+Math.floor((i-1)/10);return c;};
 C.orbeM=()=>C.gem.orbeD?1.5:1; // orbe de daño: multiplicador general x1.5 (ambos mapas)
 C.recalc();
 
