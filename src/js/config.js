@@ -10,7 +10,7 @@ const C={
  cuerpo:{desde:1,listo:5,max:6,porOleada:2,prob:.1,esbirros:11}, // cada héroe vencido: 10% de dejar cuerpo (máx 2 por oleada, 6 a la vez); a las 5 oleadas ya es esqueleto. Esbirros: máx 1 te sigue + 2 por sala // desde la oleada 3: 1 cuerpo por oleada (el primer soldado vencido), máx 2 a la vez; a las 5 oleadas ya es esqueleto
  dash:{vel:680,dur:.2,cd:1.3,dano:16,empuje:480,alcance:30}, // dash: embestida veloz hacia donde miras, con invulnerabilidad breve; golpea a los héroes que atraviesa (una vez cada uno)
  canon:{min:.3,tMax:1.86,multSeg:3.5,multMax:6.5,recSeg:1.5,radio:80,vel:340,alcance:330,empuje:380}, // cañón de fuego: mantener = cargar; daño 350% del lanzallamas por segundo cargado (máx x6.5), recarga 1.5 s por cada x1, área mayor
- esbirroL:{vida:56,dano:11,alcance:48,alza:.4,tajo:.12,recupera:.7,pausa:.7}, // esqueleto con lanza: más lento y más alcance, menos vida
+ esbirroL:{vel:70,vida:56,dano:11,alcance:48,alza:.4,tajo:.12,recupera:.7,pausa:.7}, // esqueleto con lanza: más lento y más alcance, menos vida
  prision:{max:4,costo:[120,240,400,600],w:256,h:384,lado:288,cz:1.33,gap:60,oro:1.2,dano:1.2}, // calabozo = sala lateral (256x384) pegada a una sala de tu elección, por la izquierda o la derecha, con 3 celdas; soldado preso x1.2 oro, lancero preso x1.2 daño
  esbirro:{vida:70,vel:82,dano:9,alcance:34,alza:.3,tajo:.1,recupera:.4,pausa:.5}, // daño extra al estrellar al héroe contra un muro y aturdimiento
  lanza:{empuje:75,dano:34,alcance:150,cono:.4,tanque:2.6,recarga:.6,enfria:1.3}, // lanzallamas (números de Dragoncito)
@@ -29,7 +29,9 @@ C.recalc=function(){const n=C.estado.salas,T=C.T,cl=C.estado.cal;C.piso.filas=8+
 C.salaDe=y=>{let k=0;for(const d of C.divs)if(y>d)k++;return k;}; // 0 = sala de más arriba
 // Muros divisores: ocupan [d-pared, d]; solo se cruzan por el arco (centro).
 C.chocar=function(e,yAntes){const cx=C.sala.x+C.sala.w/2;
- for(const d of C.divs){const a=d-C.pared-8,b=d+10;if(Math.abs(e.x-cx)>C.puerta&&e.y>a&&e.y<b){
+ for(let k=0;k<C.divs.length;k++){const d=C.divs[k],a=d-C.pared-8,b=d+10,pu=C.puertas[k];
+  if(pu&&pu.hp>0&&Math.abs(e.x-cx)<=C.puerta&&e.y>d-8&&e.y<b){e.y=yAntes<=d-8?d-8:b;continue;} // puerta cerrada: no se cruza
+  if(Math.abs(e.x-cx)>C.puerta&&e.y>a&&e.y<b){
   if(yAntes>a&&yAntes<b)e.x=cx+(e.x>cx?1:-1)*C.puerta; // ya estaba cruzando el arco: se queda en el arco (antes saltaba al borde del muro)
   else e.y=yAntes<=(a+b)/2?a:b;}}};
 C.cargar=function(){C.estado=C.estadoNuevo();
@@ -41,11 +43,15 @@ try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.sa
 };C.cargar();
 C.guardar=()=>{if(C.modo!=='normal')return;try{localStorage.setItem('dd1',JSON.stringify(C.estado));}catch(e){}}; // el Dungeon nunca toca tu progreso real
 // Gemas rojas (se ganan en el Dungeon; valen en ambos mapas): guardado aparte
-C.gem={n:0,desbl:false,orbeD:false,orbeV:false,vidaN:0,mejor:0};try{const q=JSON.parse(localStorage.getItem('dd_gem')||'{}');Object.assign(C.gem,q);if(q.orbe){C.gem.orbeD=C.gem.orbeV=true;}delete C.gem.orbe;if(C.gem.orbeV&&!C.gem.vidaN)C.gem.vidaN=1;C.gem.orbeV=C.gem.vidaN>0;}catch(e){} // compras de gemas: no se reinician con el Dungeon
+C.gem={n:0,desbl:false,pm:0,ve:0,jefe:false}; // gemas rojas (se ganan en la Conquista): guardado aparte. pm = pociones malditas, ve = venenos, jefe = ya conseguiste al héroe jefe
+try{const q=JSON.parse(localStorage.getItem('dd_gem')||'{}');Object.assign(C.gem,q);
+ if(q.orbe||q.orbeD||q.orbeV||q.vidaN){const sv=n=>{let c=1,t=1;for(let i=2;i<=n;i++){c+=i<=3?(i===2?1:2):2+Math.floor((i-1)/10);t+=c;}return n>0?t:0;}; // los orbes se quitaron: se devuelven sus gemas
+  C.gem.n+=(q.orbe||q.orbeD?1:0)+(q.vidaN>0?sv(q.vidaN):(q.orbe||q.orbeV?20:0));for(const k of['orbe','orbeD','orbeV','vidaN','mejor'])delete C.gem[k];localStorage.setItem('dd_gem',JSON.stringify(C.gem));}}catch(e){}
 C.guardarGem=()=>{try{localStorage.setItem('dd_gem',JSON.stringify(C.gem));}catch(e){}};
-// Orbe de la vida por niveles: costo del nivel n = 1, 2, 4 y luego +2 por nivel; cada 10 niveles el aumento sube 1 (+3, +4...). Cada nivel cura 0.5%/s
-C.costoV=n=>{let c=1;for(let i=2;i<=n;i++)c+=i<=3?(i===2?1:2):2+Math.floor((i-1)/10);return c;};
-C.orbeM=()=>C.gem.orbeD?1.5:1; // orbe de daño: multiplicador general x1.5 (ambos mapas)
+C.conq={hp:600}; // Conquista: vida de cada puerta cerrada
+C.puertas=[]; // puertas cerradas en los muros divisores (solo en la Conquista): [{hp,max,fl}] en el mismo orden que C.divs
+C.jefe={vida:600,subeVida:.1,vel:40,r:16,dano:30,alcance:74,alza:.6,tajo:.15,recupera:1,pausa:1.1,k:2.1}; // héroe jefe: más lento, grande y fuerte
+C.esbirroJ={vida:150,vel:70,dano:16,alcance:56,alza:.4,tajo:.12,recupera:.7,pausa:.7}; // el jefe ya esqueleto
 C.recalc();
 
 // Bono de esbirros: cada esbirro vivo en la sala suma +10% de daño a los demás (y al dragón) de esa sala; se acumula.
@@ -63,5 +69,5 @@ C.limita=function(e,R){const s=C.sala,P=C.prision,qs=C.estado.cal.map(C.calGeo),
    const uu=Math.max(-R,Math.min(72+P.w-96*P.cz-R*.4,u));e.x=q.L?s.x-uu:s.x+s.w+uu;return;}
   if(e.y>=g0-14&&e.y<=g1+14){if(q.L)lo=q.x0+R;else hi=q.x1-R;}}
  e.x=Math.max(lo,Math.min(hi,e.x));};
-C.prisBono=()=>{let dano=1,oro=1;for(const p of C.estado.pris){if(p.t==='lanza')dano*=C.prision.dano;else oro*=C.prision.oro;}return{dano,oro};}; // bonos de presos (se multiplican)
-C.bonoEsb=u=>{let n=0;const sa=C.salaDe(u.y);for(const e of C.esbVivos)if(e!==u&&!e.muerto&&!(e.desp>0)&&C.salaDe(e.y)===sa)n++;return (1+C.bono*n)*C.prisBono().dano*C.orbeM();};
+C.prisBono=()=>{let dano=1,oro=1;for(const p of C.estado.pris){if(p.t==='jefe'){dano*=C.prision.dano;oro*=C.prision.oro;}else if(p.t==='lanza')dano*=C.prision.dano;else oro*=C.prision.oro;}return{dano,oro};}; // bonos de presos (se multiplican)
+C.bonoEsb=u=>{let n=0;const sa=C.salaDe(u.y);for(const e of C.esbVivos)if(e!==u&&!e.muerto&&!e.ctl&&!(e.desp>0)&&C.salaDe(e.y)===sa)n++;return (1+C.bono*n)*C.prisBono().dano;};

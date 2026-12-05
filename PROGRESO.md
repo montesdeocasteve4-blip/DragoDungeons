@@ -179,3 +179,11 @@
 - Dungeon: salas con eventos, reliquias por oleada, jefes cada 10 oleadas, modificadores diarios.
 - Gemas: más orbes (velocidad, fuego, oro), mejoras por niveles como el de la vida.
 - Extras: logros, misiones diarias, bestiario, clima/día-noche, modo ataque a castillos.
+
+## Conquista (reemplaza al Dungeon infinito)
+- Se borró el Dungeon anterior y los orbes (gemas devueltas automáticamente). Conquista = 1 super oleada en tu mapa real, puertas cerradas con 600 hp (C.puertas, dibujo D.puertaCerrada), 9 héroes + jefe, entran escalonados.
+- Mini animación inicial (bosque → mazmorra, toca para saltar) y mini intro del dragón (barras, temblor, título) al llegar a la última sala.
+- Control: esbirro de la sala de la vanguardia (si no hay, solo miras); en la última sala, el dragón.
+- Héroe jefe (drawJefe, esqueleto jefe, C.jefe / C.esbirroJ): cuerpo en tu mazmorra real la primera vez; se puede reclutar o encarcelar (da oro y daño x1.2).
+- Tienda de gemas: poción maldita (EQ) y veneno (CA). Victoria = 5 gemas.
+- Pendiente de ajustar: balance (hp, daño, cantidad de héroes).

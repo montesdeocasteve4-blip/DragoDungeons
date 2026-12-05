@@ -21,15 +21,16 @@
 - Skill `bitacora` (.claude/skills/bitacora): cuando el usuario diga "guardar", úsala. BITACORA.md por partes; leer solo la parte pedida.
 
 ## Estructura
-- src/js/: dungeon (modo Dungeon, gemas rojas, paneles DM/GE), audio (música y efectos sintetizados), config, dibujo, dragon, controles, habilidades, heroe, tienda, juego (un tema por archivo).
+- src/js/: dungeon (modo Conquista, gemas rojas, paneles DM/GE), audio (música y efectos sintetizados), config, dibujo, dragon, controles, habilidades, heroe, tienda, juego (un tema por archivo).
 - Habilidades en habilidades.js: lanzallamas (L), aleteo (A) y cañón de fuego (K). Paneles en paneles.js (esqueletos EQ, mochila MO).
 - src/js/dragon.js: dragón copiado de Dragoncito (artifact del usuario). No redibujar. Solo se copió el dragón y el lanzallamas.
 - Soldado (héroe) copiado de "Soldado Raso" en dibujo.js (drawSoldier). No redibujar.
 - src/css/estilo.css, src/index.html (plantilla).
 - `python3 build.py` une todo en dist/index.html (un solo HTML).
 
-## Dungeon y gemas
-- Modo Dungeon (dungeon.js): infinito, empieza de cero, juegas como esbirro x1.5; no toca el progreso real. Gemas rojas en C.gem ('dd_gem', no se reinician): orbe de daño (1 gema, x1.5 ambos mapas) y orbe de la vida (20 gemas, 0.5%/s ambos mapas).
+## Conquista y gemas
+- Modo Conquista (dungeon.js): UNA super oleada contra tu mapa real con todas las puertas cerradas (C.puertas, 600 hp). 9 héroes + héroe jefe. Controlas un esbirro de la sala de la vanguardia; en la última sala, al dragón (intro de jefe). No toca el progreso real salvo el cuerpo del jefe (una vez, C.gem.jefe).
+- Gemas rojas en C.gem ('dd_gem'): tienda con poción maldita (esbirro→preso, panel EQ) y veneno (preso→esbirro, panel CA), 2 gemas c/u. Sin multiplicadores por ahora.
 
 ## Artifact (usar siempre el mismo)
 - URL: https://claude.ai/artifact/Lvd4oMo6GeSQhkF6K39PAJ (slug a15a47cf-4cd2-423f-a106-ae3cbceed513)

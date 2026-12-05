@@ -229,7 +229,7 @@ D.calabozo=function(g,t){const P=C.estado.pris,dt=Math.min(.1,Math.max(0,t-D._ct
   g.drawImage(K.fondo,0,0,w+1,h);
   D.llama(g,9.5,9,.38,t);
   if(p){const k=C.heroe.k/Z,mov=a.st==='pace'||a.st==='bars',fy=74+(a.st==='idle'?Math.sin(t*1.7+i)*.8:0),bob=mov?Math.abs(Math.sin(t*9))*1.2:Math.sin(t*2.2+i)*.5;g.save();g.translate(a.u+(a.st==='idle'?Math.sin(t*.9+i*2)*2.5:0),fy-12*k-bob);g.scale(k,k);
-   (p.t==='lanza'?drawLancero:drawSoldier)(g,{x:0,y:0,face:a.face,vx:mov?20:0,vy:0,t:t,state:'walk',st:0});g.restore();
+   dibH(p.t)(g,{x:0,y:0,face:a.face,vx:mov?20:0,vy:0,t:t,state:'walk',st:0});g.restore();
    if(a.bub>0){const bx=a.u+6,by=fy-12*k-26*k-4,al=Math.min(1,a.bub*2);g.globalAlpha=al;g.beginPath();g.roundRect(bx-10,by-8,20,13,6);g.fillStyle='#fff';g.fill();g.strokeStyle='#3a2a18';g.lineWidth=1;g.stroke();g.fillStyle='#3a2a18';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText(a.bt,bx,by+2);g.globalAlpha=1;}}
   if(a&&a.st==='shake')D._celdaReja(g,w,h,Math.sin(t*55)*1.2);else g.drawImage(K.reja,-8,-2,w+12,h+4);
   g.restore();
@@ -474,11 +474,26 @@ D.destello=function(g,x,y,k,w,h,fn,t){const sc=g.getTransform().a,W=Math.ceil(w*
  c.setTransform(k*sc,0,0,k*sc,W/2,H/2);fn(c);
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=Math.floor(t*24)%2?'rgba(255,255,255,.85)':'rgba(255,70,50,.6)';c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
  g.drawImage(o,0,0,W,H,x-w*k/2,y-h*k/2,w*k,h*k);};
+function dibH(t){return t==='jefe'?drawJefe:t==='lanza'?drawLancero:drawSoldier;}
+// Héroe jefe: el soldado raso en versión épica (capa roja, hombreras y yelmo dorados con cuernos, penacho grande). Se dibuja con k mayor (C.jefe.k).
+function drawJefe(ctx,h){
+ const moving=Math.hypot(h.vx,h.vy)>8,bob=moving?Math.abs(Math.sin(h.t*10))*1.5:0,sw=Math.sin(h.t*6)*.8;
+ const tr=()=>{ctx.translate(h.x,h.y);ctx.scale(h.face,1);ctx.translate(0,-bob);};
+ ctx.save();tr();ctx.beginPath();ctx.moveTo(-5,-7);ctx.lineTo(5,-7);ctx.lineTo(9+sw,10);ctx.lineTo(4,8);ctx.lineTo(0,11.5);ctx.lineTo(-5,8);ctx.lineTo(-9-sw,10);ctx.closePath();
+ ctx.fillStyle='#8f1e30';ctx.fill();ctx.strokeStyle='#4f0f1c';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(-4,-6,2,10);ctx.restore(); // capa
+ drawSoldier(ctx,h);
+ ctx.save();tr();
+ for(const sx of[-6.5,6.5]){ctx.beginPath();ctx.arc(sx,-4.4,3.1,0,7);ctx.fillStyle='#e0a824';ctx.fill();ctx.strokeStyle='#8f640c';ctx.lineWidth=.9;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.ellipse(sx-.8,-5.4,1.1,.6,-.4,0,7);ctx.fill();} // hombreras
+ ctx.beginPath();ctx.moveTo(0,-3.4);ctx.lineTo(2.4,-.6);ctx.lineTo(0,2);ctx.lineTo(-2.4,-.6);ctx.closePath();ctx.fillStyle='#f6c93c';ctx.fill();ctx.strokeStyle='#8f640c';ctx.lineWidth=.7;ctx.stroke(); // emblema
+ ctx.beginPath();ctx.arc(0,-12.4,5.9,Math.PI*1.08,Math.PI*1.92);ctx.strokeStyle='#e0a824';ctx.lineWidth=1.8;ctx.stroke(); // banda dorada del yelmo
+ for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(s*4.6,-14);ctx.quadraticCurveTo(s*9.5,-15,s*8.4,-21.5);ctx.quadraticCurveTo(s*6.6,-17.2,s*3.4,-16.4);ctx.closePath();ctx.fillStyle='#f3efe0';ctx.fill();ctx.strokeStyle='#8a806a';ctx.lineWidth=.9;ctx.stroke();} // cuernos
+ ctx.beginPath();ctx.ellipse(-2,-21.4,5,2.6,-.5,0,7);ctx.fillStyle='#ff3f5e';ctx.fill();ctx.strokeStyle='#8f1e30';ctx.lineWidth=.9;ctx.stroke(); // penacho
+ ctx.restore();}
 D.heroe=function(g,h){ // h.est del juego → fase del soldado; los pies quedan en (h.x,h.y)
- const k=C.heroe.k,p=Object.create(h),dib=h.tipo==='lanza'?drawLancero:drawSoldier;p.x=0;p.y=0;
+ const jf=h.tipo==='jefe',k=jf?C.jefe.k:C.heroe.k,p=Object.create(h),dib=dibH(h.tipo);p.x=0;p.y=0;
  p.vx=h.mov?20:0;p.vy=0;
  p.state={persigue:'walk',alza:'windup',tajo:'swing',recupera:'recover'}[h.est];p.st=h.t;
- if(h.flash>0)D.destello(g,h.x+(Math.random()-.5)*3,h.y-12*k,k,100,70,c=>dib(c,p),h.t);
+ if(h.flash>0)D.destello(g,h.x+(Math.random()-.5)*3,h.y-12*k,k,jf?150:100,jf?110:70,c=>dib(c,p),h.t);
  else{g.save();g.translate(h.x,h.y-12*k);g.scale(k,k);dib(g,p);g.restore();}
 };
 D.mira=function(g,d){ // flechita tenue: hacia dónde dispara
