@@ -46,6 +46,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Aleteo empuje 560/440. Sin chispas de golpe (solecito quitado). Fuego: parpadeo del soldado espaciado (.4 s) para evitar lag
 - Esbirros: botón ESBIRROS (tecla Q) cicla Sígueme / Sala 1..n (desde la del dragón); van a vigilar esa sala y atacan ahí
 - Cañón de fuego (K, R): mantener = cargar, soltar = disparar; daño x3.5/s cargado (máx x6.5 a 1.86 s), recarga 1.5 s por x1, área 80 (+35%). Pulsaciones con bolita en la boca. Sonido: zumbido grave + latidos.
+- Dash: hacia donde miras, más rápido, 16 de daño con empuje, efectos de residuales/líneas/onda y sonido más potente.
 
 ## Tienda y decoración
 - Botón TIENDA / tecla T. 8 objetos. COMPRAR → fantasma, tocar/arrastrar y ✔ COLOCAR. Quitar último devuelve 50 %.

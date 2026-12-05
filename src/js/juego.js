@@ -42,8 +42,13 @@ function actualizar(dt){
  if(l>.15){dr.vx=IN.dx*C.dragon.vel;dr.vy=IN.dy*C.dragon.vel*.8;if(Math.abs(IN.dx)>.15)dr.face=IN.dx>0?1:-1;const a=Math.atan2(IN.dy,IN.dx);dr.dirX=Math.cos(a);dr.dirY=Math.sin(a);}
  else{dr.vx=dr.vy=0;} // la dirección de disparo se queda donde soltaste el joystick
  dr.dashCd=Math.max(0,dr.dashCd-dt);
- if(IN.dash){IN.dash=false;if(dr.dashCd<=0){const D0=C.dash,dl=l>.15?l:0,ax=dl?IN.dx/dl:dr.face,ay=dl?IN.dy/dl:0;dr.dashV={x:ax,y:ay};dr.dashT=D0.dur;dr.dashCd=D0.cd;S.dash();}}
- if(dr.dashT>0){dr.dashT-=dt;dr.vx=dr.dashV.x*C.dash.vel;dr.vy=dr.dashV.y*C.dash.vel*.8;if(dr.dashV.x)dr.face=dr.dashV.x>0?1:-1;if(Math.random()<dt*50)chispa(dr.x-dr.dashV.x*10,dr.y-4,'humo');}
+ if(IN.dash){IN.dash=false;if(dr.dashCd<=0){const D0=C.dash,ax=dr.dirX,ay=dr.dirY;dr.dashV={x:ax,y:ay};dr.dashT=D0.dur;dr.dashCd=D0.cd;dr.dashHit=new Set();dr.fxd={gh:[],ln:[],ring:{x:dr.x,y:dr.y-10,t:0,a:Math.atan2(ay,ax)},gt:0};S.dash();}} // el dash va hacia donde miras (dirección de disparo)
+ if(dr.dashT>0){dr.dashT-=dt;const D0=C.dash,F=dr.fxd;dr.vx=dr.dashV.x*D0.vel;dr.vy=dr.dashV.y*D0.vel*.8;if(dr.dashV.x)dr.face=dr.dashV.x>0?1:-1;
+  F.gt-=dt;if(F.gt<=0){F.gt=.025;F.gh.push({x:dr.x,y:dr.y,face:dr.face,t:0});}
+  for(let i=0;i<3;i++){const o=(Math.random()-.5)*46;F.ln.push({x:dr.x-dr.dashV.x*(10+Math.random()*24)-dr.dashV.y*o,y:dr.y-12-dr.dashV.y*10+dr.dashV.x*o*.6,l:34+Math.random()*50,t:0});}
+  if(Math.random()<dt*70)chispa(dr.x-dr.dashV.x*10,dr.y-4,'humo');
+  for(const h of hs){if(h.muerto||dr.dashHit.has(h))continue;if(Math.hypot(h.x-dr.x,h.y-dr.y)<D0.alcance+(h.tipo==='lanza'?C.lancero.r:C.heroe.r)){dr.dashHit.add(h);h.dano(D0.dano*(dr.mult||1));h.kx=dr.dashV.x*D0.empuje;h.ky=dr.dashV.y*D0.empuje;h.est='persigue';h.t=-.5;chispa(h.x,h.y-20,'golpe');S.dashGolpe();}}}
+ if(dr.fxd){const F=dr.fxd;for(const q of F.gh)q.t+=dt;for(const q of F.ln)q.t+=dt;if(F.ring)F.ring.t+=dt;F.gh=F.gh.filter(q=>q.t<.3);F.ln=F.ln.filter(q=>q.t<.22);if(F.ring&&F.ring.t>.3)F.ring=null;if(!F.gh.length&&!F.ln.length&&!F.ring&&dr.dashT<=0)dr.fxd=null;}
  dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;
  dr.y=Math.max(s.y+R+30,Math.min(s.y+s.h-12,dr.y));C.limita(dr,R+8);C.chocar(dr,yAntes);
  dr.flash=Math.max(0,dr.flash-dt);aviso.t=Math.max(0,aviso.t-dt);
@@ -84,9 +89,9 @@ function hud(){S.dibujar(g);
 function dibujar(){
  const fz=dr.firing;if(K.cargando)dr.firing=true; // boca abierta mientras carga el cañón
  g.setTransform(Q,0,0,Q,0,0);g.fillStyle=C.col.oscuro;g.fillRect(0,0,C.W,C.H);camara();
- g.save();g.scale(C.zoom,C.zoom);g.translate(-cam.x,-cam.y);g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);for(const c of C.estado.cuerpos)D.cadaver(g,c,CU.etapa(c));for(const q of pots)D.pocion(g,q.x,q.y,t);if(C.estado.cal.length)D.calabozo(g,t);D.vivos(g,t);
+ g.save();g.scale(C.zoom,C.zoom);g.translate(-cam.x,-cam.y);g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);for(const c of C.estado.cuerpos)D.cadaver(g,c,CU.etapa(c));for(const q of pots)D.pocion(g,q.x,q.y,t);if(C.estado.cal.length)D.calabozo(g,t);D.vivos(g,t);if(dr.fxd)D.dashBajo(g,dr);
  [...hs.map(h=>({y:h.y,f:()=>h.dibujar(g)})),...es.map(e=>({y:e.y,f:()=>e.dibujar(g)})),{y:dr.y,f:()=>{if(dr.flash>0)D.destello(g,dr.x,dr.y-10,C.dragon.k,90,80,c=>drawDragon(c,Object.assign(Object.create(dr),{x:0,y:-3})),t);else D.dragon(g,dr);}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
- L.dibujar(g);A.dibujar(g);K.dibujar(g,dr,t);dr.firing=fz;T.fantasma(g,t);D.mira(g,dr);fxs.forEach(f=>f.tipo==='golpe'?D.golpe(g,f.x,f.y,f.t/.6):D.humo(g,f.x,f.y,f.t/.6));
+ if(dr.fxd)D.dashAlto(g,dr);L.dibujar(g);A.dibujar(g);K.dibujar(g,dr,t);dr.firing=fz;T.fantasma(g,t);D.mira(g,dr);fxs.forEach(f=>f.tipo==='golpe'?D.golpe(g,f.x,f.y,f.t/.6):D.humo(g,f.x,f.y,f.t/.6));
  for(const x of txs){g.globalAlpha=Math.min(1,(1.4-x.t)*2);D.moneda(g,x.x-16,x.y-5,1.6);g.fillStyle='#ffe27a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=3;g.font='bold 20px sans-serif';g.textAlign='left';g.strokeText(x.txt,x.x-6,x.y);g.fillText(x.txt,x.x-6,x.y);g.globalAlpha=1;}
  g.restore();hud();if(T.col)T.dibujarCol(g);else{IN.dibujar(g,L.fuel,L.over>0,1-A.cd/A.rec,1-dr.dashCd/C.dash.cd);CU.dibujarAviso(g,t);}if(T.abierta)T.dibujar(g,t);if(CU.abierto!==null)CU.dibujar(g,t);if(EQ.abierto)EQ.dibujar(g,t);if(MO.abierto)MO.dibujar(g,t);if(CA.abierto)CA.dibujar(g,t);
  if(est==='derrota'){g.fillStyle='rgba(20,16,28,.7)';g.fillRect(0,0,C.W,C.H);g.fillStyle='#fff';g.textAlign='center';

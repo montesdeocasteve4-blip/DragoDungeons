@@ -140,3 +140,8 @@
 
 ## Arreglo: el dragón desaparecía
 - Mi caché de celdas usaba `D._cc`, el mismo nombre que el destello de daño (D.destello): al recibir un golpe con calabozos construidos el dibujo fallaba y no se dibujaba el dragón. Renombrado a `D._celC`. Probado con 4000 cuadros aleatorios sin errores.
+
+## Dash más potente
+- Va hacia donde miras (dirección de disparo, no el joystick); más rápido (680, 0.2 s) y recorre más.
+- Hace daño: 16 (×bono de esbirros) a cada héroe que atraviesa, una vez cada uno, con empuje y aturdimiento breve + sonido de impacto.
+- Visual: imágenes residuales celestes con brillo, líneas de velocidad, onda de choque al arrancar y estela; sonido más fuerte (barrido + golpe grave).

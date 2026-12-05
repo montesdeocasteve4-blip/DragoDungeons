@@ -8,7 +8,7 @@ const C={
  aleteo:{choque:36,aturdeChoque:1.3}, // choque contra muro: daño base 36 (antes 14), sube con la velocidad del empujón y con el bono de esbirros, y aturde más
  lancero:{vida:85,subeVida:.15,vel:58,r:12,dano:19,alcance:86,alza:.45,tajo:.15,recupera:.8,pausa:.7,k:1.7}, // héroe con lanza: ataca más lento, más rango, menos vida, un poco más de daño
  cuerpo:{desde:1,listo:5,max:6,porOleada:2,prob:.1,esbirros:11}, // cada héroe vencido: 10% de dejar cuerpo (máx 2 por oleada, 6 a la vez); a las 5 oleadas ya es esqueleto. Esbirros: máx 1 te sigue + 2 por sala // desde la oleada 3: 1 cuerpo por oleada (el primer soldado vencido), máx 2 a la vez; a las 5 oleadas ya es esqueleto
- dash:{vel:520,dur:.17,cd:1.3}, // dash: ráfaga corta de velocidad con invulnerabilidad breve
+ dash:{vel:680,dur:.2,cd:1.3,dano:16,empuje:480,alcance:30}, // dash: embestida veloz hacia donde miras, con invulnerabilidad breve; golpea a los héroes que atraviesa (una vez cada uno)
  canon:{min:.3,tMax:1.86,multSeg:3.5,multMax:6.5,recSeg:1.5,radio:80,vel:340,alcance:330,empuje:380}, // cañón de fuego: mantener = cargar; daño 350% del lanzallamas por segundo cargado (máx x6.5), recarga 1.5 s por cada x1, área mayor
  esbirroL:{vida:56,dano:11,alcance:48,alza:.4,tajo:.12,recupera:.7,pausa:.7}, // esqueleto con lanza: más lento y más alcance, menos vida
  prision:{max:4,costo:[120,240,400,600],w:288,h:320,lado:320,cz:1.65,gap:60,oro:1.2,dano:1.2}, // calabozo = sala lateral (288x320) pegada a una sala de tu elección, por la izquierda o la derecha, con 2 celdas; soldado preso x1.2 oro, lancero preso x1.2 daño
