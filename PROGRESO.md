@@ -329,3 +329,6 @@
   - Super ritual: la 1ª compra lo desbloquea (1% de dar x2 almas); cada mejora siguiente +0.1% (hasta 11 niveles, 2%). Al activarse: invocación roja (círculo, estrella, columnas) y alma roja poderosa, en el panel y en la sala.
   - Alma extra (MUY cara, 3 niveles): +1 alma por cada alma que produce el ritual (interpretación mía de "+1 a las mejoras que da el ritual"; avísame si querías otra cosa). No cambia el tiempo.
   - Ninguna de las dos cambia el tiempo del ritual.
+
+## Precios del ritual reajustados
+- Alma extra más barata: 120k/120, 300k/300, 700k/700 (oro/almas). Super ritual es ahora la mejora más cara: desbloqueo 480k/480 y cada mejora 360k/360 × 1.3^(n-1).
