@@ -16,7 +16,7 @@ DG.snap=true;
 DG.entrar=function(){DG.snap=true;C.guardar();C.modo='conquista';DG.reparte();C.recalc();DM.cerrar();MAPA=D.mapa(Q);iniciar();est='intro';DG.ti=0;};
 DG.salir=function(){DG.snap=true;C.modo='normal';C.cargar();C.recalc();DM.cerrar();C.puertas=[];MAPA=D.mapa(Q);iniciar();};
 // Sala donde está la vanguardia de los héroes (0 = la de arriba). null = ya no quedan.
-DG.sala=function(){let m=-1;for(const h of hs)if(!h.muerto)m=Math.max(m,C.salaDe(h.y));return m<0?(cola>0?0:null):m;};
+DG.sala=function(){let m=-1;for(const h of hs)if(!h.muerto)m=Math.max(m,C.salaDe(h.y),h.piso||0);return m<0?(cola>0?0:null):m;};
 DG.tomar=function(e){e.ctl=true;dr.ce=e;dr.esb=true;dr.espec=false;dr.x=e.x;dr.y=e.y;dr.face=e.face||1;dr.sala=C.salaDe(e.y);dr.vida=e.vida;dr.vidaMax=e.vidaMax;dr.ast='idle';dr.at=0;dr.dashT=0;aviso={txt:'Controlas a un esbirro',t:1.6};};
 DG.soltar=function(){const e=dr.ce;if(e){e.ctl=false;e.x=dr.x;e.y=dr.y;e.est='sigue';e.t=0;}dr.ce=null;dr.esb=false;dr.espec=true;dr.x=DG.home.x;dr.y=DG.home.y;dr.vx=dr.vy=0;dr.vida=dr.vidaMax=C.dragon.vida;};
 // Quién controlas: un esbirro de la sala de la vanguardia; si no hay, miras; en la última sala, el dragón.

@@ -228,3 +228,8 @@
 - Causa: C.chocar solo detectaba la franja de la puerta (18 px). Con pasos grandes (empujón/dash a pocos fps) o al deslizarse por el borde del arco, el héroe quedaba dentro de la franja y salía por el lado contrario.
 - Ahora C.chocar es "barrido": usa de qué lado venía (yAntes) y no deja cruzar puerta cerrada ni muro aunque el paso sea grande; evalúa el arco antes que la puerta.
 - Prueba (t14.js, escena jefe+héroes contra la puerta, esbirro dasheando sin parar, CPU x8/x14): de 50 cruces a 0.
+
+## Arreglo: parpadeo de control/niebla en la sala del jefe
+- Causa: el jefe empujado hacia atrás cruzaba una puerta ya rota a la sala anterior; "sala de la vanguardia" bajaba y subía, alternando dragón/esbirro y la niebla.
+- Ahora cada héroe recuerda su sala más lejana (h.piso) y en la Conquista no puede retroceder (heroe.js Pos.piso, también tras la separación); DG.sala usa ese máximo.
+- Prueba: jefe solo con empuje constante hacia atrás en la última sala: se queda en ella, sin cambios de control.
