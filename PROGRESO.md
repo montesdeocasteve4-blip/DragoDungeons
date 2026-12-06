@@ -304,3 +304,7 @@
 - Botón de salas (CA) único para TODAS las salas extra: registro C.salasExtra (calabozo, ritual; añadir una sala nueva = una entrada). Toca una sala para moverla; "+" abre selector de construcción con costo y cupo.
 - Altar de almas rediseñado (D.altarAlmas): arco con calavera, orbe con progreso, anillos armilares, campana/embudo, velas y gemas de nivel. Sustituye la máquina anterior.
 - Panel RITUAL: vista previa en vivo, 3 oficiantes (devolver al OSARIO), barra de almas, lista de OPCIONES del ritual con mejorar (oro + almas) y espacios libres para futuras opciones; paginación si hay más de 4.
+
+## Panel de almas: tiempo y confirmación
+- Muestra "Próxima alma en m:ss" (más "1 cada ...").
+- Devolver un oficiante al OSARIO requiere tocar 2 veces (el slot se marca rojo "¿Devolver?" por 3 s).
