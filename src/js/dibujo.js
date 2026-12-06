@@ -233,7 +233,7 @@ D.calabozo=function(g,t){const P=C.estado.pris,dt=Math.min(.1,Math.max(0,t-D._ct
    if(a.bub>0){const bx=a.u+6,by=fy-12*k-26*k-4,al=Math.min(1,a.bub*2);g.globalAlpha=al;g.beginPath();g.roundRect(bx-10,by-8,20,13,6);g.fillStyle='#fff';g.fill();g.strokeStyle='#3a2a18';g.lineWidth=1;g.stroke();g.fillStyle='#3a2a18';g.font='10px '+FT;g.textAlign='center';g.fillText(a.bt,bx,by+2);g.globalAlpha=1;}}
   if(a&&a.st==='shake')D._celdaReja(g,w,h,Math.sin(t*55)*1.2);else g.drawImage(K.reja,-8,-2,w+12,h+4);
   g.restore();
-  if(p){const o=p.t!=='lanza'&&p.t!=='jefe'&&p.t!=='arquero',tx=o?'x'+C.prision.oro:p.t==='arquero'?'x'+C.prision.vel:'x'+(p.t==='jefe'?2:C.prision.dano),cx=(c.x0+c.x1)/2,py=y0-2;g.beginPath();g.roundRect(cx-17,py-1,34,12,6);g.fillStyle=o?'#4a3a10':'#4a1a14';g.fill();g.strokeStyle=o?'#f2c230':'#ff8a6a';g.lineWidth=1.2;g.stroke();
+  if(p){const pt=C.prisTxt(p.t),o=pt[1]===3,tx=pt[0].replace(/^\S+ /,''),cx=(c.x0+c.x1)/2,py=y0-2;g.beginPath();g.roundRect(cx-17,py-1,34,12,6);g.fillStyle=o?'#4a3a10':'#4a1a14';g.fill();g.strokeStyle=o?'#f2c230':'#ff8a6a';g.lineWidth=1.2;g.stroke();
    if(o)D.moneda(g,cx-9,py+5,.9);else{g.fillStyle='#ff8a6a';g.beginPath();g.moveTo(cx-9,py);g.lineTo(cx-6,py+9);g.lineTo(cx-12,py+9);g.closePath();g.fill();}
    g.fillStyle='#fff';g.font='8.5px '+FT;g.textAlign='left';g.fillText(tx,cx-3,py+8.5);}}};
 // Cuarto lateral de un calabozo (estático, en D.mapa): arco en el muro lateral + cuarto con piso propio, muros de piedra y sombras.
@@ -475,7 +475,16 @@ D.destello=function(g,x,y,k,w,h,fn,t){const sc=g.getTransform().a,W=Math.ceil(w*
  c.setTransform(k*sc,0,0,k*sc,W/2,H/2);fn(c);
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=Math.floor(t*24)%2?'rgba(255,255,255,.85)':'rgba(255,70,50,.6)';c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
  g.drawImage(o,0,0,W,H,x-w*k/2,y-h*k/2,w*k,h*k);};
-function dibH(t){return t==='jefe'?drawJefe:t==='lanza'?drawLancero:t==='arquero'?drawArquero:drawSoldier;}
+function dibH(t){return t==='escudo'?drawEscudero:t==='jefe'?drawJefe:t==='lanza'?drawLancero:t==='arquero'?drawArquero:drawSoldier;}
+// Escudero: el soldado con un escudo torre grande al frente (acero con borde dorado y cruz roja).
+function drawEscudero(ctx,h){
+ drawSoldier(ctx,h);
+ const moving=Math.hypot(h.vx,h.vy)>8,bob=moving?Math.abs(Math.sin(h.t*10))*1.5:0;
+ ctx.save();ctx.translate(h.x,h.y);ctx.scale(h.face,1);ctx.translate(8,-3-bob);
+ ctx.beginPath();ctx.moveTo(-5.4,-11);ctx.lineTo(5.4,-11);ctx.lineTo(5.4,5);ctx.quadraticCurveTo(5.4,12,0,14.5);ctx.quadraticCurveTo(-5.4,12,-5.4,5);ctx.closePath();
+ ctx.fillStyle='#8a97a8';ctx.fill();ctx.strokeStyle='#3b4654';ctx.lineWidth=1.3;ctx.stroke();ctx.strokeStyle='#d9b84a';ctx.lineWidth=.9;ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(-4,-9.6,2.2,13);ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(2.6,-9.6,2,15);
+ ctx.fillStyle='#e8364f';ctx.fillRect(-1.2,-7,2.4,14);ctx.fillRect(-4.2,-1.6,8.4,2.4);ctx.restore();}
 // Arquero: mismo cuerpo que el soldado y el lancero (cabeza grande, ojo, mejilla), con gorro verde de pluma roja, jubón verde, bandolera con carcaj y un arco grande. windup = tensa, swing = suelta.
 function drawArquero(ctx,h){
  ctx.save();ctx.translate(h.x,h.y);ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,12,10,3.5,0,0,Math.PI*2);ctx.fill();

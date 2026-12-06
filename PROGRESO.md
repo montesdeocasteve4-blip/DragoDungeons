@@ -369,3 +369,9 @@
 ## Almas sin conexión
 - C.estado.ts guarda la hora; al abrir el juego RI.offline() suma las almas del tiempo ausente (con extra y super ritual), tope 24 h (sugerencia de Claude), y muestra un aviso. Se guarda también al ocultar la pestaña.
 - Ausencias cortas: al volver a la pestaña también se suma el tiempo ausente (antes el bucle solo contaba 5 s por la pausa del navegador).
+
+## Escudero y eventos (emboscada)
+- Héroe ESCUDERO ('escudo'): 170 vida, 9 daño, lento; escudo torre grande (drawEscudero). Se planta entre el enemigo y su arquero (C.escudero.guardia=62 px); sin arqueros ataca como soldado. Sale en oleadas impares ≥3 (2.º héroe) y en la Conquista (2.º del grupo).
+- Modo esbirro: C.esbirroE (78 vida, 7 daño) con escudo en D.esqHuesos (o.esc), cuerpo/transformación/almacén/ritual/calabozo (SK.nombre, C.prisTxt). Preso: vida x1.2 a todos los esbirros (C.prision.vida, C.prisBono().vida).
+- EVENTOS (src/js/eventos.js): EV.lista (id, desde, prob, ok, inicia) y EV.sortea() al empezar cada oleada. Primero: EMBOSCADA (prob 20%, desde oleada 2, requiere >1 sala): 2 soldados en cada sala menos la de entrada, además de la oleada normal; aviso pequeño; sin recompensas extras.
+- Sugerencias de Claude (no pedidas): el esbirro Escudero no bloquea (solo pelea); "x1.2 vida de todos" = todos los esbirros (no el dragón).
