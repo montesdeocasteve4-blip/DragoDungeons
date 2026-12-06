@@ -228,7 +228,7 @@ ST.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.84)';g.fillRect(0,0,C.W,C.H)
 const RI={abierto:false,pag:0,_g:0,bCerrar:{x:110,y:582,w:140,h:32},bSalas:{x:60,y:330,w:240,h:44}};
 RI.abrir=()=>{RI.abierto=true;RI.pag=0;RI.conf=null;};RI.cerrar=()=>{RI.abierto=false;C.guardar();};
 RI.slot=i=>({x:24+i*104,y:236,w:96,h:78});
-RI.ritmo=()=>{const q=C.estado.rit;return q&&q.sk.length?q.sk.length*C.alma.ritual.vel[q.n]/C.alma.base:0;}; // almas por segundo
+RI.ritmo=()=>{const q=C.estado.rit;return q&&q.sk.length?q.sk.reduce((a,o)=>a+C.alma.ritual.vel[q.n]/(C.alma.base*(1-C.alma.nivTiempo*(Math.max(1,o.nv||1)-1))),0):0;}; // almas por segundo
 RI.tick=function(dt){const E=C.estado,q=E.rit;dt=Math.min(Math.max(dt,0),5);if(!q||DG.activo())return;const v=RI.ritmo();if(!v)return;q.p+=v*dt;RI._g+=dt;
  if(q.p>=1){q.p-=1;E.alm++;C.guardar();RI._g=0;aviso={txt:'+1 alma',t:1.4};}else if(RI._g>20){RI._g=0;C.guardar();}};
 // Opciones/mejoras del ritual: lista abierta (agrega aquí más cuando salgan; el panel las pagina solo).

@@ -19,7 +19,7 @@ const C={
 // Ritual de almas y niveles de esbirros (todo MUY caro y lento a propósito: más adelante habrá mejoras)
 C.alma={almacen:16,max:3,base:600, // almacén de esqueletos (máx), esqueletos oficiantes en el ritual (máx), segundos que tarda UN oficiante en dar 1 alma
  ritual:{costo:10000,mejora:[{oro:25000,alm:20},{oro:60000,alm:60},{oro:140000,alm:150},{oro:320000,alm:350}],vel:[1,1.35,1.8,2.4,3.2]}, // comprar la sala; mejorar el ritual (oro + almas) y su velocidad
- nivBase:10,nivSube:3,stat:.04,maxAsc:6,costoNivel:n=>5+2*n,ascenso:a=>({alm:80*(a+1),gem:5*(a+1)})}; // tope de nivel 10 (+3 por ascensión); +4% vida y daño por nivel; ascender = almas + gemas
+ nivBase:10,nivSube:3,stat:.04,maxAsc:6,nivTiempo:.001,costoNivel:n=>Math.max(1,Math.round(1+.12*n*n+.6*n)),ascenso:a=>({alm:80*(a+1),gem:5*(a+1)})}; // tope de nivel 10 (+3 por ascensión); +4% vida y daño por nivel; ascender = almas + gemas
 C.lvMult=nv=>1+C.alma.stat*(Math.max(1,nv)-1);C.tope=a=>C.alma.nivBase+C.alma.nivSube*a;
 C.eco={premio:25,sube:8,sala:{base:80,mult:1.7},max:5};
 C.estadoNuevo=()=>({salas:1,oro:0,oleada:1,deco:[],cuerpos:[],esb:0,ord:[],tip:[],inv:[],cal:[],pris:[],sk:[],rit:null,alm:0,niv:[],asc:[],v:4});C.estado=C.estadoNuevo();C.modo='normal'; // tip = tipo de cada esbirro (soldado|lanza); cal = salas-calabozo [{r,s}] (r = sala contando desde la de abajo, s = 0 izquierda | 1 derecha); pris = presos [{t}] (celda i = i-ésima celda de los calabozos); v = versión de guardado // deco = objetos comprados en la tienda [{t,x,y}]
@@ -76,7 +76,7 @@ C.celdaGeo=function(i){const q=C.calGeo(C.estado.cal[Math.floor(i/3)]),j=i%3,Z=C
 // Zona transitable del dragón = la sala + (por cada cuarto añadido: calabozo o ritual) un pasillo de la puerta + el cuarto. Todo se calcula de la geometría
 // (C.calGeo), sin coordenadas fijas, así que sirve para cualquier sala/lado. Si el dragón queda fuera de la zona se le lleva al punto transitable MÁS CERCANO:
 // se desliza por las paredes, nunca salta. (En la Conquista solo cuenta la sala: ahí no se entra a los cuartos.)
-C.zonas=function(R){const s=C.sala,m=R*.55,Z=[{xl:s.x+R,xr:s.x+s.w-R,yt:s.y+R+30,yb:s.y+s.h-12}];
+C.zonas=function(R){const s=C.sala,m=R*.55,Z=[{xl:s.x+R,xr:s.x+s.w-R,yt:s.y+R*.4,yb:s.y+s.h-12}];
  if(C.modo==='conquista')return Z;
  const E=C.estado,P=C.prision,cw=96*P.cz+R*.4; // las celdas ocupan el fondo del calabozo (cw); el ritual usa todo el cuarto
  for(const c of E.cal.concat(E.rit?[E.rit]:[])){const q=C.calGeo(c),f=c===E.rit?R:cw,L=q.L;

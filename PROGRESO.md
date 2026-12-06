@@ -312,3 +312,8 @@
 ## Ritual: tiempo real + selector de salas rehecho
 - Las almas ahora se producen también con cualquier panel abierto y con tiempo real (antes se pausaba y el límite de dt lo hacía ir lento). Se mantiene el ritmo (600 s por oficiante).
 - Selector "CONSTRUIR SALA": ventana completa con tarjetas (icono, descripción, construidas x/y, costo), espacios "Próximamente" y paginación automática (5 por página) para las salas futuras.
+
+## Arreglos: sala de arriba, costo de niveles, tiempo por nivel
+- Bug: en la última sala hacia arriba el dragón no llegaba a pociones/esbirros pegados arriba (límite superior de C.zonas demasiado bajo, ~54 px). Ahora el límite está casi al borde de la sala (como el de las unidades).
+- Subir nivel a un esbirro es más barato al inicio y crece cuadrático: C.alma.costoNivel(n)=1+0.12n²+0.6n (nv1=2, nv5=7, nv9=16, nv19=56 almas).
+- Cada nivel de un oficiante le quita 0.1% al tiempo por alma (C.alma.nivTiempo; nivel 1 = sin bono). Al ascender el nivel vuelve a 1, así que el bono se resetea.
