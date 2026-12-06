@@ -2230,8 +2230,8 @@ function iniciar(){
  pots=[];flechas=[];oleadaNueva(true);fxs=[];txs=[];est='jugando';espera=0;L.reset();A.reset();K.reset();IN.tap=false;IN.compra=false;C.puertas=[];if(DG.activo())DG.preparar();
 }
 // Oleada: de 1 a 3 soldados (sube 1 cada 2 oleadas), entran separados 1.6 s.
-const tipoHeroe=()=>{const o=C.estado.oleada;if(o>=3&&o%2===1&&hs.length===1)return 'escudo';if(o>=4&&hs.length%3===2)return 'arquero';return o>=2&&(o===2||hs.length%2===1)?'lanza':'soldado';}; // lanceros desde la oleada 2
-const nSold=()=>Math.min(3,1+((C.estado.oleada-1)>>1));
+const tipoHeroe=i=>{const o=C.estado.oleada;if(o>=3&&o%2===1&&i===1)return 'escudo';if(o>=4&&i%3===2)return 'arquero';return o>=2&&(o===2||i%2===1)?'lanza':'soldado';}; // lanceros desde la oleada 2
+const nSold=()=>Math.min(4,1+((C.estado.oleada-1)>>1));
 function esbirrosNuevos(){es=[];const s=C.sala,cx=s.x+s.w/2;for(let i=0;i<C.estado.esb;i++){const e=Esbirro(i),so=CU.salaOrden(i);
   if(so!==null){const L=CU.limites(so);e.x=cx+(CU.puesto(i)?62:-62);e.y=(L.t+L.b)/2;} // empiezan en su sala, no junto al dragón
   es.push(e);}C.esbVivos=es;}
@@ -2298,7 +2298,7 @@ function actualizar(dt){
  if(dr.espec){IN.aleteo=IN.canon=IN.canonSuelta=IN.fire=false;S.llamas(false);}
  else if(dr.esb){IN.aleteo=IN.canon=IN.canonSuelta=false;DG.melee(dt);}
  else{S.llamas(dr.firing);L.actualizar(dt,dr,hs,IN.fire&&!K.cargando,chispa);if(IN.aleteo){IN.aleteo=false;A.usar();}A.actualizar(dt,dr,hs,chispa);if(IN.canon){IN.canon=false;K.usar();}if(IN.canonSuelta){IN.canonSuelta=false;K.soltar(dr);}K.actualizar(dt,dr,hs,chispa);}
- if(cola>0){sp-=dt;if(sp<=0){hs.push(DG.activo()?Heroe(DG.nivel,hs.length,DG.grupo[hs.length]):Heroe(C.estado.oleada,hs.length,tipoHeroe()));cola--;sp=DG.activo()?1.1:1.6;}}
+ if(cola>0){sp-=dt;if(sp<=0){hs.push(DG.activo()?Heroe(DG.nivel,hs.length,DG.grupo[hs.length]):Heroe(C.estado.oleada,hs.length,tipoHeroe(nSold()-cola)));cola--;sp=DG.activo()?1.1:1.6;}}
  for(const e of es)e.actualizar(dt,dr,hs,chispa);
  Rol.asigna();
  for(const he of hs){if(he.muerto)continue;he.actualizar(dt,dr,chispa,es);
