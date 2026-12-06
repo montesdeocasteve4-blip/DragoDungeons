@@ -88,8 +88,9 @@ function Esbirro(i){const tp=C.estado.tip[i]||'soldado',E=tp==='lanza'?C.esbirro
       const L=CU.limites(b),hx=cx+(CU.puesto(i)?62:-62),hy=(L.t+L.b)/2,cl=(v,a,z)=>Math.max(a,Math.min(z,v));
       if(e.wx===undefined||e.wb!==b){e.wx=hx;e.wy=hy;e.wb=b;e.wt=0;}
       const dd=Math.hypot(e.wx-e.x,e.wy-e.y);
-      if(dd>6)mover(e.wx,e.wy,Math.hypot(hx-e.x,hy-e.y)>150?E.vel:30);
-      else{e.wt-=dt;if(e.wt<=0){e.wt=.8+Math.random()*2.2;e.wx=cl(hx+(Math.random()-.5)*150+(hx<cx?1:-1)*22,s.x+30,s.x+s.w-30);e.wy=cl(hy+(Math.random()-.5)*140,L.t,L.b);}}}}}
+      const pick=()=>{e.wt=.8+Math.random()*2.2;e.wa=0;e.wx=cl(hx+(Math.random()-.5)*150+(hx<cx?1:-1)*22,s.x+30,s.x+s.w-30);e.wy=cl(hy+(Math.random()-.5)*140,L.t,L.b);};
+      if(dd>6){e.wa=(e.wa||0)+dt;if(e.wa>2.2)pick();else mover(e.wx,e.wy,Math.hypot(hx-e.x,hy-e.y)>150?E.vel:30);} // si no llega a su punto (choca con otro esbirro) en 2 s, elige otro: ya no se quedan trabados
+      else{e.wa=0;e.wt-=dt;if(e.wt<=0)pick();}}}}
   }else if(e.est==='alza'){if(e.t>=E.alza/C.prisBono().vel){e.est='tajo';e.t=0;if(e.arq){if(ob){const l=Math.hypot(ob.x-e.x,ob.y-e.y)||1;flechas.push({ally:true,x:e.x+e.face*12,y:e.y,vx:(ob.x-e.x)/l*300,vy:(ob.y-e.y)/l*300,t:0,d:E.dano*C.bonoEsb(e),sa:C.salaDe(e.y)});}}else if(ob&&Math.hypot(ob.x-e.x,ob.y-e.y)<E.alcance+12){ob.dano(E.dano*C.bonoEsb(e));empuja(ob,e.x,e.y,90);}}}
   else if(e.est==='tajo'){if(e.t>=E.tajo/C.prisBono().vel){e.est='recupera';e.t=0;}}
   else if(e.est==='recupera'){if(e.t>=E.recupera/C.prisBono().vel){e.est='sigue';e.t=0;}}

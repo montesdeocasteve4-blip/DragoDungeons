@@ -332,3 +332,7 @@
 
 ## Precios del ritual reajustados
 - Alma extra más barata: 120k/120, 300k/300, 700k/700 (oro/almas). Super ritual es ahora la mejora más cara: desbloqueo 480k/480 y cada mejora 360k/360 × 1.3^(n-1).
+
+## Muerte, esbirros trabados
+- Al morir ya no vuelves a la oleada 1: retrocedes solo 2 oleadas (mínimo la 1); la edad de los cuerpos baja igual.
+- Esbirros ociosos: si no llegan a su punto de paseo en 2.2 s (chocan con otro), eligen otro punto. Ya no se quedan trabados. Prueba: 4 esbirros 90 s, máx. 1 s sin avanzar.
