@@ -345,3 +345,6 @@
 - Bug: los esbirros de sala no salían a atacar a un héroe (p. ej. arquero) parado en el arco/puerta. Causas: (1) su límite de sala los dejaba esperando antes de la pared del arco, (2) la rutina de "terminar de cruzar" los devolvía a su sala, (3) solo veían héroes de su misma sala. Prueba antes: 4 intentos x 30 s, el arquero seguía con vida completa.
 - Ahora, si el héroe está en el arco/pared o en la sala vecina (≤280 px, puerta abierta), el esbirro sale por el arco a atacarlo (y no se devuelve mientras pelea); al terminar vuelve a su sala. Prueba: 10 intentos, ninguno se queda sin recibir daño.
 - Arquero héroe: retrocede MUY despacio (28% de su velocidad) mientras te acercas y sigue disparando; ya no hay persecución.
+
+## Tiempo del ritual por nivel/ascensión
+- Ahora cada nivel del oficiante quita 0.3% al tiempo por alma (antes 0.1%) y cada ascensión 2% (antes 0.1%). Se calcula en vivo, así que los esqueletos ya mejorados lo aplican sin migración. Ej.: Nv10 = 583.8 s, Nv10 + 3 asc = 547.8 s, Nv13 + 6 asc = 506.4 s (base 600 s).
