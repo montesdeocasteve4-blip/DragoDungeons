@@ -368,3 +368,4 @@
 
 ## Almas sin conexión
 - C.estado.ts guarda la hora; al abrir el juego RI.offline() suma las almas del tiempo ausente (con extra y super ritual), tope 24 h (sugerencia de Claude), y muestra un aviso. Se guarda también al ocultar la pestaña.
+- Ausencias cortas: al volver a la pestaña también se suma el tiempo ausente (antes el bucle solo contaba 5 s por la pausa del navegador).
