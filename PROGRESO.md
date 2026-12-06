@@ -376,3 +376,4 @@
 - EVENTOS (src/js/eventos.js): EV.lista (id, desde, prob, ok, inicia) y EV.sortea() al empezar cada oleada. Primero: EMBOSCADA (prob 20%, desde oleada 2, requiere >1 sala): 2 soldados en cada sala menos la de entrada, además de la oleada normal; aviso pequeño; sin recompensas extras.
 - Sugerencias de Claude (no pedidas): el esbirro Escudero no bloquea (solo pelea); "x1.2 vida de todos" = todos los esbirros (no el dragón).
 - Escudero REDISEÑADO (propio, no copia del soldado): yelmo cerrado con rendija y cresta naranja, peto de acero con hombreras, túnica naranja, maza con pinchos y un solo escudo redondo de madera (tamaño normal). El esqueleto usa el mismo escudo redondo.
+- Escudero (diseño final): cara descubierta con barba, casco de ala ancha con cresta naranja, daga (puñalada corta) y escudo redondo.
