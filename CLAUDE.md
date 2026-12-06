@@ -22,10 +22,11 @@
 
 ## Estructura
 - src/js/: dungeon (modo Conquista, gemas rojas, paneles DM/GE), audio (música y efectos sintetizados), config, dibujo, dragon, controles, habilidades, heroe, tienda, juego (un tema por archivo).
-- Ritual de almas (RI) y OSARIO (SK) en paneles.js; datos/constantes en config.js (C.alma), dibujo en dibujo.js (D.ritual).
-- Habilidades en habilidades.js: lanzallamas (L), aleteo (A) y cañón de fuego (K). Paneles en paneles.js (esqueletos EQ, mochila MO).
+- Ritual de almas (RI) y ALMACÉN de esqueletos (SK) en paneles.js; datos/constantes en config.js (C.alma), dibujo en dibujo.js (D.ritual).
+- Habilidades en habilidades.js: lanzallamas (L), aleteo (A) y cañón de fuego (K). Paneles en paneles.js: SALAS (CA, con secciones SALAS/ESBIRROS(EQ)/PRESOS; añadir una = una entrada en CA.secs), ALMACÉN (SK), mochila MO, ritual RI, stats ST. Ayudas de UI: btn, fx, pestanas, conf2 (doble toque).
 - src/js/dragon.js: dragón copiado de Dragoncito (artifact del usuario). No redibujar. Solo se copió el dragón y el lanzallamas.
 - Soldado (héroe) copiado de "Soldado Raso" en dibujo.js (drawSoldier). No redibujar.
+- Letras: Pixelify Sans (texto) y Erica One (títulos), OFL, en src/fonts (subconjunto), incrustadas por build.py; constantes FT/FT2.
 - src/css/estilo.css, src/index.html (plantilla).
 - `python3 build.py` une todo en dist/index.html (un solo HTML).
 

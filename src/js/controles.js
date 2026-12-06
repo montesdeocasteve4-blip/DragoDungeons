@@ -1,7 +1,7 @@
 // Joystick virtual (mitad izquierda) y botón FUEGO (mantener = lanzallamas).
 // Teclado: WASD mover, ESPACIO mantener = fuego.
 const IN={dx:0,dy:0,fire:false,tap:false,_o:null,_id:null,_fid:null,_k:{}};
-IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.bDash={x:226,y:520,r:24};IN.dash=false;IN.canon=false;IN.canonSuelta=false;IN._kid=null;IN.bEq={x:62,y:38,w:32,h:30};IN.bMo={x:98,y:38,w:32,h:30};IN.bStats={x:170,y:38,w:32,h:30};IN.bSk={x:206,y:38,w:32,h:30};IN.bRi={x:242,y:38,w:32,h:30};IN.sk=false;IN.ri=false;IN.stats=false;IN.eq=false;IN.mo=false;IN.cal=false;IN.bCal={x:134,y:38,w:32,h:30};IN.bCompra={x:278,y:38,w:72,h:30};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:594,r:30};IN.bTienda={x:6,y:38,w:52,h:30}; // botón de comprar sala (arriba, en el HUD)
+IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:32,h:30};IN.bRi={x:170,y:38,w:32,h:30};IN.bStats={x:206,y:38,w:32,h:30};IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.bDash={x:226,y:520,r:24};IN.dash=false;IN.canon=false;IN.canonSuelta=false;IN._kid=null;IN.sk=false;IN.ri=false;IN.stats=false;IN.eq=false;IN.mo=false;IN.cal=false;IN.bCompra={x:278,y:38,w:72,h:30};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:594,r:30};IN.bTienda={x:6,y:38,w:52,h:30}; // botón de comprar sala (arriba, en el HUD)
 (function(){
  const cv=document.getElementById('c');
  const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*C.W/r.width,y:(e.clientY-r.top)*C.H/r.height};};
@@ -26,7 +26,6 @@ IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.bDash={x:226,y:520,
   if(!DG.esbJ()&&en(p,IN.bAleteo)){IN.aleteo=true;return;}
   if(en(p,IN.bDash)){IN.dash=true;return;}
   if(!DG.esbJ()&&en(p,IN.bCanon)){IN.canon=true;IN._kid=e.pointerId;cv.setPointerCapture(e.pointerId);return;}
-  if(dentro(p,IN.bEq)){IN.eq=true;return;}
   if(dentro(p,IN.bMo)){IN.mo=true;return;}
   if(dentro(p,IN.bCal)){IN.cal=true;return;}
   if(dentro(p,IN.bStats)){IN.stats=true;return;}
@@ -93,7 +92,7 @@ IN.dibujar=function(g,combustible,sobrecalent,aleteo,dash){
  b=IN.bCanon;const lc=K.cd<=0&&!K.cargando&&!K.bola,pc=K.cargando?K.frac():1-K.cd/K.cdMax;
  IN.base(g,b,'#ff9d6a','#b8321a','#ffcf9a',lc,K.cargando);
  g.save();g.translate(b.x,b.y);if(!lc&&!K.cargando)g.globalAlpha=.55;IN.icoCanon(g,1);g.restore();
- if(K.cargando){g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.75)';g.lineWidth=3;g.font='bold 12px sans-serif';g.textAlign='center';const tx='x'+K.mult().toFixed(1);g.strokeText(tx,b.x,b.y-b.r-9);g.fillText(tx,b.x,b.y-b.r-9);}
+ if(K.cargando){g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.75)';g.lineWidth=3;g.font='12px '+FT;g.textAlign='center';const tx='x'+K.mult().toFixed(1);g.strokeText(tx,b.x,b.y-b.r-9);g.fillText(tx,b.x,b.y-b.r-9);}
  if(!lc)IN.anillo(g,b,Math.max(0,Math.min(1,pc)),K.cargando?'#ffd35c':'rgba(255,255,255,.9)');
- if(!lc&&!K.cargando&&K.cd>0){g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=3;g.font='bold 13px sans-serif';g.textAlign='center';const tx=Math.ceil(K.cd);g.strokeText(tx,b.x,b.y+5);g.fillText(tx,b.x,b.y+5);}
+ if(!lc&&!K.cargando&&K.cd>0){g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=3;g.font='13px '+FT;g.textAlign='center';const tx=Math.ceil(K.cd);g.strokeText(tx,b.x,b.y+5);g.fillText(tx,b.x,b.y+5);}
 };

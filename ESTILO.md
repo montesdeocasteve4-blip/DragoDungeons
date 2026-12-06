@@ -41,3 +41,6 @@ Fuentes: ref-01 (vista de cámara), ref-02/03 (videos, fuego), ref-04 (mazmorra)
 ## Tienda
 - Panel de madera con remaches dorados, cinta roja de título, tarjetas de pergamino, botones dorados (gris si no alcanza el oro). Código: src/js/tienda.js.
 - Golpe de espada = estrella blanca; humo al morir el héroe. Nunca fuego para daño al dragón.
+
+## Letras (pedido del usuario)
+- Texto de paneles/HUD: Pixelify Sans (FT); títulos: Erica One (FT2). Sin negrita sintética (rellena las letras). Texto con contorno oscuro con fx(); botones de juego con btn() (degradado + brillo + sombra).

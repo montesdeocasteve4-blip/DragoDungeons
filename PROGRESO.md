@@ -317,3 +317,15 @@
 - Bug: en la última sala hacia arriba el dragón no llegaba a pociones/esbirros pegados arriba (límite superior de C.zonas demasiado bajo, ~54 px). Ahora el límite está casi al borde de la sala (como el de las unidades).
 - Subir nivel a un esbirro es más barato al inicio y crece cuadrático: C.alma.costoNivel(n)=1+0.12n²+0.6n (nv1=2, nv5=7, nv9=16, nv19=56 almas).
 - Cada nivel de un oficiante le quita 0.1% al tiempo por alma (C.alma.nivTiempo; nivel 1 = sin bono). Al ascender el nivel vuelve a 1, así que el bono se resetea.
+
+## Rehecho de paneles con organización
+- Letras de videojuego: Pixelify Sans + Erica One incrustadas (subconjunto OFL en src/fonts). Ayudas nuevas: btn, fx, pestanas, conf2 (doble toque).
+- TIENDA: sin "Vender último". Cada tarjeta tiene COMPRAR y VENDER (+80%, quita el último colocado de ese objeto). Solo actúan esos botones, tocar la tarjeta ya no compra.
+- HUD: orden TIENDA, SALAS, ALMACÉN, MOCHILA, RITUAL, STATS (el botón de esqueletos se fue; 'Q' abre SALAS > ESBIRROS).
+- SALAS (CA): pestañas SALAS (acomodar/mover/construir + resumen de salas extra) / ESBIRROS (dónde pelea cada uno, antes EQ) / PRESOS (celdas, veneno, bonos). Nueva sección = un objeto en CA.secs. Veneno y liberar piden doble toque.
+- ALMACÉN (SK, antes OSARIO): filtros TODOS/PELEAN/RITUAL/GUARDADOS, rejilla paginada y ficha con retrato, vida/daño, ascensión y tope. Subir nivel (1 toque), ASCENDER, poción MALDITA (doble toque, pasa a preso), activar/guardar, al ritual.
+- STATS: añadido nivel medio de esbirros, tiempo por alma, super ritual y alma extra.
+- RITUAL: compras nuevas (todas con doble toque):
+  - Super ritual: la 1ª compra lo desbloquea (1% de dar x2 almas); cada mejora siguiente +0.1% (hasta 11 niveles, 2%). Al activarse: invocación roja (círculo, estrella, columnas) y alma roja poderosa, en el panel y en la sala.
+  - Alma extra (MUY cara, 3 niveles): +1 alma por cada alma que produce el ritual (interpretación mía de "+1 a las mejoras que da el ritual"; avísame si querías otra cosa). No cambia el tiempo.
+  - Ninguna de las dos cambia el tiempo del ritual.

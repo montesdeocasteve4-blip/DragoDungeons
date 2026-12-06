@@ -26,8 +26,8 @@ CU.decoracion=function(){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
  C.estado.deco.push({t:'craneo',x:c.x,y:c.y});C.estado.cuerpos.splice(CU.abierto,1);CU.abierto=null;MAPA=D.mapa(Q);C.guardar();aviso={txt:'Cabeza colocada como decoración',t:1.8};};
 CU.reclutar=function(){const c=C.estado.cuerpos[CU.abierto],E=C.estado;if(!c)return;
  if(E.sk.length>=C.alma.almacen){aviso={txt:'El panel de esqueletos está lleno ('+C.alma.almacen+')',t:2};return;}
- E.sk.push({t:c.t||'soldado',nv:1,as:0}); // ya no despierta al instante: se guarda en el panel de esqueletos (OSARIO)
- E.cuerpos.splice(CU.abierto,1);CU.abierto=null;C.guardar();aviso={txt:'Esqueleto guardado en el OSARIO',t:2};S.despierta();};
+ E.sk.push({t:c.t||'soldado',nv:1,as:0}); // ya no despierta al instante: se guarda en el panel de esqueletos (ALMACÉN)
+ E.cuerpos.splice(CU.abierto,1);CU.abierto=null;C.guardar();aviso={txt:'Esqueleto guardado en el ALMACÉN',t:2};S.despierta();};
 CU.bCerrar={x:110,y:468,w:140,h:32};CU.bDeco={x:30,y:292,w:150,h:164};CU.bRec={x:180,y:292,w:150,h:164};
 CU.tocar=function(x,y){const p={x,y};
  if(dentro(p,CU.bCerrar)||x<14||x>346||y<120||y>512){CU.abierto=null;return;}
@@ -37,7 +37,7 @@ CU.dibujarAviso=function(g,t){if((CU.cerca===null&&CU.carcel===null)||CU.abierto
  g.save();g.translate(b.x+b.w/2,b.y+b.h/2);g.scale(p,p);g.translate(-b.w/2,-b.h/2);
  g.beginPath();g.roundRect(0,0,b.w,b.h,9);g.fillStyle='#d9a21b';g.fill();g.strokeStyle='#8f640c';g.lineWidth=2;g.stroke();
  g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.roundRect(3,3,b.w-6,8,5);g.fill();
- D.craneo(g,18,b.h/2,7.5);g.fillStyle='#2a1a05';g.font='bold 12px sans-serif';g.textAlign='left';g.fillText(CU.carcel!==null&&CU.cerca===null?'ENCARCELAR':'ESQUELETO',34,b.h/2+4.5);g.restore();};
+ D.craneo(g,18,b.h/2,7.5);g.fillStyle='#2a1a05';g.font='12px '+FT;g.textAlign='left';g.fillText(CU.carcel!==null&&CU.cerca===null?'ENCARCELAR':'ESQUELETO',34,b.h/2+4.5);g.restore();};
 // Panel del esqueleto: vista previa sobre piedra con brillo, y dos tarjetas con su dibujo (cráneo decorativo / esqueleto compañero).
 CU.dibujar=function(g,t){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
  g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);
@@ -49,17 +49,17 @@ CU.dibujar=function(g,t){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
  g.beginPath();g.roundRect(60,184,240,96,12);g.strokeStyle='#241309';g.lineWidth=2.5;g.stroke();
  const E=C.estado,ok2=E.sk.length<C.alma.almacen;
  for(const[b,ok,tit,l1,l2,dib]of[[CU.bDeco,true,'DECORACIÓN','Solo su cabeza','como adorno',g=>{g.translate(0,10);D.craneo(g,0,-4,15);}],
-   [CU.bRec,ok2,'ESQUELETO','Se guarda en el panel','OSARIO ('+E.sk.length+'/'+C.alma.almacen+')',g=>{g.translate(0,26);g.scale(2,2);D.esqHuesos(g,{vivo:true,a:-.35,lanza:c.t==='lanza',jefe:c.t==='jefe',arq:c.t==='arquero'});}]]){
+   [CU.bRec,ok2,'ESQUELETO','Se guarda en el panel','ALMACÉN ('+E.sk.length+'/'+C.alma.almacen+')',g=>{g.translate(0,26);g.scale(2,2);D.esqHuesos(g,{vivo:true,a:-.35,lanza:c.t==='lanza',jefe:c.t==='jefe',arq:c.t==='arquero'});}]]){
   const bx=b.x+(b===CU.bRec?4:0),bw=b.w-4;
   g.beginPath();g.roundRect(bx,b.y,bw,b.h,12);let gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,ok?'#f8eed0':'#d7ccb0');gr.addColorStop(1,ok?'#eadbb0':'#c0b595');g.fillStyle=gr;g.fill();g.strokeStyle=ok?'#7a5a34':'#8a8068';g.lineWidth=2.5;g.stroke();
   g.save();g.beginPath();g.roundRect(bx+10,b.y+10,bw-20,78,9);g.fillStyle='#3a3441';g.fill();g.clip();
   lg=g.createRadialGradient(bx+bw/2,b.y+56,2,bx+bw/2,b.y+56,60);lg.addColorStop(0,ok?'rgba(150,210,130,.4)':'rgba(120,120,120,.25)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(bx+10,b.y+10,bw-20,78);
   g.save();g.translate(bx+bw/2,b.y+54);dib(g);g.restore();g.restore();
   g.beginPath();g.roundRect(bx+10,b.y+10,bw-20,78,9);g.strokeStyle='#241309';g.lineWidth=2;g.stroke();
-  g.textAlign='center';g.fillStyle=ok?'#4a2c14':'#7a7058';g.font='bold 13px sans-serif';g.fillText(tit,bx+bw/2,b.y+108);
-  g.font='10.5px sans-serif';g.fillStyle=ok?'#7a5a3a':'#8a8068';g.fillText(l1,bx+bw/2,b.y+124);g.fillText(l2,bx+bw/2,b.y+137);
+  g.textAlign='center';g.fillStyle=ok?'#4a2c14':'#7a7058';g.font='13px '+FT;g.fillText(tit,bx+bw/2,b.y+108);
+  g.font='10.5px '+FT;g.fillStyle=ok?'#7a5a3a':'#8a8068';g.fillText(l1,bx+bw/2,b.y+124);g.fillText(l2,bx+bw/2,b.y+137);
   g.beginPath();g.roundRect(bx+24,b.y+144,bw-48,14,7);g.fillStyle=ok?'#d9a21b':'#a69880';g.fill();g.strokeStyle=ok?'#8f640c':'#756a58';g.lineWidth=1.5;g.stroke();
-  g.fillStyle=ok?'#2a1a05':'#e8dfc8';g.font='bold 9px sans-serif';g.fillText(ok?'ELEGIR':'SIN LUGAR',bx+bw/2,b.y+154.5);}
+  g.fillStyle=ok?'#2a1a05':'#e8dfc8';g.font='9px '+FT;g.fillText(ok?'ELEGIR':'SIN LUGAR',bx+bw/2,b.y+154.5);}
  boton(g,CU.bCerrar,'CERRAR','#d9a21b','#8f640c',true);};
 // Esbirro: esqueleto aliado. Sigue al dragón y ataca al soldado más cercano de su sala.
 function Esbirro(i){const tp=C.estado.tip[i]||'soldado',E=tp==='lanza'?C.esbirroL:tp==='jefe'?C.esbirroJ:tp==='arquero'?C.esbirroA:C.esbirro,s=C.sala;
@@ -98,6 +98,6 @@ function Esbirro(i){const tp=C.estado.tip[i]||'soldado',E=tp==='lanza'?C.esbirro
   if(e.vida<=0)e.muerto=true;};
  e.dibujar=function(g){if(e.muerto||e.ctl)return;{const v=C.prisBono().vel;e.pa=e.est==='alza'?Math.min(1,e.t/(E.alza/v)):e.est==='tajo'?Math.min(1,e.t/(E.tajo/v)):e.est==='recupera'?Math.min(1,e.t/(E.recupera/v)):0;}
   if(e.flash>0)D.destello(g,e.x,e.y-12*e.k,e.k,70,70,c=>D.esbirro(c,{x:0,y:12,k:1,face:e.face,est:e.est,mov:e.mov,t:e.t,desp:e.desp,idx:e.idx,lanza:e.lanza,jefe:e.jefe,arq:e.arq,pa:e.pa}),e.t);else D.esbirro(g,e);
-  const bo=C.bonoEsb(e);if(bo>1.001){g.fillStyle='#ffd35c';g.font='bold 8px sans-serif';g.textAlign='left';g.fillText('x'+bo.toFixed(1),e.x+15,e.y-52.5);}
+  const bo=C.bonoEsb(e);if(bo>1.001){g.fillStyle='#ffd35c';g.font='8px '+FT;g.textAlign='left';g.fillText('x'+bo.toFixed(1),e.x+15,e.y-52.5);}
   rr(g,e.x-14,e.y-58,28,5,2.5,'#1d1a22','#000',.8);rr(g,e.x-13,e.y-57,26*Math.max(0,e.vida/e.vidaMax),3,1.5,'#7dff8a');};
  return e;}

@@ -1,3 +1,5 @@
+const FT="'Pixelify Sans','Trebuchet MS',sans-serif",FT2="'Erica One','Impact',sans-serif"; // letras de videojuego (incrustadas en el HTML)
+if(document.fonts)for(const f of['16px "Pixelify Sans"','16px "Erica One"'])document.fonts.load(f);
 // Configuración y números del juego (ajustar aquí).
 const C={
  W:360,H:640,zoom:.78,T:48, // pantalla lógica y tamaño de loseta
@@ -18,9 +20,11 @@ const C={
 // Economía: oro por héroe vencido; el oro compra salas hacia arriba (más camino para el héroe).
 // Ritual de almas y niveles de esbirros (todo MUY caro y lento a propósito: más adelante habrá mejoras)
 C.alma={almacen:16,max:3,base:600, // almacén de esqueletos (máx), esqueletos oficiantes en el ritual (máx), segundos que tarda UN oficiante en dar 1 alma
- ritual:{costo:10000,mejora:[{oro:25000,alm:20},{oro:60000,alm:60},{oro:140000,alm:150},{oro:320000,alm:350}],vel:[1,1.35,1.8,2.4,3.2]}, // comprar la sala; mejorar el ritual (oro + almas) y su velocidad
+ ritual:{costo:10000,mejora:[{oro:25000,alm:20},{oro:60000,alm:60},{oro:140000,alm:150},{oro:320000,alm:350}],vel:[1,1.35,1.8,2.4,3.2]},
+ sup:{max:11,base:.01,paso:.001,costo:k=>k===0?{oro:150000,alm:150}:{oro:Math.round(100000*Math.pow(1.25,k-1)),alm:Math.round(100*Math.pow(1.25,k-1))}}, // SUPER RITUAL: la 1ª compra lo desbloquea (1% de dar x2 almas); cada mejora siguiente +0.1%
+ ex:[{oro:600000,alm:600},{oro:1800000,alm:1800},{oro:5000000,alm:5000}], // ALMA EXTRA (MUY cara): +1 alma por cada alma que produce el ritual (no cambia el tiempo) // comprar la sala; mejorar el ritual (oro + almas) y su velocidad
  nivBase:10,nivSube:3,stat:.04,maxAsc:6,nivTiempo:.001,costoNivel:n=>Math.max(1,Math.round(1+.12*n*n+.6*n)),ascenso:a=>({alm:80*(a+1),gem:5*(a+1)})}; // tope de nivel 10 (+3 por ascensión); +4% vida y daño por nivel; ascender = almas + gemas
-C.lvMult=nv=>1+C.alma.stat*(Math.max(1,nv)-1);C.tope=a=>C.alma.nivBase+C.alma.nivSube*a;
+C.supProb=q=>q&&q.sup>0?C.alma.sup.base+C.alma.sup.paso*(q.sup-1):0;C.lvMult=nv=>1+C.alma.stat*(Math.max(1,nv)-1);C.tope=a=>C.alma.nivBase+C.alma.nivSube*a;
 C.eco={premio:25,sube:8,sala:{base:80,mult:1.7},max:5};
 C.estadoNuevo=()=>({salas:1,oro:0,oleada:1,deco:[],cuerpos:[],esb:0,ord:[],tip:[],inv:[],cal:[],pris:[],sk:[],rit:null,alm:0,niv:[],asc:[],v:4});C.estado=C.estadoNuevo();C.modo='normal'; // tip = tipo de cada esbirro (soldado|lanza); cal = salas-calabozo [{r,s}] (r = sala contando desde la de abajo, s = 0 izquierda | 1 derecha); pris = presos [{t}] (celda i = i-ésima celda de los calabozos); v = versión de guardado // deco = objetos comprados en la tienda [{t,x,y}]
 C.costo=()=>Math.round(C.eco.sala.base*Math.pow(C.eco.sala.mult,C.estado.salas-1)/5)*5;

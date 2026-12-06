@@ -230,12 +230,12 @@ D.calabozo=function(g,t){const P=C.estado.pris,dt=Math.min(.1,Math.max(0,t-D._ct
   D.llama(g,9.5,9,.38,t);
   if(p){const k=C.heroe.k/Z,mov=a.st==='pace'||a.st==='bars',fy=74+(a.st==='idle'?Math.sin(t*1.7+i)*.8:0),bob=mov?Math.abs(Math.sin(t*9))*1.2:Math.sin(t*2.2+i)*.5;g.save();g.translate(a.u+(a.st==='idle'?Math.sin(t*.9+i*2)*2.5:0),fy-12*k-bob);g.scale(k,k);
    dibH(p.t)(g,{x:0,y:0,face:a.face,vx:mov?20:0,vy:0,t:t,state:'walk',st:0});g.restore();
-   if(a.bub>0){const bx=a.u+6,by=fy-12*k-26*k-4,al=Math.min(1,a.bub*2);g.globalAlpha=al;g.beginPath();g.roundRect(bx-10,by-8,20,13,6);g.fillStyle='#fff';g.fill();g.strokeStyle='#3a2a18';g.lineWidth=1;g.stroke();g.fillStyle='#3a2a18';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText(a.bt,bx,by+2);g.globalAlpha=1;}}
+   if(a.bub>0){const bx=a.u+6,by=fy-12*k-26*k-4,al=Math.min(1,a.bub*2);g.globalAlpha=al;g.beginPath();g.roundRect(bx-10,by-8,20,13,6);g.fillStyle='#fff';g.fill();g.strokeStyle='#3a2a18';g.lineWidth=1;g.stroke();g.fillStyle='#3a2a18';g.font='10px '+FT;g.textAlign='center';g.fillText(a.bt,bx,by+2);g.globalAlpha=1;}}
   if(a&&a.st==='shake')D._celdaReja(g,w,h,Math.sin(t*55)*1.2);else g.drawImage(K.reja,-8,-2,w+12,h+4);
   g.restore();
   if(p){const o=p.t!=='lanza'&&p.t!=='jefe'&&p.t!=='arquero',tx=o?'x'+C.prision.oro:p.t==='arquero'?'x'+C.prision.vel:'x'+(p.t==='jefe'?2:C.prision.dano),cx=(c.x0+c.x1)/2,py=y0-2;g.beginPath();g.roundRect(cx-17,py-1,34,12,6);g.fillStyle=o?'#4a3a10':'#4a1a14';g.fill();g.strokeStyle=o?'#f2c230':'#ff8a6a';g.lineWidth=1.2;g.stroke();
    if(o)D.moneda(g,cx-9,py+5,.9);else{g.fillStyle='#ff8a6a';g.beginPath();g.moveTo(cx-9,py);g.lineTo(cx-6,py+9);g.lineTo(cx-12,py+9);g.closePath();g.fill();}
-   g.fillStyle='#fff';g.font='bold 8.5px sans-serif';g.textAlign='left';g.fillText(tx,cx-3,py+8.5);}}};
+   g.fillStyle='#fff';g.font='8.5px '+FT;g.textAlign='left';g.fillText(tx,cx-3,py+8.5);}}};
 // Cuarto lateral de un calabozo (estático, en D.mapa): arco en el muro lateral + cuarto con piso propio, muros de piedra y sombras.
 D.salaLateral=function(g,c,rit){const q=C.calGeo(c),s=C.sala,W=rng(55+c.r*2+c.s),w=q.x1-q.x0,h=q.y1-q.y0,gy=q.gy0,gh=q.gy1-q.gy0,B=24;
  const wx=q.L?q.x1:s.x+s.w; // el arco abre el muro (72 px) entre la sala y el cuarto
@@ -532,7 +532,7 @@ D.mira=function(g,d){ // flechita tenue: hacia dónde dispara
 D.barra=function(g,x,y,w,p,col,txt){
  rr(g,x,y,w,12,6,'#1d1a22','#000',1);if(p>0)rr(g,x+2,y+2,(w-4)*Math.max(0,p),8,4,col);
  g.fillStyle='rgba(255,255,255,.25)';if(p>0)g.fillRect(x+5,y+3,(w-10)*p,2);
- g.fillStyle='#fff';g.font='bold 10px sans-serif';g.textAlign='left';g.fillText(txt,x,y-3);
+ g.fillStyle='#fff';g.font='10px '+FT;g.textAlign='left';g.fillText(txt,x,y-3);
 };
 
 
@@ -545,11 +545,25 @@ D.dashAlto=function(g,d){const F=d.fxd;if(!F||!d.dashV)return;const dx=d.dashV.x
  g.restore();};
 
 // ===== RITUAL DE ALMAS (sala lateral): círculo de runas, 3 esqueletos oficiantes, almas que una maquinita atrapa =====
-D.alma=function(g,x,y,s,t,pf){s=s||1;const w=Math.sin(t*5+x*.05)*1.6;g.save();g.translate(x,y);g.scale(s,s); // alma: gotita fantasma con ojos (brillo arriba-izquierda, contorno del mismo tono)
- g.beginPath();g.moveTo(-5.4,-1);g.quadraticCurveTo(-4.6+w,9,w*1.6,14.5);g.quadraticCurveTo(4.6+w,9,5.4,-1);g.closePath();g.fillStyle='#8ee6d4';g.fill();g.strokeStyle='#2f7f78';g.lineWidth=1.2;g.stroke();
- g.beginPath();g.arc(0,-2,6.4,0,7);g.fillStyle='#c4f8ec';g.fill();g.stroke();
+D.alma=function(g,x,y,s,t,pf){s=s||1;const w=Math.sin(t*5+x*.05)*1.6,R=pf===1;g.save();g.translate(x,y);g.scale(s,s); // alma: gotita fantasma con ojos (brillo arriba-izquierda, contorno del mismo tono); pf=1 → alma ROJA y poderosa (super ritual)
+ g.beginPath();g.moveTo(-5.4,-1);g.quadraticCurveTo(-4.6+w,9,w*1.6,14.5);g.quadraticCurveTo(4.6+w,9,5.4,-1);g.closePath();g.fillStyle=R?'#ff6a58':'#8ee6d4';g.fill();g.strokeStyle=R?'#8a1f1a':'#2f7f78';g.lineWidth=1.2;g.stroke();
+ g.beginPath();g.arc(0,-2,6.4,0,7);g.fillStyle=R?'#ffb8a8':'#c4f8ec';g.fill();g.stroke();
+ if(R){g.fillStyle='#ff5a48';for(const q of[-1,1]){g.beginPath();g.moveTo(q*3,-7.2);g.lineTo(q*6.4,-12.5);g.lineTo(q*5.6,-5.2);g.closePath();g.fill();g.stroke();}}
  g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.ellipse(-2.4,-5,2.2,1.4,-.5,0,7);g.fill();
- g.fillStyle='#1d4d52';g.beginPath();g.ellipse(-2.1,-1.2,1,1.5,0,0,7);g.ellipse(2.1,-1.2,1,1.5,0,0,7);g.fill();g.restore();};
+ g.fillStyle=R?'#4a0a08':'#1d4d52';g.beginPath();g.ellipse(-2.1,-1.2,1,1.5,R?.5:0,0,7);g.ellipse(2.1,-1.2,1,1.5,R?-.5:0,0,7);g.fill();g.restore();};
+// SUPER RITUAL: invocación roja (círculo, runas, estrella, columnas de luz) y un alma poderosa que sube al orbe. k = intensidad 0..1, ph = avance 0..1. Con k=0 solo deja las gotas rojas del ritual desbloqueado.
+D.superRitual=function(g,cx,cy,rx,ry,ox,oy,t,k,ph,sc){sc=sc||1;let lg;g.save();g.globalCompositeOperation='lighter';
+ for(let i=0;i<5;i++){const a=i/5*Math.PI*2+t*.3,x=cx+Math.cos(a)*(rx+4),y=cy+Math.sin(a)*(ry+3);g.fillStyle='rgba(255,70,60,'+(.35+.25*Math.sin(t*2+i))+')';g.beginPath();g.arc(x,y,2.4*sc,0,7);g.fill();}
+ if(k>0){lg=g.createRadialGradient(cx,cy,3,cx,cy,rx*1.15);lg.addColorStop(0,'rgba(255,60,40,'+.55*k+')');lg.addColorStop(.7,'rgba(220,20,20,'+.25*k+')');lg.addColorStop(1,'rgba(200,0,0,0)');g.fillStyle=lg;g.fillRect(cx-rx*1.2,cy-ry*1.4,rx*2.4,ry*2.8);
+  g.lineCap='round';for(let j=0;j<30;j++){const a=j/30*Math.PI*2-t*.5,x=cx+Math.cos(a)*(rx-8*sc),y=cy+Math.sin(a)*(ry-5*sc),l=(3+(j%3))*sc;g.strokeStyle='rgba(255,'+(70+60*(j%2))+',60,'+k*(.5+.4*Math.sin(t*5+j))+')';g.lineWidth=1.8*sc;g.beginPath();g.moveTo(x-Math.sin(a)*l,y+Math.cos(a)*l*.75);g.lineTo(x+Math.sin(a)*l,y-Math.cos(a)*l*.75);g.stroke();}
+  g.strokeStyle='rgba(255,90,70,'+k*.8+')';g.lineWidth=1.6*sc;g.beginPath();for(let j=0;j<6;j++){const a=-Math.PI/2+j*Math.PI*4/5+t*.4,x=cx+Math.cos(a)*(rx-14*sc),y=cy+Math.sin(a)*(ry-10*sc);j?g.lineTo(x,y):g.moveTo(x,y);}g.closePath();g.stroke();
+  for(let j=0;j<5;j++){const x=cx+(j-2)*rx*.36,h=(oy>cy?60:cy-oy+20)*(.55+.45*Math.sin(t*3+j*1.7)),gr=g.createLinearGradient(0,cy,0,cy-h);gr.addColorStop(0,'rgba(255,70,50,'+.45*k+')');gr.addColorStop(1,'rgba(255,70,50,0)');g.fillStyle=gr;g.fillRect(x-3*sc,cy-h,6*sc,h);}
+  lg=g.createRadialGradient(ox,oy,2,ox,oy,34*sc);lg.addColorStop(0,'rgba(255,70,50,'+.6*k+')');lg.addColorStop(1,'rgba(255,70,50,0)');g.fillStyle=lg;g.fillRect(ox-34*sc,oy-34*sc,68*sc,68*sc);}
+ g.restore();
+ if(k>0){const e=ph<.5?2*ph*ph:1-2*(1-ph)*(1-ph),x=cx+Math.sin(ph*9)*7*sc*(1-ph),y=cy+(oy-cy)*e-8*sc,s=(1.5+.7*Math.sin(Math.min(1,ph)*Math.PI))*sc;
+  g.save();g.globalCompositeOperation='lighter';lg=g.createRadialGradient(x,y,2,x,y,26*s*.6);lg.addColorStop(0,'rgba(255,120,90,'+.85*k+')');lg.addColorStop(1,'rgba(255,40,30,0)');g.fillStyle=lg;g.fillRect(x-26*s,y-26*s,52*s,52*s);
+  g.strokeStyle='rgba(255,170,120,'+.6*k+')';g.lineWidth=1.6*sc;for(let j=0;j<6;j++){const a=j/6*Math.PI*2+t*3,r1=9*s,r2=(15+4*Math.sin(t*9+j))*s;g.beginPath();g.moveTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);g.lineTo(x+Math.cos(a)*r2,y+Math.sin(a)*r2);g.stroke();}g.restore();
+  g.globalAlpha=Math.min(1,k*1.4);D.alma(g,x,y,s,t,1);g.globalAlpha=1;}};
 D.engranaje=function(g,x,y,r,a,n){g.save();g.translate(x,y);g.rotate(a);g.beginPath();for(let i=0;i<n*2;i++){const q=i/(n*2)*Math.PI*2,rr2=i%2?r*.82:r*1.12,q2=q+Math.PI/(n*2)*.5;g.lineTo(Math.cos(q)*rr2,Math.sin(q)*rr2);g.lineTo(Math.cos(q2)*rr2,Math.sin(q2)*rr2);}g.closePath();
  g.fillStyle='#c9a227';g.fill();g.strokeStyle='#6a520d';g.lineWidth=1.3;g.stroke();g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.arc(-r*.25,-r*.3,r*.35,0,7);g.fill();elip(g,0,0,r*.34,r*.34,'#59616a','#262b30',1);g.restore();};
 D.ritual=function(g,t){const E=C.estado,R=E.rit;if(!R)return;const q=C.calGeo(R),vw=C.W/C.zoom,vh=C.H/C.zoom;
@@ -588,7 +602,8 @@ D.ritual=function(g,t){const E=C.estado,R=E.rit;if(!R)return;const q=C.calGeo(R)
   else{const u=(ph-.45)/.55,e=u*u,sx=cx+Math.sin(t*1.3+k)*14,sy=cy-46;x=sx+(fx-sx)*e+Math.sin(u*9)*5*(1-u);y=sy+(fy-sy)*e;s=.95-.6*e;}
   g.save();g.globalCompositeOperation='lighter';lg=g.createRadialGradient(x,y,1,x,y,16*s);lg.addColorStop(0,'rgba(160,255,235,.55)');lg.addColorStop(1,'rgba(160,255,235,0)');g.fillStyle=lg;g.fillRect(x-16*s,y-16*s,32*s,32*s);g.restore();
   D.alma(g,x,y,s,t);}
- D.altarAlmas(g,cx,my,t,pr,on,lv);};
+ D.altarAlmas(g,cx,my,t,pr,on,lv);
+ if(R.sup>0||RI.sup>0){const sm=RI.supMax||5,kk=RI.sup>0?Math.min(1,RI.sup,(sm-RI.sup)*2.5+.01):0;D.superRitual(g,cx,cy,rx,ry,cx,my+47,t,kk,Math.min(1,1-RI.sup/sm),1);}};
 // Altar de almas: arco de piedra con calavera y runas, orbe de cristal (frasco de almas) dentro de anillos armilares de latón, y una campana-embudo
 // con cadenas que atrapa las almas. Se llena con el progreso (pr 0..1); las gemas del dintel marcan el nivel del ritual.
 D.altarAlmas=function(g,cx,my,t,pr,on,lv){let lg;const ox=cx,oy=my+47,or=17;
