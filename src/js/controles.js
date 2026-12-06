@@ -1,15 +1,17 @@
 // Joystick virtual (mitad izquierda) y botón FUEGO (mantener = lanzallamas).
 // Teclado: WASD mover, ESPACIO mantener = fuego.
 const IN={dx:0,dy:0,fire:false,tap:false,_o:null,_id:null,_fid:null,_k:{}};
-IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.bDash={x:226,y:520,r:24};IN.dash=false;IN.canon=false;IN.canonSuelta=false;IN._kid=null;IN.bEq={x:86,y:38,w:38,h:30};IN.bMo={x:128,y:38,w:38,h:30};IN.bStats={x:212,y:38,w:38,h:30};IN.stats=false;IN.eq=false;IN.mo=false;IN.cal=false;IN.bCal={x:170,y:38,w:38,h:30};IN.bCompra={x:256,y:38,w:94,h:30};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:594,r:30};IN.bTienda={x:10,y:38,w:70,h:30}; // botón de comprar sala (arriba, en el HUD)
+IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.bDash={x:226,y:520,r:24};IN.dash=false;IN.canon=false;IN.canonSuelta=false;IN._kid=null;IN.bEq={x:62,y:38,w:32,h:30};IN.bMo={x:98,y:38,w:32,h:30};IN.bStats={x:170,y:38,w:32,h:30};IN.bSk={x:206,y:38,w:32,h:30};IN.bRi={x:242,y:38,w:32,h:30};IN.sk=false;IN.ri=false;IN.stats=false;IN.eq=false;IN.mo=false;IN.cal=false;IN.bCal={x:134,y:38,w:32,h:30};IN.bCompra={x:278,y:38,w:72,h:30};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:594,r:30};IN.bTienda={x:6,y:38,w:52,h:30}; // botón de comprar sala (arriba, en el HUD)
 (function(){
  const cv=document.getElementById('c');
  const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*C.W/r.width,y:(e.clientY-r.top)*C.H/r.height};};
  const en=(p,b)=>Math.hypot(p.x-b.x,p.y-b.y)<b.r+10;
  cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=pos(e);IN.tap=true;S.init();
   if(dentro(p,S.bMute)){S.silencio();return;}
-  if(T.abierta||EQ.abierto||MO.abierto||CA.abierto||DM.abierto||GE.abierto||ST.abierto||CU.abierto!==null)S.click();
+  if(T.abierta||EQ.abierto||MO.abierto||CA.abierto||DM.abierto||GE.abierto||ST.abierto||RI.abierto||SK.abierto||CU.abierto!==null)S.click();
   if(ST.abierto){ST.tocar(p.x,p.y);return;}
+  if(RI.abierto){RI.tocar(p.x,p.y);return;}
+  if(SK.abierto){SK.tocar(p.x,p.y);return;}
   if(T.abierta){T.tocar(p.x,p.y);return;}
   if(EQ.abierto){EQ.tocar(p.x,p.y);return;}
   if(MO.abierto){MO.tocar(p.x,p.y);return;}
@@ -28,6 +30,8 @@ IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.bDash={x:226,y:520,
   if(dentro(p,IN.bMo)){IN.mo=true;return;}
   if(dentro(p,IN.bCal)){IN.cal=true;return;}
   if(dentro(p,IN.bStats)){IN.stats=true;return;}
+  if(dentro(p,IN.bSk)){IN.sk=true;return;}
+  if(dentro(p,IN.bRi)){IN.ri=true;return;}
   const tb=IN.bTienda;if(p.x>tb.x&&p.x<tb.x+tb.w&&p.y>tb.y&&p.y<tb.y+tb.h){IN.tienda=true;return;}
   const c=IN.bCompra;if(p.x>c.x&&p.x<c.x+c.w&&p.y>c.y&&p.y<c.y+c.h){IN.compra=true;return;}
   if(en(p,IN.bFuego)){IN.fire=true;IN._fid=e.pointerId;cv.setPointerCapture(e.pointerId);return;}

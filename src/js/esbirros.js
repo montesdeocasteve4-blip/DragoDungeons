@@ -25,9 +25,9 @@ CU.decoracion=function(){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
  if(C.estado.deco.length>=40){aviso={txt:'Mazmorra llena de decoración',t:1.8};return;}
  C.estado.deco.push({t:'craneo',x:c.x,y:c.y});C.estado.cuerpos.splice(CU.abierto,1);CU.abierto=null;MAPA=D.mapa(Q);C.guardar();aviso={txt:'Cabeza colocada como decoración',t:1.8};};
 CU.reclutar=function(){const c=C.estado.cuerpos[CU.abierto],E=C.estado;if(!c)return;
- const o=CU.libre();if(E.esb>=C.cuerpo.esbirros||o===null){aviso={txt:'No hay lugar: máx 2 por sala y 1 que te siga',t:2};return;}
- E.ord.push(o);E.tip.push(c.t||'soldado');E.esb++;const e=Esbirro(es.length);e.x=c.x;e.y=c.y;e.face=c.f||1;e.desp=1.5;e.est='despierta';es.push(e);C.esbVivos=es; // despierta en el mismo lugar y sigue la oleada (no se reinicia nada)
- E.cuerpos.splice(CU.abierto,1);CU.abierto=null;C.guardar();aviso={txt:'¡Un esqueleto despierta!',t:2};S.despierta();};
+ if(E.sk.length>=C.alma.almacen){aviso={txt:'El panel de esqueletos está lleno ('+C.alma.almacen+')',t:2};return;}
+ E.sk.push({t:c.t||'soldado',nv:1,as:0}); // ya no despierta al instante: se guarda en el panel de esqueletos (OSARIO)
+ E.cuerpos.splice(CU.abierto,1);CU.abierto=null;C.guardar();aviso={txt:'Esqueleto guardado en el OSARIO',t:2};S.despierta();};
 CU.bCerrar={x:110,y:468,w:140,h:32};CU.bDeco={x:30,y:292,w:150,h:164};CU.bRec={x:180,y:292,w:150,h:164};
 CU.tocar=function(x,y){const p={x,y};
  if(dentro(p,CU.bCerrar)||x<14||x>346||y<120||y>512){CU.abierto=null;return;}
@@ -47,9 +47,9 @@ CU.dibujar=function(g,t){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
  let lg=g.createRadialGradient(180,236,4,180,236,120);lg.addColorStop(0,'rgba(140,200,120,.45)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(60,184,240,96);
  g.save();g.translate(180,246);g.scale(1.7,1.7);D.cadaver(g,{x:0,y:0,f:1,t:c.t},3);g.restore();g.restore();
  g.beginPath();g.roundRect(60,184,240,96,12);g.strokeStyle='#241309';g.lineWidth=2.5;g.stroke();
- const E=C.estado,libre=CU.libre(),ok2=E.esb<C.cuerpo.esbirros&&libre!==null;
+ const E=C.estado,ok2=E.sk.length<C.alma.almacen;
  for(const[b,ok,tit,l1,l2,dib]of[[CU.bDeco,true,'DECORACIÓN','Solo su cabeza','como adorno',g=>{g.translate(0,10);D.craneo(g,0,-4,15);}],
-   [CU.bRec,ok2,'COMPAÑERO','Despierta y pelea','a tu lado ('+E.esb+'/'+CU.cupo()+')',g=>{g.translate(0,26);g.scale(2,2);D.esqHuesos(g,{vivo:true,a:-.35,lanza:c.t==='lanza',jefe:c.t==='jefe',arq:c.t==='arquero'});}]]){
+   [CU.bRec,ok2,'ESQUELETO','Se guarda en el panel','OSARIO ('+E.sk.length+'/'+C.alma.almacen+')',g=>{g.translate(0,26);g.scale(2,2);D.esqHuesos(g,{vivo:true,a:-.35,lanza:c.t==='lanza',jefe:c.t==='jefe',arq:c.t==='arquero'});}]]){
   const bx=b.x+(b===CU.bRec?4:0),bw=b.w-4;
   g.beginPath();g.roundRect(bx,b.y,bw,b.h,12);let gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,ok?'#f8eed0':'#d7ccb0');gr.addColorStop(1,ok?'#eadbb0':'#c0b595');g.fillStyle=gr;g.fill();g.strokeStyle=ok?'#7a5a34':'#8a8068';g.lineWidth=2.5;g.stroke();
   g.save();g.beginPath();g.roundRect(bx+10,b.y+10,bw-20,78,9);g.fillStyle='#3a3441';g.fill();g.clip();
@@ -63,7 +63,7 @@ CU.dibujar=function(g,t){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
  boton(g,CU.bCerrar,'CERRAR','#d9a21b','#8f640c',true);};
 // Esbirro: esqueleto aliado. Sigue al dragón y ataca al soldado más cercano de su sala.
 function Esbirro(i){const tp=C.estado.tip[i]||'soldado',E=tp==='lanza'?C.esbirroL:tp==='jefe'?C.esbirroJ:tp==='arquero'?C.esbirroA:C.esbirro,s=C.sala;
- const e={E,arq:tp==='arquero',jefe:tp==='jefe',k:tp==='jefe'?1.9:1.55,ctl:false,lanza:tp==='lanza',x:dr.x+(i%2?-1:1)*(34+i*10),y:dr.y+14,vida:E.vida,vidaMax:E.vida,est:'sigue',t:0,face:1,flash:0,mov:false,muerto:false,idx:i,kx:0,ky:0,huT:0,stT:0};
+ const e={E,arq:tp==='arquero',jefe:tp==='jefe',k:tp==='jefe'?1.9:1.55,ctl:false,lanza:tp==='lanza',x:dr.x+(i%2?-1:1)*(34+i*10),y:dr.y+14,lv:C.lvMult(C.estado.niv[i]||1),vida:Math.round(E.vida*C.lvMult(C.estado.niv[i]||1)),vidaMax:Math.round(E.vida*C.lvMult(C.estado.niv[i]||1)),est:'sigue',t:0,face:1,flash:0,mov:false,muerto:false,idx:i,kx:0,ky:0,huT:0,stT:0};
  e.dano=d=>{if(e.desp>0)return;e.vida-=d;e.flash=.15;S.golpe();};
  e.actualizar=function(dt,dr,hs,fx){if(e.muerto||e.ctl)return;e.flash=Math.max(0,e.flash-dt);e.t+=dt;e.mov=false;const yA=e.y,sa=C.salaDe(e.y),so=CU.salaOrden(i);
   if(e.desp>0){e.desp-=dt;if(e.desp<=0){e.desp=0;e.est='sigue';e.t=0;}return;} // despertando: aún no pelea

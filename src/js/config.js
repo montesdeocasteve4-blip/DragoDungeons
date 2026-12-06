@@ -16,13 +16,18 @@ const C={
  lanza:{empuje:75,dano:34,alcance:150,cono:.4,tanque:2.6,recarga:.6,enfria:1.3}, // lanzallamas (números de Dragoncito)
 };
 // Economía: oro por héroe vencido; el oro compra salas hacia arriba (más camino para el héroe).
+// Ritual de almas y niveles de esbirros (todo MUY caro y lento a propósito: más adelante habrá mejoras)
+C.alma={almacen:16,max:3,base:600, // almacén de esqueletos (máx), esqueletos oficiantes en el ritual (máx), segundos que tarda UN oficiante en dar 1 alma
+ ritual:{costo:10000,mejora:[{oro:25000,alm:20},{oro:60000,alm:60},{oro:140000,alm:150},{oro:320000,alm:350}],vel:[1,1.35,1.8,2.4,3.2]}, // comprar la sala; mejorar el ritual (oro + almas) y su velocidad
+ nivBase:10,nivSube:3,stat:.04,maxAsc:6,costoNivel:n=>5+2*n,ascenso:a=>({alm:80*(a+1),gem:5*(a+1)})}; // tope de nivel 10 (+3 por ascensión); +4% vida y daño por nivel; ascender = almas + gemas
+C.lvMult=nv=>1+C.alma.stat*(Math.max(1,nv)-1);C.tope=a=>C.alma.nivBase+C.alma.nivSube*a;
 C.eco={premio:25,sube:8,sala:{base:80,mult:1.7},max:5};
-C.estadoNuevo=()=>({salas:1,oro:0,oleada:1,deco:[],cuerpos:[],esb:0,ord:[],tip:[],inv:[],cal:[],pris:[],v:4});C.estado=C.estadoNuevo();C.modo='normal'; // tip = tipo de cada esbirro (soldado|lanza); cal = salas-calabozo [{r,s}] (r = sala contando desde la de abajo, s = 0 izquierda | 1 derecha); pris = presos [{t}] (celda i = i-ésima celda de los calabozos); v = versión de guardado // deco = objetos comprados en la tienda [{t,x,y}]
+C.estadoNuevo=()=>({salas:1,oro:0,oleada:1,deco:[],cuerpos:[],esb:0,ord:[],tip:[],inv:[],cal:[],pris:[],sk:[],rit:null,alm:0,niv:[],asc:[],v:4});C.estado=C.estadoNuevo();C.modo='normal'; // tip = tipo de cada esbirro (soldado|lanza); cal = salas-calabozo [{r,s}] (r = sala contando desde la de abajo, s = 0 izquierda | 1 derecha); pris = presos [{t}] (celda i = i-ésima celda de los calabozos); v = versión de guardado // deco = objetos comprados en la tienda [{t,x,y}]
 C.costo=()=>Math.round(C.eco.sala.base*Math.pow(C.eco.sala.mult,C.estado.salas-1)/5)*5;
 // Geometría: sala de abajo = 9 filas (tesoro); cada sala extra = 7 filas + un muro igual al de arriba (cara de piedra con arco abierto).
 C.puerta=38;C.pared=112; // medio ancho transitable del arco; alto del muro divisor (igual que el muro superior)
 C.recalc=function(){const n=C.estado.salas,T=C.T,cl=C.estado.cal;C.piso.filas=8+7*(n-1);
- const h=C.piso.filas*T+(n-1)*C.pared,eL=cl.some(c=>c.s===0)?C.prision.lado:0,eR=cl.some(c=>c.s===1)?C.prision.lado:0; // el mundo se ensancha solo del lado donde hay un calabozo
+ const h=C.piso.filas*T+(n-1)*C.pared,ri=C.estado.rit,eL=cl.some(c=>c.s===0)||(ri&&ri.s===0)?C.prision.lado:0,eR=cl.some(c=>c.s===1)||(ri&&ri.s===1)?C.prision.lado:0; // el mundo se ensancha solo del lado donde hay un calabozo
  C.mundo={w:C.piso.cols*T+2*C.muro.lado+eL+eR,h:h+C.muro.arriba+C.muro.abajo};
  C.sala={x:C.muro.lado+eL,y:C.muro.arriba,w:C.piso.cols*T,h:h};
  const B=C.sala.y+C.sala.h;C.divs=[];for(let i=n-1;i>=1;i--)C.divs.push(B-8*T-(i-1)*(7*T+C.pared));}; // y de la base de cada muro divisor, de arriba a abajo
@@ -39,6 +44,10 @@ C.cargar=function(){C.estado=C.estadoNuevo();
 try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.salas=Math.min(C.eco.max,g.salas);C.estado.oro=g.oro||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=Math.min(C.cuerpo.esbirros,g.esb||0);C.estado.ord=Array.isArray(g.ord)?g.ord.slice(0,C.estado.esb):[];while(C.estado.ord.length<C.estado.esb)C.estado.ord.push(-1);C.estado.inv=Array.isArray(g.inv)?g.inv:[];C.estado.tip=Array.isArray(g.tip)?g.tip.slice(0,C.estado.esb):[];while(C.estado.tip.length<C.estado.esb)C.estado.tip.push('soldado');{const v=g.v;C.estado.cal=v===4&&Array.isArray(g.cal)?g.cal.filter((c,i,a)=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<C.estado.salas&&(c.s===0||c.s===1)&&a.findIndex(d=>d&&d.r===c.r&&d.s===c.s)===i).slice(0,C.prision.max):[];
  if(v===3&&g.cal>0){C.estado.oro+=[0,120,360,760][Math.min(3,g.cal)];for(const o of C.estado.deco.concat(C.estado.cuerpos))o.y-=g.cal*352;}}
  C.estado.pris=Array.isArray(g.pris)?g.v===4?g.pris.slice(0,C.estado.cal.length*3):[]:[];
+ {const E=C.estado,n=Math.max(E.esb,E.tip.length),fx=q=>({t:q.t==='lanza'||q.t==='arquero'||q.t==='jefe'?q.t:'soldado',nv:Math.max(1,q.nv|0),as:Math.max(0,q.as|0)}); // almacén de esqueletos, ritual de almas y niveles
+  E.sk=Array.isArray(g.sk)?g.sk.filter(q=>q&&q.t).slice(0,C.alma.almacen).map(fx):[];E.alm=Math.max(0,g.alm|0);
+  E.niv=[];E.asc=[];for(let i=0;i<n;i++){E.niv.push(Math.max(1,(g.niv&&g.niv[i])|0));E.asc.push(Math.max(0,(g.asc&&g.asc[i])|0));}
+  const r=g.rit;E.rit=r&&typeof r==='object'&&(r.s===0||r.s===1)&&r.r>=0&&r.r<E.salas&&!E.cal.some(q=>q.r===r.r&&q.s===r.s)?{r:r.r|0,s:r.s,n:Math.max(0,Math.min(C.alma.ritual.mejora.length,r.n|0)),p:Math.max(0,Math.min(.99,+r.p||0)),sk:(Array.isArray(r.sk)?r.sk:[]).filter(q=>q&&q.t&&q.t!=='jefe').slice(0,C.alma.max).map(fx)}:null;}
  if(g.v===2){for(const o of C.estado.deco.concat(C.estado.cuerpos))o.x-=80;} // migración: los muros laterales vuelven a su grosor original (versión intermedia con alas)
 }catch(e){}
 };C.cargar();
@@ -65,7 +74,7 @@ C.calGeo=function(c){const s=C.sala,P=C.prision,k=C.estado.salas-1-c.r,Ft=k===0?
 C.celdaGeo=function(i){const q=C.calGeo(C.estado.cal[Math.floor(i/3)]),j=i%3,Z=C.prision.cz,w=96*Z,x0=q.L?q.x0:q.x1-w; // 3 celdas apiladas al fondo del cuarto, con reja hacia el pasillo
  return{x0,x1:x0+w,cy:q.y0+(C.prision.h-276*Z)/2+(j+.5)*92*Z,izq:q.L};};
 // Limita a una unidad dentro de la sala y de los cuartos laterales (se entra solo por el arco, sin saltos).
-C.limita=function(e,R){const s=C.sala,P=C.prision,qs=C.estado.cal.map(C.calGeo),U=q=>q.L?s.x-e.x:e.x-(s.x+s.w),m=R*.55;
+C.limita=function(e,R){const s=C.sala,P=C.prision,qs=C.estado.cal.concat(C.estado.rit?[C.estado.rit]:[]).map(C.calGeo),U=q=>q.L?s.x-e.x:e.x-(s.x+s.w),m=R*.55;
  let lo=s.x+R,hi=s.x+s.w-R;
  for(const q of qs){const u=U(q),g0=q.gy0+m,g1=q.gy1-m;
   if(u>0){ // en el arco o dentro del cuarto: nunca se le saca de golpe
@@ -74,4 +83,8 @@ C.limita=function(e,R){const s=C.sala,P=C.prision,qs=C.estado.cal.map(C.calGeo),
   if(e.y>=g0-14&&e.y<=g1+14){if(q.L)lo=q.x0+R;else hi=q.x1-R;}}
  e.x=Math.max(lo,Math.min(hi,e.x));};
 C.prisBono=()=>{let dano=1,oro=1,vel=1;for(const p of C.estado.pris){if(p.t==='arquero')vel*=C.prision.vel;else if(p.t==='jefe')dano*=2;else if(p.t==='lanza')dano*=C.prision.dano;else oro*=C.prision.oro;}return{dano,oro,vel};}; // bonos de presos (se multiplican)
-C.bonoEsb=u=>{let n=0;const sa=C.salaDe(u.y);for(const e of C.esbVivos)if(e!==u&&!e.muerto&&!e.ctl&&!(e.desp>0)&&C.salaDe(e.y)===sa)n++;return (1+C.bono*n)*C.prisBono().dano;};
+C.bonoEsb=u=>{let n=0;const sa=C.salaDe(u.y);for(const e of C.esbVivos)if(e!==u&&!e.muerto&&!e.ctl&&!(e.desp>0)&&C.salaDe(e.y)===sa)n++;return (1+C.bono*n)*C.prisBono().dano*(u.lv||(u.ce&&u.ce.lv)||1);};
+// Esbirros activos = arrays paralelos ord/tip/niv/asc. Estos dos ayudantes los mantienen sincronizados.
+C.esbQuita=i=>{const E=C.estado,r={t:E.tip[i]||'soldado',nv:E.niv[i]||1,as:E.asc[i]||0};E.ord.splice(i,1);E.tip.splice(i,1);E.niv.splice(i,1);E.asc.splice(i,1);E.esb--;return r;};
+C.esbAnade=(r,o)=>{const E=C.estado;E.ord.push(o);E.tip.push(r.t||'soldado');E.niv.push(r.nv||1);E.asc.push(r.as||0);E.esb++;};
+C.slotRit=(r,s)=>{const q=C.estado.rit;return !!q&&q.r===r&&q.s===s;};

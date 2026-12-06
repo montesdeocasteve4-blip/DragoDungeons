@@ -22,6 +22,7 @@
 
 ## Estructura
 - src/js/: dungeon (modo Conquista, gemas rojas, paneles DM/GE), audio (música y efectos sintetizados), config, dibujo, dragon, controles, habilidades, heroe, tienda, juego (un tema por archivo).
+- Ritual de almas (RI) y OSARIO (SK) en paneles.js; datos/constantes en config.js (C.alma), dibujo en dibujo.js (D.ritual).
 - Habilidades en habilidades.js: lanzallamas (L), aleteo (A) y cañón de fuego (K). Paneles en paneles.js (esqueletos EQ, mochila MO).
 - src/js/dragon.js: dragón copiado de Dragoncito (artifact del usuario). No redibujar. Solo se copió el dragón y el lanzallamas.
 - Soldado (héroe) copiado de "Soldado Raso" en dibujo.js (drawSoldier). No redibujar.

@@ -273,3 +273,13 @@
 ## Sugerencias de Claude: sumideros de oro y fusión (no aprobadas)
 - Oro: la mina da otro recurso (huesos/almas/esencia) en vez de oro; oro como coste de mantenimiento de salas y esbirros; subastas/mercader con objetos únicos caros; mejoras de puertas/salas con coste creciente; sobornar o comprar héroes (cuerpos raros); reformas temáticas de la mazmorra.
 - Fusión sin tope: rasgos en vez de solo stats (fusionar combina rasgos aleatorios: sangrado, robo de vida, escudo, veneno); linajes/evoluciones con ramas (soldado→verdugo o centinela); fusionar tipos distintos da híbridos (lancero+arquero = jabalinero); requiere ingredientes cada vez más raros (cuerpo de jefe, gemas); prestigio: esbirro "ascendido" vuelve a nivel 1 con rasgo permanente; fusiones fallidas con riesgo (aberraciones).
+
+## Ritual de almas, OSARIO y niveles de esbirros
+- Nueva sala lateral RITUAL DE ALMAS (panel RI, botón con alma en el HUD): se compra y se coloca igual que el calabozo (flecha izquierda/derecha de la sala elegida, movible gratis), máx 1, comparte lados con los calabozos (no se pisan). Cuesta 10 000 de oro.
+- Dibujo (D.ritual / D.alma en dibujo.js): círculo de piedra con runas y estrella que giran, 3 pedestales con esqueletos oficiantes con los brazos al cielo, almas (gotitas fantasma) que suben y una maquinita de hierro y latón (engranajes, manómetro, frasco que se llena, embudo) que las traga. Cristales según el nivel del ritual.
+- Produce almas MUY despacio: 1 alma cada 10 min por oficiante (3 oficiantes = 1 cada 3:20). Mejora del ritual (4 niveles): oro 25k/60k/140k/320k + almas 20/60/150/350, velocidad x1.35/1.8/2.4/3.2. Los oficiantes no pelean ni dan bonos; no entran jefes. Solo produce en el mapa normal.
+- Nuevo panel OSARIO (SK, botón de huesos): reclutar un cuerpo ya NO crea un esbirro al instante; el esqueleto se guarda aquí (máx 16; el veneno también). Desde el OSARIO: ACTIVAR/GUARDAR, AL RITUAL, SUBIR NIVEL y ASCENDER (todos los esqueletos: activos, en el ritual y guardados).
+- Niveles: tope 10, +3 por ascensión; +4% vida y daño por nivel; subir cuesta 5+2n almas; ascender (solo en el tope) cuesta 80·(a+1) almas + 5·(a+1) gemas rojas, vuelve a nivel 1 y sube el tope (máx 6 ascensiones). Todo en C.alma (config.js).
+- Datos: C.estado.sk, rit {r,s,n,p,sk}, alm, niv[] y asc[] paralelos a ord/tip; ayudantes C.esbQuita / C.esbAnade.
+- HUD: ahora muestra el multiplicador de daño propio (x1.0), botones OSARIO y RITUAL; chip de oro se ensancha con el número.
+- Bug de "se traba al reclutar": no pude reproducirlo (probé el flujo viejo sin congelarse); el nuevo flujo ya no crea esbirros ni toca el mapa al reclutar.

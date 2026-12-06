@@ -237,7 +237,7 @@ D.calabozo=function(g,t){const P=C.estado.pris,dt=Math.min(.1,Math.max(0,t-D._ct
    if(o)D.moneda(g,cx-9,py+5,.9);else{g.fillStyle='#ff8a6a';g.beginPath();g.moveTo(cx-9,py);g.lineTo(cx-6,py+9);g.lineTo(cx-12,py+9);g.closePath();g.fill();}
    g.fillStyle='#fff';g.font='bold 8.5px sans-serif';g.textAlign='left';g.fillText(tx,cx-3,py+8.5);}}};
 // Cuarto lateral de un calabozo (estático, en D.mapa): arco en el muro lateral + cuarto con piso propio, muros de piedra y sombras.
-D.salaLateral=function(g,c){const q=C.calGeo(c),s=C.sala,W=rng(55+c.r*2+c.s),w=q.x1-q.x0,h=q.y1-q.y0,gy=q.gy0,gh=q.gy1-q.gy0,B=24;
+D.salaLateral=function(g,c,rit){const q=C.calGeo(c),s=C.sala,W=rng(55+c.r*2+c.s),w=q.x1-q.x0,h=q.y1-q.y0,gy=q.gy0,gh=q.gy1-q.gy0,B=24;
  const wx=q.L?q.x1:s.x+s.w; // el arco abre el muro (72 px) entre la sala y el cuarto
  // muros del cuarto: mismo remate de piedras que el resto de la mazmorra (banda de 24 px alrededor)
  g.fillStyle=P.junta;g.fillRect(q.x0-B,q.y0-B,w+2*B,h+2*B);
@@ -253,7 +253,7 @@ D.salaLateral=function(g,c){const q=C.calGeo(c),s=C.sala,W=rng(55+c.r*2+c.s),w=q
  gr=g.createLinearGradient(near,0,near+dn*34,0);gr.addColorStop(0,'rgba(5,5,8,.6)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(Math.min(near,near+dn*34),q.y0,34,h);g.restore();
  g.strokeStyle='#161a14';g.lineWidth=3;g.strokeRect(q.x0-B,q.y0-B,w+2*B,h+2*B);g.strokeRect(q.x0,q.y0,w,h);
  // alfombra gastada en el pasillo, frente a las rejas, y runner que sale por el arco
- {const cw=96*C.prision.cz,ax=q.L?q.x0+cw:q.x0,aw=w-cw,rx=ax+aw/2-22,yc=(gy+gy+gh)/2,x0r=q.L?rx:wx,x1r=q.L?wx+72:rx+44;
+ if(!rit){const cw=96*C.prision.cz,ax=q.L?q.x0+cw:q.x0,aw=w-cw,rx=ax+aw/2-22,yc=(gy+gy+gh)/2,x0r=q.L?rx:wx,x1r=q.L?wx+72:rx+44;
   g.fillStyle='#4a1f22';g.fillRect(rx,q.y0+20,44,h-40);g.strokeStyle='#2a1012';g.lineWidth=2;g.strokeRect(rx,q.y0+20,44,h-40);g.strokeStyle='#b08a3a';g.lineWidth=1.6;g.strokeRect(rx+5,q.y0+25,34,h-50);
   g.fillStyle='rgba(0,0,0,.18)';for(let y=q.y0+30;y<q.y1-30;y+=14)g.fillRect(rx+8,y,28,2);
   const hx=q.L?rx:wx,hw=q.L?(wx+72)-rx:(rx+44)-wx;g.fillStyle='#4a1f22';g.fillRect(hx,yc-20,hw,40);g.strokeStyle='#2a1012';g.lineWidth=2;g.strokeRect(hx,yc-20,hw,40);g.strokeStyle='#b08a3a';g.lineWidth=1.6;g.strokeRect(hx+4,yc-15,hw-8,30);}
@@ -289,6 +289,7 @@ D.mapa=function(q){
   if(R()<.55)D.piedra(g,R,x0+2,y+1,x1-x0-4,h-2,45,7);else{const m=x0+(x1-x0)*(.38+R()*.24);D.piedra(g,R,x0+2,y+1,m-x0-3,h-2,45,7);D.piedra(g,R,m+1,y+1,x1-m-3,h-2,45,7);}y+=h;}
  for(let x=-20;x<M.w;){const w=42+R()*18;D.piedra(g,R,x+1,B+3,w-2,30,45,7);D.piedra(g,R,x+1-w*.5,B+33,w-2,30,40,7);x+=w;}
 
+ if(C.estado.rit)D.salaLateral(g,C.estado.rit,true); // ritual de almas: mismo cuarto lateral, sin celdas ni alfombra
  for(const c of C.estado.cal)D.salaLateral(g,c); // calabozos: cuartos propios pegados a los lados de la sala elegida
  // sombras interiores (profundidad de los muros)
  for(const[x0,x1]of[[L,L+34],[Rr,Rr-34]]){gr=g.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,'rgba(5,5,8,.75)');gr.addColorStop(1,'rgba(5,5,8,0)');g.fillStyle=gr;g.fillRect(Math.min(x0,x1),T,34,s.h);}
@@ -542,3 +543,65 @@ D.dashBajo=function(g,d){const F=d.fxd;if(!F)return;
 D.dashAlto=function(g,d){const F=d.fxd;if(!F||!d.dashV)return;const dx=d.dashV.x,dy=d.dashV.y;g.save();g.lineCap='round';
  for(const q of F.ln){const a=1-q.t/.22,l=q.l*(1+q.t*3);g.globalAlpha=a*.85;g.strokeStyle='#e8f8ff';g.lineWidth=2.4*a+.6;g.beginPath();g.moveTo(q.x,q.y);g.lineTo(q.x-dx*l,q.y-dy*l*.8);g.stroke();}
  g.restore();};
+
+// ===== RITUAL DE ALMAS (sala lateral): círculo de runas, 3 esqueletos oficiantes, almas que una maquinita atrapa =====
+D.alma=function(g,x,y,s,t,pf){s=s||1;const w=Math.sin(t*5+x*.05)*1.6;g.save();g.translate(x,y);g.scale(s,s); // alma: gotita fantasma con ojos (brillo arriba-izquierda, contorno del mismo tono)
+ g.beginPath();g.moveTo(-5.4,-1);g.quadraticCurveTo(-4.6+w,9,w*1.6,14.5);g.quadraticCurveTo(4.6+w,9,5.4,-1);g.closePath();g.fillStyle='#8ee6d4';g.fill();g.strokeStyle='#2f7f78';g.lineWidth=1.2;g.stroke();
+ g.beginPath();g.arc(0,-2,6.4,0,7);g.fillStyle='#c4f8ec';g.fill();g.stroke();
+ g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.ellipse(-2.4,-5,2.2,1.4,-.5,0,7);g.fill();
+ g.fillStyle='#1d4d52';g.beginPath();g.ellipse(-2.1,-1.2,1,1.5,0,0,7);g.ellipse(2.1,-1.2,1,1.5,0,0,7);g.fill();g.restore();};
+D.engranaje=function(g,x,y,r,a,n){g.save();g.translate(x,y);g.rotate(a);g.beginPath();for(let i=0;i<n*2;i++){const q=i/(n*2)*Math.PI*2,rr2=i%2?r*.82:r*1.12,q2=q+Math.PI/(n*2)*.5;g.lineTo(Math.cos(q)*rr2,Math.sin(q)*rr2);g.lineTo(Math.cos(q2)*rr2,Math.sin(q2)*rr2);}g.closePath();
+ g.fillStyle='#c9a227';g.fill();g.strokeStyle='#6a520d';g.lineWidth=1.3;g.stroke();g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.arc(-r*.25,-r*.3,r*.35,0,7);g.fill();elip(g,0,0,r*.34,r*.34,'#59616a','#262b30',1);g.restore();};
+D.ritual=function(g,t){const E=C.estado,R=E.rit;if(!R)return;const q=C.calGeo(R),vw=C.W/C.zoom,vh=C.H/C.zoom;
+ if(q.x1+30<cam.x||q.x0-30>cam.x+vw||q.y1+30<cam.y||q.y0-30>cam.y+vh)return; // fuera de pantalla: no se dibuja
+ const cx=(q.x0+q.x1)/2,cy=q.y0+252,rx=88,ry=62,n=R.sk.length,on=n>0,pw=on?1:.3,lv=R.n,my=q.y0+14,pr=R.p||0;
+ // piedra del círculo
+ elip(g,cx+3,cy+6,rx+14,ry+12,'rgba(5,5,8,.45)');
+ elip(g,cx,cy,rx+10,ry+8,'#4b5348','#161a14',2.2);elip(g,cx,cy,rx+2,ry+1,'#2c322c','#161a14',1.6);
+ g.save();g.beginPath();g.ellipse(cx,cy,rx+8,ry+6,0,Math.PI*1.05,Math.PI*1.55);g.strokeStyle='rgba(255,255,255,.2)';g.lineWidth=2;g.stroke();g.restore(); // brillo arriba-izquierda
+ g.save();g.globalCompositeOperation='lighter';
+ let lg=g.createRadialGradient(cx,cy,4,cx,cy,rx);lg.addColorStop(0,'rgba(90,230,210,'+(.1+.22*pw)+')');lg.addColorStop(1,'rgba(90,230,210,0)');g.fillStyle=lg;g.fillRect(cx-rx,cy-ry-10,rx*2,ry*2+20);
+ // anillo de runas
+ g.lineCap='round';for(let k=0;k<28;k++){const a=k/28*Math.PI*2+t*.12,x=cx+Math.cos(a)*(rx-8),y=cy+Math.sin(a)*(ry-6),b=.3+.55*pw*(.5+.5*Math.sin(t*2.2+k*.9));
+  g.strokeStyle='rgba(127,231,214,'+b+')';g.lineWidth=1.6;const l=2.5+lv*.5+(k%4===0?2:0);g.beginPath();g.moveTo(x-Math.sin(a)*l,y+Math.cos(a)*l*.75);g.lineTo(x+Math.sin(a)*l,y-Math.cos(a)*l*.75);g.stroke();}
+ // estrella de dos triángulos que gira
+ g.strokeStyle='rgba(150,240,225,'+(.18+.4*pw)+')';g.lineWidth=1.4;for(const o of[0,Math.PI/3]){g.beginPath();for(let k=0;k<3;k++){const a=o-t*.25+k*Math.PI*2/3,x=cx+Math.cos(a)*(rx-26),y=cy+Math.sin(a)*(ry-20);k?g.lineTo(x,y):g.moveTo(x,y);}g.closePath();g.stroke();}
+ g.beginPath();g.ellipse(cx,cy,(rx-26)*.55,(ry-20)*.55,0,0,7);g.stroke();
+ g.restore();
+ // cristales de mejora entre los oficiantes (uno por nivel, hasta 3; el 4º los agranda)
+ for(let k=0;k<Math.min(3,lv);k++){const a=(-30+k*120)*Math.PI/180,x=cx+Math.cos(a)*(rx+2),y=cy+Math.sin(a)*(ry+1),s=lv>3?1.25:1;
+  g.beginPath();g.moveTo(x,y-11*s);g.lineTo(x+5*s,y-2*s);g.lineTo(x+3*s,y+4*s);g.lineTo(x-3*s,y+4*s);g.lineTo(x-5*s,y-2*s);g.closePath();g.fillStyle='#7fe7d6';g.fill();g.strokeStyle='#2f7f78';g.lineWidth=1.3;g.stroke();
+  g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.moveTo(x-1,y-9*s);g.lineTo(x-3.5*s,y-2*s);g.lineTo(x-1,y);g.closePath();g.fill();}
+ // oficiantes: pedestal + esqueleto con los brazos al cielo (los del fondo se pintan primero)
+ const P=[-90,30,150].map(a=>{const r=a*Math.PI/180;return{x:cx+Math.cos(r)*(rx-14),y:cy+Math.sin(r)*(ry-10)+2};});
+ const ord=[0,1,2].sort((a,b)=>P[a].y-P[b].y);
+ for(const k of ord){const p=P[k],sk=R.sk[k];
+  elip(g,p.x+1.5,p.y+5,17,8,'rgba(5,5,8,.4)');elip(g,p.x,p.y+3,15,7,'#3a3f3a','#1d221a',1.4);elip(g,p.x,p.y,14,6.4,'#69725f','#1d221a',1.4);elip(g,p.x-3,p.y-1.4,6,2,'rgba(255,255,255,.18)');
+  if(!sk){g.save();g.globalCompositeOperation='lighter';elip(g,p.x,p.y,7,3,'rgba(127,231,214,.25)');g.restore();continue;}
+  g.save();g.globalCompositeOperation='lighter';lg=g.createRadialGradient(p.x,p.y-8,2,p.x,p.y-8,30);lg.addColorStop(0,'rgba(120,240,220,.35)');lg.addColorStop(1,'rgba(120,240,220,0)');g.fillStyle=lg;g.fillRect(p.x-30,p.y-40,60,60);g.restore();
+  const kk=1.55,bob=Math.sin(t*2+k*2)*1.2;g.save();g.translate(p.x,p.y-12*kk-1+bob);g.scale((p.x<cx?1:-1)*kk,kk);
+  D.esqHuesos(g,{vivo:true,a:-1.95+Math.sin(t*2.4+k)*.22,jefe:false,ropa:sk.t==='lanza'||sk.t==='arquero'?1:0,lanza:false,arq:false});g.restore();}
+ // almas: salen de las manos de cada oficiante, giran sobre el círculo y la boca de la máquina las traga
+ const fx=cx,fy=my+100;
+ if(on)for(let k=0;k<n;k++){const p=P[k],ph=(t*.3+k/3)%1;let x,y,s;
+  if(ph<.45){const u=ph/.45,e=u*u*(3-2*u),sx=p.x,sy=p.y-30,mx2=cx+Math.sin(t*1.3+k)*14,my2=cy-46;x=sx+(mx2-sx)*e+Math.sin(u*Math.PI)*(p.x<cx?-1:1)*-10;y=sy+(my2-sy)*e-Math.sin(u*Math.PI)*16;s=.45+.5*e;}
+  else{const u=(ph-.45)/.55,e=u*u,sx=cx+Math.sin(t*1.3+k)*14,sy=cy-46;x=sx+(fx-sx)*e+Math.sin(u*9)*5*(1-u);y=sy+(fy-sy)*e;s=.95-.6*e;}
+  g.save();g.globalCompositeOperation='lighter';lg=g.createRadialGradient(x,y,1,x,y,16*s);lg.addColorStop(0,'rgba(160,255,235,.55)');lg.addColorStop(1,'rgba(160,255,235,0)');g.fillStyle=lg;g.fillRect(x-16*s,y-16*s,32*s,32*s);g.restore();
+  D.alma(g,x,y,s,t);}
+ // maquinita colectora: carcasa de hierro con frasco de cristal, engranajes de latón, manómetro y embudo
+ const mw=100;rr(g,cx-mw/2+3,my+5,mw,78,9,'rgba(5,5,8,.4)');rr(g,cx-mw/2,my,mw,76,9,'#59616a','#262b30',2.2);rr(g,cx-mw/2+4,my+4,mw-8,7,4,'rgba(255,255,255,.2)');
+ for(const[bx,by]of[[cx-mw/2+8,my+9],[cx+mw/2-8,my+9],[cx-mw/2+8,my+67],[cx+mw/2-8,my+67]]){elip(g,bx,by,2.6,2.6,'#c9a227','#6a520d',1);}
+ D.engranaje(g,cx-36,my+30,9,t*(on?1.3:.12),8);D.engranaje(g,cx+37,my+44,7.5,-t*(on?1.7:.15)+.4,7);
+ // manómetro con aguja que marca el progreso del alma
+ elip(g,cx,my+17,8.5,8.5,'#f4ead0','#262b30',1.6);g.strokeStyle='#8e2a24';g.lineWidth=1.6;g.lineCap='round';const na=-2.4+pr*2.7;g.beginPath();g.moveTo(cx,my+17);g.lineTo(cx+Math.cos(na)*6.5,my+17+Math.sin(na)*6.5);g.stroke();
+ // frasco
+ const jx=cx-16,jy=my+29,jw=32,jh=42;rr(g,jx-2,jy-2,jw+4,jh+4,11,'#262b30');rr(g,jx,jy,jw,jh,10,'#142022');
+ g.save();g.beginPath();g.roundRect(jx,jy,jw,jh,10);g.clip();const lh=4+(jh-6)*Math.min(1,pr),ly=jy+jh-lh;lg=g.createLinearGradient(0,ly,0,jy+jh);lg.addColorStop(0,'#9ff0e0');lg.addColorStop(1,'#2f9f98');g.fillStyle=lg;g.fillRect(jx,ly+Math.sin(t*3)*.8,jw,lh);
+ g.fillStyle='rgba(255,255,255,.55)';for(let b=0;b<3;b++){const by=jy+jh-((t*14+b*13)%Math.max(8,lh)),bx=jx+8+b*8+Math.sin(t*3+b)*2;if(by>ly)g.fillRect(bx,by,2,2);}g.restore();
+ g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1.6;g.beginPath();g.moveTo(jx+5,jy+7);g.lineTo(jx+5,jy+jh*.45);g.stroke();rr(g,jx,jy,jw,jh,10,null,'#0d1416',1.6);
+ if(on){g.save();g.globalCompositeOperation='lighter';lg=g.createRadialGradient(cx,jy+jh*.6,2,cx,jy+jh*.6,34);lg.addColorStop(0,'rgba(120,240,220,.28)');lg.addColorStop(1,'rgba(120,240,220,0)');g.fillStyle=lg;g.fillRect(cx-34,jy-8,68,jh+30);g.restore();}
+ // embudo (boca ancha hacia el círculo)
+ g.beginPath();g.moveTo(cx-9,my+76);g.lineTo(cx+9,my+76);g.lineTo(cx+27,my+102);g.lineTo(cx-27,my+102);g.closePath();g.fillStyle='#c9a227';g.fill();g.strokeStyle='#6a520d';g.lineWidth=1.8;g.stroke();
+ g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.moveTo(cx-7,my+78);g.lineTo(cx-10,my+78);g.lineTo(cx-24,my+100);g.lineTo(cx-18,my+100);g.closePath();g.fill();
+ elip(g,cx,my+102,27,5.5,'#7a2f1f','#3a160d',1.6);elip(g,cx,my+102,21,3.8,'#1a1014');
+ if(on){g.save();g.globalCompositeOperation='lighter';elip(g,cx,my+102,19,3.2,'rgba(140,255,230,'+(.25+.2*Math.sin(t*6))+')');g.restore();}};
