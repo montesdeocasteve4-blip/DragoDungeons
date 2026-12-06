@@ -245,3 +245,17 @@
 - Decoración con efecto: antorchas que dan luz/miedo, estatuas, sarcófagos, pozo de lava, estanque, trono.
 - Cebos: cofre trampa, falso tesoro que atrae héroes a una trampa; puerta secreta.
 - Sistema: mejorar puertas (HP/refuerzo), sala jefe con mini-jefe guardián, eventos aleatorios.
+
+## Sugerencias de Claude: salas "off battle" (no aprobadas)
+- Taller de esbirros: reparar/curar esqueletos entre oleadas, cambiarles arma o armadura (cosmético + pequeño rasgo).
+- Cámara de invocación: gastar cuerpos/huesos para crear esqueletos de otro tipo.
+- Mercado negro: un mercader que rota stock cada oleada (objetos únicos, no multiplicadores).
+- Mapa de exploración: enviar un esbirro a expediciones (tiempo real) que traen oro, gemas o decoración.
+- Sala de cría: huevos de dragón/mascotas que eclosionan tras N oleadas y dan una habilidad pasiva.
+- Altar de maldiciones: elegir una maldición para la próxima oleada (héroes más fuertes) a cambio de más gemas/oro.
+- Archivo de héroes: registro de héroes derrotados con logros y recompensas por completar la colección.
+- Sala de entrenamiento: el dragón practica y desbloquea variantes de habilidades (no solo más daño).
+- Laboratorio de pociones: mezclar ingredientes de cuerpos/celdas para consumibles de una oleada.
+- Cámara del tesoro visible: el oro acumulado se ve como montaña; sirve de "banco" con interés lento.
+- Sala del trono/estandartes: personalizar la mazmorra con temas (hielo, lava, bosque) que cambian skins y música.
+- Prisión ampliada: interrogar presos para obtener pistas del próximo grupo de héroes.
