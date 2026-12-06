@@ -252,7 +252,7 @@ ST.filas=function(){const E=C.estado,m=dr.mult||1,B=C.prisBono(),f=n=>(Math.roun
   ['Almas / ritual',E.alm+' / '+(E.rit?'nivel '+(E.rit.n+1)+', '+E.rit.sk.length+' oficiantes':'sin ritual')],
   ['Almacén',E.sk.length+' guardados'],
   ['Nivel medio de esbirros',E.esb?(Math.round(E.niv.slice(0,E.esb).reduce((a,v)=>a+(v||1),0)/E.esb*10)/10)+'':'—'],
-  ...(E.rit?[['Tiempo por alma',RI.ritmo()?RI.mmss(1/RI.ritmo()):'sin oficiantes','#7fd8c8'],['Super ritual',E.rit.sup>0?(C.supProb(E.rit)*100).toFixed(1)+'% de x2':'bloqueado','#ff8a7a'],['Alma extra','+'+(E.rit.ex|0)+' por ciclo']]:[]),
+  ...(E.rit?[['Tiempo por alma',RI.ritmo()?RI.mmssd(1/RI.ritmo()):'sin oficiantes','#7fd8c8'],['Super ritual',E.rit.sup>0?(C.supProb(E.rit)*100).toFixed(1)+'% de x2':'bloqueado','#ff8a7a'],['Alma extra','+'+(E.rit.ex|0)+' por ciclo']]:[]),
   ['Oleada / cuerpos',E.oleada+' / '+E.cuerpos.length],
   ['GEMAS ROJAS'],
   ['Gemas',C.gem.n,'#ff8a9a'],
@@ -294,6 +294,7 @@ RI.tocar=function(x,y){const p={x,y},E=C.estado,q=E.rit;
  const O=RI.opciones();
  if(O.length>RI.VIS){if(dentro(p,{x:296,y:318,w:40,h:20})&&RI.pag>0){RI.pag--;return;}if(dentro(p,{x:252,y:318,w:40,h:20})&&(RI.pag+1)*RI.VIS<O.length){RI.pag++;return;}}
  for(let i=0;i<RI.VIS;i++){const o=O[RI.pag*RI.VIS+i];if(o&&dentro(p,RI.bBuy(i))){o.compra();return;}}};
+RI.mmssd=s=>{const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(2);}; // con 2 decimales (para notar mejoras pequeñas)
 RI.mmss=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 // Vista previa viva del ritual dentro del panel (versión pequeña del círculo, oficiantes y orbe).
 RI.vista=function(g,t,x,y,w,h){const q=C.estado.rit,on=q.sk.length>0,cx=x+w/2,cy=y+h-34,rx=120,ry=26;
@@ -320,7 +321,7 @@ RI.dibujar=function(g,t){const E=C.estado,q=E.rit;g.fillStyle='rgba(10,8,14,.84)
  RI.vista(g,t,24,60,312,112);
  // almas y ritmo
  D.alma(g,42,196,1,t);g.textAlign='left';g.fillStyle='#2a1a05';g.font='22px '+FT;g.fillText(E.alm,60,205);g.font='9px '+FT;g.fillStyle='#6a4a2a';g.fillText('ALMAS',60,189);
- const v=RI.ritmo();g.textAlign='right';g.font='11px '+FT;g.fillStyle='#4a2c14';g.fillText(v?'Próxima alma en '+RI.mmss((1-q.p)/v)+'  ·  1 cada '+RI.mmss(1/v):'Sin oficiantes: no produce',334,193);
+ const v=RI.ritmo();g.textAlign='right';g.font='11px '+FT;g.fillStyle='#4a2c14';g.fillText(v?'Próxima alma en '+RI.mmssd((1-q.p)/v)+'  ·  1 cada '+RI.mmssd(1/v):'Sin oficiantes: no produce',334,193);
  g.beginPath();g.roundRect(116,200,218,10,5);g.fillStyle='#3a3441';g.fill();if(q.p>0){g.beginPath();g.roundRect(117,201,Math.max(6,216*q.p),8,4);g.fillStyle='#7fe7d6';g.fill();}g.strokeStyle='#241309';g.lineWidth=1.4;g.beginPath();g.roundRect(116,200,218,10,5);g.stroke();
  // oficiantes
  g.textAlign='left';g.fillStyle='#6a4a2a';g.font='10px '+FT;g.fillText('OFICIANTES  '+q.sk.length+'/'+C.alma.max+'   (toca 2 veces para devolver al ALMACÉN)',26,228);

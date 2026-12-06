@@ -348,3 +348,6 @@
 
 ## Tiempo del ritual por nivel/ascensión
 - Ahora cada nivel del oficiante quita 0.3% al tiempo por alma (antes 0.1%) y cada ascensión 2% (antes 0.1%). Se calcula en vivo, así que los esqueletos ya mejorados lo aplican sin migración. Ej.: Nv10 = 583.8 s, Nv10 + 3 asc = 547.8 s, Nv13 + 6 asc = 506.4 s (base 600 s).
+
+## Tiempo del ritual con decimales
+- El panel del ritual y STATS muestran el tiempo por alma con 2 decimales (m:ss.dd) para notar mejoras pequeñas. Ej.: 2 oficiantes Nv2 + 1 Nv1 = 3:19.60 (sin mejoras 3:20.00).
