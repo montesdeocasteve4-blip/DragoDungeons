@@ -336,3 +336,7 @@
 ## Muerte, esbirros trabados
 - Al morir ya no vuelves a la oleada 1: retrocedes solo 2 oleadas (mínimo la 1); la edad de los cuerpos baja igual.
 - Esbirros ociosos: si no llegan a su punto de paseo en 2.2 s (chocan con otro), eligen otro punto. Ya no se quedan trabados. Prueba: 4 esbirros 90 s, máx. 1 s sin avanzar.
+
+## Beneficio de ascender
+- Cada ascensión da +10% fijo a vida y daño (C.alma.ascBono), independiente y multiplicativo con el +4% por nivel: mult = (1+0.04·(nv-1))·(1+0.10·asc). Ej.: nv2 con 1 ascensión = x1.144.
+- Cada ascensión de un oficiante quita además 0.1% al tiempo por alma del ritual (C.alma.ascTiempo), sumado al 0.1% por nivel. Se conserva al reiniciar el nivel.

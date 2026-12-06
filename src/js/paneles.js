@@ -270,7 +270,7 @@ ST.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.84)';g.fillRect(0,0,C.W,C.H)
 const RI={abierto:false,pag:0,_g:0,bCerrar:{x:110,y:582,w:140,h:32},bSalas:{x:60,y:330,w:240,h:44}};
 RI.abrir=()=>{RI.abierto=true;RI.pag=0;RI.conf=null;};RI.cerrar=()=>{RI.abierto=false;C.guardar();};
 RI.slot=i=>({x:24+i*104,y:236,w:96,h:78});
-RI.ritmo=()=>{const q=C.estado.rit;return q&&q.sk.length?q.sk.reduce((a,o)=>a+C.alma.ritual.vel[q.n]/(C.alma.base*(1-C.alma.nivTiempo*(Math.max(1,o.nv||1)-1))),0):0;}; // almas por segundo
+RI.ritmo=()=>{const q=C.estado.rit;return q&&q.sk.length?q.sk.reduce((a,o)=>a+C.alma.ritual.vel[q.n]/(C.alma.base*(1-C.alma.nivTiempo*(Math.max(1,o.nv||1)-1)-C.alma.ascTiempo*(o.as|0))),0):0;}; // almas por segundo
 RI.sup=0;RI.supMax=5; // segundos que dura la animación del SUPER RITUAL
 RI.tick=function(dt){const E=C.estado,q=E.rit;dt=Math.min(Math.max(dt,0),5);if(RI.sup>0)RI.sup=Math.max(0,RI.sup-dt);if(!q||DG.activo())return;const v=RI.ritmo();if(!v)return;q.p+=v*dt;RI._g+=dt;
  if(q.p>=1){q.p-=1;let n=1+(q.ex|0);const sup=Math.random()<C.supProb(q);if(sup){n*=2;RI.sup=RI.supMax;}E.alm+=n;C.guardar();RI._g=0;aviso={txt:sup?'¡SUPER RITUAL! +'+n+' almas':'+'+n+(n>1?' almas':' alma'),t:sup?2.6:1.4};}else if(RI._g>20){RI._g=0;C.guardar();}};
@@ -359,7 +359,7 @@ SK.card=k=>({x:24+(k%5)*63,y:118+Math.floor(k/5)*60,w:58,h:56});
 SK.pgB=d=>({x:d<0?252:296,y:302,w:40,h:20});
 SK.igual=(a,b)=>!!a&&!!b&&a.loc===b.loc&&a.i===b.i;
 SK.base=t=>t==='lanza'?C.esbirroL:t==='jefe'?C.esbirroJ:t==='arquero'?C.esbirroA:C.esbirro;
-SK.refresca=function(it){if(it.loc!=='es')return;const e=es[it.i],E=C.estado;if(!e)return;const f=e.vida/e.vidaMax;e.lv=C.lvMult(E.niv[it.i]||1);e.vidaMax=Math.round(e.E.vida*e.lv);e.vida=Math.max(1,Math.round(e.vidaMax*f));};
+SK.refresca=function(it){if(it.loc!=='es')return;const e=es[it.i],E=C.estado;if(!e)return;const f=e.vida/e.vidaMax;e.lv=C.lvMult(E.niv[it.i]||1,E.asc[it.i]);e.vidaMax=Math.round(e.E.vida*e.lv);e.vida=Math.max(1,Math.round(e.vidaMax*f));};
 SK.nivel=function(){const E=C.estado,it=SK.sel,r=it&&SK.rec(it);if(!r)return;const tope=C.tope(r.as);
  if(r.nv<tope){const c=C.alma.costoNivel(r.nv);if(E.alm<c){aviso={txt:'Te faltan almas: '+(c-E.alm),t:1.8};return;}E.alm-=c;r.nv++;SK.refresca(it);C.guardar();S.sala();aviso={txt:'¡Nivel '+r.nv+'!',t:1.6};return;}
  if(r.as>=C.alma.maxAsc){aviso={txt:'Ascensión máxima',t:1.6};return;}const a=C.alma.ascenso(r.as);
@@ -408,7 +408,7 @@ SK.dibujar=function(g,t){const E=C.estado,L=SK.items(),T0=SK.todos(),cn=f=>T0.fi
  const it=SK.sel,r=it&&SK.rec(it);
  g.beginPath();g.roundRect(20,330,320,246,12);g.fillStyle='rgba(60,45,30,.22)';g.fill();g.strokeStyle='rgba(90,60,30,.5)';g.lineWidth=1.6;g.stroke();
  if(!r){fx(g,'Toca un esqueleto para ver sus stats',180,470,'#8a7a5a',12,'center','rgba(255,240,200,0)');fx(g,'y subirlo de nivel, ascenderlo o usar pociones',180,490,'#8a7a5a',10,'center','rgba(255,240,200,0)');botonX(g,SK.bCerrar);avisoPanel(g,566);return;}
- const tope=C.tope(r.as),lleno=r.nv>=tope,asc=lleno?C.alma.ascenso(r.as):null,cn2=lleno?0:C.alma.costoNivel(r.nv),B=SK.base(r.t),m=C.lvMult(r.nv);
+ const tope=C.tope(r.as),lleno=r.nv>=tope,asc=lleno?C.alma.ascenso(r.as):null,cn2=lleno?0:C.alma.costoNivel(r.nv),B=SK.base(r.t),m=C.lvMult(r.nv,r.as);
  // retrato
  const pb={x:28,y:338,w:92,h:92};piedra(g,pb,10);g.save();g.beginPath();g.roundRect(pb.x,pb.y,pb.w,pb.h,10);g.clip();const lg=g.createRadialGradient(pb.x+46,pb.y+50,2,pb.x+46,pb.y+50,60);lg.addColorStop(0,it.loc==='ri'?'rgba(120,240,220,.4)':'rgba(125,255,138,.3)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(pb.x,pb.y,pb.w,pb.h);
  g.translate(pb.x+46,pb.y+56);g.scale(2.2,2.2);D.esqHuesos(g,it.loc==='ri'?{vivo:true,a:-1.95+Math.sin(t*2.4)*.2,ropa:r.t==='lanza'||r.t==='arquero'?1:0}:{vivo:true,a:-.35+Math.sin(t*2)*.1,lanza:r.t==='lanza',jefe:r.t==='jefe',arq:r.t==='arquero'});g.restore();
@@ -421,13 +421,13 @@ SK.dibujar=function(g,t){const E=C.estado,L=SK.items(),T0=SK.todos(),cn=f=>T0.fi
  g.beginPath();g.roundRect(130,366,202,8,4);g.fillStyle='#3a3441';g.fill();g.beginPath();g.roundRect(130,366,Math.max(6,202*Math.min(1,r.nv/tope)),8,4);g.fillStyle=lleno?'#ffd35c':'#7a4ac0';g.fill();
  const fila=(i,lab,val,col)=>{const y=394+i*19;fx(g,lab,130,y,'#6a4a2a',10,'left','rgba(255,240,200,0)');fx(g,val,332,y,col||'#2a1a05',11,'right','rgba(255,240,200,0)');};
  fila(0,'Vida',Math.round(B.vida*m)+'  (x'+m.toFixed(2)+')','#2f7a3a');fila(1,'Daño',(Math.round(B.dano*m*10)/10)+'  (x'+m.toFixed(2)+')','#b0442c');
- fila(2,'Ascensión',r.as+' / '+C.alma.maxAsc+(r.as?'  ●':''),'#9a6a10');fila(3,'Tope de nivel',tope+(r.as<C.alma.maxAsc?'  → '+C.tope(r.as+1)+' al ascender':''),'#4a2c14');
+ fila(2,'Ascensión',r.as+' / '+C.alma.maxAsc+(r.as?'  ●  +'+Math.round(r.as*C.alma.ascBono*100)+'%':''),'#9a6a10');fila(3,'Tope de nivel',tope+(r.as<C.alma.maxAsc?'  → '+C.tope(r.as+1)+' al ascender':''),'#4a2c14');
  fx(g,lleno?'Llegó al tope: asciende para seguir subiendo':'Sube de nivel con almas (más vida y daño)',180,476,'#6a4a2a',9,'center','rgba(255,240,200,0)');
  // subir de nivel / ascender
  {const b=SK.bNiv,maxA=lleno&&r.as>=C.alma.maxAsc,ok=!maxA&&(lleno?(E.alm>=asc.alm&&C.gem.n>=asc.gem):E.alm>=cn2);
   btn(g,b,{txt:'',on:ok,conf:lleno&&confOn('asc'),col:lleno?['#f2a23a','#b0600c','#5a3006']:['#9a62e0','#5a2a98','#2a1050'],sub:' ',subf:(gg,x,y,w,h)=>{
    if(maxA){fx(gg,'ASCENSIÓN MÁXIMA',x+w/2,y+h/2+5,'#fff',12,'center');return;}
-   if(lleno){fx(gg,'ASCENDER  (vuelve a Nv 1)',x+10,y+16,'#fff',11);D.alma(gg,x+18,y+24,.4,t);fx(gg,asc.alm,x+28,y+34,E.alm>=asc.alm?'#aef5e8':'#ffb0a0',10);D.gema(gg,x+80,y+27,null,1.2);fx(gg,asc.gem+' gemas rojas',x+88,y+34,C.gem.n>=asc.gem?'#ffd8dc':'#ffb0a0',10);}
+   if(lleno){fx(gg,'ASCENDER: +10% fijo, vuelve a Nv 1',x+10,y+16,'#fff',11);D.alma(gg,x+18,y+24,.4,t);fx(gg,asc.alm,x+28,y+34,E.alm>=asc.alm?'#aef5e8':'#ffb0a0',10);D.gema(gg,x+80,y+27,null,1.2);fx(gg,asc.gem+' gemas rojas',x+88,y+34,C.gem.n>=asc.gem?'#ffd8dc':'#ffb0a0',10);}
    else{fx(gg,'SUBIR A NIVEL '+(r.nv+1),x+10,y+25,'#fff',12);D.alma(gg,x+w-60,y+19,.5,t);fx(gg,cn2,x+w-48,y+26,E.alm>=cn2?'#aef5e8':'#ffb0a0',12);}}});}
  // fila de acciones
  btn(g,SK.bUso,{txt:it.loc==='sk'?'ACTIVAR':'GUARDAR',sub:it.loc==='sk'?'a pelear':'al almacén',col:['#5fd070','#2a7a36','#12401a']});

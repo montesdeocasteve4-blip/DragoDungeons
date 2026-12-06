@@ -23,8 +23,8 @@ C.alma={almacen:16,max:3,base:600, // almacén de esqueletos (máx), esqueletos 
  ritual:{costo:10000,mejora:[{oro:25000,alm:20},{oro:60000,alm:60},{oro:140000,alm:150},{oro:320000,alm:350}],vel:[1,1.35,1.8,2.4,3.2]},
  sup:{max:11,base:.01,paso:.001,costo:k=>k===0?{oro:480000,alm:480}:{oro:Math.round(360000*Math.pow(1.3,k-1)),alm:Math.round(360*Math.pow(1.3,k-1))}}, // SUPER RITUAL (la mejora más cara): la 1ª compra lo desbloquea (1% de dar x2 almas); cada mejora siguiente +0.1%
  ex:[{oro:120000,alm:120},{oro:300000,alm:300},{oro:700000,alm:700}],
- nivBase:10,nivSube:3,stat:.04,maxAsc:6,nivTiempo:.001,costoNivel:n=>Math.max(1,Math.round(1+.12*n*n+.6*n)),ascenso:a=>({alm:80*(a+1),gem:5*(a+1)})}; // tope de nivel 10 (+3 por ascensión); +4% vida y daño por nivel; ascender = almas + gemas
-C.supProb=q=>q&&q.sup>0?C.alma.sup.base+C.alma.sup.paso*(q.sup-1):0;C.lvMult=nv=>1+C.alma.stat*(Math.max(1,nv)-1);C.tope=a=>C.alma.nivBase+C.alma.nivSube*a;
+ nivBase:10,nivSube:3,stat:.04,maxAsc:6,nivTiempo:.001,ascBono:.10,ascTiempo:.001,costoNivel:n=>Math.max(1,Math.round(1+.12*n*n+.6*n)),ascenso:a=>({alm:80*(a+1),gem:5*(a+1)})}; // tope de nivel 10 (+3 por ascensión); +4% vida y daño por nivel; ascender = almas + gemas
+C.supProb=q=>q&&q.sup>0?C.alma.sup.base+C.alma.sup.paso*(q.sup-1):0;C.lvMult=(nv,as)=>(1+C.alma.stat*(Math.max(1,nv)-1))*(1+C.alma.ascBono*(as|0));C.tope=a=>C.alma.nivBase+C.alma.nivSube*a;
 C.eco={premio:25,sube:8,sala:{base:80,mult:1.7},max:5};
 C.estadoNuevo=()=>({salas:1,oro:0,oleada:1,deco:[],cuerpos:[],esb:0,ord:[],tip:[],inv:[],cal:[],pris:[],sk:[],rit:null,alm:0,niv:[],asc:[],v:4});C.estado=C.estadoNuevo();C.modo='normal'; // tip = tipo de cada esbirro (soldado|lanza); cal = salas-calabozo [{r,s}] (r = sala contando desde la de abajo, s = 0 izquierda | 1 derecha); pris = presos [{t}] (celda i = i-ésima celda de los calabozos); v = versión de guardado // deco = objetos comprados en la tienda [{t,x,y}]
 C.costo=()=>Math.round(C.eco.sala.base*Math.pow(C.eco.sala.mult,C.estado.salas-1)/5)*5;
