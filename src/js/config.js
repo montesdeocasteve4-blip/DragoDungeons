@@ -19,8 +19,9 @@ const C={
 };
 // Economía: oro por héroe vencido; el oro compra salas hacia arriba (más camino para el héroe).
 // Ritual de almas y niveles de esbirros (todo MUY caro y lento a propósito: más adelante habrá mejoras)
-C.alma={almacen:16,max:3,base:600, // almacén de esqueletos (máx), esqueletos oficiantes en el ritual (máx), segundos que tarda UN oficiante en dar 1 alma
- ritual:{costo:10000,mejora:[{oro:25000,alm:20},{oro:60000,alm:60},{oro:140000,alm:150},{oro:320000,alm:350}],vel:[1,1.35,1.8,2.4,3.2]},
+C.alma={velM:n=>1+C.alma.ritual.velPaso*n,almacen:16,max:3,base:600, // almacén de esqueletos (máx), esqueletos oficiantes en el ritual (máx), segundos que tarda UN oficiante en dar 1 alma
+ ritual:{costo:10000,mejora:[{oro:25000,alm:20},{oro:60000,alm:60},{oro:140000,alm:150},{oro:320000,alm:350}],vel:[1,1.35,1.8,2.4,3.2],velPaso:.05,velOro:n=>Math.round(250*Math.pow(1.15,n)),velAlm:n=>Math.round(2+1.2*n)}, // velocidad de almas SIN límite: +5% por nivel (aditivo), barata y creciente
+
  sup:{max:11,base:.01,paso:.001,costo:k=>k===0?{oro:480000,alm:480}:{oro:Math.round(360000*Math.pow(1.3,k-1)),alm:Math.round(360*Math.pow(1.3,k-1))}}, // SUPER RITUAL (la mejora más cara): la 1ª compra lo desbloquea (1% de dar x2 almas); cada mejora siguiente +0.1%
  ex:[{oro:120000,alm:120},{oro:300000,alm:300},{oro:700000,alm:700}],
  nivBase:10,nivSube:3,stat:.04,maxAsc:6,nivTiempo:.003,ascBono:.10,ascTiempo:.02,costoNivel:n=>Math.max(1,Math.round(1+.12*n*n+.6*n)),ascenso:a=>({alm:80*(a+1),gem:5*(a+1)})}; // tope de nivel 10 (+3 por ascensión); +4% vida y daño por nivel; ascender = almas + gemas
@@ -51,7 +52,7 @@ try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.sa
  {const E=C.estado,n=Math.max(E.esb,E.tip.length),fx=q=>({t:q.t==='lanza'||q.t==='arquero'||q.t==='jefe'||q.t==='escudo'?q.t:'soldado',nv:Math.max(1,q.nv|0),as:Math.max(0,q.as|0)}); // almacén de esqueletos, ritual de almas y niveles
   E.sk=Array.isArray(g.sk)?g.sk.filter(q=>q&&q.t).slice(0,C.alma.almacen).map(fx):[];E.alm=Math.max(0,g.alm|0);
   E.niv=[];E.asc=[];for(let i=0;i<n;i++){E.niv.push(Math.max(1,(g.niv&&g.niv[i])|0));E.asc.push(Math.max(0,(g.asc&&g.asc[i])|0));}
-  const r=g.rit;E.rit=r&&typeof r==='object'&&(r.s===0||r.s===1)&&r.r>=0&&r.r<E.salas&&!E.cal.some(q=>q.r===r.r&&q.s===r.s)?{r:r.r|0,s:r.s,n:Math.max(0,Math.min(C.alma.ritual.mejora.length,r.n|0)),p:Math.max(0,Math.min(.99,+r.p||0)),sk:(Array.isArray(r.sk)?r.sk:[]).filter(q=>q&&q.t&&q.t!=='jefe').slice(0,C.alma.max).map(fx)}:null;}
+  const r=g.rit;E.rit=r&&typeof r==='object'&&(r.s===0||r.s===1)&&r.r>=0&&r.r<E.salas&&!E.cal.some(q=>q.r===r.r&&q.s===r.s)?{r:r.r|0,s:r.s,n:Math.max(0,r.n|0),p:Math.max(0,Math.min(.99,+r.p||0)),sk:(Array.isArray(r.sk)?r.sk:[]).filter(q=>q&&q.t&&q.t!=='jefe').slice(0,C.alma.max).map(fx)}:null;}
  if(g.v===2){for(const o of C.estado.deco.concat(C.estado.cuerpos))o.x-=80;} // migración: los muros laterales vuelven a su grosor original (versión intermedia con alas)
 }catch(e){}
 };C.cargar();

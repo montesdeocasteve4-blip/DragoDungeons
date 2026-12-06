@@ -385,3 +385,5 @@
 - Escudero: ya no es fijo en oleadas impares; desde la oleada 5 cada héroe (menos arqueros) tiene 30% de ser Escudero (tipoHeroe en juego.js).
 - Emboscada: los soldados llegan escalonados (0.3–3.7 s al azar, EV.cola); la oleada no termina hasta que todos llegaron y murieron.
 - Tipos de héroe: cada héroe se elige al azar con igual probabilidad entre los desbloqueados (soldado desde 1, lancero 2, arquero 4, escudero 5); ninguno forzado (tipoHeroe en juego.js).
+- Botón "ESQUELETO/ENCARCELAR" (CU.bAbrir) movido arriba al centro (y 74) para no tapar los botones de batalla.
+- Velocidad de almas SIN límite: +5% por nivel (C.alma.velM(n), velPaso), costo barato y creciente: oro 250·1.15^n, almas 2+1.2n. Los niveles ya comprados se conservan pero ahora valen +5% c/u (antes hasta x3.2).
