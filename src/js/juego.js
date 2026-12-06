@@ -17,7 +17,8 @@ function esbirrosNuevos(){es=[];const s=C.sala,cx=s.x+s.w/2;for(let i=0;i<C.esta
   if(so!==null){const L=CU.limites(so);e.x=cx+(CU.puesto(i)?62:-62);e.y=(L.t+L.b)/2;} // empiezan en su sala, no junto al dragón
   es.push(e);}C.esbVivos=es;}
 function esbirrosSigue(){if(!es||es.length!==C.estado.esb){esbirrosNuevos();return;}for(const e of es){e.muerto=false;e.vida=e.vidaMax;e.est='sigue';e.t=0;e.flash=0;}} // entre oleadas se quedan donde están (reviven curados)
-function oleadaNueva(nuevos){if(nuevos)esbirrosNuevos();else esbirrosSigue();hs=[];cola=nSold();sp=0;limpia=false;espera=0;if(!nuevos&&!DG.activo())EV.sortea();}
+function oleadaNueva(nuevos){if(nuevos)esbirrosNuevos();else esbirrosSigue();hs=[];cola=nSold();sp=0;limpia=false;espera=0;if(!nuevos&&!DG.activo()&&EV.sortea()){cola=0;} // si sale un evento, ESA es la oleada: no llegan héroes normales
+}
 const chispa=(x,y,tipo)=>{if(tipo==='humo')fxs.push({x,y,t:0,tipo});}; // sin chispas de golpe (el parpadeo del soldado ya marca el impacto)
 function comprar(){
  const E=C.estado,c=C.costo();
@@ -79,6 +80,7 @@ function actualizar(dt){
  if(dr.espec){IN.aleteo=IN.canon=IN.canonSuelta=IN.fire=false;S.llamas(false);}
  else if(dr.esb){IN.aleteo=IN.canon=IN.canonSuelta=false;DG.melee(dt);}
  else{S.llamas(dr.firing);L.actualizar(dt,dr,hs,IN.fire&&!K.cargando,chispa);if(IN.aleteo){IN.aleteo=false;A.usar();}A.actualizar(dt,dr,hs,chispa);if(IN.canon){IN.canon=false;K.usar();}if(IN.canonSuelta){IN.canonSuelta=false;K.soltar(dr);}K.actualizar(dt,dr,hs,chispa);}
+ EV.tick(dt);
  if(cola>0){sp-=dt;if(sp<=0){hs.push(DG.activo()?Heroe(DG.nivel,hs.length,DG.grupo[hs.length]):Heroe(C.estado.oleada,hs.length,tipoHeroe(nSold()-cola)));cola--;sp=DG.activo()?1.1:1.6;}}
  for(const e of es)e.actualizar(dt,dr,hs,chispa);
  Rol.asigna();

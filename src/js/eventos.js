@@ -1,6 +1,6 @@
 // ===== EVENTOS ALEATORIOS (entre oleadas) =====
 // Cada evento es una entrada de EV.lista: {id, nombre, desde (oleada mínima), prob (0-1), ok() (¿se puede dar?), inicia() (lo ejecuta)}.
-// Al empezar cada oleada (oleadaNueva) EV.sortea() prueba los eventos en orden; el primero que sale se ejecuta y cuenta como parte de esa oleada normal (sin recompensas extras por ahora).
+// Al terminar una oleada (oleadaNueva) EV.sortea() prueba los eventos en orden; si sale uno, tras 2 s se ejecuta y ESA es la oleada siguiente (no llegan héroes normales; sin recompensas extras por ahora).
 // Para añadir un evento: una entrada más en EV.lista.
 const EV={
  lista:[
@@ -15,7 +15,9 @@ const EV={
     S.alarma&&S.alarma();}}
  ],
  quedan:()=>hs.filter(h=>h.emb&&!h.muerto).length, // emboscadores vivos: mientras haya, se muestra el aviso
+ pend:null, // evento ya elegido que espera su retraso (2 s tras terminar la oleada anterior)
  sortea:function(forzar){if(DG.activo())return false;const o=C.estado.oleada;
-  for(const e of EV.lista){if(forzar&&forzar!==e.id)continue;if(!forzar&&(o<e.desde||Math.random()>=e.prob))continue;if(!e.ok())continue;e.inicia();return e.id;}
-  return false;}
+  for(const e of EV.lista){if(forzar&&forzar!==e.id)continue;if(!forzar&&(o<e.desde||Math.random()>=e.prob))continue;if(!e.ok())continue;EV.pend={e,t:2};return e.id;}
+  return false;},
+ tick:function(dt){const q=EV.pend;if(!q)return;q.t-=dt;if(q.t<=0){EV.pend=null;q.e.inicia();}} // se llama cada cuadro de juego
 };
