@@ -379,3 +379,4 @@
 - Escudero (diseño final): cara descubierta con barba, casco de ala ancha con cresta naranja, daga (puñalada corta) y escudo redondo.
 - Escudero REHECHO desde cero con la base chibi de soldado/lancero/arquero: túnica naranja, gorro de cuero con banda de acero y pluma, cara descubierta, escudo redondo y daga. Ataque visual: ALZA = sube el escudo y se cubre (daga atrás), TAJO = puñalada rápida con destello, RECUPERA = baja el escudo.
 - Oleadas de hasta 4 héroes: 1 + 1 cada 2 oleadas (1,1,2,2,3,3,4 desde la oleada 7). El tipo se decide por posición dentro de la oleada (no cuenta a los de la emboscada).
+- Aviso de emboscada fijo ("¡EMBOSCADA! Quedan N", rojo, pequeño) mientras quede algún emboscador vivo (EV.quedan()). Probabilidad actual: 20% por oleada desde la oleada 2 (EV.lista, campo prob).

@@ -133,6 +133,7 @@ function hud(){S.dibujar(g);
  const b=IN.bCompra,max=C.estado.salas>=C.eco.max,ok=!max&&C.estado.oro>=C.costo();
  g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle=ok?'#d9a21b':'#3a3340';g.fill();g.strokeStyle=ok?'#fff0a0':'#5a5260';g.lineWidth=2;g.stroke();
  g.fillStyle=ok?'#2a1a05':'#a59cb0';g.font='10px '+FT;g.textAlign='center';g.fillText(max?'AL MÁXIMO':'▲ '+C.costo(),b.x+b.w/2,b.y+19);
+ {const q=EV.quedan();if(q>0){g.fillStyle='#ff6a5a';g.font='14px '+FT;g.textAlign='center';g.strokeStyle='rgba(0,0,0,.75)';g.lineWidth=3.5;const tx='¡EMBOSCADA! Quedan '+q;g.strokeText(tx,C.W/2,146);g.fillText(tx,C.W/2,146);}} // aviso fijo mientras dure la emboscada
  if(aviso.t>0){g.globalAlpha=Math.min(1,aviso.t*2);g.fillStyle='#fff';g.font='17px '+FT;g.textAlign='center';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=4;g.strokeText(aviso.txt,C.W/2,124);g.fillText(aviso.txt,C.W/2,124);g.globalAlpha=1;}
 }
 function dibujar(){
