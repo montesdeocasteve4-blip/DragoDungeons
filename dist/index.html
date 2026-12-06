@@ -54,7 +54,7 @@ C.chocar=function(e,yAntes){const cx=C.sala.x+C.sala.w/2;
    else e.y=yAntes<=(a+b)/2?a:b;}
   if(pu&&pu.hp>0&&Math.abs(e.x-cx)<=C.puerta){if(yAntes<=d+1){if(e.y>d-8)e.y=d-8;}else if(e.y<b)e.y=b;}}}; // puerta cerrada: no se cruza ni con pasos grandes (fps bajos); sale por el lado de donde venía // puerta cerrada: no se cruza (se evalúa DESPUÉS de ajustar al arco; si ya estaba en la franja, sale por el lado más cercano)
 C.cargar=function(){C.estado=C.estadoNuevo();
-try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.salas=Math.min(C.eco.max,g.salas);C.estado.oro=g.oro||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=Math.min(C.cuerpo.esbirros,g.esb||0);C.estado.ord=Array.isArray(g.ord)?g.ord.slice(0,C.estado.esb):[];while(C.estado.ord.length<C.estado.esb)C.estado.ord.push(-1);C.estado.inv=Array.isArray(g.inv)?g.inv:[];C.estado.tip=Array.isArray(g.tip)?g.tip.slice(0,C.estado.esb):[];while(C.estado.tip.length<C.estado.esb)C.estado.tip.push('soldado');{const v=g.v;C.estado.cal=v===4&&Array.isArray(g.cal)?g.cal.filter((c,i,a)=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<C.estado.salas&&(c.s===0||c.s===1)&&a.findIndex(d=>d&&d.r===c.r&&d.s===c.s)===i).slice(0,C.prision.max):[];
+try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.salas=Math.min(C.eco.max,g.salas);C.estado.oro=g.oro||0;C.estado.ts=g.ts||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=Math.min(C.cuerpo.esbirros,g.esb||0);C.estado.ord=Array.isArray(g.ord)?g.ord.slice(0,C.estado.esb):[];while(C.estado.ord.length<C.estado.esb)C.estado.ord.push(-1);C.estado.inv=Array.isArray(g.inv)?g.inv:[];C.estado.tip=Array.isArray(g.tip)?g.tip.slice(0,C.estado.esb):[];while(C.estado.tip.length<C.estado.esb)C.estado.tip.push('soldado');{const v=g.v;C.estado.cal=v===4&&Array.isArray(g.cal)?g.cal.filter((c,i,a)=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<C.estado.salas&&(c.s===0||c.s===1)&&a.findIndex(d=>d&&d.r===c.r&&d.s===c.s)===i).slice(0,C.prision.max):[];
  if(v===3&&g.cal>0){C.estado.oro+=[0,120,360,760][Math.min(3,g.cal)];for(const o of C.estado.deco.concat(C.estado.cuerpos))o.y-=g.cal*352;}}
  C.estado.pris=Array.isArray(g.pris)?g.v===4?g.pris.slice(0,C.estado.cal.length*3):[]:[];
  {const E=C.estado,n=Math.max(E.esb,E.tip.length),fx=q=>({t:q.t==='lanza'||q.t==='arquero'||q.t==='jefe'?q.t:'soldado',nv:Math.max(1,q.nv|0),as:Math.max(0,q.as|0)}); // almacén de esqueletos, ritual de almas y niveles
@@ -64,7 +64,7 @@ try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.sa
  if(g.v===2){for(const o of C.estado.deco.concat(C.estado.cuerpos))o.x-=80;} // migración: los muros laterales vuelven a su grosor original (versión intermedia con alas)
 }catch(e){}
 };C.cargar();
-C.guardar=()=>{if(C.modo!=='normal')return;try{localStorage.setItem('dd1',JSON.stringify(C.estado));}catch(e){}}; // el Dungeon nunca toca tu progreso real
+C.guardar=()=>{if(C.modo!=='normal')return;C.estado.ts=Date.now();try{localStorage.setItem('dd1',JSON.stringify(C.estado));}catch(e){}}; // el Dungeon nunca toca tu progreso real
 // Gemas rojas (se ganan en el Dungeon; valen en ambos mapas): guardado aparte
 C.gem={n:0,desbl:false,pm:0,ve:0,jefe:false}; // gemas rojas (se ganan en la Conquista): guardado aparte. pm = pociones malditas, ve = venenos, jefe = ya conseguiste al héroe jefe
 try{const q=JSON.parse(localStorage.getItem('dd_gem')||'{}');Object.assign(C.gem,q);
@@ -1697,6 +1697,9 @@ const RI={abierto:false,pag:0,_g:0,bCerrar:{x:110,y:582,w:140,h:32},bSalas:{x:60
 RI.pick=null;RI.pg2=0;RI.abrir=()=>{RI.abierto=true;RI.pag=0;RI.conf=null;RI.pick=null;};RI.cerrar=()=>{RI.abierto=false;C.guardar();};
 RI.slot=i=>({x:24+i*104,y:236,w:96,h:78});
 RI.ritmo=()=>{const q=C.estado.rit;return q&&q.sk.length?q.sk.reduce((a,o)=>a+C.alma.ritual.vel[q.n]/(C.alma.base*(1-C.alma.nivTiempo*(Math.max(1,o.nv||1)-1)-C.alma.ascTiempo*(o.as|0))),0):0;}; // almas por segundo
+// Progreso sin conexión: al abrir el juego suma las almas del tiempo transcurrido desde el último guardado (tope 24 h)
+RI.offline=function(){const E=C.estado,q=E.rit;if(C.modo!=='normal'||!q||!E.ts)return;const s=Math.min(Math.max(0,(Date.now()-E.ts)/1000),86400),v=RI.ritmo();if(s<30||!v)return;let tot=q.p+v*s,n=Math.floor(tot),a=0,sp=0;q.p=tot-n;for(let i=0;i<n;i++){let k=1+(q.ex|0);if(Math.random()<C.supProb(q)){k*=2;sp++;}a+=k;}if(a){E.alm+=a;RI.off={a,s,sp};}C.guardar();};
+addEventListener('visibilitychange',()=>{if(document.hidden)C.guardar();});
 RI.sup=0;RI.supMax=5; // segundos que dura la animación del SUPER RITUAL
 RI.tick=function(dt){const E=C.estado,q=E.rit;dt=Math.min(Math.max(dt,0),5);if(RI.sup>0)RI.sup=Math.max(0,RI.sup-dt);if(!q||DG.activo())return;const v=RI.ritmo();if(!v)return;q.p+=v*dt;RI._g+=dt;
  if(q.p>=1){q.p-=1;let n=1+(q.ex|0);const sup=Math.random()<C.supProb(q);if(sup){n*=2;RI.sup=RI.supMax;}E.alm+=n;C.guardar();RI._g=0;aviso={txt:sup?'¡SUPER RITUAL! +'+n+' almas':'+'+n+(n>1?' almas':' alma'),t:sup?2.6:1.4};}else if(RI._g>20){RI._g=0;C.guardar();}};
@@ -2302,5 +2305,5 @@ function bucle(ms){const dt=Math.min(.05,(ms-ult)/1000||0);ult=ms;t+=dt;if(est==
  if(est==='intro'){DG.ti+=dt;if((IN.tap&&DG.ti>1)||DG.ti>DG.tiMax)est='jugando';}else if(est==='jefe'){DG.tj+=dt;dr.t+=dt;dr.firing=DG.tj>1.5&&DG.tj<2.9&&Math.floor(DG.tj*6)%2===0;if(DG.tj>DG.tjMax){est='jugando';dr.firing=false;}}
  if(est==='jugando'&&!T.abierta&&!T.col&&CU.abierto===null&&!EQ.abierto&&!MO.abierto&&!CA.abierto&&!DM.abierto&&!GE.abierto&&!ST.abierto&&!RI.abierto&&!SK.abierto)actualizar(dt);else if(est==='jugando'&&(IN.tienda||IN.eq||IN.mo||IN.cal||IN.stats||IN.ri||IN.sk)){IN.tienda=IN.eq=IN.mo=IN.cal=IN.ri=IN.sk=false;}else if((est==='derrota'||est==='victoria')&&IN.tap&&t-tFin>.8){if(DG.activo())DG.salir();else iniciar();}
  IN.tap=false;dibujar();requestAnimationFrame(bucle);}
-iniciar();requestAnimationFrame(bucle);
+iniciar();RI.offline();if(RI.off){const m=Math.floor(RI.off.s/60);aviso={txt:'Mientras no estabas: +'+RI.off.a+' almas ('+(m>=60?Math.floor(m/60)+' h '+m%60+' min':m+' min')+')',t:4.5};}requestAnimationFrame(bucle);
 </script></body></html>

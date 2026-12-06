@@ -365,3 +365,6 @@
 - Sin esbirros y fuera de la Conquista, los héroes con rol "roba" van al oro (abajo), agarran ~5% del oro (mín. 30) y 35% de probabilidad de 1 gema, y corren a la entrada (×1.3). Si escapan, se pierde lo robado; si los matas, se devuelve.
 - Si defiendes (dragón en la sala a <380 px del oro): 1 ataca, otro roba (alternan, rol fijo aunque caiga uno). Si te alejas, todos roban. Esbirros vivos: pelea normal. Jefe siempre ataca.
 - Sugerencia de Claude (no pedida): si mueres, lo robado ya está descontado (no se pierde más).
+
+## Almas sin conexión
+- C.estado.ts guarda la hora; al abrir el juego RI.offline() suma las almas del tiempo ausente (con extra y super ritual), tope 24 h (sugerencia de Claude), y muestra un aviso. Se guarda también al ocultar la pestaña.

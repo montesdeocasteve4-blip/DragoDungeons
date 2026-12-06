@@ -271,6 +271,9 @@ const RI={abierto:false,pag:0,_g:0,bCerrar:{x:110,y:582,w:140,h:32},bSalas:{x:60
 RI.pick=null;RI.pg2=0;RI.abrir=()=>{RI.abierto=true;RI.pag=0;RI.conf=null;RI.pick=null;};RI.cerrar=()=>{RI.abierto=false;C.guardar();};
 RI.slot=i=>({x:24+i*104,y:236,w:96,h:78});
 RI.ritmo=()=>{const q=C.estado.rit;return q&&q.sk.length?q.sk.reduce((a,o)=>a+C.alma.ritual.vel[q.n]/(C.alma.base*(1-C.alma.nivTiempo*(Math.max(1,o.nv||1)-1)-C.alma.ascTiempo*(o.as|0))),0):0;}; // almas por segundo
+// Progreso sin conexión: al abrir el juego suma las almas del tiempo transcurrido desde el último guardado (tope 24 h)
+RI.offline=function(){const E=C.estado,q=E.rit;if(C.modo!=='normal'||!q||!E.ts)return;const s=Math.min(Math.max(0,(Date.now()-E.ts)/1000),86400),v=RI.ritmo();if(s<30||!v)return;let tot=q.p+v*s,n=Math.floor(tot),a=0,sp=0;q.p=tot-n;for(let i=0;i<n;i++){let k=1+(q.ex|0);if(Math.random()<C.supProb(q)){k*=2;sp++;}a+=k;}if(a){E.alm+=a;RI.off={a,s,sp};}C.guardar();};
+addEventListener('visibilitychange',()=>{if(document.hidden)C.guardar();});
 RI.sup=0;RI.supMax=5; // segundos que dura la animación del SUPER RITUAL
 RI.tick=function(dt){const E=C.estado,q=E.rit;dt=Math.min(Math.max(dt,0),5);if(RI.sup>0)RI.sup=Math.max(0,RI.sup-dt);if(!q||DG.activo())return;const v=RI.ritmo();if(!v)return;q.p+=v*dt;RI._g+=dt;
  if(q.p>=1){q.p-=1;let n=1+(q.ex|0);const sup=Math.random()<C.supProb(q);if(sup){n*=2;RI.sup=RI.supMax;}E.alm+=n;C.guardar();RI._g=0;aviso={txt:sup?'¡SUPER RITUAL! +'+n+' almas':'+'+n+(n>1?' almas':' alma'),t:sup?2.6:1.4};}else if(RI._g>20){RI._g=0;C.guardar();}};
