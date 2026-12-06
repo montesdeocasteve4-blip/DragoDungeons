@@ -28,27 +28,26 @@ function comprar(){
 }
 function desplazar(dy,dx){for(const e of[dr,...hs,...es,...pots,...C.estado.cuerpos,...C.estado.deco,...fxs,...L.p,...txs,...(K.bola?[K.bola]:[])]){e.y+=dy;e.x+=dx;}K.sala=C.salaDe(dr.y);}
 function moverCal(i,r,sd){ // cambia un calabozo (con sus presos) a otra sala o al otro lado, gratis
- const E=C.estado,sa=C.sala;if(E.cal.some(q=>q.r===r&&q.s===sd))return;if(C.slotRit(r,sd)){aviso={txt:'Ese lado lo ocupa el ritual',t:1.8};return;}
+ const E=C.estado,sa=C.sala;if(C.salaEn(r,sd)){aviso={txt:'Ese lado ya está ocupado',t:1.8};return;}
  const antes=sa.x;E.cal[i]={r,s:sd};C.recalc();desplazar(0,C.sala.x-antes);const s=C.sala;if(dr.x<s.x||dr.x>s.x+s.w){dr.x=s.x+s.w/2;}
  S.reja();MAPA=D.mapa(Q);C.guardar();aviso={txt:'Calabozo movido a la sala '+(E.salas-r),t:2};
 }
 function comprarRit(r,sd){ // el ritual = un cuarto lateral (como el calabozo), máx 1
  const E=C.estado,c=C.alma.ritual.costo;if(E.rit)return;
- if(E.cal.some(q=>q.r===r&&q.s===sd)){aviso={txt:'Ese lado ya es un calabozo',t:1.8};return;}
+ if(C.salaEn(r,sd)){aviso={txt:'Ese lado ya está ocupado',t:1.8};return;}
  if(E.oro<c){aviso={txt:'Te falta oro: '+(c-E.oro),t:1.6};return;}
  const antes=C.sala.x;E.oro-=c;E.rit={r,s:sd,n:0,p:0,sk:[]};C.recalc();desplazar(0,C.sala.x-antes);
  S.sala();S.reja();MAPA=D.mapa(Q);C.guardar();aviso={txt:'¡Ritual de almas construido!',t:2.2};
 }
 function moverRit(r,sd){const E=C.estado,q=E.rit;if(!q||(q.r===r&&q.s===sd))return;
- if(E.cal.some(c=>c.r===r&&c.s===sd)){aviso={txt:'Ese lado ya es un calabozo',t:1.8};return;}
+ if(C.salaEn(r,sd)){aviso={txt:'Ese lado ya está ocupado',t:1.8};return;}
  const antes=C.sala.x;q.r=r;q.s=sd;C.recalc();desplazar(0,C.sala.x-antes);const s=C.sala;if(dr.x<s.x||dr.x>s.x+s.w){dr.x=s.x+s.w/2;}
  S.reja();MAPA=D.mapa(Q);C.guardar();aviso={txt:'Ritual movido a la sala '+(E.salas-r),t:2};
 }
 function comprarCal(r,sd){ // un calabozo = un cuarto nuevo a un lado de la sala r (0 = la de abajo)
  const E=C.estado,c=C.prision.costo[E.cal.length];
  if(E.cal.length>=C.prision.max){aviso={txt:'Máximo '+C.prision.max+' calabozos',t:1.8};return;}
- if(E.cal.some(q=>q.r===r&&q.s===sd))return;
- if(C.slotRit(r,sd)){aviso={txt:'Ese lado lo ocupa el ritual',t:1.8};return;}
+ if(C.salaEn(r,sd)){aviso={txt:'Ese lado ya está ocupado',t:1.8};return;}
  if(E.oro<c){aviso={txt:'Te falta oro: '+(c-E.oro),t:1.6};return;}
  const antes=C.sala.x;E.oro-=c;E.cal.push({r,s:sd});C.recalc();desplazar(0,C.sala.x-antes); // si es el primero de ese lado, el mundo crece y todo se corre
  S.sala();S.reja();MAPA=D.mapa(Q);C.guardar();aviso={txt:'¡Nuevo calabozo en la sala '+(E.salas-r)+'! 2 celdas',t:2.2};
@@ -129,7 +128,7 @@ function hud(){S.dibujar(g);
  g.fillStyle='#fff';g.font='bold 11px sans-serif';g.textAlign='right';g.fillText('OLA '+C.estado.oleada,326,24);
  // fila 2: botones
  const tb=IN.bTienda;g.beginPath();g.roundRect(tb.x,tb.y,tb.w,tb.h,8);g.fillStyle='#7a4b2a';g.fill();g.strokeStyle='#f2c230';g.lineWidth=2;g.stroke();g.fillStyle='#ffe9b8';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText('TIENDA',tb.x+tb.w/2,tb.y+19);
- botonHud(g,IN.bEq,'eq',C.estado.esb||0,true);botonHud(g,IN.bMo,'mo',C.estado.inv.length||0,true);botonHud(g,IN.bCal,'cal',C.estado.pris.length||0,C.estado.cal.length>0);botonHud(g,IN.bStats,'st',0,true);botonHud(g,IN.bSk,'sk',C.estado.sk.length||0,true);botonHud(g,IN.bRi,'ri',C.estado.rit?C.estado.alm||0:0,true);
+ botonHud(g,IN.bEq,'eq',C.estado.esb||0,true);botonHud(g,IN.bMo,'mo',C.estado.inv.length||0,true);botonHud(g,IN.bCal,'sa',C.estado.pris.length||0,C.estado.cal.length>0);botonHud(g,IN.bStats,'st',0,true);botonHud(g,IN.bSk,'sk',C.estado.sk.length||0,true);botonHud(g,IN.bRi,'ri',C.estado.rit?C.estado.alm||0:0,true);
  const b=IN.bCompra,max=C.estado.salas>=C.eco.max,ok=!max&&C.estado.oro>=C.costo();
  g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle=ok?'#d9a21b':'#3a3340';g.fill();g.strokeStyle=ok?'#fff0a0':'#5a5260';g.lineWidth=2;g.stroke();
  g.fillStyle=ok?'#2a1a05':'#a59cb0';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText(max?'AL MÁXIMO':'▲ '+C.costo(),b.x+b.w/2,b.y+19);

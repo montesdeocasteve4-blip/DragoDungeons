@@ -299,3 +299,8 @@
 - Si el paso del dragón choca con una pared, se desliza usando de dónde venía (sin reubicarlo); solo si no hay posición válida anterior (p.ej. se movió el cuarto) va al punto transitable más cercano.
 - La colisión de los muros divisores (C.chocar) solo se usa dentro de la sala.
 - Pruebas: dash en diagonal a fps bajos, caminar/entrar/salir por ambos lados en salas 3-5, oleada activa: 0 saltos.
+
+## Panel SALAS genérico, nuevo altar y panel de ritual
+- Botón de salas (CA) único para TODAS las salas extra: registro C.salasExtra (calabozo, ritual; añadir una sala nueva = una entrada). Toca una sala para moverla; "+" abre selector de construcción con costo y cupo.
+- Altar de almas rediseñado (D.altarAlmas): arco con calavera, orbe con progreso, anillos armilares, campana/embudo, velas y gemas de nivel. Sustituye la máquina anterior.
+- Panel RITUAL: vista previa en vivo, 3 oficiantes (devolver al OSARIO), barra de almas, lista de OPCIONES del ritual con mejorar (oro + almas) y espacios libres para futuras opciones; paginación si hay más de 4.

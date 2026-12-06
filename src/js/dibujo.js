@@ -588,20 +588,33 @@ D.ritual=function(g,t){const E=C.estado,R=E.rit;if(!R)return;const q=C.calGeo(R)
   else{const u=(ph-.45)/.55,e=u*u,sx=cx+Math.sin(t*1.3+k)*14,sy=cy-46;x=sx+(fx-sx)*e+Math.sin(u*9)*5*(1-u);y=sy+(fy-sy)*e;s=.95-.6*e;}
   g.save();g.globalCompositeOperation='lighter';lg=g.createRadialGradient(x,y,1,x,y,16*s);lg.addColorStop(0,'rgba(160,255,235,.55)');lg.addColorStop(1,'rgba(160,255,235,0)');g.fillStyle=lg;g.fillRect(x-16*s,y-16*s,32*s,32*s);g.restore();
   D.alma(g,x,y,s,t);}
- // maquinita colectora: carcasa de hierro con frasco de cristal, engranajes de latón, manómetro y embudo
- const mw=100;rr(g,cx-mw/2+3,my+5,mw,78,9,'rgba(5,5,8,.4)');rr(g,cx-mw/2,my,mw,76,9,'#59616a','#262b30',2.2);rr(g,cx-mw/2+4,my+4,mw-8,7,4,'rgba(255,255,255,.2)');
- for(const[bx,by]of[[cx-mw/2+8,my+9],[cx+mw/2-8,my+9],[cx-mw/2+8,my+67],[cx+mw/2-8,my+67]]){elip(g,bx,by,2.6,2.6,'#c9a227','#6a520d',1);}
- D.engranaje(g,cx-36,my+30,9,t*(on?1.3:.12),8);D.engranaje(g,cx+37,my+44,7.5,-t*(on?1.7:.15)+.4,7);
- // manómetro con aguja que marca el progreso del alma
- elip(g,cx,my+17,8.5,8.5,'#f4ead0','#262b30',1.6);g.strokeStyle='#8e2a24';g.lineWidth=1.6;g.lineCap='round';const na=-2.4+pr*2.7;g.beginPath();g.moveTo(cx,my+17);g.lineTo(cx+Math.cos(na)*6.5,my+17+Math.sin(na)*6.5);g.stroke();
- // frasco
- const jx=cx-16,jy=my+29,jw=32,jh=42;rr(g,jx-2,jy-2,jw+4,jh+4,11,'#262b30');rr(g,jx,jy,jw,jh,10,'#142022');
- g.save();g.beginPath();g.roundRect(jx,jy,jw,jh,10);g.clip();const lh=4+(jh-6)*Math.min(1,pr),ly=jy+jh-lh;lg=g.createLinearGradient(0,ly,0,jy+jh);lg.addColorStop(0,'#9ff0e0');lg.addColorStop(1,'#2f9f98');g.fillStyle=lg;g.fillRect(jx,ly+Math.sin(t*3)*.8,jw,lh);
- g.fillStyle='rgba(255,255,255,.55)';for(let b=0;b<3;b++){const by=jy+jh-((t*14+b*13)%Math.max(8,lh)),bx=jx+8+b*8+Math.sin(t*3+b)*2;if(by>ly)g.fillRect(bx,by,2,2);}g.restore();
- g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1.6;g.beginPath();g.moveTo(jx+5,jy+7);g.lineTo(jx+5,jy+jh*.45);g.stroke();rr(g,jx,jy,jw,jh,10,null,'#0d1416',1.6);
- if(on){g.save();g.globalCompositeOperation='lighter';lg=g.createRadialGradient(cx,jy+jh*.6,2,cx,jy+jh*.6,34);lg.addColorStop(0,'rgba(120,240,220,.28)');lg.addColorStop(1,'rgba(120,240,220,0)');g.fillStyle=lg;g.fillRect(cx-34,jy-8,68,jh+30);g.restore();}
- // embudo (boca ancha hacia el círculo)
- g.beginPath();g.moveTo(cx-9,my+76);g.lineTo(cx+9,my+76);g.lineTo(cx+27,my+102);g.lineTo(cx-27,my+102);g.closePath();g.fillStyle='#c9a227';g.fill();g.strokeStyle='#6a520d';g.lineWidth=1.8;g.stroke();
- g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.moveTo(cx-7,my+78);g.lineTo(cx-10,my+78);g.lineTo(cx-24,my+100);g.lineTo(cx-18,my+100);g.closePath();g.fill();
- elip(g,cx,my+102,27,5.5,'#7a2f1f','#3a160d',1.6);elip(g,cx,my+102,21,3.8,'#1a1014');
- if(on){g.save();g.globalCompositeOperation='lighter';elip(g,cx,my+102,19,3.2,'rgba(140,255,230,'+(.25+.2*Math.sin(t*6))+')');g.restore();}};
+ D.altarAlmas(g,cx,my,t,pr,on,lv);};
+// Altar de almas: arco de piedra con calavera y runas, orbe de cristal (frasco de almas) dentro de anillos armilares de latón, y una campana-embudo
+// con cadenas que atrapa las almas. Se llena con el progreso (pr 0..1); las gemas del dintel marcan el nivel del ritual.
+D.altarAlmas=function(g,cx,my,t,pr,on,lv){let lg;const ox=cx,oy=my+47,or=17;
+ rr(g,cx-52,my+10,108,104,12,'rgba(5,5,8,.4)');
+ // columnas con runas y el dintel de piedra
+ for(const sx of[-1,1]){const x=cx+sx*41;rr(g,x-9,my+16,18,90,4,'#505a4d','#1d221a',2);rr(g,x-8,my+17,5,88,3,'rgba(255,255,255,.14)');rr(g,x-12,my+100,24,10,3,'#3f473d','#1d221a',1.6);rr(g,x-12,my+10,24,9,3,'#69725f','#1d221a',1.6);
+  g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(127,231,214,'+(.3+.5*(on?1:.3)*(.5+.5*Math.sin(t*2+sx)))+')';g.lineWidth=1.5;g.lineCap='round';for(const ry of[38,56,74]){g.beginPath();g.moveTo(x-4,ry+my);g.lineTo(x+4,ry+my);g.moveTo(x,ry+my-4);g.lineTo(x,ry+my+4);g.stroke();}g.restore();}
+ rr(g,cx-52,my,104,17,5,'#69725f','#1d221a',2);rr(g,cx-50,my+1.5,100,4,2,'rgba(255,255,255,.2)');
+ D.craneo(g,cx,my+9.5,7.5,true);
+ for(let i=0;i<4;i++){const x=cx+(i<2?-1:1)*(i%2?22:34),lit=i<Math.min(4,lv);elip(g,x,my+8.5,3.6,3.6,lit?'#7fe7d6':'#2a302a','#1d221a',1.2);if(lit){g.save();g.globalCompositeOperation='lighter';elip(g,x,my+8.5,6,6,'rgba(127,231,214,.35)');g.restore();}}
+ // cadenas del dintel a la campana
+ g.strokeStyle='#59616a';g.lineWidth=2;g.setLineDash([3,2.4]);for(const sx of[-1,1]){g.beginPath();g.moveTo(cx+sx*16,my+17);g.lineTo(cx+sx*22,my+88);g.stroke();}g.setLineDash([]);
+ // cuna de latón y orbe de cristal con el líquido (progreso)
+ g.strokeStyle='#6a520d';g.lineWidth=6;g.lineCap='round';g.beginPath();g.arc(ox,oy+3,or+4,.25*Math.PI,.75*Math.PI);g.stroke();g.strokeStyle='#c9a227';g.lineWidth=3.4;g.beginPath();g.arc(ox,oy+3,or+4,.25*Math.PI,.75*Math.PI);g.stroke();
+ elip(g,ox,oy,or+1.6,or+1.6,'#262b30');elip(g,ox,oy,or,or,'#13201f');
+ g.save();g.beginPath();g.arc(ox,oy,or,0,7);g.clip();const lh=2*or*Math.min(1,.06+pr*.94),ly=oy+or-lh;lg=g.createLinearGradient(0,ly,0,oy+or);lg.addColorStop(0,'#aaf3e4');lg.addColorStop(1,'#2f9f98');g.fillStyle=lg;g.fillRect(ox-or,ly+Math.sin(t*3)*.9,2*or,lh+2);
+ g.fillStyle='rgba(255,255,255,.6)';for(let b=0;b<3;b++){const by=oy+or-((t*13+b*11)%Math.max(8,lh));if(by>ly)g.fillRect(ox-8+b*7+Math.sin(t*3+b)*2,by,2,2);}g.restore();
+ g.beginPath();g.arc(ox,oy,or,0,7);g.strokeStyle='#0d1416';g.lineWidth=1.8;g.stroke();g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2;g.beginPath();g.arc(ox,oy,or-4,Math.PI*1.1,Math.PI*1.45);g.stroke();
+ // anillos armilares que giran (más rápido cuando hay oficiantes)
+ g.lineCap='round';for(let k=0;k<2;k++){g.save();g.translate(ox,oy);g.rotate(k?t*(on?.9:.15)+1:-t*(on?.6:.1));g.beginPath();g.ellipse(0,0,or+8,k?6.5:10.5,0,0,7);g.strokeStyle='#6a520d';g.lineWidth=3.6;g.stroke();g.strokeStyle='#e0bf47';g.lineWidth=1.8;g.stroke();
+  if(on){const a=t*1.6+k*3;g.globalCompositeOperation='lighter';elip(g,Math.cos(a)*(or+8),Math.sin(a)*(k?6.5:10.5),2.4,2.4,'rgba(160,255,235,.9)');}g.restore();}
+ if(on){g.save();g.globalCompositeOperation='lighter';lg=g.createRadialGradient(ox,oy,3,ox,oy,40);lg.addColorStop(0,'rgba(120,240,220,.3)');lg.addColorStop(1,'rgba(120,240,220,0)');g.fillStyle=lg;g.fillRect(ox-40,oy-40,80,80);g.restore();}
+ // campana-embudo
+ g.beginPath();g.moveTo(cx-10,my+71);g.lineTo(cx+10,my+71);g.quadraticCurveTo(cx+14,my+92,cx+27,my+104);g.lineTo(cx-27,my+104);g.quadraticCurveTo(cx-14,my+92,cx-10,my+71);g.closePath();g.fillStyle='#8a6a2a';g.fill();g.strokeStyle='#3f2c0c';g.lineWidth=2;g.stroke();
+ g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.moveTo(cx-8,my+73);g.quadraticCurveTo(cx-12,my+92,cx-23,my+102);g.lineTo(cx-18,my+102);g.quadraticCurveTo(cx-9,my+92,cx-5,my+73);g.closePath();g.fill();
+ rr(g,cx-30,my+101,60,6,3,'#c9a227','#6a520d',1.6);elip(g,cx,my+104,25,4.6,'#10090d','#3f2c0c',1.4);
+ if(on){g.save();g.globalCompositeOperation='lighter';elip(g,cx,my+104,20,3.3,'rgba(140,255,230,'+(.3+.25*Math.sin(t*6))+')');g.restore();}
+ // velas a los pies de las columnas
+ for(const sx of[-1,1]){const x=cx+sx*41;rr(g,x-3,my+86,6,13,2,'#efe2c0','#7a6a50',1.2);D.llama(g,x,my+84,.4,t+sx);}};
