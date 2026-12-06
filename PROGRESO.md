@@ -269,3 +269,7 @@
 - Tributo: ofrecerlos en un altar a cambio de gemas o de una poción.
 - Ejército de la Conquista: llevar esbirros extra como refuerzo en la super oleada.
 - Cuadrilla de obras: acortan el tiempo de construir/mejorar salas y calabozos.
+
+## Sugerencias de Claude: sumideros de oro y fusión (no aprobadas)
+- Oro: la mina da otro recurso (huesos/almas/esencia) en vez de oro; oro como coste de mantenimiento de salas y esbirros; subastas/mercader con objetos únicos caros; mejoras de puertas/salas con coste creciente; sobornar o comprar héroes (cuerpos raros); reformas temáticas de la mazmorra.
+- Fusión sin tope: rasgos en vez de solo stats (fusionar combina rasgos aleatorios: sangrado, robo de vida, escudo, veneno); linajes/evoluciones con ramas (soldado→verdugo o centinela); fusionar tipos distintos da híbridos (lancero+arquero = jabalinero); requiere ingredientes cada vez más raros (cuerpo de jefe, gemas); prestigio: esbirro "ascendido" vuelve a nivel 1 con rasgo permanente; fusiones fallidas con riesgo (aberraciones).
