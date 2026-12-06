@@ -288,3 +288,8 @@
 - Causa: C.limita trataba como "ya dentro del arco" a quien terminaba un paso (dash en diagonal, pocos fps) pasado el borde de la sala sin estar alineado con el arco; entonces su Y se ajustaba de golpe al hueco (y había 14 px de tolerancia que también tiraba de Y).
 - Ahora C.limita recibe la posición anterior: si venía de la sala y no está alineado con el hueco, es pared (sin entrar); sin tolerancia, así que no hay saltos. Prueba con dashes diagonales a fps bajos: de saltos de 25-40 px a 0.
 - Conquista: el esbirro controlado ya no se mueve de golpe hasta el arco al rozar el muro (se bloquea); los héroes que no deben retroceder se frenan en la línea del muro en vez de saltar al otro lado.
+
+## Arreglo: te lanzaba hacia abajo al pasar la puerta de la sala añadida
+- Causa 1: dentro del cuarto lateral seguía activa la colisión de los muros divisores (C.chocar); como el cuarto (384 px) es más alto que una sala intermedia, al moverte cerca de su borde superior/inferior te empujaba arriba/abajo. Ahora solo se aplica dentro de la sala (juego.js).
+- Causa 2: al salirte verticalmente del hueco estando en el umbral, la corrección te echaba 30 px hacia atrás de golpe. Ahora en el umbral las jambas de la puerta te guían (sin saltos) y fuera de él es pared.
+- Pruebas (ritual a la derecha en salas 3-5, caminando, con dash y con oleada activa, fps bajos): 0 saltos.

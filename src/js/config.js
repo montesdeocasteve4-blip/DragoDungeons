@@ -77,8 +77,9 @@ C.celdaGeo=function(i){const q=C.calGeo(C.estado.cal[Math.floor(i/3)]),j=i%3,Z=C
 C.limita=function(e,R,pa){const s=C.sala,P=C.prision,qs=C.estado.cal.concat(C.estado.rit?[C.estado.rit]:[]).map(C.calGeo),U=q=>q.L?s.x-e.x:e.x-(s.x+s.w),m=R*.55;
  let lo=s.x+R,hi=s.x+s.w-R;
  for(const q of qs){const u=U(q),g0=q.gy0+m,g1=q.gy1-m;
-  const up=pa?(q.L?s.x-pa.x:pa.x-(s.x+s.w)):1; // dónde estaba antes (pa = posición del fotograma anterior)
-  if(u>0&&up<=0&&(e.y<g0||e.y>g1)){if(q.L)lo=s.x+R;else hi=s.x+s.w-R;continue;} // venía de la sala y no está alineado con el arco (p.ej. dash en diagonal): es pared, no se le teletransporta dentro
+  const ok=e.y>=g0&&e.y<=g1,ya=q.L?e.x<s.x+R:e.x>s.x+s.w-R,antes=pa?(q.L?pa.x<s.x+R:pa.x>s.x+s.w-R):true; // ya = está en la zona del umbral o dentro; antes = ya estaba ahí en el fotograma anterior
+  if(ya&&!ok&&u<72+R*.5){if(antes)e.y=Math.max(g0,Math.min(g1,e.y)); // ya estaba en el umbral: las jambas de la puerta lo guían (sin saltos)
+   else{if(q.L)lo=s.x+R;else hi=s.x+s.w-R;continue;}} // venía de la sala sin alinearse con el arco: es pared (no se le mete de golpe)
   if(u>0){ // en el arco o dentro del cuarto: nunca se le saca de golpe
    if(u<72+R*.5)e.y=Math.max(g0,Math.min(g1,e.y));else e.y=Math.max(q.y0+R,Math.min(q.y1-R,e.y));
    const uu=Math.max(-R,Math.min(72+P.w-96*P.cz-R*.4,u));e.x=q.L?s.x-uu:s.x+s.w+uu;return;}
