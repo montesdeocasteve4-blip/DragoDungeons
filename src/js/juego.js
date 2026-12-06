@@ -11,13 +11,13 @@ function iniciar(){
  pots=[];flechas=[];oleadaNueva(true);fxs=[];txs=[];est='jugando';espera=0;L.reset();A.reset();K.reset();IN.tap=false;IN.compra=false;C.puertas=[];if(DG.activo())DG.preparar();
 }
 // Oleada: de 1 a 3 soldados (sube 1 cada 2 oleadas), entran separados 1.6 s.
-const tipoHeroe=i=>{const o=C.estado.oleada;if(o>=3&&o%2===1&&i===1)return 'escudo';if(o>=4&&i%3===2)return 'arquero';return o>=2&&(o===2||i%2===1)?'lanza':'soldado';}; // lanceros desde la oleada 2
+const tipoHeroe=i=>{const o=C.estado.oleada;let t=o>=4&&i%3===2?'arquero':o>=2&&(o===2||i%2===1)?'lanza':'soldado';if(o>=5&&t!=='arquero'&&Math.random()<.3)t='escudo';return t;}; // lanceros desde la oleada 2, arqueros desde la 4; desde la 5 cualquier héroe (menos arquero) puede ser Escudero al azar (30%)
 const nSold=()=>Math.min(4,1+((C.estado.oleada-1)>>1));
 function esbirrosNuevos(){es=[];const s=C.sala,cx=s.x+s.w/2;for(let i=0;i<C.estado.esb;i++){const e=Esbirro(i),so=CU.salaOrden(i);
   if(so!==null){const L=CU.limites(so);e.x=cx+(CU.puesto(i)?62:-62);e.y=(L.t+L.b)/2;} // empiezan en su sala, no junto al dragón
   es.push(e);}C.esbVivos=es;}
 function esbirrosSigue(){if(!es||es.length!==C.estado.esb){esbirrosNuevos();return;}for(const e of es){e.muerto=false;e.vida=e.vidaMax;e.est='sigue';e.t=0;e.flash=0;}} // entre oleadas se quedan donde están (reviven curados)
-function oleadaNueva(nuevos){if(nuevos)esbirrosNuevos();else esbirrosSigue();hs=[];cola=nSold();sp=0;limpia=false;espera=0;if(!nuevos&&!DG.activo()&&EV.sortea()){cola=0;} // si sale un evento, ESA es la oleada: no llegan héroes normales
+function oleadaNueva(nuevos){if(nuevos)esbirrosNuevos();else esbirrosSigue();hs=[];EV.cola=[];EV.pend=null;cola=nSold();sp=0;limpia=false;espera=0;if(!nuevos&&!DG.activo()&&EV.sortea()){cola=0;} // si sale un evento, ESA es la oleada: no llegan héroes normales
 }
 const chispa=(x,y,tipo)=>{if(tipo==='humo')fxs.push({x,y,t:0,tipo});}; // sin chispas de golpe (el parpadeo del soldado ya marca el impacto)
 function comprar(){
@@ -89,7 +89,7 @@ function actualizar(dt){
 
    if(p>0)txs.push({x:he.x,y:he.y-60,t:0,txt:'+'+p});chispa(he.x,he.y-16,'humo');C.guardar();}}
  separa(dt); // separación firme entre héroes, esbirros y tú (sin amontonarse ni atravesar puertas)
- if(!limpia&&cola===0&&hs.length&&hs.every(h=>h.muerto)){if(DG.activo()){DG.victoria();return;}limpia=true;espera=3;const E=C.estado;aviso={txt:'¡Oleada '+E.oleada+' superada!',t:2.4};E.oleada++;C.guardar();}
+ if(!limpia&&cola===0&&hs.length&&!EV.cola.length&&hs.every(h=>h.muerto)){if(DG.activo()){DG.victoria();return;}limpia=true;espera=3;const E=C.estado;aviso={txt:'¡Oleada '+E.oleada+' superada!',t:2.4};E.oleada++;C.guardar();}
  for(const f of flechas){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(C.salaDe(f.y)!==f.sa||f.t>1.6||f.x<C.sala.x||f.x>C.sala.x+C.sala.w){f.dead=true;continue;}
   if(f.ally){for(const h of hs){if(h.muerto||C.salaDe(h.y)!==f.sa)continue;if(Math.hypot(h.x-f.x,h.y-f.y)<(h.tipo==='jefe'?22:16)){h.dano(f.d);empuja(h,h.x-f.vx,h.y-f.vy,60);f.dead=true;break;}}continue;} // flecha aliada: daña héroes
   for(const e of es){if(e.muerto||e.ctl||e.desp>0)continue;if(Math.hypot(e.x-f.x,e.y-f.y)<15){e.dano(f.d);empuja(e,e.x-f.vx,e.y-f.vy,70);f.dead=true;break;}}
