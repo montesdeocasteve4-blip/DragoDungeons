@@ -293,3 +293,9 @@
 - Causa 1: dentro del cuarto lateral seguía activa la colisión de los muros divisores (C.chocar); como el cuarto (384 px) es más alto que una sala intermedia, al moverte cerca de su borde superior/inferior te empujaba arriba/abajo. Ahora solo se aplica dentro de la sala (juego.js).
 - Causa 2: al salirte verticalmente del hueco estando en el umbral, la corrección te echaba 30 px hacia atrás de golpe. Ahora en el umbral las jambas de la puerta te guían (sin saltos) y fuera de él es pared.
 - Pruebas (ritual a la derecha en salas 3-5, caminando, con dash y con oleada activa, fps bajos): 0 saltos.
+
+## Rehecho: puertas/entradas de los cuartos añadidos (calabozo y ritual)
+- Se borró toda la lógica anterior de C.limita (parches, tolerancias, snaps). Ahora el cuarto es solo una EXTENSIÓN: zona transitable = sala + (por cada cuarto) pasillo de la puerta + cuarto, calculada de C.calGeo (nada atado a una sala, lado o coordenada; sirve para más salas/cuartos).
+- Si el paso del dragón choca con una pared, se desliza usando de dónde venía (sin reubicarlo); solo si no hay posición válida anterior (p.ej. se movió el cuarto) va al punto transitable más cercano.
+- La colisión de los muros divisores (C.chocar) solo se usa dentro de la sala.
+- Pruebas: dash en diagonal a fps bajos, caminar/entrar/salir por ambos lados en salas 3-5, oleada activa: 0 saltos.

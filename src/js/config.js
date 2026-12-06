@@ -73,18 +73,23 @@ C.calGeo=function(c){const s=C.sala,P=C.prision,k=C.estado.salas-1-c.r,Ft=k===0?
  return{x0,x1:x0+P.w,y0,y1:y0+P.h,L,gy0:yc-P.gap,gy1:yc+P.gap};}; // cuarto lateral: 72 px de muro con arco y luego el cuarto
 C.celdaGeo=function(i){const q=C.calGeo(C.estado.cal[Math.floor(i/3)]),j=i%3,Z=C.prision.cz,w=96*Z,x0=q.L?q.x0:q.x1-w; // 3 celdas apiladas al fondo del cuarto, con reja hacia el pasillo
  return{x0,x1:x0+w,cy:q.y0+(C.prision.h-276*Z)/2+(j+.5)*92*Z,izq:q.L};};
-// Limita a una unidad dentro de la sala y de los cuartos laterales (se entra solo por el arco, sin saltos).
-C.limita=function(e,R,pa){const s=C.sala,P=C.prision,qs=C.estado.cal.concat(C.estado.rit?[C.estado.rit]:[]).map(C.calGeo),U=q=>q.L?s.x-e.x:e.x-(s.x+s.w),m=R*.55;
- let lo=s.x+R,hi=s.x+s.w-R;
- for(const q of qs){const u=U(q),g0=q.gy0+m,g1=q.gy1-m;
-  const ok=e.y>=g0&&e.y<=g1,ya=q.L?e.x<s.x+R:e.x>s.x+s.w-R,antes=pa?(q.L?pa.x<s.x+R:pa.x>s.x+s.w-R):true; // ya = está en la zona del umbral o dentro; antes = ya estaba ahí en el fotograma anterior
-  if(ya&&!ok&&u<72+R*.5){if(antes)e.y=Math.max(g0,Math.min(g1,e.y)); // ya estaba en el umbral: las jambas de la puerta lo guían (sin saltos)
-   else{if(q.L)lo=s.x+R;else hi=s.x+s.w-R;continue;}} // venía de la sala sin alinearse con el arco: es pared (no se le mete de golpe)
-  if(u>0){ // en el arco o dentro del cuarto: nunca se le saca de golpe
-   if(u<72+R*.5)e.y=Math.max(g0,Math.min(g1,e.y));else e.y=Math.max(q.y0+R,Math.min(q.y1-R,e.y));
-   const uu=Math.max(-R,Math.min(72+P.w-96*P.cz-R*.4,u));e.x=q.L?s.x-uu:s.x+s.w+uu;return;}
-  if(e.y>=g0&&e.y<=g1){if(q.L)lo=q.x0+R;else hi=q.x1-R;}}
- e.x=Math.max(lo,Math.min(hi,e.x));};
+// Zona transitable del dragón = la sala + (por cada cuarto añadido: calabozo o ritual) un pasillo de la puerta + el cuarto. Todo se calcula de la geometría
+// (C.calGeo), sin coordenadas fijas, así que sirve para cualquier sala/lado. Si el dragón queda fuera de la zona se le lleva al punto transitable MÁS CERCANO:
+// se desliza por las paredes, nunca salta. (En la Conquista solo cuenta la sala: ahí no se entra a los cuartos.)
+C.zonas=function(R){const s=C.sala,m=R*.55,Z=[{xl:s.x+R,xr:s.x+s.w-R,yt:s.y+R+30,yb:s.y+s.h-12}];
+ if(C.modo==='conquista')return Z;
+ const E=C.estado,P=C.prision,cw=96*P.cz+R*.4; // las celdas ocupan el fondo del calabozo (cw); el ritual usa todo el cuarto
+ for(const c of E.cal.concat(E.rit?[E.rit]:[])){const q=C.calGeo(c),f=c===E.rit?R:cw,L=q.L;
+  Z.push({xl:L?q.x0+f:q.x0+R,xr:L?q.x1-R:q.x1-f,yt:q.y0+R,yb:q.y1-R}); // el cuarto
+  Z.push({xl:L?q.x1-R:s.x+s.w-R,xr:L?s.x+R:q.x0+R,yt:q.gy0+m,yb:q.gy1-m});} // el pasillo de la puerta (une la sala con el cuarto)
+ return Z;};
+C.limita=function(e,R,pa){const Z=C.zonas(R),dentro=(x,y)=>Z.some(z=>x>=z.xl&&x<=z.xr&&y>=z.yt&&y<=z.yb);
+ if(dentro(e.x,e.y))return;
+ if(pa&&dentro(pa.x,pa.y)){ // paso que choca con una pared: se desliza por ella usando de dónde venía (un dash grande no te "reubica")
+  if(dentro(e.x,pa.y)){e.y=pa.y;return;}if(dentro(pa.x,e.y)){e.x=pa.x;return;}e.x=pa.x;e.y=pa.y;return;}
+ let bx=e.x,by=e.y,bd=1e18; // si no hay posición válida anterior (p.ej. se movió el cuarto): al punto transitable más cercano
+ for(const z of Z){const x=Math.max(z.xl,Math.min(z.xr,e.x)),y=Math.max(z.yt,Math.min(z.yb,e.y)),d=(x-e.x)*(x-e.x)+(y-e.y)*(y-e.y);if(d<bd){bd=d;bx=x;by=y;}}
+ e.x=bx;e.y=by;};
 C.prisBono=()=>{let dano=1,oro=1,vel=1;for(const p of C.estado.pris){if(p.t==='arquero')vel*=C.prision.vel;else if(p.t==='jefe')dano*=2;else if(p.t==='lanza')dano*=C.prision.dano;else oro*=C.prision.oro;}return{dano,oro,vel};}; // bonos de presos (se multiplican)
 C.bonoEsb=u=>{let n=0;const sa=C.salaDe(u.y);for(const e of C.esbVivos)if(e!==u&&!e.muerto&&!e.ctl&&!(e.desp>0)&&C.salaDe(e.y)===sa)n++;return (1+C.bono*n)*C.prisBono().dano*(u.lv||(u.ce&&u.ce.lv)||1);};
 // Esbirros activos = arrays paralelos ord/tip/niv/asc. Estos dos ayudantes los mantienen sincronizados.
