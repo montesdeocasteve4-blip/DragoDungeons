@@ -476,15 +476,34 @@ D.destello=function(g,x,y,k,w,h,fn,t){const sc=g.getTransform().a,W=Math.ceil(w*
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=Math.floor(t*24)%2?'rgba(255,255,255,.85)':'rgba(255,70,50,.6)';c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
  g.drawImage(o,0,0,W,H,x-w*k/2,y-h*k/2,w*k,h*k);};
 function dibH(t){return t==='escudo'?drawEscudero:t==='jefe'?drawJefe:t==='lanza'?drawLancero:t==='arquero'?drawArquero:drawSoldier;}
-// Escudero: el soldado con un escudo torre grande al frente (acero con borde dorado y cruz roja).
+// Escudero: personaje propio (inspirado en el soldado, no igual): cuerpo ancho, peto de acero con hombreras, yelmo cerrado con rendija, maza y un escudo redondo de madera.
 function drawEscudero(ctx,h){
- drawSoldier(ctx,h);
- const moving=Math.hypot(h.vx,h.vy)>8,bob=moving?Math.abs(Math.sin(h.t*10))*1.5:0;
- ctx.save();ctx.translate(h.x,h.y);ctx.scale(h.face,1);ctx.translate(8,-3-bob);
- ctx.beginPath();ctx.moveTo(-5.4,-11);ctx.lineTo(5.4,-11);ctx.lineTo(5.4,5);ctx.quadraticCurveTo(5.4,12,0,14.5);ctx.quadraticCurveTo(-5.4,12,-5.4,5);ctx.closePath();
- ctx.fillStyle='#8a97a8';ctx.fill();ctx.strokeStyle='#3b4654';ctx.lineWidth=1.3;ctx.stroke();ctx.strokeStyle='#d9b84a';ctx.lineWidth=.9;ctx.stroke();
- ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(-4,-9.6,2.2,13);ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(2.6,-9.6,2,15);
- ctx.fillStyle='#e8364f';ctx.fillRect(-1.2,-7,2.4,14);ctx.fillRect(-4.2,-1.6,8.4,2.4);ctx.restore();}
+ ctx.save();ctx.translate(h.x,h.y);ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,12,11.5,4,0,0,Math.PI*2);ctx.fill();
+ ctx.scale(h.face,1);const moving=Math.hypot(h.vx,h.vy)>8,bob=moving?Math.abs(Math.sin(h.t*10))*1.4:0,step=moving?Math.sin(h.t*10)*2:0;ctx.translate(0,-bob);
+ const ol=(c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke();};
+ ctx.fillStyle='#4a3322';ctx.fillRect(-5.4+step,6,3.8,6);ctx.fillRect(1.6-step,6,3.8,6);ctx.strokeStyle='#241710';ctx.lineWidth=.8;ctx.strokeRect(-5.4+step,6,3.8,6);ctx.strokeRect(1.6-step,6,3.8,6);
+ ctx.beginPath();ctx.roundRect(-7.2,-5.5,14.4,14,3.4);ctx.fillStyle='#a8571c';ctx.fill();ol('#6a3410',1); // túnica naranja
+ ctx.beginPath();ctx.roundRect(-5.6,-5,11.2,8.6,2.6);ctx.fillStyle='#9aa3ad';ctx.fill();ol('#5b646d',1);ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(-4.2,-4,2,5); // peto
+ ctx.fillStyle='#6b4a2a';ctx.fillRect(-7.2,3.6,14.4,2.2);ctx.fillStyle='#c8d0d8';ctx.fillRect(-1.2,3.4,2.4,2.6); // cinturón
+ // hombrera trasera
+ ctx.beginPath();ctx.arc(-7,-4.4,3.4,0,7);ctx.fillStyle='#7f8a96';ctx.fill();ol('#454e58',.9);
+ // yelmo cerrado con rendija (sin cara visible), cresta naranja
+ ctx.beginPath();ctx.roundRect(-5.9,-19,11.8,12.4,4.2);ctx.fillStyle='#8f9aa6';ctx.fill();ol('#454e58',1.1);
+ ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(-2.6,-16.2,1.8,3.2,-.2,0,7);ctx.fill();
+ ctx.fillStyle='#14181d';ctx.fillRect(.4,-13.4,5.2,1.7);ctx.fillStyle='rgba(255,230,170,.8)';ctx.fillRect(3.6,-13.1,1.2,1.1); // rendija con ojo
+ ctx.strokeStyle='#5b646d';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(1.4,-19);ctx.lineTo(1.4,-13.6);ctx.moveTo(1.4,-11.8);ctx.lineTo(1.4,-7);ctx.stroke();
+ ctx.fillStyle='#e08a2c';ctx.beginPath();ctx.roundRect(-.4,-21.4,3.6,3,1.2);ctx.fill();ol('#8f4f0c',.8);
+ // escudo redondo de madera al frente
+ ctx.save();ctx.translate(7,1.4);ctx.beginPath();ctx.arc(0,0,6.6,0,7);ctx.fillStyle='#8a5a2a';ctx.fill();ol('#4a2f18',1);
+ ctx.strokeStyle='#9aa3ad';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,5.4,0,7);ctx.stroke();ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(-3,-4.6);ctx.lineTo(-3,4.6);ctx.moveTo(3,-4.6);ctx.lineTo(3,4.6);ctx.stroke();
+ ctx.beginPath();ctx.arc(0,0,2.2,0,7);ctx.fillStyle='#c8d0d8';ctx.fill();ol('#5b646d',.8);ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(-1,-1.2,1,.9);ctx.restore();
+ // maza (brazo de atrás-arriba): mismos tiempos de ataque
+ let ang=.3;if(h.state==='windup')ang=-1.9*Math.min(1,h.st/.3);else if(h.state==='swing')ang=-1.9+3.2*Math.min(1,h.st/.12);else if(h.state==='recover')ang=1.3-1.0*Math.min(1,h.st/.6);else if(moving)ang=.3+Math.sin(h.t*10)*.15;
+ ctx.save();ctx.translate(4,-3);ctx.rotate(ang);ctx.fillStyle='#d9b08a';ctx.fillRect(-1.5,-1.5,4,3);ctx.fillStyle='#6b4a2a';ctx.fillRect(2,-1,9,2);
+ ctx.beginPath();ctx.arc(14,0,4,0,7);ctx.fillStyle='#6f7a86';ctx.fill();ol('#2f3640',1);for(let i=0;i<6;i++){const q=i*1.0472;ctx.beginPath();ctx.moveTo(14+Math.cos(q-.2)*3.6,Math.sin(q-.2)*3.6);ctx.lineTo(14+Math.cos(q)*6.2,Math.sin(q)*6.2);ctx.lineTo(14+Math.cos(q+.2)*3.6,Math.sin(q+.2)*3.6);ctx.fillStyle='#aab4be';ctx.fill();}
+ ctx.restore();
+ if(h.state==='swing'){ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(4,-3,19,-1.6,1.2);ctx.stroke();}
+ ctx.restore();}
 // Arquero: mismo cuerpo que el soldado y el lancero (cabeza grande, ojo, mejilla), con gorro verde de pluma roja, jubón verde, bandolera con carcaj y un arco grande. windup = tensa, swing = suelta.
 function drawArquero(ctx,h){
  ctx.save();ctx.translate(h.x,h.y);ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,12,10,3.5,0,0,Math.PI*2);ctx.fill();
