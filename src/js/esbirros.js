@@ -67,11 +67,11 @@ function Esbirro(i){const tp=C.estado.tip[i]||'soldado',E=tp==='lanza'?C.esbirro
  e.dano=d=>{if(e.desp>0)return;e.vida-=d;e.flash=.15;S.golpe();};
  e.actualizar=function(dt,dr,hs,fx){if(e.muerto||e.ctl)return;e.flash=Math.max(0,e.flash-dt);e.t+=dt;e.mov=false;const yA=e.y,sa=C.salaDe(e.y),so=CU.salaOrden(i);
   if(e.desp>0){e.desp-=dt;if(e.desp<=0){e.desp=0;e.est='sigue';e.t=0;}return;} // despertando: aún no pelea
-  let ob=null,m=so===null?240:300;for(const h of hs){if(h.muerto)continue;const q=Math.hypot(h.x-e.x,h.y-e.y);if(q<m&&C.salaDe(h.y)===sa){m=q;ob=h;}}
+  let ob=null,m=so===null?240:300;for(const h of hs){if(h.muerto)continue;const q=Math.hypot(h.x-e.x,h.y-e.y);const sh=C.salaDe(h.y),pu=C.puertas[Math.min(sa,sh)];if(q<m&&(sh===sa||(Math.abs(sh-sa)===1&&q<Math.min(m,280)&&!(pu&&pu.hp>0)))){m=q;ob=h;}} // también persigue a un héroe pegado al arco de la sala vecina (antes se quedaba a la puerta mientras el arquero le disparaba)
   const mover=(tx,ty,v)=>{const dx=tx-e.x,dy=ty-e.y,l=Math.hypot(dx,dy)||1;const st=Math.min(l,v*dt);e.x+=dx/l*st;e.y+=dy/l*st;e.mov=true;if(Math.abs(dx)>3)e.face=dx>0?1:-1;};
   if(e.est==='sigue'){
    const bd=C.divs.findIndex(d=>e.y>d-C.pared-8&&e.y<d+10); // dentro del muro (cruzando el arco): termina de cruzar antes de decidir otra cosa
-   if(bd>=0){const d=C.divs[bd],bb=so===null?C.salaDe(dr.y):so;mover(s.x+s.w/2,bb<=bd?d-C.pared-16:d+16,E.vel);}
+   if(bd>=0&&!(ob&&Math.hypot(ob.x-e.x,ob.y-e.y)<150)){const d=C.divs[bd],bb=ob?C.salaDe(ob.y):so===null?C.salaDe(dr.y):so;mover(s.x+s.w/2,bb<=bd?d-C.pared-16:d+16,E.vel);}
    else if(ob){const dx=ob.x-e.x,dy=ob.y-e.y,l=Math.hypot(dx,dy)||1;if(Math.abs(dx)>3)e.face=dx>0?1:-1;
     if(l<=E.alcance){const f0=e.face;
      if(E.huye&&l<E.huye&&e.huT<.9){e.huT+=dt;mover(e.x-dx/l*40,e.y-dy/l*40,E.vel*.9);e.face=f0;} // lancero/arquero: retrocede si el enemigo se pega (si está acorralado, ataca igual)
@@ -79,7 +79,9 @@ function Esbirro(i){const tp=C.estado.tip[i]||'soldado',E=tp==='lanza'?C.esbirro
       if(lado&&e.stT<1.2){e.stT+=dt;mover(e.x-dy/l*lado*40,e.y+dx/l*lado*40,E.vel*.7);e.face=f0;} // arquero: busca ángulo libre
       else{e.est='alza';e.t=0;e.huT=0;e.stT=0;}}
      else if(E.huye)Pos.pared(e,16,dt);
-    }else{const Lb=so===null?null:CU.limites(sa);const ty=Lb?Math.max(Lb.t,Math.min(Lb.b,ob.y)):ob.y,tx=Lb&&ty!==ob.y?ob.x+(CU.puesto(i)?20:-20):ob.x;if(Math.hypot(tx-e.x,ty-e.y)>4)mover(tx,ty,E.vel);}} // espera en el borde de su zona, un guardián a cada lado (sin vibrar) // el guardián de sala no entra al arco de la puerta: espera al enemigo en su zona (antes entraba, lo devolvían y se repetía)
+    }else if(C.salaDe(ob.y)!==sa){const b2=C.salaDe(ob.y),dv=C.divs[b2>sa?sa:sa-1];mover(s.x+s.w/2,b2>sa?dv+16:dv-C.pared-16,E.vel);} // el enemigo está al otro lado del arco: sale por el arco a atacarlo
+    else{const Lb=so===null?null:CU.limites(sa);const fuera=Lb&&(ob.y<Lb.t-4||ob.y>Lb.b+4)&&l<280; // el héroe está en el arco/pared de la puerta: sale a atacarlo (antes el límite de la sala le impedía llegar)
+     const ty=Lb&&!fuera?Math.max(Lb.t,Math.min(Lb.b,ob.y)):ob.y,tx=Lb&&!fuera&&ty!==ob.y?ob.x+(CU.puesto(i)?20:-20):ob.x;if(Math.hypot(tx-e.x,ty-e.y)>4)mover(tx,ty,E.vel);}} // espera en el borde de su zona, un guardián a cada lado (sin vibrar) // el guardián de sala no entra al arco de la puerta: espera al enemigo en su zona (antes entraba, lo devolvían y se repetía)
    else{const b=so===null?C.salaDe(dr.y):so,cx=s.x+s.w/2;
     if(sa!==b){const dv=C.divs[b>sa?sa:sa-1];mover(cx,b>sa?dv+16:dv-C.pared-16,E.vel);}
     else{let tx,ty;if(so===null){tx=dr.x+(i%2?-1:1)*(40+i*12);ty=dr.y+10;}else{tx=null;}

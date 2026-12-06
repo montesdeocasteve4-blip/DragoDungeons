@@ -24,7 +24,8 @@ function Heroe(oleada,i,tipo){
    if(Math.abs(dx)>4)h.face=dx>0?1:-1;
    if(cerrada&&Math.hypot(mx-h.x,my-h.y)<18){if(h.t>=E.pausa){h.est='alza';h.t=0;h.pu=h.puK;}}
    else if(mismo&&d<=E.alcance*.9){ // en rango
-    if(E.huye&&d<E.huye&&h.huT<.9){h.huT+=dt;h.x-=dx/d*E.vel*.9*dt;h.y-=dy/d*E.vel*.9*dt;h.mov=true;} // lancero/arquero: se aleja si el objetivo se pega (máx .9 s: si está acorralado, ataca igual)
+    if(E.flecha&&d<E.huye){h.x-=dx/d*E.vel*.28*dt;h.y-=dy/d*E.vel*.28*dt;h.mov=true;} // arquero: retrocede MUY despacio (sin perseguirlo) y sigue disparando
+    if(E.huye&&!E.flecha&&d<E.huye&&h.huT<.9){h.huT+=dt;h.x-=dx/d*E.vel*.9*dt;h.y-=dy/d*E.vel*.9*dt;h.mov=true;} // lancero/arquero: se aleja si el objetivo se pega (máx .9 s: si está acorralado, ataca igual)
     else if(h.t>=E.pausa){const lado=E.flecha?Pos.bloqueo(h,dr,hs):0;
      if(lado&&h.stT<1.2){h.stT+=dt;h.x+=-dy/d*lado*E.vel*.7*dt;h.y+=dx/d*lado*E.vel*.7*dt;h.mov=true;} // arquero: se desplaza buscando ángulo libre
      else{h.est='alza';h.t=0;h.huT=0;h.stT=0;}}

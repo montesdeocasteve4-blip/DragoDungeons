@@ -340,3 +340,8 @@
 ## Beneficio de ascender
 - Cada ascensión da +10% fijo a vida y daño (C.alma.ascBono), independiente y multiplicativo con el +4% por nivel: mult = (1+0.04·(nv-1))·(1+0.10·asc). Ej.: nv2 con 1 ascensión = x1.144.
 - Cada ascensión de un oficiante quita además 0.1% al tiempo por alma del ritual (C.alma.ascTiempo), sumado al 0.1% por nivel. Se conserva al reiniciar el nivel.
+
+## Esbirros vs arquero en la puerta
+- Bug: los esbirros de sala no salían a atacar a un héroe (p. ej. arquero) parado en el arco/puerta. Causas: (1) su límite de sala los dejaba esperando antes de la pared del arco, (2) la rutina de "terminar de cruzar" los devolvía a su sala, (3) solo veían héroes de su misma sala. Prueba antes: 4 intentos x 30 s, el arquero seguía con vida completa.
+- Ahora, si el héroe está en el arco/pared o en la sala vecina (≤280 px, puerta abierta), el esbirro sale por el arco a atacarlo (y no se devuelve mientras pelea); al terminar vuelve a su sala. Prueba: 10 intentos, ninguno se queda sin recibir daño.
+- Arquero héroe: retrocede MUY despacio (28% de su velocidad) mientras te acercas y sigue disparando; ya no hay persecución.
