@@ -95,8 +95,8 @@ function separa(dt){const U=[],s=C.sala,tope=110*dt;
  const mueve=(o,ux,uy,p)=>{const lat=Pos.banda(o.u.y)?.3:1;o.u.x+=ux*p*lat;o.u.y+=uy*p;};
  for(let i=0;i<U.length;i++){const A=U[i];
   for(let j=i+1;j<U.length;j++){const B=U[j],R=A.r+B.r+12;let dx=A.u.x-B.u.x,dy=(A.u.y-B.u.y)*1.2,d=Math.hypot(dx,dy);if(d>=R)continue;if(d<.01){dx=Math.random()-.5;dy=Math.random()-.5;d=Math.hypot(dx,dy);}
-   const p=Math.min((R-d)*.5,tope),ux=dx/d,uy=dy/d;mueve(A,ux,uy,p*.5);mueve(B,-ux,-uy,p*.5);}
-  if(!dr.espec){const R=A.r+C.dragon.r*.75+6;let dx=A.u.x-dr.x,dy=(A.u.y-dr.y)*1.2,d=Math.hypot(dx,dy);if(d<R){if(d<.01){dx=1;dy=0;d=1;}mueve(A,dx/d,dy/d,Math.min((R-d)*.5,tope));}}} // yo no me muevo: ellos me rodean
+   const p=Math.min((R-d)*.5,tope),ux=dx/d,uy=dy/d;const ja=A.u.tipo==='jefe',jb=B.u.tipo==='jefe';if(!ja)mueve(A,ux,uy,jb?p:p*.5);if(!jb)mueve(B,-ux,-uy,ja?p:p*.5);}  // el jefe es inamovible: los demás lo rodean
+  if(!dr.espec&&A.u.tipo!=='jefe'){const R=A.r+C.dragon.r*.75+6;let dx=A.u.x-dr.x,dy=(A.u.y-dr.y)*1.2,d=Math.hypot(dx,dy);if(d<R){if(d<.01){dx=1;dy=0;d=1;}mueve(A,dx/d,dy/d,Math.min((R-d)*.5,tope));}}} // yo no me muevo: ellos me rodean
  for(const o of U){const u=o.u,m=o.h?(u.tipo==='jefe'?C.jefe.r:12):14;u.x=Math.max(s.x+m,Math.min(s.x+s.w-m,u.x));u.y=Math.max(s.y+m+10,Math.min(s.y+s.h-12,u.y));C.chocar(u,o.y0);if(o.h)Pos.piso(u);}} // dentro de la sala y sin cruzar puertas cerradas ni muros
 function camara(){const M=C.mundo;
  const vw=C.W/C.zoom,vh=C.H/C.zoom;const T0=est==='jefe'?DG.home:(dr.espec&&DG.fh?DG.fh:dr),tx=Math.max(0,Math.min(M.w-vw,T0.x-vw/2)),ty=Math.max(-70,Math.min(M.h-vh+50,T0.y-vh*.55));

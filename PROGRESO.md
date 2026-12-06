@@ -233,3 +233,15 @@
 - Causa: el jefe empujado hacia atrás cruzaba una puerta ya rota a la sala anterior; "sala de la vanguardia" bajaba y subía, alternando dragón/esbirro y la niebla.
 - Ahora cada héroe recuerda su sala más lejana (h.piso) y en la Conquista no puede retroceder (heroe.js Pos.piso, también tras la separación); DG.sala usa ese máximo.
 - Prueba: jefe solo con empuje constante hacia atrás en la última sala: se queda en ella, sin cambios de control.
+
+## Jefe inamovible y guardianes en las puertas
+- Jefe héroe: sin retroceso (kx/ky = 0) e inamovible en la separación; ya no tiembla (los demás lo rodean).
+- Mapa principal: el esbirro guardián de sala ya no entra al arco de la puerta persiguiendo a quien entra (lo empujaban, volvía y se repetía). Espera en el borde de su zona, uno a cada lado; el movimiento no sobrepasa el destino (sin vibrar). Prueba: 816 → 0 fotogramas dentro de la puerta.
+
+## Sugerencias de Claude: extras para las salas (no aprobadas)
+- Trampas: pinchos en el suelo, lanzadardos en la pared, trampilla, red/telaraña que frena, aceite + fuego.
+- Defensas vivas: gárgola que escupe fuego, armadura que cobra vida, guardia esqueleto fijo, ballesta en la pared, murciélagos.
+- Salas con función: Tesoro (más oro por héroe), Forja (mejora daño de esbirros), Biblioteca/altar (hechizos y buffs), Cámara de poción, Cripta (más cuerpos), Sala de espejos (confunde héroes), Establo de mascotas.
+- Decoración con efecto: antorchas que dan luz/miedo, estatuas, sarcófagos, pozo de lava, estanque, trono.
+- Cebos: cofre trampa, falso tesoro que atrae héroes a una trampa; puerta secreta.
+- Sistema: mejorar puertas (HP/refuerzo), sala jefe con mini-jefe guardián, eventos aleatorios.
