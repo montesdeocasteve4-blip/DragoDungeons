@@ -83,13 +83,15 @@ C.calGeo=function(c){const s=C.sala,P=C.prision,k=C.estado.salas-1-c.r,Ft=k===0?
 C.celdaGeo=function(i){const q=C.calGeo(C.estado.cal[Math.floor(i/3)]),j=i%3,Z=C.prision.cz,w=96*Z,x0=q.L?q.x0:q.x1-w; // 3 celdas apiladas al fondo del cuarto, con reja hacia el pasillo
  return{x0,x1:x0+w,cy:q.y0+(C.prision.h-276*Z)/2+(j+.5)*92*Z,izq:q.L};};
 // Limita a una unidad dentro de la sala y de los cuartos laterales (se entra solo por el arco, sin saltos).
-C.limita=function(e,R){const s=C.sala,P=C.prision,qs=C.estado.cal.concat(C.estado.rit?[C.estado.rit]:[]).map(C.calGeo),U=q=>q.L?s.x-e.x:e.x-(s.x+s.w),m=R*.55;
+C.limita=function(e,R,pa){const s=C.sala,P=C.prision,qs=C.estado.cal.concat(C.estado.rit?[C.estado.rit]:[]).map(C.calGeo),U=q=>q.L?s.x-e.x:e.x-(s.x+s.w),m=R*.55;
  let lo=s.x+R,hi=s.x+s.w-R;
  for(const q of qs){const u=U(q),g0=q.gy0+m,g1=q.gy1-m;
+  const up=pa?(q.L?s.x-pa.x:pa.x-(s.x+s.w)):1; // dónde estaba antes (pa = posición del fotograma anterior)
+  if(u>0&&up<=0&&(e.y<g0||e.y>g1)){if(q.L)lo=s.x+R;else hi=s.x+s.w-R;continue;} // venía de la sala y no está alineado con el arco (p.ej. dash en diagonal): es pared, no se le teletransporta dentro
   if(u>0){ // en el arco o dentro del cuarto: nunca se le saca de golpe
    if(u<72+R*.5)e.y=Math.max(g0,Math.min(g1,e.y));else e.y=Math.max(q.y0+R,Math.min(q.y1-R,e.y));
    const uu=Math.max(-R,Math.min(72+P.w-96*P.cz-R*.4,u));e.x=q.L?s.x-uu:s.x+s.w+uu;return;}
-  if(e.y>=g0-14&&e.y<=g1+14){if(q.L)lo=q.x0+R;else hi=q.x1-R;}}
+  if(e.y>=g0&&e.y<=g1){if(q.L)lo=q.x0+R;else hi=q.x1-R;}}
  e.x=Math.max(lo,Math.min(hi,e.x));};
 C.prisBono=()=>{let dano=1,oro=1,vel=1;for(const p of C.estado.pris){if(p.t==='arquero')vel*=C.prision.vel;else if(p.t==='jefe')dano*=2;else if(p.t==='lanza')dano*=C.prision.dano;else oro*=C.prision.oro;}return{dano,oro,vel};}; // bonos de presos (se multiplican)
 C.bonoEsb=u=>{let n=0;const sa=C.salaDe(u.y);for(const e of C.esbVivos)if(e!==u&&!e.muerto&&!e.ctl&&!(e.desp>0)&&C.salaDe(e.y)===sa)n++;return (1+C.bono*n)*C.prisBono().dano*(u.lv||(u.ce&&u.ce.lv)||1);};
@@ -1081,7 +1083,7 @@ K.dibujar=function(g,d,t){const E=C.canon;g.save();g.globalCompositeOperation='l
 // Héroe: Soldado Raso (y lancero, arquero y el jefe). Solo un ataque básico, con las fases originales: alzar .25 s, tajo .12 s, recuperar .5 s.
 // Entra por la puerta de arriba y baja por las salas (pasando por las puertas de los muros divisores) hasta el dragón. En la Conquista las puertas están cerradas: las golpea hasta romperlas.
 // Posición por clase: soldado = cuerpo a cuerpo directo; lancero = se queda a media distancia, detrás de la primera línea; arquero = distancia larga, retrocede y busca ángulo libre.
-const Pos={ piso:function(h){if(!DG.activo())return;const r=C.salaDe(h.y);if(!(r<=h.piso))h.piso=r;else if(r<h.piso){h.y=C.divs[h.piso-1]+12;if(h.ky<0)h.ky=0;}}, // en la Conquista los héroes nunca retroceden a una sala anterior (evita que el control y la niebla parpadeen)
+const Pos={ piso:function(h,yA){if(!DG.activo())return;const r=C.salaDe(h.y);if(!(r<=h.piso))h.piso=r;else if(r<h.piso&&yA>C.divs[h.piso-1]){h.y=C.divs[h.piso-1]+1;if(h.ky<0)h.ky=0;}}, // en la Conquista los héroes no retroceden a una sala anterior: se frenan en la línea del muro (antes se les teletransportaba al otro lado)
  
  banda:y=>C.divs.some(d=>y>d-C.pared-36&&y<d+34), // zona de las puertas: ahí no se aplican sesgos (evita atascos)
  pared:function(u,v,dt){if(Pos.banda(u.y))return;const s=C.sala,l=u.x-s.x,r=s.x+s.w-u.x;if(Math.min(l,r)>80)return;u.x+=(l<r?1:-1)*v*dt;}, // aleja suavemente de la pared más cercana (no pegarse)
@@ -1122,7 +1124,7 @@ function Heroe(oleada,i,tipo){
   else if(h.est==='recupera'){if(h.t>=E.recupera){h.est='persigue';h.t=0;}}
   if(h.tipo==='jefe')h.kx=h.ky=0; // el jefe no retrocede ni tiembla al ser empujado
   h.x+=h.kx*dt;h.y+=h.ky*dt;const f=Math.pow(.01,dt);h.kx*=f;h.ky*=f; // empuje (fuego, golpes): se amortigua rápido
-  const x0=h.x,y0=h.y;h.x=Math.max(s.x+E.r,Math.min(s.x+s.w-E.r,h.x));h.y=Math.max(s.y+E.r+10,Math.min(s.y+s.h-E.r,h.y));C.chocar(h,yAntes);Pos.piso(h);
+  const x0=h.x,y0=h.y;h.x=Math.max(s.x+E.r,Math.min(s.x+s.w-E.r,h.x));h.y=Math.max(s.y+E.r+10,Math.min(s.y+s.h-E.r,h.y));C.chocar(h,yAntes);Pos.piso(h,yAntes);
   if(h.slam>0){h.slam-=dt;if((Math.abs(h.x-x0)>.5||Math.abs(h.y-y0)>.5)&&Math.hypot(h.kx,h.ky)>90){const v=Math.hypot(h.kx,h.ky);h.slam=0;h.dano(C.aleteo.choque*Math.max(.7,Math.min(1.5,v/420))*(h.slamM||1));h.est='persigue';h.t=-C.aleteo.aturdeChoque;h.kx=h.ky=0;S.choque();}} // Aleteo: si el viento lo estrella contra un muro, daño extra y aturdido más tiempo
  };
  h.dibujar=function(g){if(h.muerto)return;D.heroe(g,h);
@@ -1978,7 +1980,7 @@ function actualizar(dt){
  IN.leer();const s=C.sala,R=C.dragon.r;
  if(DG.activo()){IN.compra=IN.tienda=IN.eq=IN.mo=IN.cal=IN.ri=IN.sk=false;DG.ctrl();if(est!=='jugando')return;}
  if(IN.compra){IN.compra=false;comprar();}if(IN.tienda){IN.tienda=false;T.abrir();return;}if(IN.eq){IN.eq=false;EQ.abrir();return;}if(IN.mo){IN.mo=false;MO.abrir();return;}if(IN.cal){IN.cal=false;CA.abrir();return;}if(IN.stats){IN.stats=false;ST.abrir();return;}if(IN.ri){IN.ri=false;RI.abrir();return;}if(IN.sk){IN.sk=false;SK.abrir();return;}
- const l=Math.hypot(IN.dx,IN.dy);dr.t+=dt;const yAntes=dr.y;
+ const l=Math.hypot(IN.dx,IN.dy);dr.t+=dt;const yAntes=dr.y,pAntes={x:dr.x,y:dr.y};
  if(l>.15){dr.vx=IN.dx*C.dragon.vel;dr.vy=IN.dy*C.dragon.vel*.8;if(Math.abs(IN.dx)>.15)dr.face=IN.dx>0?1:-1;const a=Math.atan2(IN.dy,IN.dx);dr.dirX=Math.cos(a);dr.dirY=Math.sin(a);}
  else{dr.vx=dr.vy=0;} // la dirección de disparo se queda donde soltaste el joystick
  dr.dashCd=Math.max(0,dr.dashCd-dt);dr.inv=Math.max(0,dr.inv-dt);
@@ -1990,9 +1992,9 @@ function actualizar(dt){
  if(dr.fxd){const F=dr.fxd;for(const q of F.gh)q.t+=dt;for(const q of F.ln)q.t+=dt;if(F.ring)F.ring.t+=dt;F.gh=F.gh.filter(q=>q.t<.3);F.ln=F.ln.filter(q=>q.t<.22);if(F.ring&&F.ring.t>.3)F.ring=null;if(!F.gh.length&&!F.ln.length&&!F.ring&&dr.dashT<=0)dr.fxd=null;}
  dr.x+=dr.vx*dt;dr.y+=dr.vy*dt;if(dr.dashT>0)dr.kx=dr.ky=0;else{dr.x+=dr.kx*dt;dr.y+=dr.ky*dt;}{const fk=Math.pow(.01,dt);dr.kx*=fk;dr.ky*=fk;}
  if(dr.espec){dr.x=DG.home.x;dr.y=DG.home.y;dr.vx=dr.vy=0;dr.dashT=0;}
- dr.y=Math.max(s.y+R+30,Math.min(s.y+s.h-12,dr.y));C.limita(dr,R+8);if(DG.activo())dr.x=Math.max(s.x+R,Math.min(s.x+s.w-R,dr.x));
+ dr.y=Math.max(s.y+R+30,Math.min(s.y+s.h-12,dr.y));C.limita(dr,R+8,pAntes);if(DG.activo())dr.x=Math.max(s.x+R,Math.min(s.x+s.w-R,dr.x));
  if(DG.activo()&&dr.ce){const k=dr.sala,cx=s.x+s.w/2,lo=k===0?s.y+R+30:C.divs[k-1]+10;let hi=s.y+s.h-12;
-  if(k<C.divs.length){const d=C.divs[k],top=d-C.pared-8,aw=C.puerta-10;if(dr.y>top)dr.x=Math.max(cx-aw,Math.min(cx+aw,dr.x));hi=Math.abs(dr.x-cx)<=aw?d-8:top;} // dentro del arco no puedes salir de lado; fuera de él no puedes entrar: nada de saltos
+  if(k<C.divs.length){const d=C.divs[k],top=d-C.pared-8,aw=C.puerta-10;if(dr.y>top&&Math.abs(dr.x-cx)>aw)dr.y=top;else if(dr.y>top)dr.x=Math.max(cx-aw,Math.min(cx+aw,dr.x));hi=Math.abs(dr.x-cx)<=aw?d-8:top;} // dentro del arco no puedes salir de lado; fuera de él no puedes entrar: nada de saltos
   dr.y=Math.max(lo,Math.min(hi,dr.y));} // el esbirro que controlas no sube ni baja de sala: pared simple
  else C.chocar(dr,yAntes); // en la Conquista no se entra a los calabozos (cambiaba de sala y perdías el control)
  dr.flash=Math.max(0,dr.flash-dt);aviso.t=Math.max(0,aviso.t-dt);
@@ -2031,7 +2033,7 @@ function separa(dt){const U=[],s=C.sala,tope=110*dt;
   for(let j=i+1;j<U.length;j++){const B=U[j],R=A.r+B.r+12;let dx=A.u.x-B.u.x,dy=(A.u.y-B.u.y)*1.2,d=Math.hypot(dx,dy);if(d>=R)continue;if(d<.01){dx=Math.random()-.5;dy=Math.random()-.5;d=Math.hypot(dx,dy);}
    const p=Math.min((R-d)*.5,tope),ux=dx/d,uy=dy/d;const ja=A.u.tipo==='jefe',jb=B.u.tipo==='jefe';if(!ja)mueve(A,ux,uy,jb?p:p*.5);if(!jb)mueve(B,-ux,-uy,ja?p:p*.5);}  // el jefe es inamovible: los demás lo rodean
   if(!dr.espec&&A.u.tipo!=='jefe'){const R=A.r+C.dragon.r*.75+6;let dx=A.u.x-dr.x,dy=(A.u.y-dr.y)*1.2,d=Math.hypot(dx,dy);if(d<R){if(d<.01){dx=1;dy=0;d=1;}mueve(A,dx/d,dy/d,Math.min((R-d)*.5,tope));}}} // yo no me muevo: ellos me rodean
- for(const o of U){const u=o.u,m=o.h?(u.tipo==='jefe'?C.jefe.r:12):14;u.x=Math.max(s.x+m,Math.min(s.x+s.w-m,u.x));u.y=Math.max(s.y+m+10,Math.min(s.y+s.h-12,u.y));C.chocar(u,o.y0);if(o.h)Pos.piso(u);}} // dentro de la sala y sin cruzar puertas cerradas ni muros
+ for(const o of U){const u=o.u,m=o.h?(u.tipo==='jefe'?C.jefe.r:12):14;u.x=Math.max(s.x+m,Math.min(s.x+s.w-m,u.x));u.y=Math.max(s.y+m+10,Math.min(s.y+s.h-12,u.y));C.chocar(u,o.y0);if(o.h)Pos.piso(u,o.y0);}} // dentro de la sala y sin cruzar puertas cerradas ni muros
 function camara(){const M=C.mundo;
  const vw=C.W/C.zoom,vh=C.H/C.zoom;const T0=est==='jefe'?DG.home:(dr.espec&&DG.fh?DG.fh:dr),tx=Math.max(0,Math.min(M.w-vw,T0.x-vw/2)),ty=Math.max(-70,Math.min(M.h-vh+50,T0.y-vh*.55));
  if(DG.activo()&&!DG.snap){cam.x+=(tx-cam.x)*.12;cam.y+=(ty-cam.y)*.12;}else{cam.x=tx;cam.y=ty;DG.snap=false;} // en la Conquista la cámara se desliza (sin saltos al cambiar de sala)

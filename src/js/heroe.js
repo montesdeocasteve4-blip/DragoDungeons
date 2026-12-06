@@ -1,7 +1,7 @@
 // Héroe: Soldado Raso (y lancero, arquero y el jefe). Solo un ataque básico, con las fases originales: alzar .25 s, tajo .12 s, recuperar .5 s.
 // Entra por la puerta de arriba y baja por las salas (pasando por las puertas de los muros divisores) hasta el dragón. En la Conquista las puertas están cerradas: las golpea hasta romperlas.
 // Posición por clase: soldado = cuerpo a cuerpo directo; lancero = se queda a media distancia, detrás de la primera línea; arquero = distancia larga, retrocede y busca ángulo libre.
-const Pos={ piso:function(h){if(!DG.activo())return;const r=C.salaDe(h.y);if(!(r<=h.piso))h.piso=r;else if(r<h.piso){h.y=C.divs[h.piso-1]+12;if(h.ky<0)h.ky=0;}}, // en la Conquista los héroes nunca retroceden a una sala anterior (evita que el control y la niebla parpadeen)
+const Pos={ piso:function(h,yA){if(!DG.activo())return;const r=C.salaDe(h.y);if(!(r<=h.piso))h.piso=r;else if(r<h.piso&&yA>C.divs[h.piso-1]){h.y=C.divs[h.piso-1]+1;if(h.ky<0)h.ky=0;}}, // en la Conquista los héroes no retroceden a una sala anterior: se frenan en la línea del muro (antes se les teletransportaba al otro lado)
  
  banda:y=>C.divs.some(d=>y>d-C.pared-36&&y<d+34), // zona de las puertas: ahí no se aplican sesgos (evita atascos)
  pared:function(u,v,dt){if(Pos.banda(u.y))return;const s=C.sala,l=u.x-s.x,r=s.x+s.w-u.x;if(Math.min(l,r)>80)return;u.x+=(l<r?1:-1)*v*dt;}, // aleja suavemente de la pared más cercana (no pegarse)
@@ -42,7 +42,7 @@ function Heroe(oleada,i,tipo){
   else if(h.est==='recupera'){if(h.t>=E.recupera){h.est='persigue';h.t=0;}}
   if(h.tipo==='jefe')h.kx=h.ky=0; // el jefe no retrocede ni tiembla al ser empujado
   h.x+=h.kx*dt;h.y+=h.ky*dt;const f=Math.pow(.01,dt);h.kx*=f;h.ky*=f; // empuje (fuego, golpes): se amortigua rápido
-  const x0=h.x,y0=h.y;h.x=Math.max(s.x+E.r,Math.min(s.x+s.w-E.r,h.x));h.y=Math.max(s.y+E.r+10,Math.min(s.y+s.h-E.r,h.y));C.chocar(h,yAntes);Pos.piso(h);
+  const x0=h.x,y0=h.y;h.x=Math.max(s.x+E.r,Math.min(s.x+s.w-E.r,h.x));h.y=Math.max(s.y+E.r+10,Math.min(s.y+s.h-E.r,h.y));C.chocar(h,yAntes);Pos.piso(h,yAntes);
   if(h.slam>0){h.slam-=dt;if((Math.abs(h.x-x0)>.5||Math.abs(h.y-y0)>.5)&&Math.hypot(h.kx,h.ky)>90){const v=Math.hypot(h.kx,h.ky);h.slam=0;h.dano(C.aleteo.choque*Math.max(.7,Math.min(1.5,v/420))*(h.slamM||1));h.est='persigue';h.t=-C.aleteo.aturdeChoque;h.kx=h.ky=0;S.choque();}} // Aleteo: si el viento lo estrella contra un muro, daño extra y aturdido más tiempo
  };
  h.dibujar=function(g){if(h.muerto)return;D.heroe(g,h);

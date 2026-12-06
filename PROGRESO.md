@@ -283,3 +283,8 @@
 - Datos: C.estado.sk, rit {r,s,n,p,sk}, alm, niv[] y asc[] paralelos a ord/tip; ayudantes C.esbQuita / C.esbAnade.
 - HUD: ahora muestra el multiplicador de daño propio (x1.0), botones OSARIO y RITUAL; chip de oro se ensancha con el número.
 - Bug de "se traba al reclutar": no pude reproducirlo (probé el flujo viejo sin congelarse); el nuevo flujo ya no crea esbirros ni toca el mapa al reclutar.
+
+## Arreglo: teletransportes en las entradas de las salas añadidas
+- Causa: C.limita trataba como "ya dentro del arco" a quien terminaba un paso (dash en diagonal, pocos fps) pasado el borde de la sala sin estar alineado con el arco; entonces su Y se ajustaba de golpe al hueco (y había 14 px de tolerancia que también tiraba de Y).
+- Ahora C.limita recibe la posición anterior: si venía de la sala y no está alineado con el hueco, es pared (sin entrar); sin tolerancia, así que no hay saltos. Prueba con dashes diagonales a fps bajos: de saltos de 25-40 px a 0.
+- Conquista: el esbirro controlado ya no se mueve de golpe hasta el arco al rozar el muro (se bloquea); los héroes que no deben retroceder se frenan en la línea del muro en vez de saltar al otro lado.

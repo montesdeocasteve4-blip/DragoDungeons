@@ -74,13 +74,15 @@ C.calGeo=function(c){const s=C.sala,P=C.prision,k=C.estado.salas-1-c.r,Ft=k===0?
 C.celdaGeo=function(i){const q=C.calGeo(C.estado.cal[Math.floor(i/3)]),j=i%3,Z=C.prision.cz,w=96*Z,x0=q.L?q.x0:q.x1-w; // 3 celdas apiladas al fondo del cuarto, con reja hacia el pasillo
  return{x0,x1:x0+w,cy:q.y0+(C.prision.h-276*Z)/2+(j+.5)*92*Z,izq:q.L};};
 // Limita a una unidad dentro de la sala y de los cuartos laterales (se entra solo por el arco, sin saltos).
-C.limita=function(e,R){const s=C.sala,P=C.prision,qs=C.estado.cal.concat(C.estado.rit?[C.estado.rit]:[]).map(C.calGeo),U=q=>q.L?s.x-e.x:e.x-(s.x+s.w),m=R*.55;
+C.limita=function(e,R,pa){const s=C.sala,P=C.prision,qs=C.estado.cal.concat(C.estado.rit?[C.estado.rit]:[]).map(C.calGeo),U=q=>q.L?s.x-e.x:e.x-(s.x+s.w),m=R*.55;
  let lo=s.x+R,hi=s.x+s.w-R;
  for(const q of qs){const u=U(q),g0=q.gy0+m,g1=q.gy1-m;
+  const up=pa?(q.L?s.x-pa.x:pa.x-(s.x+s.w)):1; // dónde estaba antes (pa = posición del fotograma anterior)
+  if(u>0&&up<=0&&(e.y<g0||e.y>g1)){if(q.L)lo=s.x+R;else hi=s.x+s.w-R;continue;} // venía de la sala y no está alineado con el arco (p.ej. dash en diagonal): es pared, no se le teletransporta dentro
   if(u>0){ // en el arco o dentro del cuarto: nunca se le saca de golpe
    if(u<72+R*.5)e.y=Math.max(g0,Math.min(g1,e.y));else e.y=Math.max(q.y0+R,Math.min(q.y1-R,e.y));
    const uu=Math.max(-R,Math.min(72+P.w-96*P.cz-R*.4,u));e.x=q.L?s.x-uu:s.x+s.w+uu;return;}
-  if(e.y>=g0-14&&e.y<=g1+14){if(q.L)lo=q.x0+R;else hi=q.x1-R;}}
+  if(e.y>=g0&&e.y<=g1){if(q.L)lo=q.x0+R;else hi=q.x1-R;}}
  e.x=Math.max(lo,Math.min(hi,e.x));};
 C.prisBono=()=>{let dano=1,oro=1,vel=1;for(const p of C.estado.pris){if(p.t==='arquero')vel*=C.prision.vel;else if(p.t==='jefe')dano*=2;else if(p.t==='lanza')dano*=C.prision.dano;else oro*=C.prision.oro;}return{dano,oro,vel};}; // bonos de presos (se multiplican)
 C.bonoEsb=u=>{let n=0;const sa=C.salaDe(u.y);for(const e of C.esbVivos)if(e!==u&&!e.muerto&&!e.ctl&&!(e.desp>0)&&C.salaDe(e.y)===sa)n++;return (1+C.bono*n)*C.prisBono().dano*(u.lv||(u.ce&&u.ce.lv)||1);};
