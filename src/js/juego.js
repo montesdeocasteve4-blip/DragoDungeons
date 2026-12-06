@@ -11,7 +11,7 @@ function iniciar(){
  pots=[];flechas=[];oleadaNueva(true);fxs=[];txs=[];est='jugando';espera=0;L.reset();A.reset();K.reset();IN.tap=false;IN.compra=false;C.puertas=[];if(DG.activo())DG.preparar();
 }
 // Oleada: de 1 a 3 soldados (sube 1 cada 2 oleadas), entran separados 1.6 s.
-const tipoHeroe=i=>{const o=C.estado.oleada;let t=o>=4&&i%3===2?'arquero':o>=2&&(o===2||i%2===1)?'lanza':'soldado';if(o>=5&&t!=='arquero'&&Math.random()<.3)t='escudo';return t;}; // lanceros desde la oleada 2, arqueros desde la 4; desde la 5 cualquier héroe (menos arquero) puede ser Escudero al azar (30%)
+const tipoHeroe=()=>{const o=C.estado.oleada,L=['soldado'];if(o>=2)L.push('lanza');if(o>=4)L.push('arquero');if(o>=5)L.push('escudo');return L[Math.floor(Math.random()*L.length)];}; // cada héroe es de un tipo al azar con la MISMA probabilidad entre los ya desbloqueados: lancero desde la oleada 2, arquero desde la 4, escudero desde la 5 (ninguno forzado)
 const nSold=()=>Math.min(4,1+((C.estado.oleada-1)>>1));
 function esbirrosNuevos(){es=[];const s=C.sala,cx=s.x+s.w/2;for(let i=0;i<C.estado.esb;i++){const e=Esbirro(i),so=CU.salaOrden(i);
   if(so!==null){const L=CU.limites(so);e.x=cx+(CU.puesto(i)?62:-62);e.y=(L.t+L.b)/2;} // empiezan en su sala, no junto al dragón
@@ -81,7 +81,7 @@ function actualizar(dt){
  else if(dr.esb){IN.aleteo=IN.canon=IN.canonSuelta=false;DG.melee(dt);}
  else{S.llamas(dr.firing);L.actualizar(dt,dr,hs,IN.fire&&!K.cargando,chispa);if(IN.aleteo){IN.aleteo=false;A.usar();}A.actualizar(dt,dr,hs,chispa);if(IN.canon){IN.canon=false;K.usar();}if(IN.canonSuelta){IN.canonSuelta=false;K.soltar(dr);}K.actualizar(dt,dr,hs,chispa);}
  EV.tick(dt);
- if(cola>0){sp-=dt;if(sp<=0){hs.push(DG.activo()?Heroe(DG.nivel,hs.length,DG.grupo[hs.length]):Heroe(C.estado.oleada,hs.length,tipoHeroe(nSold()-cola)));cola--;sp=DG.activo()?1.1:1.6;}}
+ if(cola>0){sp-=dt;if(sp<=0){hs.push(DG.activo()?Heroe(DG.nivel,hs.length,DG.grupo[hs.length]):Heroe(C.estado.oleada,hs.length,tipoHeroe()));cola--;sp=DG.activo()?1.1:1.6;}}
  for(const e of es)e.actualizar(dt,dr,hs,chispa);
  Rol.asigna();
  for(const he of hs){if(he.muerto)continue;he.actualizar(dt,dr,chispa,es);

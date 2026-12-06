@@ -384,3 +384,4 @@
 - Esbirro Escudero: ya está listo. Se obtiene como los demás: cada héroe Escudero vencido tiene 10% de dejar cuerpo (máx 2 por oleada); aparece en oleadas impares ≥3 (2.º héroe).
 - Escudero: ya no es fijo en oleadas impares; desde la oleada 5 cada héroe (menos arqueros) tiene 30% de ser Escudero (tipoHeroe en juego.js).
 - Emboscada: los soldados llegan escalonados (0.3–3.7 s al azar, EV.cola); la oleada no termina hasta que todos llegaron y murieron.
+- Tipos de héroe: cada héroe se elige al azar con igual probabilidad entre los desbloqueados (soldado desde 1, lancero 2, arquero 4, escudero 5); ninguno forzado (tipoHeroe en juego.js).
