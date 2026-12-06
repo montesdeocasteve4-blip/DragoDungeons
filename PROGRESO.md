@@ -351,3 +351,7 @@
 
 ## Tiempo del ritual con decimales
 - El panel del ritual y STATS muestran el tiempo por alma con 2 decimales (m:ss.dd) para notar mejoras pequeñas. Ej.: 2 oficiantes Nv2 + 1 Nv1 = 3:19.60 (sin mejoras 3:20.00).
+
+## Almacén ordenado y oficiantes desde el ritual
+- ALMACÉN: los esqueletos se ordenan del más fuerte al más débil (por multiplicador de nivel y ascensión).
+- RITUAL: tocar un puesto (ocupado o vacío) abre un selector dentro del mismo panel con todos los esqueletos (almacén y peleando, sin jefes), ordenados por fuerza. Elegir uno lo asigna y el oficiante anterior vuelve al almacén; hay botón DEVOLVER AL ALMACÉN (doble toque) y muestra el tiempo por alma.
