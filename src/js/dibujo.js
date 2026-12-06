@@ -443,11 +443,11 @@ function drawLancero(ctx, h) {
     ctx.fillStyle = '#1b1b1b'; ctx.fillRect(2, -10, 1.6, 2);
     // spear arm: thrust (empuje) depends on attack phase
     const Q = C.lancero;
-    let off = 0, ang = -0.1;
+    let off = 0, ang = h.aim == null ? -0.1 : h.aim; // la lanza apunta al enemigo (h.aim)
     if (h.state === 'windup') off = -6 * Math.min(1, h.st / Q.alza);
     else if (h.state === 'swing') off = -6 + 15 * Math.min(1, h.st / Q.tajo);
     else if (h.state === 'recover') off = 9 - 9 * Math.min(1, h.st / Q.recupera);
-    else if (moving) ang = -0.1 + Math.sin(h.t * 10) * .05;
+    else if (moving) ang += Math.sin(h.t * 10) * .05;
     ctx.save();
     ctx.translate(4, 1);
     ctx.rotate(ang);
@@ -464,7 +464,7 @@ function drawLancero(ctx, h) {
     // thrust trail
     if (h.state === 'swing') {
       ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(14, 1); ctx.lineTo(30, 1); ctx.moveTo(18, -2); ctx.lineTo(34, -2); ctx.stroke();
+      ctx.save(); ctx.translate(4, 1); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(26, 0); ctx.moveTo(14, -3); ctx.lineTo(30, -3); ctx.stroke(); ctx.restore();
     }
     ctx.restore();
 }

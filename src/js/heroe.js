@@ -20,11 +20,12 @@ function Heroe(oleada,i,tipo){
   const cx=s.x+s.w/2,a=C.salaDe(h.y),b=C.salaDe(dr.y);let mx=dr.x,my=dr.y,cerrada=false;
   if(a!==b){const k=b>a?a:a-1,dv=C.divs[k],pu=C.puertas[k];cerrada=!!(pu&&pu.hp>0);if(cerrada){mx=cx+h.slot;my=b>a?dv-12:dv+14;h.puK=pu;h.pk=k;}else{mx=cx+h.slot;my=b>a?dv+16:dv-C.pared-16;}} // primero a la puerta (si está cerrada, la golpea); cada uno por su carril del arco
   const dx=dr.x-h.x,dy=dr.y-h.y,d=Math.hypot(dx,dy)||1,mismo=a===b;
+  if(E.front){const q=Math.atan2(dy,Math.max(4,Math.abs(dx)));h.aim=h.aim==null?q:h.aim+(q-h.aim)*Math.min(1,dt*12);} // lancero: la lanza apunta hacia donde está el enemigo
   if(h.est==='persigue'){
    if(Math.abs(dx)>4)h.face=dx>0?1:-1;
    if(cerrada&&Math.hypot(mx-h.x,my-h.y)<18){if(h.t>=E.pausa){h.est='alza';h.t=0;h.pu=h.puK;}}
    else if(mismo&&d<=E.alcance*.9){ // en rango
-    if(E.flecha&&d<E.huye){h.x-=dx/d*E.vel*.28*dt;h.y-=dy/d*E.vel*.28*dt;h.mov=true;} // arquero: retrocede MUY despacio (sin perseguirlo) y sigue disparando
+    if(E.flecha&&d<E.huye){h.x-=dx/d*E.vel*.4*dt;h.y-=dy/d*E.vel*.4*dt;h.mov=true;} // arquero: retrocede MUY despacio (sin perseguirlo) y sigue disparando
     if(E.huye&&!E.flecha&&d<E.huye&&h.huT<.9){h.huT+=dt;h.x-=dx/d*E.vel*.9*dt;h.y-=dy/d*E.vel*.9*dt;h.mov=true;} // lancero/arquero: se aleja si el objetivo se pega (máx .9 s: si está acorralado, ataca igual)
     else if(h.t>=E.pausa){const lado=E.flecha?Pos.bloqueo(h,dr,hs):0;
      if(lado&&h.stT<1.2){h.stT+=dt;h.x+=-dy/d*lado*E.vel*.7*dt;h.y+=dx/d*lado*E.vel*.7*dt;h.mov=true;} // arquero: se desplaza buscando ángulo libre

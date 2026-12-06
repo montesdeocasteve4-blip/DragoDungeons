@@ -74,9 +74,9 @@ C.guardarGem=()=>{try{localStorage.setItem('dd_gem',JSON.stringify(C.gem));}catc
 C.conq={hp:600}; // Conquista: vida de cada puerta cerrada
 C.puertas=[]; // puertas cerradas en los muros divisores (solo en la Conquista): [{hp,max,fl}] en el mismo orden que C.divs
 C.jefe={vida:600,subeVida:.1,vel:88,r:16,dano:15,alcance:74,alza:.3,tajo:.1,recupera:.5,pausa:.55,k:2.1}; // héroe jefe: más lento, grande y fuerte
-C.arquero={vida:70,subeVida:.15,vel:56,r:12,dano:11,alcance:230,huye:110,alza:.55,tajo:.1,recupera:.6,pausa:1,k:1.7,flecha:300}; // arquero: dispara desde lejos y se aleja si te acercas
+C.arquero={vida:70,subeVida:.15,vel:56,r:12,dano:11,alcance:230,huye:140,alza:.55,tajo:.1,recupera:.6,pausa:1,k:1.7,flecha:300}; // arquero: dispara desde lejos y se aleja si te acercas
 C.dashE={vel:520,dur:.11,cd:1.3,dano:16,empuje:380,alcance:30}; // dash del esbirro: más corto que el del dragón
-C.esbirroA={huye:100,vida:50,vel:70,dano:9,alcance:210,alza:.5,tajo:.1,recupera:.6,pausa:.9}; // el arquero ya esqueleto: dispara flechas a los héroes
+C.esbirroA={huye:130,vida:50,vel:70,dano:9,alcance:210,alza:.5,tajo:.1,recupera:.6,pausa:.9}; // el arquero ya esqueleto: dispara flechas a los héroes
 C.esbirroJ={vida:150,vel:70,dano:16,alcance:56,alza:.4,tajo:.12,recupera:.7,pausa:.7}; // el jefe ya esqueleto
 C.recalc();
 
@@ -563,11 +563,11 @@ function drawLancero(ctx, h) {
     ctx.fillStyle = '#1b1b1b'; ctx.fillRect(2, -10, 1.6, 2);
     // spear arm: thrust (empuje) depends on attack phase
     const Q = C.lancero;
-    let off = 0, ang = -0.1;
+    let off = 0, ang = h.aim == null ? -0.1 : h.aim; // la lanza apunta al enemigo (h.aim)
     if (h.state === 'windup') off = -6 * Math.min(1, h.st / Q.alza);
     else if (h.state === 'swing') off = -6 + 15 * Math.min(1, h.st / Q.tajo);
     else if (h.state === 'recover') off = 9 - 9 * Math.min(1, h.st / Q.recupera);
-    else if (moving) ang = -0.1 + Math.sin(h.t * 10) * .05;
+    else if (moving) ang += Math.sin(h.t * 10) * .05;
     ctx.save();
     ctx.translate(4, 1);
     ctx.rotate(ang);
@@ -584,7 +584,7 @@ function drawLancero(ctx, h) {
     // thrust trail
     if (h.state === 'swing') {
       ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(14, 1); ctx.lineTo(30, 1); ctx.moveTo(18, -2); ctx.lineTo(34, -2); ctx.stroke();
+      ctx.save(); ctx.translate(4, 1); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(26, 0); ctx.moveTo(14, -3); ctx.lineTo(30, -3); ctx.stroke(); ctx.restore();
     }
     ctx.restore();
 }
@@ -782,7 +782,7 @@ D.esqHuesos=function(g,o){const st=o.st||0,lzT=!!o.lanza,arT=!!o.arq;
  if(o.ropa===1){rr(g,-6.5,-9.5,13,12,3,lzT?'#4f7f3a':arT?'#4f9a3e':HU.tun,lzT?'#2f5a24':arT?'#2f6a24':HU.tunO,1.4);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(-5,-8.5,10,2);}
  if(o.ropa===2){g.beginPath();g.moveTo(-5,-9);g.lineTo(2,-10);g.lineTo(5,-4);g.lineTo(0,-2);g.lineTo(-4,-5);g.closePath();g.fillStyle=lzT?'#4f7f3a':arT?'#4f9a3e':HU.tun;g.fill();g.strokeStyle=lzT?'#2f5a24':arT?'#2f6a24':HU.tunO;g.lineWidth=1.2;g.stroke();}
  hueso(g,-5,-7,-9,0,2);elip(g,-9.4,1,1.6,1.6,HU.b,HU.l,1);
- const lz=!!o.lanza,a=lz?-.15:(o.a==null?1.3:o.a),hx=5+Math.cos(a)*4,hy=-6+Math.sin(a)*4;
+ const lz=!!o.lanza,a=lz?(o.aim==null?-.15:o.aim):(o.a==null?1.3:o.a),hx=5+Math.cos(a)*4,hy=-6+Math.sin(a)*4;
  hueso(g,5,-7,hx,hy,2);
  if(lz){g.save();g.translate(hx,hy);g.rotate(a);g.translate(o.off||0,0);rr(g,-6,-1,36,2,1,'#7a5230','#4a2f18',.8);g.fillStyle='#4f7f3a';g.fillRect(25,-2.2,2.4,4.4);g.fillStyle='#e8eef4';g.beginPath();g.moveTo(30,-2.6);g.lineTo(39,0);g.lineTo(30,2.6);g.closePath();g.fill();g.strokeStyle='#6f7a86';g.lineWidth=.7;g.stroke();g.restore();} // lanza
  else if(o.arq){const pull=o.pull||0;g.save();g.translate(hx+3,hy);g.lineCap='round';g.strokeStyle='#4a2f18';g.lineWidth=3.2;g.beginPath();g.arc(-2,0,11,-1.1,1.1);g.stroke();g.strokeStyle='#a87a42';g.lineWidth=1.8;g.beginPath();g.arc(-2,0,11,-1.1,1.1);g.stroke();const ex=-2+11*Math.cos(1.1),ey=11*Math.sin(1.1),mx=ex-8*pull;g.strokeStyle='#f4ecd0';g.lineWidth=.8;g.beginPath();g.moveTo(ex,-ey);g.lineTo(mx,0);g.lineTo(ex,ey);g.stroke();if(pull){g.strokeStyle='#7a5230';g.lineWidth=1.2;g.beginPath();g.moveTo(mx,0);g.lineTo(mx+14,0);g.stroke();g.fillStyle='#e8eef4';g.beginPath();g.moveTo(mx+13,-2);g.lineTo(mx+18,0);g.lineTo(mx+13,2);g.fill();}g.restore();}
@@ -811,9 +811,9 @@ D.esbirro=function(g,e){const k=e.k||1.55,mov=e.mov,bob=mov?Math.abs(Math.sin(e.
  else if(e.est==='tajo'){a=-2.25+3.5*pa;off=-8+20*pa;lean=-1.8+5.6*pa;}
  else if(e.est==='recupera'){const q=1-(1-pa)*(1-pa);a=1.25-1.6*q;off=12*(1-q);lean=3.8*(1-q);}
  g.translate(lean,0);
- D.esqHuesos(g,{st,vivo:true,lanza:e.lanza,jefe:e.jefe,arq:e.arq,off,a,pull});
+ D.esqHuesos(g,{st,vivo:true,lanza:e.lanza,jefe:e.jefe,arq:e.arq,off,a,pull,aim:e.aim});
  if(e.est==='tajo'&&!e.lanza&&!e.arq){g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2.6;g.lineCap='round';g.beginPath();g.arc(5,-7,16,-2.25,a);g.stroke();}
- if(e.est==='tajo'&&e.lanza){g.strokeStyle='rgba(255,255,255,.65)';g.lineWidth=1.8;g.beginPath();g.moveTo(14,-7);g.lineTo(34,-7);g.moveTo(18,-10);g.lineTo(36,-10);g.stroke();}
+ if(e.est==='tajo'&&e.lanza){g.strokeStyle='rgba(255,255,255,.65)';g.lineWidth=1.8;g.save();g.translate(5,-6);g.rotate(e.aim==null?-.15:e.aim);g.beginPath();g.moveTo(10,0);g.lineTo(30,0);g.moveTo(14,-3);g.lineTo(32,-3);g.stroke();g.restore();}
  g.restore();};
 
 // DRAGÓN: copiado tal cual de Dragoncito (artifact del usuario). No modificar el dibujo.
@@ -1147,11 +1147,12 @@ function Heroe(oleada,i,tipo){
   const cx=s.x+s.w/2,a=C.salaDe(h.y),b=C.salaDe(dr.y);let mx=dr.x,my=dr.y,cerrada=false;
   if(a!==b){const k=b>a?a:a-1,dv=C.divs[k],pu=C.puertas[k];cerrada=!!(pu&&pu.hp>0);if(cerrada){mx=cx+h.slot;my=b>a?dv-12:dv+14;h.puK=pu;h.pk=k;}else{mx=cx+h.slot;my=b>a?dv+16:dv-C.pared-16;}} // primero a la puerta (si está cerrada, la golpea); cada uno por su carril del arco
   const dx=dr.x-h.x,dy=dr.y-h.y,d=Math.hypot(dx,dy)||1,mismo=a===b;
+  if(E.front){const q=Math.atan2(dy,Math.max(4,Math.abs(dx)));h.aim=h.aim==null?q:h.aim+(q-h.aim)*Math.min(1,dt*12);} // lancero: la lanza apunta hacia donde está el enemigo
   if(h.est==='persigue'){
    if(Math.abs(dx)>4)h.face=dx>0?1:-1;
    if(cerrada&&Math.hypot(mx-h.x,my-h.y)<18){if(h.t>=E.pausa){h.est='alza';h.t=0;h.pu=h.puK;}}
    else if(mismo&&d<=E.alcance*.9){ // en rango
-    if(E.flecha&&d<E.huye){h.x-=dx/d*E.vel*.28*dt;h.y-=dy/d*E.vel*.28*dt;h.mov=true;} // arquero: retrocede MUY despacio (sin perseguirlo) y sigue disparando
+    if(E.flecha&&d<E.huye){h.x-=dx/d*E.vel*.4*dt;h.y-=dy/d*E.vel*.4*dt;h.mov=true;} // arquero: retrocede MUY despacio (sin perseguirlo) y sigue disparando
     if(E.huye&&!E.flecha&&d<E.huye&&h.huT<.9){h.huT+=dt;h.x-=dx/d*E.vel*.9*dt;h.y-=dy/d*E.vel*.9*dt;h.mov=true;} // lancero/arquero: se aleja si el objetivo se pega (máx .9 s: si está acorralado, ataca igual)
     else if(h.t>=E.pausa){const lado=E.flecha?Pos.bloqueo(h,dr,hs):0;
      if(lado&&h.stT<1.2){h.stT+=dt;h.x+=-dy/d*lado*E.vel*.7*dt;h.y+=dx/d*lado*E.vel*.7*dt;h.mov=true;} // arquero: se desplaza buscando ángulo libre
@@ -1369,13 +1370,15 @@ function Esbirro(i){const tp=C.estado.tip[i]||'soldado',E=tp==='lanza'?C.esbirro
  e.actualizar=function(dt,dr,hs,fx){if(e.muerto||e.ctl)return;e.flash=Math.max(0,e.flash-dt);e.t+=dt;e.mov=false;const yA=e.y,sa=C.salaDe(e.y),so=CU.salaOrden(i);
   if(e.desp>0){e.desp-=dt;if(e.desp<=0){e.desp=0;e.est='sigue';e.t=0;}return;} // despertando: aún no pelea
   let ob=null,m=so===null?240:300;for(const h of hs){if(h.muerto)continue;const q=Math.hypot(h.x-e.x,h.y-e.y);const sh=C.salaDe(h.y),pu=C.puertas[Math.min(sa,sh)];if(q<m&&(sh===sa||(Math.abs(sh-sa)===1&&q<Math.min(m,280)&&!(pu&&pu.hp>0)))){m=q;ob=h;}} // también persigue a un héroe pegado al arco de la sala vecina (antes se quedaba a la puerta mientras el arquero le disparaba)
+  if(e.lanza){if(ob){const q=Math.atan2(ob.y-e.y,Math.max(4,Math.abs(ob.x-e.x)));e.aim=e.aim==null?q:e.aim+(q-e.aim)*Math.min(1,dt*12);}else e.aim=null;} // la lanza apunta al enemigo
   const mover=(tx,ty,v)=>{const dx=tx-e.x,dy=ty-e.y,l=Math.hypot(dx,dy)||1;const st=Math.min(l,v*dt);e.x+=dx/l*st;e.y+=dy/l*st;e.mov=true;if(Math.abs(dx)>3)e.face=dx>0?1:-1;};
   if(e.est==='sigue'){
    const bd=C.divs.findIndex(d=>e.y>d-C.pared-8&&e.y<d+10); // dentro del muro (cruzando el arco): termina de cruzar antes de decidir otra cosa
    if(bd>=0&&!(ob&&Math.hypot(ob.x-e.x,ob.y-e.y)<150)){const d=C.divs[bd],bb=ob?C.salaDe(ob.y):so===null?C.salaDe(dr.y):so;mover(s.x+s.w/2,bb<=bd?d-C.pared-16:d+16,E.vel);}
    else if(ob){const dx=ob.x-e.x,dy=ob.y-e.y,l=Math.hypot(dx,dy)||1;if(Math.abs(dx)>3)e.face=dx>0?1:-1;
     if(l<=E.alcance){const f0=e.face;
-     if(E.huye&&l<E.huye&&e.huT<.9){e.huT+=dt;mover(e.x-dx/l*40,e.y-dy/l*40,E.vel*.9);e.face=f0;} // lancero/arquero: retrocede si el enemigo se pega (si está acorralado, ataca igual)
+     if(e.arq&&l<E.huye){mover(e.x-dx/l*40,e.y-dy/l*40,E.vel*.4);e.face=f0;} // arquero: mantiene la distancia retrocediendo despacio (40% de su velocidad) y sigue disparando
+     if(E.huye&&!e.arq&&l<E.huye&&e.huT<.9){e.huT+=dt;mover(e.x-dx/l*40,e.y-dy/l*40,E.vel*.9);e.face=f0;} // lancero/arquero: retrocede si el enemigo se pega (si está acorralado, ataca igual)
      else if(e.t>=E.pausa/C.prisBono().vel){const lado=e.arq?Pos.bloqueo(e,ob,es):0;
       if(lado&&e.stT<1.2){e.stT+=dt;mover(e.x-dy/l*lado*40,e.y+dx/l*lado*40,E.vel*.7);e.face=f0;} // arquero: busca ángulo libre
       else{e.est='alza';e.t=0;e.huT=0;e.stT=0;}}
@@ -1401,7 +1404,7 @@ function Esbirro(i){const tp=C.estado.tip[i]||'soldado',E=tp==='lanza'?C.esbirro
   e.x=Math.max(s.x+14,Math.min(s.x+s.w-14,e.x));e.y=Math.max(s.y+24,Math.min(s.y+s.h-12,e.y));C.chocar(e,yA);
   if(e.vida<=0)e.muerto=true;};
  e.dibujar=function(g){if(e.muerto||e.ctl)return;{const v=C.prisBono().vel;e.pa=e.est==='alza'?Math.min(1,e.t/(E.alza/v)):e.est==='tajo'?Math.min(1,e.t/(E.tajo/v)):e.est==='recupera'?Math.min(1,e.t/(E.recupera/v)):0;}
-  if(e.flash>0)D.destello(g,e.x,e.y-12*e.k,e.k,70,70,c=>D.esbirro(c,{x:0,y:12,k:1,face:e.face,est:e.est,mov:e.mov,t:e.t,desp:e.desp,idx:e.idx,lanza:e.lanza,jefe:e.jefe,arq:e.arq,pa:e.pa}),e.t);else D.esbirro(g,e);
+  if(e.flash>0)D.destello(g,e.x,e.y-12*e.k,e.k,70,70,c=>D.esbirro(c,{x:0,y:12,k:1,face:e.face,est:e.est,mov:e.mov,t:e.t,desp:e.desp,idx:e.idx,lanza:e.lanza,jefe:e.jefe,arq:e.arq,pa:e.pa,aim:e.aim}),e.t);else D.esbirro(g,e);
   const bo=C.bonoEsb(e);if(bo>1.001){g.fillStyle='#ffd35c';g.font='8px '+FT;g.textAlign='left';g.fillText('x'+bo.toFixed(1),e.x+15,e.y-52.5);}
   rr(g,e.x-14,e.y-58,28,5,2.5,'#1d1a22','#000',.8);rr(g,e.x-13,e.y-57,26*Math.max(0,e.vida/e.vidaMax),3,1.5,'#7dff8a');};
  return e;}

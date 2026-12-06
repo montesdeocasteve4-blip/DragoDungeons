@@ -68,13 +68,15 @@ function Esbirro(i){const tp=C.estado.tip[i]||'soldado',E=tp==='lanza'?C.esbirro
  e.actualizar=function(dt,dr,hs,fx){if(e.muerto||e.ctl)return;e.flash=Math.max(0,e.flash-dt);e.t+=dt;e.mov=false;const yA=e.y,sa=C.salaDe(e.y),so=CU.salaOrden(i);
   if(e.desp>0){e.desp-=dt;if(e.desp<=0){e.desp=0;e.est='sigue';e.t=0;}return;} // despertando: aún no pelea
   let ob=null,m=so===null?240:300;for(const h of hs){if(h.muerto)continue;const q=Math.hypot(h.x-e.x,h.y-e.y);const sh=C.salaDe(h.y),pu=C.puertas[Math.min(sa,sh)];if(q<m&&(sh===sa||(Math.abs(sh-sa)===1&&q<Math.min(m,280)&&!(pu&&pu.hp>0)))){m=q;ob=h;}} // también persigue a un héroe pegado al arco de la sala vecina (antes se quedaba a la puerta mientras el arquero le disparaba)
+  if(e.lanza){if(ob){const q=Math.atan2(ob.y-e.y,Math.max(4,Math.abs(ob.x-e.x)));e.aim=e.aim==null?q:e.aim+(q-e.aim)*Math.min(1,dt*12);}else e.aim=null;} // la lanza apunta al enemigo
   const mover=(tx,ty,v)=>{const dx=tx-e.x,dy=ty-e.y,l=Math.hypot(dx,dy)||1;const st=Math.min(l,v*dt);e.x+=dx/l*st;e.y+=dy/l*st;e.mov=true;if(Math.abs(dx)>3)e.face=dx>0?1:-1;};
   if(e.est==='sigue'){
    const bd=C.divs.findIndex(d=>e.y>d-C.pared-8&&e.y<d+10); // dentro del muro (cruzando el arco): termina de cruzar antes de decidir otra cosa
    if(bd>=0&&!(ob&&Math.hypot(ob.x-e.x,ob.y-e.y)<150)){const d=C.divs[bd],bb=ob?C.salaDe(ob.y):so===null?C.salaDe(dr.y):so;mover(s.x+s.w/2,bb<=bd?d-C.pared-16:d+16,E.vel);}
    else if(ob){const dx=ob.x-e.x,dy=ob.y-e.y,l=Math.hypot(dx,dy)||1;if(Math.abs(dx)>3)e.face=dx>0?1:-1;
     if(l<=E.alcance){const f0=e.face;
-     if(E.huye&&l<E.huye&&e.huT<.9){e.huT+=dt;mover(e.x-dx/l*40,e.y-dy/l*40,E.vel*.9);e.face=f0;} // lancero/arquero: retrocede si el enemigo se pega (si está acorralado, ataca igual)
+     if(e.arq&&l<E.huye){mover(e.x-dx/l*40,e.y-dy/l*40,E.vel*.4);e.face=f0;} // arquero: mantiene la distancia retrocediendo despacio (40% de su velocidad) y sigue disparando
+     if(E.huye&&!e.arq&&l<E.huye&&e.huT<.9){e.huT+=dt;mover(e.x-dx/l*40,e.y-dy/l*40,E.vel*.9);e.face=f0;} // lancero/arquero: retrocede si el enemigo se pega (si está acorralado, ataca igual)
      else if(e.t>=E.pausa/C.prisBono().vel){const lado=e.arq?Pos.bloqueo(e,ob,es):0;
       if(lado&&e.stT<1.2){e.stT+=dt;mover(e.x-dy/l*lado*40,e.y+dx/l*lado*40,E.vel*.7);e.face=f0;} // arquero: busca ángulo libre
       else{e.est='alza';e.t=0;e.huT=0;e.stT=0;}}
@@ -100,7 +102,7 @@ function Esbirro(i){const tp=C.estado.tip[i]||'soldado',E=tp==='lanza'?C.esbirro
   e.x=Math.max(s.x+14,Math.min(s.x+s.w-14,e.x));e.y=Math.max(s.y+24,Math.min(s.y+s.h-12,e.y));C.chocar(e,yA);
   if(e.vida<=0)e.muerto=true;};
  e.dibujar=function(g){if(e.muerto||e.ctl)return;{const v=C.prisBono().vel;e.pa=e.est==='alza'?Math.min(1,e.t/(E.alza/v)):e.est==='tajo'?Math.min(1,e.t/(E.tajo/v)):e.est==='recupera'?Math.min(1,e.t/(E.recupera/v)):0;}
-  if(e.flash>0)D.destello(g,e.x,e.y-12*e.k,e.k,70,70,c=>D.esbirro(c,{x:0,y:12,k:1,face:e.face,est:e.est,mov:e.mov,t:e.t,desp:e.desp,idx:e.idx,lanza:e.lanza,jefe:e.jefe,arq:e.arq,pa:e.pa}),e.t);else D.esbirro(g,e);
+  if(e.flash>0)D.destello(g,e.x,e.y-12*e.k,e.k,70,70,c=>D.esbirro(c,{x:0,y:12,k:1,face:e.face,est:e.est,mov:e.mov,t:e.t,desp:e.desp,idx:e.idx,lanza:e.lanza,jefe:e.jefe,arq:e.arq,pa:e.pa,aim:e.aim}),e.t);else D.esbirro(g,e);
   const bo=C.bonoEsb(e);if(bo>1.001){g.fillStyle='#ffd35c';g.font='8px '+FT;g.textAlign='left';g.fillText('x'+bo.toFixed(1),e.x+15,e.y-52.5);}
   rr(g,e.x-14,e.y-58,28,5,2.5,'#1d1a22','#000',.8);rr(g,e.x-13,e.y-57,26*Math.max(0,e.vida/e.vidaMax),3,1.5,'#7dff8a');};
  return e;}

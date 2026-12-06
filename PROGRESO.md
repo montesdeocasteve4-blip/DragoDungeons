@@ -355,3 +355,8 @@
 ## Almacén ordenado y oficiantes desde el ritual
 - ALMACÉN: los esqueletos se ordenan del más fuerte al más débil (por multiplicador de nivel y ascensión).
 - RITUAL: tocar un puesto (ocupado o vacío) abre un selector dentro del mismo panel con todos los esqueletos (almacén y peleando, sin jefes), ordenados por fuerza. Elegir uno lo asigna y el oficiante anterior vuelve al almacén; hay botón DEVOLVER AL ALMACÉN (doble toque) y muestra el tiempo por alma.
+
+## Arqueros, lanceros y zona sin acceso
+- Arqueros (héroe y esbirro): mantienen distancia retrocediendo al 40% de su velocidad mientras el enemigo esté a menos de 140 px (héroe) / 130 px (esbirro) y siguen disparando; no huyen rápido, así que no hay persecución eterna.
+- Lanceros (héroe y esbirro): la lanza (y la estela del golpe) apunta hacia donde está el enemigo (h.aim / e.aim), arriba, abajo o de lado; antes siempre iba horizontal.
+- Revisado (sin cambiar): si estás en el ritual/calabozo (zona donde los esbirros no entran) y mueren todos tus esbirros, los héroes caminan hasta la pared de la sala y se quedan trabados ahí; no te alcanzan salvo los arqueros dentro de su alcance. No hay derrota ni avance de oleada mientras te quedes ahí.
