@@ -1134,6 +1134,15 @@ const Pos={ piso:function(h,yA){if(!DG.activo())return;const r=C.salaDe(h.y);if(
  pared:function(u,v,dt){if(Pos.banda(u.y))return;const s=C.sala,l=u.x-s.x,r=s.x+s.w-u.x;if(Math.min(l,r)>80)return;u.x+=(l<r?1:-1)*v*dt;}, // aleja suavemente de la pared más cercana (no pegarse)
  bloqueo:function(a,b,lista){const dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy||1;for(const o of lista){if(o===a||o===b||o.muerto)continue;const t=((o.x-a.x)*dx+(o.y-a.y)*dy)/L2;if(t<.1||t>.95)continue;const px=a.x+dx*t-o.x,py=a.y+dy*t-o.y;if(px*px+py*py<225)return((o.x-a.x)*(-dy)+(o.y-a.y)*dx)>0?-1:1;}return 0;} // 0 = línea libre; ±1 = hacia qué lado desplazarse
 };
+Pos.tesoro=()=>{const s=C.sala;return{x:s.x+s.w/2,y:s.y+s.h-70};}; // el oro de abajo
+// ROLES (sin esbirros vivos): si no defiendes (lejos del oro o fuera de la sala) todos los héroes van a ROBAR; si defiendes, uno te ataca y otro roba (alternan) y el rol no cambia aunque caiga uno, salvo que te alejes demasiado del oro.
+const Rol={R:380,
+ asigna:function(){if(DG.activo()||!dr)return;if(es.some(e=>!e.muerto&&!e.ctl))return;const s=C.sala,T=Pos.tesoro(),def=dr.x>=s.x&&dr.x<=s.x+s.w&&Math.hypot(dr.x-T.x,dr.y-T.y)<Rol.R;let na=0,nr=0;
+  for(const h of hs){if(h.muerto||h.tipo==='jefe')continue;if(h.rol==='ataca')na++;else if(h.rol==='roba')nr++;}
+  for(const h of hs){if(h.muerto||h.tipo==='jefe')continue;if(!def){if(h.rol!=='roba'){h.rol='roba';}}else if(!h.rol){if(na<=nr){h.rol='ataca';na++;}else{h.rol='roba';nr++;}}}},
+ roba:function(h){const E=C.estado,oro=Math.min(E.oro,Math.max(30,Math.round(E.oro*.05))),gem=C.gem.n>0&&Math.random()<.35?1:0;E.oro-=oro;if(gem){C.gem.n--;C.guardarGem();}h.carga={oro,gem};C.guardar();
+  txs.push({x:h.x,y:h.y-60,t:0,txt:'-'+oro+(gem?' y 1 gema':'')});aviso={txt:'¡Un héroe robó '+oro+' de oro'+(gem?' y 1 gema':'')+'! Mátalo antes de que escape',t:2.6};},
+ escapa:function(h){h.muerto=true;h.escapo=true;const c=h.carga;aviso={txt:'¡Un héroe escapó con '+c.oro+' de oro'+(c.gem?' y 1 gema':'')+'!',t:2.6};}};
 // Micro-retroceso seco al recibir un golpe (velocidad px/s, se amortigua rápido en cada unidad; máx 200).
 function empuja(u,sx,sy,m){if(!u||u.espec||u.inv>0)return;const dx=u.x-sx,dy=u.y-sy,l=Math.hypot(dx,dy)||1;u.kx=(u.kx||0)+dx/l*m;u.ky=(u.ky||0)+dy/l*m*.8;const v=Math.hypot(u.kx,u.ky);if(v>200){u.kx*=200/v;u.ky*=200/v;}}
 function Heroe(oleada,i,tipo){
@@ -1148,7 +1157,12 @@ function Heroe(oleada,i,tipo){
   if(a!==b){const k=b>a?a:a-1,dv=C.divs[k],pu=C.puertas[k];cerrada=!!(pu&&pu.hp>0);if(cerrada){mx=cx+h.slot;my=b>a?dv-12:dv+14;h.puK=pu;h.pk=k;}else{mx=cx+h.slot;my=b>a?dv+16:dv-C.pared-16;}} // primero a la puerta (si está cerrada, la golpea); cada uno por su carril del arco
   const dx=dr.x-h.x,dy=dr.y-h.y,d=Math.hypot(dx,dy)||1,mismo=a===b;
   if(E.front){const q=Math.atan2(dy,Math.max(4,Math.abs(dx)));h.aim=h.aim==null?q:h.aim+(q-h.aim)*Math.min(1,dt*12);} // lancero: la lanza apunta hacia donde está el enemigo
-  if(h.est==='persigue'){
+  if(h.rol==='roba'&&!DG.activo()){ // ladrón: va al oro de abajo y luego corre a la entrada
+   const T=Pos.tesoro(),S0=C.sala,cxs=S0.x+S0.w/2;let tx,ty;if(!h.carga){tx=T.x+h.slot*2;ty=T.y;}else{tx=cxs+h.slot;ty=S0.y+34;}
+   const a2=C.salaDe(h.y),b2=C.salaDe(ty);if(a2!==b2){const k=b2>a2?a2:a2-1,dv=C.divs[k];tx=cxs+h.slot;ty=b2>a2?dv+16:dv-C.pared-16;}
+   const ex=tx-h.x,ey=ty-h.y,l=Math.hypot(ex,ey)||1,vm=E.vel*(h.carga?1.3:1);if(l>4){h.x+=ex/l*vm*dt;h.y+=ey/l*vm*dt;h.mov=true;if(Math.abs(ex)>3)h.face=ex>0?1:-1;}
+   h.est='persigue';h.t=0;if(!h.carga&&Math.hypot(T.x-h.x,T.y-h.y)<46)Rol.roba(h);else if(h.carga&&a2===0&&h.y<S0.y+58){Rol.escapa(h);return;}
+  }else if(h.est==='persigue'){
    if(Math.abs(dx)>4)h.face=dx>0?1:-1;
    if(cerrada&&Math.hypot(mx-h.x,my-h.y)<18){if(h.t>=E.pausa){h.est='alza';h.t=0;h.pu=h.puK;}}
    else if(mismo&&d<=E.alcance*.9){ // en rango
@@ -1175,6 +1189,7 @@ function Heroe(oleada,i,tipo){
   if(h.slam>0){h.slam-=dt;if((Math.abs(h.x-x0)>.5||Math.abs(h.y-y0)>.5)&&Math.hypot(h.kx,h.ky)>90){const v=Math.hypot(h.kx,h.ky);h.slam=0;h.dano(C.aleteo.choque*Math.max(.7,Math.min(1.5,v/420))*(h.slamM||1));h.est='persigue';h.t=-C.aleteo.aturdeChoque;h.kx=h.ky=0;S.choque();}} // Aleteo: si el viento lo estrella contra un muro, daño extra y aturdido más tiempo
  };
  h.dibujar=function(g){if(h.muerto)return;D.heroe(g,h);
+  if(h.carga){g.save();g.translate(h.x+(h.face>0?-13:13),h.y-20);g.fillStyle='#8a5a2a';g.beginPath();g.arc(0,0,7.5,0,7);g.fill();g.strokeStyle='#4a2f18';g.lineWidth=1.5;g.stroke();D.moneda(g,0,-1,1.2);g.restore();}
   const jf=h.tipo==='jefe',w=jf?46:28,y0=jf?h.y-84:h.y-60;rr(g,h.x-w/2,y0,w,jf?7:5,2.5,'#1d1a22','#000',.8);rr(g,h.x-w/2+1,y0+1,(w-2)*Math.max(0,h.vida/h.vidaMax),jf?5:3,1.5,jf?'#e0a824':C.col.heroe);}; // mini barra sobre la cabeza
  return h;
 }
@@ -2217,8 +2232,9 @@ function actualizar(dt){
  else{S.llamas(dr.firing);L.actualizar(dt,dr,hs,IN.fire&&!K.cargando,chispa);if(IN.aleteo){IN.aleteo=false;A.usar();}A.actualizar(dt,dr,hs,chispa);if(IN.canon){IN.canon=false;K.usar();}if(IN.canonSuelta){IN.canonSuelta=false;K.soltar(dr);}K.actualizar(dt,dr,hs,chispa);}
  if(cola>0){sp-=dt;if(sp<=0){hs.push(DG.activo()?Heroe(DG.nivel,hs.length,DG.grupo[hs.length]):Heroe(C.estado.oleada,hs.length,tipoHeroe()));cola--;sp=DG.activo()?1.1:1.6;}}
  for(const e of es)e.actualizar(dt,dr,hs,chispa);
+ Rol.asigna();
  for(const he of hs){if(he.muerto)continue;he.actualizar(dt,dr,chispa,es);
-  if(he.vida<=0){he.muerto=true;if(he.tipo==='jefe')DG.cuerpoJefe(he.x,he.y);else if(!DG.activo())CU.nuevo(he.x,he.y,he.tipo);const E=C.estado,p=DG.activo()?0:Math.round((C.eco.premio+C.eco.sube*(E.oleada-1))*C.prisBono().oro);E.oro+=p;S.muere();S.moneda();if(Math.random()<.1)pots.push({x:he.x,y:he.y}); // 10%: suelta una poción que cura 50%
+  if(he.vida<=0){he.muerto=true;if(he.tipo==='jefe')DG.cuerpoJefe(he.x,he.y);else if(!DG.activo())CU.nuevo(he.x,he.y,he.tipo);const E=C.estado;if(he.carga&&!DG.activo()){E.oro+=he.carga.oro;if(he.carga.gem){C.gem.n+=he.carga.gem;C.guardarGem();}txs.push({x:he.x,y:he.y-80,t:0,txt:'+'+he.carga.oro+' recuperado'});he.carga=null;}const p=DG.activo()?0:Math.round((C.eco.premio+C.eco.sube*(E.oleada-1))*C.prisBono().oro);E.oro+=p;S.muere();S.moneda();if(Math.random()<.1)pots.push({x:he.x,y:he.y}); // 10%: suelta una poción que cura 50%
 
    if(p>0)txs.push({x:he.x,y:he.y-60,t:0,txt:'+'+p});chispa(he.x,he.y-16,'humo');C.guardar();}}
  separa(dt); // separación firme entre héroes, esbirros y tú (sin amontonarse ni atravesar puertas)

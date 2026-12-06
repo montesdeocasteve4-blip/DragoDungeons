@@ -360,3 +360,8 @@
 - Arqueros (héroe y esbirro): mantienen distancia retrocediendo al 40% de su velocidad mientras el enemigo esté a menos de 140 px (héroe) / 130 px (esbirro) y siguen disparando; no huyen rápido, así que no hay persecución eterna.
 - Lanceros (héroe y esbirro): la lanza (y la estela del golpe) apunta hacia donde está el enemigo (h.aim / e.aim), arriba, abajo o de lado; antes siempre iba horizontal.
 - Revisado (sin cambiar): si estás en el ritual/calabozo (zona donde los esbirros no entran) y mueren todos tus esbirros, los héroes caminan hasta la pared de la sala y se quedan trabados ahí; no te alcanzan salvo los arqueros dentro de su alcance. No hay derrota ni avance de oleada mientras te quedes ahí.
+
+## Héroes ladrones (sin esbirros vivos)
+- Sin esbirros y fuera de la Conquista, los héroes con rol "roba" van al oro (abajo), agarran ~5% del oro (mín. 30) y 35% de probabilidad de 1 gema, y corren a la entrada (×1.3). Si escapan, se pierde lo robado; si los matas, se devuelve.
+- Si defiendes (dragón en la sala a <380 px del oro): 1 ataca, otro roba (alternan, rol fijo aunque caiga uno). Si te alejas, todos roban. Esbirros vivos: pelea normal. Jefe siempre ataca.
+- Sugerencia de Claude (no pedida): si mueres, lo robado ya está descontado (no se pierde más).
