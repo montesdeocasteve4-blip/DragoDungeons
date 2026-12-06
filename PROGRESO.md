@@ -377,3 +377,4 @@
 - Sugerencias de Claude (no pedidas): el esbirro Escudero no bloquea (solo pelea); "x1.2 vida de todos" = todos los esbirros (no el dragón).
 - Escudero REDISEÑADO (propio, no copia del soldado): yelmo cerrado con rendija y cresta naranja, peto de acero con hombreras, túnica naranja, maza con pinchos y un solo escudo redondo de madera (tamaño normal). El esqueleto usa el mismo escudo redondo.
 - Escudero (diseño final): cara descubierta con barba, casco de ala ancha con cresta naranja, daga (puñalada corta) y escudo redondo.
+- Escudero REHECHO desde cero con la base chibi de soldado/lancero/arquero: túnica naranja, gorro de cuero con banda de acero y pluma, cara descubierta, escudo redondo y daga. Ataque visual: ALZA = sube el escudo y se cubre (daga atrás), TAJO = puñalada rápida con destello, RECUPERA = baja el escudo.
