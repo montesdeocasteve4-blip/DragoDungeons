@@ -308,3 +308,7 @@
 ## Panel de almas: tiempo y confirmación
 - Muestra "Próxima alma en m:ss" (más "1 cada ...").
 - Devolver un oficiante al OSARIO requiere tocar 2 veces (el slot se marca rojo "¿Devolver?" por 3 s).
+
+## Ritual: tiempo real + selector de salas rehecho
+- Las almas ahora se producen también con cualquier panel abierto y con tiempo real (antes se pausaba y el límite de dt lo hacía ir lento). Se mantiene el ritmo (600 s por oficiante).
+- Selector "CONSTRUIR SALA": ventana completa con tarjetas (icono, descripción, construidas x/y, costo), espacios "Próximamente" y paginación automática (5 por página) para las salas futuras.
