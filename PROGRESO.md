@@ -259,3 +259,13 @@
 - Cámara del tesoro visible: el oro acumulado se ve como montaña; sirve de "banco" con interés lento.
 - Sala del trono/estandartes: personalizar la mazmorra con temas (hielo, lava, bosque) que cambian skins y música.
 - Prisión ampliada: interrogar presos para obtener pistas del próximo grupo de héroes.
+
+## Sugerencias de Claude: usos para esbirros sobrantes (no aprobadas)
+- Minas/Cantera: esbirros asignados producen oro o huesos por tiempo (también offline).
+- Expediciones: enviar un grupo; tienen riesgo y traen gemas/decoración/cuerpos raros.
+- Fusión/Osario: sacrificar 3 esbirros iguales para crear 1 de rango superior (mejor vida/arma).
+- Barricada: gastar esbirros para reforzar la HP de una puerta (se quedan como guardia fija).
+- Guarnición: esbirro en una sala = vigila una trampa/torreta y la potencia.
+- Tributo: ofrecerlos en un altar a cambio de gemas o de una poción.
+- Ejército de la Conquista: llevar esbirros extra como refuerzo en la super oleada.
+- Cuadrilla de obras: acortan el tiempo de construir/mejorar salas y calabozos.
