@@ -3,7 +3,7 @@
 const IN={dx:0,dy:0,fire:false,tap:false,_o:null,_id:null,_fid:null,_k:{}};
 // Botón de habilidad aún bloqueada: gris con candado y la oleada en que se desbloquea.
 IN.bloq=function(g,b,k){IN.base(g,b,'#6a6478','#3a3644','#8a8596',false,false);candado(g,b.x,b.y-3,1.05,'#cfc9dc');g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.8)';g.lineWidth=3;g.font='11px '+FT;g.textAlign='center';g.strokeText(C.desbl[k],b.x,b.y+b.r-9);g.fillText(C.desbl[k],b.x,b.y+b.r-9);};
-IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:32,h:30};IN.bRi={x:170,y:38,w:32,h:30};IN.bStats={x:206,y:38,w:32,h:30};IN.bMa={x:242,y:38,w:32,h:30};IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.bDash={x:226,y:520,r:24};IN.dash=false;IN.canon=false;IN.canonSuelta=false;IN._kid=null;IN.sk=false;IN.ri=false;IN.stats=false;IN.eq=false;IN.mo=false;IN.cal=false;IN.bCompra={x:278,y:38,w:72,h:30};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:594,r:30};IN.bTienda={x:6,y:38,w:52,h:30}; // botón de comprar sala (arriba, en el HUD)
+IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:32,h:30};IN.bRi={x:170,y:38,w:32,h:30};IN.bStats={x:206,y:38,w:32,h:30};IN.bMa={x:242,y:38,w:32,h:30};IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:306,y:474,r:28};IN.nu=null;IN.nuevas=[{k:'garra',id:'gar',b:{x:238,y:458,r:24},c:['#ffd98a','#b8741a','#fff0c8']},{k:'mordida',id:'mor',b:{x:240,y:402,r:24},c:['#ff8a6a','#a82a1a','#ffd0c0']},{k:'aliento',id:'ant',b:{x:306,y:408,r:26},c:['#ffb25a','#c4300f','#ffe0a0']}];IN.bDash={x:226,y:520,r:24};IN.dash=false;IN.canon=false;IN.canonSuelta=false;IN._kid=null;IN.sk=false;IN.ri=false;IN.stats=false;IN.eq=false;IN.mo=false;IN.cal=false;IN.bCompra={x:278,y:38,w:72,h:30};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:594,r:30};IN.bTienda={x:6,y:38,w:52,h:30}; // botón de comprar sala (arriba, en el HUD)
 (function(){
  const cv=document.getElementById('c');
  const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*C.W/r.width,y:(e.clientY-r.top)*C.H/r.height};};
@@ -29,6 +29,7 @@ IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:
   if(C.gem.desbl&&dentro(p,IN.bGem)){GE.abrir();return;}
   if(!DG.esbJ()&&C.hab('aleteo')&&en(p,IN.bAleteo)){IN.aleteo=true;return;}
   if(C.hab('dash')&&en(p,IN.bDash)){IN.dash=true;return;}
+  if(!DG.esbJ()&&C.modo!=='test')for(const n of IN.nuevas)if(C.hab(n.k)&&en(p,n.b)){IN.nu=n.id;return;}
   if(!DG.esbJ()&&C.hab('canon')&&en(p,IN.bCanon)){IN.canon=true;IN._kid=e.pointerId;cv.setPointerCapture(e.pointerId);return;}
   if(dentro(p,IN.bMo)){IN.mo=true;return;}
   if(dentro(p,IN.bCal)){IN.cal=true;return;}
@@ -52,6 +53,10 @@ IN.leer=function(){
   const l=Math.hypot(IN.dx,IN.dy);if(l>1){IN.dx/=l;IN.dy/=l;}}
 };
 // Botones de ataque: círculos de piedra/color con ícono dibujado (sin texto), anillo de recarga y sombra de enfriamiento.
+// Habilidades de dragón (garras, mordida, aliento antiguo): botón con ícono y anillo de recarga. Solo se ve la siguiente por desbloquear.
+IN.dibNuevas=function(g){if(DG.esbJ())return;let sig=false;for(const n of IN.nuevas){const b=n.b;
+ if(!C.hab(n.k)){if(sig)continue;sig=true;IN.bloq(g,b,n.k);continue;}
+ const h=TS.hab.find(q=>q.id===n.id),cd=TS.cd[n.id]||0,lis=cd<=0;IN.base(g,b,n.c[0],n.c[1],n.c[2],lis,false);g.save();g.translate(b.x,b.y);if(!lis)g.globalAlpha=.55;TS.icono(g,n.id,0,0,b.r>25?1.5:1.35);g.restore();if(!lis)IN.anillo(g,b,1-cd/h.cd,'rgba(255,255,255,.9)');}};
 IN.base=function(g,b,c1,c2,borde,lista,pres){
  g.save();g.translate(b.x,b.y);if(pres)g.scale(.94,.94);
  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,b.r*.9,b.r*.9,b.r*.28,0,0,7);g.fill();
@@ -89,6 +94,7 @@ IN.dibujar=function(g,combustible,sobrecalent,aleteo,dash){
  g.save();g.translate(b.x,b.y+2);IN.icoLlama(g,1.25,sobrecalent?'#8a8290':'#fff3c8');g.restore();
  IN.anillo(g,b,combustible,sobrecalent?'#ff6a5a':'rgba(255,255,255,.9)');
  if(C.modo==='test')return; // en el modo TEST estos tres botones los dibuja TS.hud con las habilidades nuevas
+ IN.dibNuevas(g);
  // ALETEO: ícono de alas, el anillo se llena al recargar
  b=IN.bAleteo;const la=aleteo>=1;
  if(!C.hab('aleteo'))IN.bloq(g,b,'aleteo');else{IN.base(g,b,'#8fd4f4','#2f7fb0','#d6f1ff',la,false);

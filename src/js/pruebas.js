@@ -11,9 +11,6 @@ TS.sacude=a=>{TS.sac=Math.max(TS.sac,a);};
 
 // ===== lista de habilidades (las que el usuario dejó para pulir) =====
 TS.hab=[
- {id:'bra',n:'LLUVIA DE BRASAS',cd:8,usar(d){const v=TS.dir(d),s=C.sala,cx=Math.max(s.x+60,Math.min(s.x+s.w-60,d.x+v.x*150)),cy=Math.max(s.y+60,Math.min(s.y+s.h-30,d.y+v.y*105)),em=[];
-   for(let k=0;k<7;k++){const an=k*2.4,r=k?18+k*5:0;em.push({t0:.3+k*.1,tx:Math.max(s.x+20,Math.min(s.x+s.w-20,cx+Math.cos(an)*r)),ty:Math.max(s.y+30,Math.min(s.y+s.h-14,cy+Math.sin(an)*r*.7)),ya:false});}
-   TS.fx.push({k:'bra',t:0,max:4.2,em,pu:[],fc:Math.abs(v.x)>.2?(v.x>0?1:-1):(d.face||1),sala:C.salaDe(d.y)});S.ale&&S.ale();}},
  {id:'gar',n:'GARRAS',cd:2.5,usar(d){TS.fx.push({k:'gar',t:0,max:.8,n:0,m:[],sala:C.salaDe(d.y)});}},
  {id:'ant',n:'ALIENTO ANTIGUO',cd:10,usar(d){const v=TS.dir(d);TS.fx.push({k:'ant',t:0,max:2.75,a:Math.atan2(v.y,v.x),L:340,sala:C.salaDe(d.y)});S.carga&&S.carga();}},
  {id:'mor',n:'MORDIDA',cd:7,usar(d){const v=TS.dir(d);if(Math.abs(v.x)>.2)d.face=v.x>0?1:-1;TS.fx.push({k:'mor',t:0,max:1.3,vx:v.x,vy:v.y,sala:C.salaDe(d.y)});S.ale&&S.ale();}}
@@ -38,7 +35,8 @@ TS.toque=function(p){if(!TS.activo())return false;let ok=false;
 TS.usar=function(i){const h=TS.hab[i===undefined?TS.sel:i];if((TS.cd[h.id]||0)>0||dr.espec||dr.esb)return;TS.cd[h.id]=h.cd;h.usar(dr);};
 
 // ===== estado de los héroes y efectos =====
-TS.tick=function(dt,d){if(S.cg&&!K.cargando&&!TS.fx.some(f=>f.k==='ant'&&f.t<.65))S.cargaFin&&S.cargaFin();d.pz=-1;d.furia=0;d.pecho=0;d.aleT=0;d.serio=0;d.boca=0;d.esc=1;if(!TS.activo())return;TS.t+=dt;TS.sac=Math.max(0,TS.sac-dt*1.4);d.vida=d.vidaMax;
+TS.usarId=id=>TS.usar(TS.hab.findIndex(h=>h.id===id));
+TS.tick=function(dt,d){if(S.cg&&!K.cargando&&!TS.fx.some(f=>f.k==='ant'&&f.t<.65))S.cargaFin&&S.cargaFin();d.pz=-1;d.furia=0;d.pecho=0;d.aleT=0;d.serio=0;d.boca=0;d.esc=1;TS.t+=dt;TS.sac=Math.max(0,TS.sac-dt*1.4);if(TS.activo())d.vida=d.vidaMax;
  for(const k in TS.cd)TS.cd[k]=Math.max(0,TS.cd[k]-dt);
  const s=C.sala;
  for(const h of hs){if(h.muerto)continue;
@@ -53,14 +51,9 @@ TS.mueve=(h,x,y)=>{const ya=h.y,s=C.sala;h.x=Math.max(s.x+14,Math.min(s.x+s.w-14
 TS.largo=(f,x,y,a,max)=>{const s=C.sala;let L=0;while(L<max){const px=x+Math.cos(a)*(L+8),py=y+Math.sin(a)*(L+8)*.8;if(px<s.x+4||px>s.x+s.w-4||py<s.y+16||C.salaDe(py+14)!==f.sala)break;L+=8;}return Math.max(40,L);};
 TS.paso={
  // TORNADO: fijo; atrae a todos al centro, los levanta y los hace girar; al terminar los lanza hacia afuera
- // LLUVIA DE BRASAS: el dragón escupe brasas en arco; cada una explota y deja un charco de fuego un rato
- bra(f,dt,d){const t=f.t,K=C.dragon.k;if(t<.9){d.furia=1;d.pecho=Math.min(1,t/.3)*(t>.7?Math.max(0,1-(t-.7)/.2):1);}if(f.fc)d.face=f.fc;
-  for(const e of f.em){if(!e.ya&&t>=e.t0+.55){e.ya=true;TS.sacude(.12);S.choque&&S.choque();f.pu.push({x:e.tx,y:e.ty,t:0,life:2.6,b:t});
-   for(const h of TS.vivos(d,46,e.tx,e.ty)){const dx=h.x-e.tx,dy=h.y-e.ty,l=Math.hypot(dx,dy)||1;TS.golpe(h,TD()*1.8,{stun:.25,kx:dx/l*190,ky:dy/l*140});}}}
-  for(const q of f.pu){q.t+=dt;if(q.t<q.life)for(const h of TS.vivos(d,34,q.x,q.y)){h.dano(TD()*1.1*dt,true);h.lento=Math.max(h.lento||0,.3);}}},
  // GARRAS: tres zarpazos cortos con la pata delantera; cada uno da un pasito
  gar(f,dt,d){const v=TS.dir(d),P=.22,n=Math.min(2,Math.floor(f.t/P)),q=f.t-n*P,s=C.sala;d.pz=Math.min(1,q/P);d.furia=1;
-  if(q>.06&&q<.12){d.x=Math.max(s.x+20,Math.min(s.x+s.w-20,d.x+v.x*240*dt));d.y=Math.max(s.y+30,Math.min(s.y+s.h-14,d.y+v.y*180*dt));}
+  if(q>.06&&q<.12){const ya=d.y;d.x=Math.max(s.x+20,Math.min(s.x+s.w-20,d.x+v.x*240*dt));d.y=Math.max(s.y+30,Math.min(s.y+s.h-14,d.y+v.y*180*dt));C.chocar(d,ya);}
   while(f.n<3&&f.t>=f.n*P+.085){f.n++;S.golpe&&S.golpe();TS.sacude(.1);const cx=d.x+v.x*34,cy=d.y-16+v.y*24;f.m.push({x:cx,y:cy,a:Math.atan2(v.y,v.x),n:f.n,t0:f.t});
    for(const h of TS.vivos(d,62,cx,cy)){const l=Math.hypot(h.x-d.x,h.y-d.y)||1,k=f.n===3;TS.golpe(h,TD()*(k?1.3:.8),{kx:(h.x-d.x)/l*(k?320:160),ky:(h.y-d.y)/l*(k?250:120)});}}},
  // ALIENTO ANTIGUO: el rayo gira despacio hacia donde apuntas (más fácil de controlar)
@@ -76,14 +69,14 @@ TS.paso={
    for(const h of TS.vivos(d,95,f.ex,f.ey-10)){const dx=h.x-f.ex,dy=h.y-f.ey,l=Math.hypot(dx,dy)||1;TS.golpe(h,TD()*3,{kx:dx/l*520+bx*200,ky:dy/l*380+by*150});}}},
  // MORDIDA: el dragón se pone serio (crece, mirada fiera), abre las fauces, avanza y muerde con todo
  mor(f,dt,d){const s=C.sala,t=f.t;
-  if(t>.5&&t<.7){d.x=Math.max(s.x+20,Math.min(s.x+s.w-20,d.x+f.vx*400*dt));d.y=Math.max(s.y+30,Math.min(s.y+s.h-14,d.y+f.vy*300*dt));}
+  if(t>.5&&t<.7){const ya=d.y;d.x=Math.max(s.x+20,Math.min(s.x+s.w-20,d.x+f.vx*400*dt));d.y=Math.max(s.y+30,Math.min(s.y+s.h-14,d.y+f.vy*300*dt));C.chocar(d,ya);}
   if(t>.3&&t<.9)d.pecho=Math.min(1,(t-.3)/.2)*(t>.7?Math.max(0,1-(t-.7)/.2):1);
   if(!f.hit&&t>=.7){f.hit=1;f.cx=d.x+f.vx*58;f.cy=d.y-16+f.vy*40;f.th=t;TS.sacude(.28);S.choque&&S.choque();
    for(const h of TS.vivos(d,82,f.cx,f.cy)){const l=Math.hypot(h.x-d.x,h.y-d.y)||1;TS.golpe(h,TD()*4.2,{kx:(h.x-d.x)/l*380,ky:(h.y-d.y)/l*290});}}}
 };
 
 // ===== dibujo (mundo) =====
-TS.dibujar=function(g,d,t){if(!TS.activo())return;
+TS.dibujar=function(g,d,t){
  for(const f of TS.fx)TS.pinta[f.k](g,f,d,t);
  for(const h of hs){if(h.muerto)continue; // estados sobre los héroes (baratos: una llama y las estrellitas)
   if(h.ard>0)D.llama(g,h.x,h.y-4-(h.alz||0),.8,t);
@@ -108,22 +101,6 @@ TS.impacto=function(g,x,y,t,k,pw,ang,wall){g.save();g.translate(x,y);g.lineJoin=
  g.closePath();g.fillStyle='#ffe9a0';g.strokeStyle='#ff8a2a';g.lineWidth=2;g.fill();g.stroke();g.fillStyle='#fff';g.beginPath();g.ellipse(0,-6,5.5*k*pw,4.4*k*pw,0,0,7);g.fill();
  g.restore();};
 TS.pinta={
- bra(g,f,d,t){const K=C.dragon.k,mx=d.x+(f.fc||1)*17*K*.9,my=d.y-24*K*.9;g.save();g.lineJoin='round';g.lineCap='round';
-  // marcas rojas donde va a caer cada brasa
-  for(const e of f.em){if(e.ya)continue;const u=Math.max(0,(f.t-e.t0)/.55),a=Math.min(1,f.t/.3)*.9;g.strokeStyle='rgba(200,40,20,'+a+')';g.lineWidth=2;g.fillStyle='rgba(255,90,40,'+(.16+.12*u)+')';g.beginPath();g.ellipse(e.tx,e.ty,17+4*Math.sin(t*10),9+2*Math.sin(t*10),0,0,7);g.fill();g.stroke();}
-  // charcos de fuego (planos, con contorno)
-  for(const q of f.pu){const fa=Math.min(1,q.t/.15)*Math.min(1,(q.life-q.t)/.6);if(fa<=0)continue;const R=(24+2.5*Math.sin(t*6+q.x))*fa;g.save();g.translate(q.x,q.y);
-   g.fillStyle='#e0501c';g.strokeStyle='#6e1a0a';g.lineWidth=1.8;g.beginPath();for(let i=0;i<=14;i++){const an=i/14*6.283,r=R*(1+.12*Math.sin(an*3+q.x)),x=Math.cos(an)*r,y=Math.sin(an)*r*.55;i?g.lineTo(x,y):g.moveTo(x,y);}g.closePath();g.fill();g.stroke();
-   g.fillStyle='#ff9a2e';g.beginPath();g.ellipse(-2,-1,R*.66,R*.34,0,0,7);g.fill();g.fillStyle='#ffd966';g.beginPath();g.ellipse(-4,-2,R*.3,R*.15,0,0,7);g.fill();
-   for(const[ox,oy,k]of[[-R*.45,2,.9],[R*.35,4,1],[0,-3,1.15]])D.llama(g,ox,oy+3,k*fa,t+ox);g.restore();}
-  // brasas en vuelo
-  for(const e of f.em){const u=(f.t-e.t0)/.55;if(u<0||u>1)continue;const pos=w=>({x:mx+(e.tx-mx)*w,y:my+(e.ty-my)*w-110*Math.sin(w*Math.PI)*(1-.2*w)});const P=pos(u);
-   g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(mx+(e.tx-mx)*u,d.y+(e.ty-d.y)*u,8-3*Math.sin(u*Math.PI),3.5,0,0,7);g.fill();
-   for(let k=3;k>=1;k--){const Q=pos(Math.max(0,u-k*.05));g.fillStyle=k===1?'#ff8a2a':k===2?'#ee5a1c':'#c8401a';g.beginPath();g.arc(Q.x,Q.y,7-k*1.5,0,7);g.fill();}
-   g.fillStyle='#ff8a2a';g.strokeStyle='#8a1d0c';g.lineWidth=1.8;g.beginPath();g.arc(P.x,P.y,8,0,7);g.fill();g.stroke();g.fillStyle='#ffd966';g.beginPath();g.arc(P.x-1.5,P.y-1.5,4.8,0,7);g.fill();g.fillStyle='#fff3c4';g.beginPath();g.arc(P.x-2.6,P.y-2.8,1.9,0,7);g.fill();}
-  // explosión plana al caer
-  for(const q of f.pu){const k=q.t/.35;if(k>=1)continue;g.save();g.translate(q.x,q.y-6);g.globalAlpha=1-k*.6;const r=14+k*30;g.beginPath();for(let i=0;i<16;i++){const an=i/16*6.283,rr=i%2?r*.55:r;i?g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr*.7):g.moveTo(Math.cos(an)*rr,Math.sin(an)*rr*.7);}g.closePath();g.fillStyle='#fff3c4';g.strokeStyle='#ff8a2a';g.lineWidth=2.4*(1-k)+1;g.fill();g.stroke();g.restore();}
-  g.restore();},
  gar(g,f,d,t){for(const m of f.m){const q=f.t-m.t0;if(q>.3)continue;const p=Math.min(1,q/.06),fa=q<.1?1:1-(q-.1)/.2,big=m.n===3?1.25:1;
    g.save();g.translate(m.x,m.y);g.rotate(m.a+[.55,-.55,0][m.n-1]);g.lineCap='round';
    if(q<.12){g.fillStyle='rgba(255,255,255,'+(.2*(1-q/.12))+')';g.beginPath();g.ellipse(-2,0,13*big,28*big,0,-1.45,1.45);g.ellipse(-9,0,8*big,24*big,0,1.45,-1.45,true);g.fill();}
@@ -219,7 +196,6 @@ TS.pinta={
 // ===== HUD del modo test (pantalla) =====
 TS.icono=function(g,id,x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.lineCap='round';g.lineJoin='round';
  const I={
-  bra(){g.fillStyle='#ffb13a';g.strokeStyle='#fff3c4';g.lineWidth=1.6;for(const[x,y,r]of[[-6,-4,3.6],[2,-8,3.2],[7,0,3.6],[-1,5,3.2]]){g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();}g.strokeStyle='#ff7a2a';g.lineWidth=2;g.beginPath();g.moveTo(-12,-2);g.lineTo(-9,-4);g.moveTo(-3,-11);g.lineTo(0,-9);g.stroke();},
   gar(){g.strokeStyle='#ffd8a0';g.lineWidth=2.6;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(i*6-5,-10);g.quadraticCurveTo(i*6+2,0,i*6+5,11);g.stroke();}},
   ant(){g.fillStyle='#ff8a2a';g.beginPath();g.moveTo(-12,-3);g.lineTo(12,-10);g.lineTo(12,10);g.lineTo(-12,3);g.closePath();g.fill();g.fillStyle='#ffe9a0';g.beginPath();g.moveTo(-12,-1.2);g.lineTo(12,-4);g.lineTo(12,4);g.lineTo(-12,1.2);g.closePath();g.fill();},
   mor(){g.fillStyle='#fffaf0';g.strokeStyle='#ffb050';g.lineWidth=1.6;for(const s of[-1,1]){g.beginPath();g.moveTo(-11,s*3);g.quadraticCurveTo(0,s*12,11,s*3);g.stroke();for(let i=0;i<4;i++){const x=-7.5+i*5;g.beginPath();g.moveTo(x-2,s*(4+2));g.lineTo(x,s*1);g.lineTo(x+2,s*(4+2));g.closePath();g.fill();}}},
