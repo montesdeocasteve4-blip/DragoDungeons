@@ -5,7 +5,7 @@ function drawDragon(ctx, d) {
     const moving = Math.hypot(d.vx, d.vy) > 10;
     const bob = moving ? Math.abs(Math.sin(d.t * 9)) * 2.5 : Math.sin(d.t * 2.5) * 1;
     const breath = Math.sin(d.t * 2.5) * .6;
-    const firing = d.firing;
+    const firing = d.firing || d.furia;
     ctx.save();
     ctx.translate(d.x, d.y);
     // glowing ring under your feet
@@ -29,7 +29,7 @@ function drawDragon(ctx, d) {
     ctx.fillStyle = '#e8573c';
     ctx.beginPath(); ctx.moveTo(-21, tw); ctx.lineTo(-26, -3 + tw); ctx.lineTo(-23, 3 + tw); ctx.closePath(); ctx.fill();
     // back wing (flapping)
-    const al = d.ale || 0, flap = al > 0 ? Math.sin(al * Math.PI * 4) * 15 : Math.sin(d.t * (moving ? 14 : 4)) * (moving ? 5 : 2), wk = al > 0 ? 1.45 : 1; // aleteo: alas grandes y batida fuerte
+    const al = d.ale || d.aleT || 0, flap = al > 0 ? Math.sin(al * Math.PI * 4) * 15 : Math.sin(d.t * (moving ? 14 : 4)) * (moving ? 5 : 2), wk = al > 0 ? 1.45 : 1; // aleteo: alas grandes y batida fuerte
     function wing(ox, oy, s, col) {
       ctx.fillStyle = col; ctx.strokeStyle = dark; ctx.lineWidth = 1.3;
       ctx.beginPath();
@@ -60,6 +60,11 @@ function drawDragon(ctx, d) {
     ctx.strokeStyle = bellyLine; ctx.lineWidth = 1;
     for (let i = -1; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(-3, 2 + i * 3); ctx.quadraticCurveTo(3, 3.5 + i * 3, 9, 2 + i * 3); ctx.stroke(); }
     ctx.fillStyle = bellyLine; ctx.beginPath(); ctx.arc(4, 6, .9, 0, Math.PI * 2); ctx.fill();
+    if (d.pecho > 0) { // fuego que se acumula en el pecho
+      ctx.fillStyle = `rgba(255,140,40,${d.pecho * .55})`; ctx.beginPath(); ctx.ellipse(3, 4, 8 + breath, 7.5 + breath * .5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = `rgba(255,236,150,${d.pecho})`; ctx.lineWidth = 1;
+      for (let i = -1; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(-3, 2 + i * 3); ctx.quadraticCurveTo(3, 3.5 + i * 3, 9, 2 + i * 3); ctx.stroke(); }
+    }
     // back spikes
     ctx.fillStyle = '#e8573c';
     for (let i = 0; i < 3; i++) {
@@ -68,7 +73,14 @@ function drawDragon(ctx, d) {
     }
     // front arm
     ctx.fillStyle = green; ctx.strokeStyle = dark; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.ellipse(8, 3, 3, 2.3, .5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (d.pz >= 0) { // zarpazo: levanta la patita y baja con las uñas fuera
+      const p = d.pz, u = Math.min(1, p / .35), w = p < .35 ? 0 : Math.min(1, (p - .35) / .25), ax = 8 - 2 * u + 9 * w, ay = 3 - 9 * u + 12 * w, an = -1.2 * u + 2.2 * w;
+      ctx.lineWidth = 4.4; ctx.strokeStyle = dark; ctx.beginPath(); ctx.moveTo(5, 1); ctx.lineTo(ax, ay); ctx.stroke(); ctx.lineWidth = 2.8; ctx.strokeStyle = green; ctx.stroke();
+      ctx.fillStyle = '#f1e6c8'; ctx.strokeStyle = '#b9a77a'; ctx.lineWidth = .6;
+      for (let i = -1; i <= 1; i++) { const b = an + i * .45, cx = ax + Math.cos(b) * 2.6, cy = ay + Math.sin(b) * 2.6, px = Math.cos(b + 1.57) * .9, py = Math.sin(b + 1.57) * .9;
+        ctx.beginPath(); ctx.moveTo(cx + px, cy + py); ctx.lineTo(cx + Math.cos(b) * 3.6, cy + Math.sin(b) * 3.6); ctx.lineTo(cx - px, cy - py); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      ctx.fillStyle = green; ctx.strokeStyle = dark; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(ax, ay, 3.2, 2.6, an, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else { ctx.beginPath(); ctx.ellipse(8, 3, 3, 2.3, .5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
     // head
     const hx = 9, hy = -8;
     ctx.fillStyle = green; ctx.strokeStyle = dark; ctx.lineWidth = 1.5;
