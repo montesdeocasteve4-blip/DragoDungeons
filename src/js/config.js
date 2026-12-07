@@ -29,7 +29,7 @@ C.alma={velM:n=>1+C.alma.ritual.velPaso*n,almacen:16,max:3,base:600, // almacén
  nivBase:10,nivSube:3,stat:.04,maxAsc:6,nivTiempo:.003,ascBono:.10,ascTiempo:.02,costoNivel:n=>Math.max(1,Math.round(1+.12*n*n+.6*n)),ascenso:a=>({alm:80*(a+1),gem:5*(a+1)})}; // tope de nivel 10 (+3 por ascensión); +4% vida y daño por nivel; ascender = almas + gemas
 C.supProb=q=>q&&q.sup>0?C.alma.sup.base+C.alma.sup.paso*(q.sup-1):0;C.lvMult=(nv,as)=>(1+C.alma.stat*(Math.max(1,nv)-1))*(1+C.alma.ascBono*(as|0));C.tope=a=>C.alma.nivBase+C.alma.nivSube*a;
 C.eco={premio:25,sube:8,sala:{base:80,mult:1.7},max:5};
-C.estadoNuevo=()=>({salas:1,oro:0,oleada:1,deco:[],cuerpos:[],esb:0,ord:[],tip:[],inv:[],cal:[],pris:[],sk:[],rit:null,alm:0,niv:[],asc:[],lk:[],v:4});C.estado=C.estadoNuevo();C.modo='normal'; // tip = tipo de cada esbirro (soldado|lanza); cal = salas-calabozo [{r,s}] (r = sala contando desde la de abajo, s = 0 izquierda | 1 derecha); pris = presos [{t}] (celda i = i-ésima celda de los calabozos); v = versión de guardado // deco = objetos comprados en la tienda [{t,x,y}]
+C.estadoNuevo=()=>({salas:1,oro:0,oleada:1,deco:[],cuerpos:[],esb:0,ord:[],tip:[],inv:[],cal:[],pris:[],sk:[],rit:null,rf:1,alm:0,niv:[],asc:[],lk:[],v:4});C.estado=C.estadoNuevo();C.modo='normal'; // tip = tipo de cada esbirro (soldado|lanza); cal = salas-calabozo [{r,s}] (r = sala contando desde la de abajo, s = 0 izquierda | 1 derecha); pris = presos [{t}] (celda i = i-ésima celda de los calabozos); v = versión de guardado // deco = objetos comprados en la tienda [{t,x,y}]
 C.costo=()=>Math.round(C.eco.sala.base*Math.pow(C.eco.sala.mult,C.estado.salas-1)/5)*5;
 // Geometría: sala de abajo = 9 filas (tesoro); cada sala extra = 7 filas + un muro igual al de arriba (cara de piedra con arco abierto).
 C.puerta=38;C.pared=112; // medio ancho transitable del arco; alto del muro divisor (igual que el muro superior)
@@ -54,7 +54,9 @@ try{const g=JSON.parse(localStorage.getItem(KS(SLOT))||'{}');if(g.salas)C.estado
  {const E=C.estado,n=Math.max(E.esb,E.tip.length),fx=q=>({t:q.t==='lanza'||q.t==='arquero'||q.t==='jefe'||q.t==='jefeE'||q.t==='escudo'?q.t:'soldado',nv:Math.max(1,q.nv|0),as:Math.max(0,q.as|0),lk:!!q.lk}); // almacén de esqueletos, ritual de almas y niveles
   E.sk=Array.isArray(g.sk)?g.sk.filter(q=>q&&q.t).slice(0,C.alma.almacen).map(fx):[];E.alm=Math.max(0,g.alm|0);
   E.niv=[];E.asc=[];for(let i=0;i<n;i++){E.niv.push(Math.max(1,(g.niv&&g.niv[i])|0));E.asc.push(Math.max(0,(g.asc&&g.asc[i])|0));}E.lk=[];for(let i=0;i<n;i++)E.lk.push(!!(g.lk&&g.lk[i]));
-  const r=g.rit;E.rit=r&&typeof r==='object'&&(r.s===0||r.s===1)&&r.r>=0&&r.r<E.salas&&!E.cal.some(q=>q.r===r.r&&q.s===r.s)?{r:r.r|0,s:r.s,n:Math.max(0,r.n|0),p:Math.max(0,Math.min(.99,+r.p||0)),ex:Math.max(0,Math.min(C.alma.ex.length,r.ex|0)),sup:Math.max(0,Math.min(C.alma.sup.max,r.sup|0)),sk:(Array.isArray(r.sk)?r.sk:[]).filter(q=>q&&q.t&&q.t!=='jefe').slice(0,C.alma.max).map(fx)}:null;}
+  const r=g.rit;E.rit=r&&typeof r==='object'&&(r.s===0||r.s===1)&&r.r>=0&&r.r<E.salas&&!E.cal.some(q=>q.r===r.r&&q.s===r.s)?{r:r.r|0,s:r.s,n:Math.max(0,r.n|0),p:Math.max(0,Math.min(.99,+r.p||0)),ex:Math.max(0,Math.min(C.alma.ex.length,r.ex|0)),sup:Math.max(0,Math.min(C.alma.sup.max,r.sup|0)),sk:(Array.isArray(r.sk)?r.sk:[]).filter(q=>q&&q.t&&q.t!=='jefe').slice(0,C.alma.max).map(fx)}:null;
+  if(g.rf===undefined&&E.rit&&!E.rit.ex){E.rit.ex=1;E.oro+=120000;E.alm+=120;C.reembolso=1;} // compensación única del bug que borraba el alma extra al recargar (1 compra: 120k oro + 120 almas)
+  E.rf=1;}
  if(g.v===2){for(const o of C.estado.deco.concat(C.estado.cuerpos))o.x-=80;} // migración: los muros laterales vuelven a su grosor original (versión intermedia con alas)
 }catch(e){}
 };C.cargar();

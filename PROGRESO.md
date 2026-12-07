@@ -451,3 +451,4 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Arreglo: al cargar la partida el ritual perdía 'ex' (alma extra) y 'sup' (super ritual); ahora se conservan (config.js, carga de E.rit).
 - Ritual: el texto de arriba ahora dice '2 cada X' (almas por ciclo = 1 + alma extra); antes decía siempre '1 cada'.
 - Ritual: las bolitas de nivel (alma extra, super ritual) tenían un punto de más (nivel 0 mostraba 1 llena). Ahora hay tantas como niveles máximos y se llenan tantas como el nivel.
+- Compensación única (bug del alma extra): saves sin marca 'rf' con ritual y sin alma extra reciben alma extra +1, 120k oro y 120 almas una sola vez (config.js, carga).
