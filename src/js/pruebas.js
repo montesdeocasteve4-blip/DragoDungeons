@@ -122,7 +122,7 @@ TS.pinta={
   if(fa<=0)return;
   let r,lift;
   if(T<.3){r=-10;lift=26;}else if(T<.5){const u=(T-.3)/.2;r=L(-10,-34,u);lift=L(26,30,u);}else if(T<.7){const u=Math.pow((T-.5)/.2,2.2);r=L(-34,58,u);lift=L(30,12,u);}else{r=58+(T-.7)*18;lift=12;}
-  const hx=d.x+v.x*r*1.1,hy=d.y-8-lift+v.y*r*.75,ax=d.x-v.x*18,ay=d.y-6,open=T<.3?0:T<.5?(T-.3)/.2:T<.7?1:Math.max(0,1-(T-.7)/.07);
+  const hx=d.x+v.x*r*1.1,hy=d.y-4-lift+v.y*r*.75,ax=d.x-v.x*18,ay=d.y-6,open=T<.3?0:T<.5?(T-.3)/.2:T<.7?1:Math.max(0,1-(T-.7)/.07);
   const OR='#ff8a2a',OR2='#e2401c',DK='#7a1a0c',CR='#fff1c9',CRD='#b98d4a',w2=Math.sin(t*5);
   g.save();g.lineJoin='round';g.lineCap='round';g.globalAlpha=fa*.9;
   // armadura de energía alrededor del dragón: cúpula plana con lengüetas de fuego redondeadas
@@ -138,36 +138,43 @@ TS.pinta={
    path();g.strokeStyle=DK;g.lineWidth=17*nk;g.stroke();path();g.strokeStyle=OR2;g.lineWidth=13*nk;g.stroke();path();g.strokeStyle=OR;g.lineWidth=8*nk;g.stroke();
    g.save();g.translate(-2,-3);path();g.strokeStyle='rgba(255,236,170,.75)';g.lineWidth=2.6*nk;g.stroke();g.restore();
    for(let i=3;i<N-1;i+=3){const p=pts[i],n=pts[i+1],an=Math.atan2(n[1]-p[1],n[0]-p[0])-1.57;g.beginPath();g.moveTo(p[0]-Math.cos(an)*3.5,p[1]-Math.sin(an)*3.5);g.lineTo(p[0]+Math.cos(an)*12*nk,p[1]+Math.sin(an)*12*nk);g.lineTo(p[0]+Math.cos(an)*0+Math.cos(an+1.57)*5,p[1]+Math.sin(an+1.57)*5);g.closePath();g.fillStyle=CR;g.fill();g.strokeStyle=CRD;g.lineWidth=1;g.stroke();}}
-  // CABEZA: dragón chibi pero aterrador (cráneo grande, hocico corto y ancho, colmillos enormes, ojo furioso)
+  // CABEZA: dragón de película (hocico largo, frente con cresta, cuernos hacia atrás, aletas de oreja, mandíbula pesada y colmillos)
   g.translate(hx,hy);g.rotate(a);if(Math.cos(a)<0)g.scale(1,-1);const S0=1.25*Math.min(1,.3+T*2.4);g.scale(S0,S0);
-  const gr=g.createLinearGradient(-24,-30,40,12);gr.addColorStop(0,'#ffa23c');gr.addColorStop(1,OR2);
-  const ol=(w)=>{g.strokeStyle=DK;g.lineWidth=w||2;g.stroke();};
-  // melena de fuego (3 lóbulos redondeados)
-  for(let i=0;i<3;i++){const y0=-22+i*9,Lx=-30-i*3+Math.sin(t*6+i*2)*3;g.beginPath();g.moveTo(-14,y0-6);g.quadraticCurveTo(Lx*.6,y0-14+Math.sin(t*5+i)*3,Lx,y0+Math.sin(t*4+i*2)*4);g.quadraticCurveTo(Lx*.5,y0+8,-14,y0+7);g.closePath();g.fillStyle=i%2?OR:'#ffb84a';g.fill();ol(1.6);}
-  // cuernos como los del dragón
-  for(const[bx,by,cx,cy,ex,ey]of[[-8,-24,-24,-46,-36,-44],[4,-26,-8,-52,-18,-54]]){g.beginPath();g.moveTo(bx-5,by+2);g.quadraticCurveTo(cx-4,cy+6,ex,ey);g.quadraticCurveTo(cx+8,cy-2,bx+6,by-1);g.closePath();g.fillStyle=CR;g.fill();ol(1.5);g.strokeStyle=CRD;g.lineWidth=1.5;g.stroke();}
-  // mandíbula inferior
-  g.save();g.translate(-4,6);g.rotate(open*.6);g.beginPath();g.moveTo(-6,-2);g.quadraticCurveTo(-8,13,8,14);g.lineTo(46,11);g.quadraticCurveTo(56,9,54,1);g.lineTo(2,0);g.closePath();g.fillStyle=OR2;g.fill();ol(2);
-  g.fillStyle=CR;for(const[x,L3]of[[40,11],[22,8]]){g.beginPath();g.moveTo(x-4.5,1);g.quadraticCurveTo(x-2,-L3*.6,x+.5,-L3);g.quadraticCurveTo(x+3,-L3*.5,x+4.5,1);g.closePath();g.fill();g.strokeStyle=CRD;g.lineWidth=1.2;g.stroke();}
-  g.fillStyle='#ff9a8a';g.beginPath();g.ellipse(24,-3,15,3.4,0,Math.PI,0);g.fill();g.restore();
-  if(open>.08){g.beginPath();g.moveTo(0,5);g.lineTo(48,3);g.lineTo(46+open*9,3+open*26);g.quadraticCurveTo(20,3+open*30,0,5+open*8);g.closePath();g.fillStyle='#4a0c0a';g.fill();}
-  // cráneo + hocico (una sola silueta redonda)
-  g.beginPath();g.moveTo(-24,-4);g.bezierCurveTo(-30,-26,-8,-36,12,-31);g.bezierCurveTo(24,-29,34,-22,44,-20);g.bezierCurveTo(58,-19,62,-8,58,0);g.bezierCurveTo(56,5,48,6,40,5);g.lineTo(-2,6);g.bezierCurveTo(-18,6,-24,2,-24,-4);g.closePath();
+  const gr=g.createLinearGradient(-26,-36,62,12);gr.addColorStop(0,'#ffa23c');gr.addColorStop(.55,'#ee5420');gr.addColorStop(1,'#b82b12');
+  const ol=(w)=>{g.strokeStyle=DK;g.lineWidth=w||2;g.stroke();},HC='#ffd990',HD='#b98d4a',W1=Math.sin(t*5)*4,W2=Math.sin(t*4+1.3)*4;
+  // aletas de oreja (como las de un dragón nocturno) con espinas
+  for(let k=0;k<2;k++){g.beginPath();g.moveTo(-14,-24+k*13);g.quadraticCurveTo(-40,-46+k*28+W1,-70-k*10,-30+k*30+W2);g.quadraticCurveTo(-46,-20+k*28,-14,-8+k*13);g.closePath();g.fillStyle=k?'#d9481a':'#ff8a2a';g.fill();ol(1.8);
+   g.strokeStyle='rgba(255,224,150,.85)';g.lineWidth=1.6;for(let j=0;j<3;j++){const u=.28+j*.26;g.beginPath();g.moveTo(-16,-20+k*11+j);g.quadraticCurveTo(-16-54*u,-30+k*26+W1*u,-16-(48+k*10)*u-8,-27+k*27+(j-1)*5+W2*u);g.stroke();}}
+  // cuernos: dos largos hacia atrás, uno pequeño sobre el ojo
+  for(const[x0,y0,cx,cy,ex,ey]of[[-14,-28,-34,-60,-56,-62],[2,-33,-14,-68,-30,-80]]){g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(cx,cy,ex,ey);g.quadraticCurveTo(cx+10,cy+16,x0+16,y0+3);g.closePath();g.fillStyle=HC;g.fill();ol(1.8);g.strokeStyle=HD;g.lineWidth=1.2;g.stroke();}
+  g.beginPath();g.moveTo(20,-31);g.quadraticCurveTo(30,-46,44,-47);g.quadraticCurveTo(38,-37,36,-26);g.closePath();g.fillStyle=HC;g.fill();ol(1.6);
+  // mandíbula inferior pesada con púas en la barbilla
+  g.save();g.translate(-8,6);g.rotate(open*.56);g.beginPath();g.moveTo(-14,-3);g.quadraticCurveTo(-20,16,2,19);g.lineTo(44,16);g.quadraticCurveTo(66,13,74,-1);g.lineTo(4,0);g.closePath();g.fillStyle='#cf3c16';g.fill();ol(2.2);
+  g.fillStyle=HC;for(const x of[18,34,50]){g.beginPath();g.moveTo(x-5,17);g.lineTo(x+1,28+W1*.2);g.lineTo(x+5,16);g.closePath();g.fill();g.strokeStyle=HD;g.lineWidth=1.2;g.stroke();}
+  g.fillStyle='#a31e22';g.beginPath();g.ellipse(34,-2,22,3.4,0,Math.PI,0);g.fill();
+  for(const[x,L3,w]of[[70,13,5.5],[55,10,5],[42,7,4],[30,6,3.5],[18,5,3.2],[8,4,3]]){g.fillStyle='#fff6df';g.beginPath();g.moveTo(x-w,.8);g.quadraticCurveTo(x-w*.6,-L3*.55,x+.5,-L3);g.quadraticCurveTo(x+w*.5,-L3*.5,x+w,.6);g.closePath();g.fill();g.strokeStyle=HD;g.lineWidth=1.1;g.stroke();}
+  g.restore();
+  // interior de la boca con brasas
+  if(open>.08){g.beginPath();g.moveTo(-2,6);g.lineTo(72,3);g.lineTo(68+open*12,4+open*31);g.quadraticCurveTo(26,4+open*36,-4,6+open*9);g.closePath();g.fillStyle='#3a0806';g.fill();g.fillStyle='rgba(255,122,42,.55)';g.beginPath();g.ellipse(34,10+open*10,20*open+4,5+open*7,0,0,7);g.fill();}
+  // cráneo y hocico
+  g.beginPath();g.moveTo(-28,-2);g.bezierCurveTo(-30,-24,-14,-36,2,-35);g.bezierCurveTo(12,-34,16,-32,22,-29);g.bezierCurveTo(32,-25,40,-22,52,-21);g.bezierCurveTo(66,-20,76,-17,78,-9);g.bezierCurveTo(78,-2,74,3,66,4);g.lineTo(-2,8);g.bezierCurveTo(-18,8,-28,4,-28,-2);g.closePath();
   g.fillStyle=gr;g.fill();ol(2.4);
-  g.fillStyle='rgba(255,236,170,.55)';g.beginPath();g.ellipse(-6,-24,13,5,-.35,0,7);g.fill();
-  g.fillStyle='rgba(120,26,10,.28)';g.beginPath();g.ellipse(26,2,26,3.4,0,0,7);g.fill();
-  // mejilla con púas
-  for(let i=0;i<3;i++){const x=-16+i*2,y=-2+i*4;g.beginPath();g.moveTo(x,y-3);g.quadraticCurveTo(x-10,y-1,x-14,y+4);g.quadraticCurveTo(x-6,y+4,x+1,y+3);g.closePath();g.fillStyle=CR;g.fill();g.strokeStyle=CRD;g.lineWidth=1.1;g.stroke();}
-  // colmillos superiores enormes
-  g.fillStyle=CR;for(const[x,L3,w]of[[46,15,6],[28,12,5.5],[12,7,4]]){g.beginPath();g.moveTo(x-w,4.6);g.quadraticCurveTo(x-w*.7,4.6+L3*.6,x+1,4.6+L3);g.quadraticCurveTo(x+w*.5,4.6+L3*.5,x+w,4.4);g.closePath();g.fill();g.strokeStyle=CRD;g.lineWidth=1.3;g.stroke();}
-  // nariz y ojo furioso
-  g.fillStyle=DK;g.beginPath();g.ellipse(53,-10,2.6,1.8,.4,0,7);g.fill();
-  g.fillStyle='#fff6cf';g.strokeStyle=DK;g.lineWidth=1.8;g.beginPath();g.ellipse(18,-13,8,7,-.15,0,7);g.fill();g.stroke();
-  g.fillStyle='#d2260f';g.beginPath();g.ellipse(20,-13,3.3,6.2,0,0,7);g.fill();g.fillStyle='#220604';g.beginPath();g.ellipse(20,-13,1.2,5.4,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(17.5,-16.5,1.6,0,7);g.fill();
-  g.beginPath();g.moveTo(5,-24);g.quadraticCurveTo(14,-21,30,-14);g.lineTo(31,-20);g.quadraticCurveTo(16,-30,4,-30);g.closePath();g.fillStyle=OR2;g.fill();ol(1.8);
-  // bigotes: dos tiras gruesas que ondean hacia delante y abajo
-  for(const s2 of[0,1]){const x0=54,y0=-6+s2*8;g.beginPath();g.moveTo(x0,y0);for(let i=1;i<=10;i++){const q=i/10;g.lineTo(x0+q*(30+s2*8),y0+q*(14+s2*10)+Math.sin(t*6+q*6+s2*2)*5*q);}
-   g.strokeStyle=DK;g.lineWidth=5.4;g.stroke();g.strokeStyle='#ffc24a';g.lineWidth=3;g.stroke();}
+  g.fillStyle='rgba(255,236,170,.5)';g.beginPath();g.ellipse(-8,-27,13,4.5,-.3,0,7);g.fill();g.beginPath();g.ellipse(50,-17,15,2.6,-.06,0,7);g.fill();
+  g.fillStyle='rgba(110,22,8,.3)';g.beginPath();g.ellipse(34,3,34,3.4,0,0,7);g.fill();
+  // espinas sobre el hocico y escamas
+  for(const x of[36,48,60]){g.beginPath();g.moveTo(x-4,-22+(x-36)*.08);g.lineTo(x,-30+(x-36)*.1);g.lineTo(x+4,-21+(x-36)*.08);g.closePath();g.fillStyle=HC;g.fill();g.strokeStyle=HD;g.lineWidth=1.1;g.stroke();}
+  g.strokeStyle='rgba(110,22,8,.5)';g.lineWidth=1.2;for(let i=0;i<4;i++){g.beginPath();g.moveTo(40+i*8,-10);g.quadraticCurveTo(44+i*8,-7,48+i*8,-10);g.stroke();}
+  // placa de la mejilla
+  g.beginPath();g.moveTo(-24,-3);g.quadraticCurveTo(-8,-15,10,-8);g.quadraticCurveTo(4,6,-24,7);g.closePath();g.fillStyle='#d9481a';g.fill();ol(1.8);g.strokeStyle='rgba(255,224,150,.7)';g.lineWidth=1.3;g.beginPath();g.moveTo(-18,0);g.quadraticCurveTo(-6,-6,4,-3);g.stroke();
+  // colmillos superiores
+  for(const[x,L3,w]of[[68,18,6.5],[50,13,6],[34,8,4.2],[22,6,3.6],[12,5,3.2]]){g.fillStyle='#fff6df';g.beginPath();g.moveTo(x-w,5);g.quadraticCurveTo(x-w*.6,5+L3*.55,x+1,5+L3);g.quadraticCurveTo(x+w*.5,5+L3*.5,x+w,4.6);g.closePath();g.fill();g.strokeStyle=HD;g.lineWidth=1.3;g.stroke();}
+  // nariz con humo de brasas
+  g.fillStyle=DK;g.beginPath();g.ellipse(72,-12,3.2,2.2,.35,0,7);g.fill();
+  g.fillStyle='rgba(255,170,60,.8)';g.beginPath();g.moveTo(75,-14);g.quadraticCurveTo(80+W1,-20,82+W2,-26);g.quadraticCurveTo(76,-20,73,-13);g.closePath();g.fill();
+  // ojo de reptil, brillante y rasgado, bajo una ceja marcada
+  g.fillStyle='#fff2a0';g.strokeStyle=DK;g.lineWidth=1.8;g.beginPath();g.moveTo(8,-12);g.quadraticCurveTo(22,-26,40,-14);g.quadraticCurveTo(22,-8,8,-12);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#e0420c';g.beginPath();g.ellipse(26,-15,3.4,5,0,0,7);g.fill();g.fillStyle='#220504';g.beginPath();g.ellipse(26,-15,1.3,5,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(22.5,-17,1.4,0,7);g.fill();
+  g.beginPath();g.moveTo(4,-31);g.quadraticCurveTo(24,-34,46,-12);g.lineTo(42,-9);g.quadraticCurveTo(24,-22,4,-20);g.closePath();g.fillStyle='#c23812';g.fill();ol(1.9);
   g.restore();
   // impacto plano de la mordida
   if(f.th){const q=(T-f.th)/.45;if(q<1){g.save();g.translate(f.cx,f.cy);g.globalAlpha=1-q;const R2=16+q*34;g.beginPath();for(let i=0;i<20;i++){const an=i/20*6.283,rr=i%2?R2*.55:R2;i?g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr*.7):g.moveTo(Math.cos(an)*rr,Math.sin(an)*rr*.7);}g.closePath();g.fillStyle='#fff3c4';g.strokeStyle=OR;g.lineWidth=3*(1-q)+1;g.fill();g.stroke();g.restore();}}}
