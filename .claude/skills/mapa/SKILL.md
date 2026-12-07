@@ -1,8 +1,10 @@
 ---
 name: mapa
-description: Menú de las partes independientes del juego (paneles, habilidades, conquista, tienda, ritual, etc.). Usar SIEMPRE antes de tocar código del juego, para leer solo la parte necesaria en vez de archivos enteros.
+description: Menú de las partes independientes del juego (paneles, habilidades, conquista, tienda, ritual, etc.). Usar cuando el usuario diga "menú" (mostrarlo completo en la respuesta) y SIEMPRE antes de tocar código del juego, para leer solo la parte necesaria en vez de archivos enteros.
 ---
 # Mapa (menú del código)
+
+Cuando el usuario diga "menú": correr el comando del menú y PEGAR su salida completa en la respuesta (el usuario no ve la salida de herramientas ni de hooks). Nunca decir "está arriba".
 
 Regla: nunca abrir un .js entero. Primero el menú, luego solo la parte pedida.
 
