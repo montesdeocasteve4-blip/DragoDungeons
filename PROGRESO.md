@@ -415,3 +415,4 @@
 - Jefe escudero: transformación completa (D.cadaver etapas 0-3 y esbirro final en azul y acero; en esqueleto.js JE = jefe+esc). Vida base 1450 sin escalado por nivel (C.jefeE.subeVida=0). Checklist de héroe nuevo y partidas añadidas a CLAUDE.md.
 - 3 PARTIDAS independientes (SLOT/KS/KG en config.js, panel MODOS > PARTIDAS): la 1 usa las claves de siempre (no se pierde nada), la 2 y 3 son nuevas; cambiar recarga la página; BORRAR con doble toque.
 - Héroes ladrones (rol 'roba') ya se defienden: atacan si te acercas y el arquero sigue disparando mientras roba (heroe.js, h.atT).
+- Héroes: +10% de vida Y de daño por oleada (subeVida .1 en cada tipo; h.dm en heroe.js; el jefe escudero queda fijo). Ideas pendientes del usuario (sin hacer): desbloqueo gradual, paneles reorganizados con ficha por esbirro, más habilidades, sala de entrenamiento del dragón.
