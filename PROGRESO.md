@@ -387,3 +387,4 @@
 - Tipos de héroe: cada héroe se elige al azar con igual probabilidad entre los desbloqueados (soldado desde 1, lancero 2, arquero 4, escudero 5); ninguno forzado (tipoHeroe en juego.js).
 - Botón "ESQUELETO/ENCARCELAR" (CU.bAbrir) movido arriba al centro (y 74) para no tapar los botones de batalla.
 - Velocidad de almas SIN límite: +5% por nivel (C.alma.velM(n), velPaso), costo barato y creciente: oro 250·1.15^n, almas 2+1.2n. Los niveles ya comprados se conservan pero ahora valen +5% c/u (antes hasta x3.2).
+- Escudero: transformación y esqueleto PROPIOS (ya no reciclan los del soldado): etapa 1 con túnica naranja y gorro de cuero con banda de acero, etapa 2 jirones naranjas, etapa 3 huesos con su escudo; esqueleto esbirro con gorro, pluma naranja, jirón naranja, escudo redondo y daga (D.esqHuesos, o.esc).
