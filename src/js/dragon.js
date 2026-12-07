@@ -89,7 +89,18 @@ function drawDragon(ctx, d) {
     ctx.beginPath(); ctx.ellipse(hx + 2, hy + 1, 4.5, 5.5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(hx + 10, hy + 0.5, .9, 0, Math.PI * 2); ctx.fill();
     // mouth
-    if (firing) {
+    const sr = d.serio || 0, bo = d.boca || 0;
+    if (bo > 0) { // fauces abiertas
+      ctx.fillStyle = '#5a1414'; ctx.beginPath(); ctx.ellipse(hx + 9, hy + 4 + bo * 2.5, 5.5, 1.2 + bo * 3.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      for (let i = 0; i < 3; i++) { const x = hx + 6 + i * 3; ctx.beginPath(); ctx.moveTo(x - 1, hy + 3.4); ctx.lineTo(x, hy + 5.6); ctx.lineTo(x + 1, hy + 3.4); ctx.fill(); }
+      ctx.fillStyle = green; ctx.strokeStyle = dark; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(hx + 8, hy + 7 + bo * 4.5, 6, 2.4, .1 * bo, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      for (let i = 0; i < 3; i++) { const x = hx + 5 + i * 3; ctx.beginPath(); ctx.moveTo(x - 1, hy + 5.4 + bo * 4.5); ctx.lineTo(x, hy + 3.2 + bo * 4.5); ctx.lineTo(x + 1, hy + 5.4 + bo * 4.5); ctx.fill(); }
+    } else if (sr > .3 && !firing) { // gesto serio: boca cerrada con colmillo
+      ctx.strokeStyle = dark; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(hx + 5, hy + 4.4); ctx.lineTo(hx + 12, hy + 3.6); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(hx + 9, hy + 4); ctx.lineTo(hx + 9.8, hy + 6.4); ctx.lineTo(hx + 10.8, hy + 3.9); ctx.fill();
+    } else if (firing) {
       ctx.fillStyle = '#7a1d1d';
       ctx.beginPath(); ctx.ellipse(hx + 9, hy + 4.5, 3.5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#ffcf4a';
@@ -103,8 +114,14 @@ function drawDragon(ctx, d) {
     ctx.beginPath(); ctx.moveTo(hx - 5, hy - 5); ctx.quadraticCurveTo(hx - 9, hy - 10, hx - 8, hy - 13); ctx.quadraticCurveTo(hx - 4, hy - 9, hx - 2, hy - 6); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(hx, hy - 7); ctx.quadraticCurveTo(hx - 1, hy - 12, hx + 1, hy - 14); ctx.quadraticCurveTo(hx + 3, hy - 10, hx + 3, hy - 7); ctx.closePath(); ctx.fill(); ctx.stroke();
     // eye, blinks
-    const blink = (d.t % 4) > 3.85;
-    if (firing) {
+    const blink = (d.t % 4) > 3.85 && !sr;
+    if (sr > .3) { // mirada fiera: ojo entornado, iris dorado con pupila de reptil y ceja marcada
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(hx + 2.8, hy - 1.6, 3.4, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffb020'; ctx.beginPath(); ctx.ellipse(hx + 3.4, hy - 1.5, 2, 2.3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1b1b1b'; ctx.beginPath(); ctx.ellipse(hx + 3.6, hy - 1.5, .55, 2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = green; ctx.beginPath(); ctx.moveTo(hx - 1.5, hy - 5.5); ctx.lineTo(hx + 7, hy - 2.6); ctx.lineTo(hx + 7, hy - 5.5); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = dark; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(hx - 1.5, hy - 5.2); ctx.lineTo(hx + 6.8, hy - 2.4); ctx.stroke();
+    } else if (firing) {
       ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(hx + 1, hy - 3); ctx.lineTo(hx + 4, hy - 1.5); ctx.lineTo(hx + 1, hy); ctx.stroke();
     } else if (blink) {
@@ -116,12 +133,12 @@ function drawDragon(ctx, d) {
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx + 2.6, hy - 2.8, .9, 0, Math.PI * 2); ctx.fill();
     }
     // cheek blush
-    ctx.fillStyle = 'rgba(255,120,120,.45)'; ctx.beginPath(); ctx.ellipse(hx + 4, hy + 3, 2.2, 1.3, 0, 0, Math.PI * 2); ctx.fill();
+    if (sr < .3) { ctx.fillStyle = 'rgba(255,120,120,.45)'; ctx.beginPath(); ctx.ellipse(hx + 4, hy + 3, 2.2, 1.3, 0, 0, Math.PI * 2); ctx.fill(); }
     // front wing
     wing(-3, -2, 0.85 * wk, '#5fd06a');
     ctx.restore();
 }
 D.dragon = function (g, d) { // el aro queda en (d.x,d.y)
-  const k = C.dragon.k, p = Object.create(d); p.x = 0; p.y = 0;
+  const k = C.dragon.k * (d.esc || 1), p = Object.create(d); p.x = 0; p.y = 0;
   g.save(); g.translate(d.x, d.y - 13 * k); g.scale(k, k); drawDragon(g, p); g.restore();
 };
