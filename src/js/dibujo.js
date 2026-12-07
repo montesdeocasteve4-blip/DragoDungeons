@@ -475,7 +475,7 @@ D.destello=function(g,x,y,k,w,h,fn,t){const sc=g.getTransform().a,W=Math.ceil(w*
  c.setTransform(k*sc,0,0,k*sc,W/2,H/2);fn(c);
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=Math.floor(t*24)%2?'rgba(255,255,255,.85)':'rgba(255,70,50,.6)';c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
  g.drawImage(o,0,0,W,H,x-w*k/2,y-h*k/2,w*k,h*k);};
-function dibH(t){return t==='escudo'?drawEscudero:t==='jefe'?drawJefe:t==='lanza'?drawLancero:t==='arquero'?drawArquero:drawSoldier;}
+function dibH(t){return t==='jefeE'?drawJefeEscudero:t==='escudo'?drawEscudero:t==='jefe'?drawJefe:t==='lanza'?drawLancero:t==='arquero'?drawArquero:drawSoldier;}
 // Escudero: mismo cuerpo chibi que soldado, lancero y arquero (cabeza grande, ojo, mejilla), con túnica naranja, gorro de cuero con banda de acero, escudo redondo y daga.
 // Ataque: ALZA = sube el escudo y se cubre (la daga se echa atrás); TAJO = asoma la daga con una puñalada rápida; RECUPERA = baja el escudo.
 function drawEscudero(ctx,h){
@@ -557,8 +557,32 @@ function drawJefe(ctx,h){
  for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(s*4.6,-14);ctx.quadraticCurveTo(s*9.5,-15,s*8.4,-21.5);ctx.quadraticCurveTo(s*6.6,-17.2,s*3.4,-16.4);ctx.closePath();ctx.fillStyle='#f3efe0';ctx.fill();ctx.strokeStyle='#8a806a';ctx.lineWidth=.9;ctx.stroke();} // cuernos
  ctx.beginPath();ctx.ellipse(-2,-21.4,5,2.6,-.5,0,7);ctx.fillStyle='#ff3f5e';ctx.fill();ctx.strokeStyle='#8f1e30';ctx.lineWidth=.9;ctx.stroke(); // penacho
  ctx.restore();}
+// Jefe escudero (nivel 2): el Escudero en versión épica y más grande (k=2.1): capa azul acero, yelmo de acero con cresta, hombreras plateadas con filo dorado, emblema dorado en el pecho y escudo con aro dorado, pincho y gema.
+function drawJefeEscudero(ctx,h){
+ const moving=Math.hypot(h.vx,h.vy)>8,bob=moving?Math.abs(Math.sin(h.t*10))*1.5:0,sw=Math.sin(h.t*6)*.8,st=h.st||0;
+ let up=0;if(h.state==='windup')up=Math.min(1,st/.3);else if(h.state==='swing')up=1;else if(h.state==='recover')up=1-Math.min(1,st/.6);
+ const tr=()=>{ctx.translate(h.x,h.y);ctx.scale(h.face,1);ctx.translate(0,-bob);};
+ ctx.save();tr();ctx.beginPath();ctx.moveTo(-5,-7);ctx.lineTo(5,-7);ctx.lineTo(9+sw,10);ctx.lineTo(4,8);ctx.lineTo(0,11.5);ctx.lineTo(-5,8);ctx.lineTo(-9-sw,10);ctx.closePath();
+ ctx.fillStyle='#2b4f80';ctx.fill();ctx.strokeStyle='#10233f';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(-4,-6,2,10);ctx.restore(); // capa
+ drawEscudero(ctx,h);
+ ctx.save();tr();
+ for(const sx of[-6.6,6.6]){ctx.beginPath();ctx.arc(sx,-4.4,3.3,0,7);ctx.fillStyle='#c4ced8';ctx.fill();ctx.strokeStyle='#f6c93c';ctx.lineWidth=1.1;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(sx-.8,-5.5,1.2,.6,-.4,0,7);ctx.fill();} // hombreras
+ ctx.beginPath();ctx.moveTo(-2.6,-3.4);ctx.lineTo(2.6,-3.4);ctx.lineTo(2.6,.4);ctx.lineTo(0,2.8);ctx.lineTo(-2.6,.4);ctx.closePath();ctx.fillStyle='#f6c93c';ctx.fill();ctx.strokeStyle='#8f640c';ctx.lineWidth=.7;ctx.stroke(); // emblema de escudo
+ ctx.fillStyle='#6b4a2a';ctx.fillRect(-6,3,12,2);ctx.fillStyle='#f6c93c';ctx.fillRect(-1.6,2.8,3.2,2.4); // hebilla dorada
+ // yelmo de acero con banda dorada, cresta azul y plumón
+ ctx.beginPath();ctx.arc(0,-12.4,6.3,Math.PI,0);ctx.fillStyle='#aeb9c4';ctx.fill();ctx.strokeStyle='#4a5560';ctx.lineWidth=1;ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.ellipse(-2.2,-16,2,.9,-.4,0,7);ctx.fill();
+ ctx.fillStyle='#f6c93c';ctx.fillRect(-6.3,-12.8,12.6,1.9);ctx.strokeStyle='#8f640c';ctx.lineWidth=.6;ctx.strokeRect(-6.3,-12.8,12.6,1.9);
+ ctx.beginPath();ctx.moveTo(-1.2,-18.4);ctx.quadraticCurveTo(-1,-27,-9.5,-26);ctx.quadraticCurveTo(-4.5,-23,-.4,-18.4);ctx.closePath();ctx.fillStyle='#3a8cf0';ctx.fill();ctx.strokeStyle='#14447f';ctx.lineWidth=.8;ctx.stroke(); // cresta
+ // escudo: aro dorado, pincho y gema (misma posición que el del escudero)
+ ctx.translate(-6.2+14.8*up,2-6.5*up);const k=1+.22*up;ctx.scale(k,k);
+ ctx.beginPath();ctx.arc(0,0,6.9,0,7);ctx.strokeStyle='#f6c93c';ctx.lineWidth=1.5;ctx.stroke();
+ ctx.beginPath();ctx.arc(0,0,2.5,0,7);ctx.fillStyle='#f6c93c';ctx.fill();ctx.strokeStyle='#8f640c';ctx.lineWidth=.7;ctx.stroke();
+ ctx.beginPath();ctx.arc(0,0,1.1,0,7);ctx.fillStyle='#e0263e';ctx.fill();
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;ctx.fillStyle='#f6c93c';ctx.beginPath();ctx.arc(Math.cos(a)*6.9,Math.sin(a)*6.9,.7,0,7);ctx.fill();}
+ ctx.restore();}
 D.heroe=function(g,h){ // h.est del juego → fase del soldado; los pies quedan en (h.x,h.y)
- const jf=h.tipo==='jefe',k=jf?C.jefe.k:C.heroe.k,p=Object.create(h),dib=dibH(h.tipo);p.x=0;p.y=0;
+ const jf=C.esJ(h.tipo),k=jf?C.jefe.k:C.heroe.k,p=Object.create(h),dib=dibH(h.tipo);p.x=0;p.y=0;
  p.vx=h.mov?20:0;p.vy=0;
  p.state={persigue:'walk',alza:'windup',tajo:'swing',recupera:'recover'}[h.est];p.st=h.t;
  if(h.flash>0)D.destello(g,h.x+(Math.random()-.5)*3,h.y-12*k,k,jf?150:100,jf?110:70,c=>dib(c,p),h.t);
