@@ -30,10 +30,10 @@ D.esqHuesos=function(g,o){const st=o.st||0,lzT=!!o.lanza,arT=!!o.arq;
  hueso(g,5,-7,hx,hy,2);
  if(lz){g.save();g.translate(hx,hy);g.rotate(a);g.translate(o.off||0,0);rr(g,-6,-1,36,2,1,'#7a5230','#4a2f18',.8);g.fillStyle='#4f7f3a';g.fillRect(25,-2.2,2.4,4.4);g.fillStyle='#e8eef4';g.beginPath();g.moveTo(30,-2.6);g.lineTo(39,0);g.lineTo(30,2.6);g.closePath();g.fill();g.strokeStyle='#6f7a86';g.lineWidth=.7;g.stroke();g.restore();} // lanza
  else if(o.arq){const pull=o.pull||0;g.save();g.translate(hx+3,hy);g.lineCap='round';g.strokeStyle='#4a2f18';g.lineWidth=3.2;g.beginPath();g.arc(-2,0,11,-1.1,1.1);g.stroke();g.strokeStyle='#a87a42';g.lineWidth=1.8;g.beginPath();g.arc(-2,0,11,-1.1,1.1);g.stroke();const ex=-2+11*Math.cos(1.1),ey=11*Math.sin(1.1),mx=ex-8*pull;g.strokeStyle='#f4ecd0';g.lineWidth=.8;g.beginPath();g.moveTo(ex,-ey);g.lineTo(mx,0);g.lineTo(ex,ey);g.stroke();if(pull){g.strokeStyle='#7a5230';g.lineWidth=1.2;g.beginPath();g.moveTo(mx,0);g.lineTo(mx+14,0);g.stroke();g.fillStyle='#e8eef4';g.beginPath();g.moveTo(mx+13,-2);g.lineTo(mx+18,0);g.lineTo(mx+13,2);g.fill();}g.restore();}
- else if(o.esc&&o.a!=null){g.save();g.translate(hx,hy);g.rotate(a);g.fillStyle='#6b4a2a';g.fillRect(-1,-1,4,2);g.fillStyle='#d4a020';g.fillRect(3,-2.6,1.6,5.2);g.beginPath();g.moveTo(4.6,-1.3);g.lineTo(10.5,-1.1);g.lineTo(14,0);g.lineTo(10.5,1.1);g.lineTo(4.6,1.3);g.closePath();g.fillStyle='#e8eef4';g.fill();g.strokeStyle='#6f7a86';g.lineWidth=.7;g.stroke();g.restore();} // daga del Escudero
- else if(o.a!=null){g.save();g.translate(hx,hy);g.rotate(a);g.lineCap='round';g.strokeStyle=HU.casO;g.lineWidth=4;g.beginPath();g.moveTo(0,0);g.lineTo(13,0);g.stroke();g.strokeStyle='#b4a89a';g.lineWidth=2.2;g.beginPath();g.moveTo(0,0);g.lineTo(13,0);g.stroke();
+ else if(o.a!=null&&!o.esc){g.save();g.translate(hx,hy);g.rotate(a);g.lineCap='round';g.strokeStyle=HU.casO;g.lineWidth=4;g.beginPath();g.moveTo(0,0);g.lineTo(13,0);g.stroke();g.strokeStyle='#b4a89a';g.lineWidth=2.2;g.beginPath();g.moveTo(0,0);g.lineTo(13,0);g.stroke();
   g.strokeStyle='#5a3a1c';g.lineWidth=3;g.beginPath();g.moveTo(1,-3);g.lineTo(1,3);g.stroke();g.restore();}
- if(o.esc){g.save();g.translate(7,0);g.beginPath();g.arc(0,0,5.6,0,7);g.fillStyle='#8a5a2a';g.fill();g.strokeStyle='#4a2f18';g.lineWidth=1;g.stroke();g.strokeStyle='#9aa3ad';g.lineWidth=1.3;g.beginPath();g.arc(0,0,4.5,0,7);g.stroke();g.beginPath();g.arc(0,0,1.9,0,7);g.fillStyle='#c8d0d8';g.fill();g.restore();} // escudo redondo (Escudero)
+ if(o.esc){g.save();g.translate(-6.5+13.5*(o.up||0),1-5*(o.up||0));g.beginPath();g.arc(0,0,5.6,0,7);g.fillStyle='#8a5a2a';g.fill();g.strokeStyle='#4a2f18';g.lineWidth=1;g.stroke();g.strokeStyle='#9aa3ad';g.lineWidth=1.3;g.beginPath();g.arc(0,0,4.5,0,7);g.stroke();g.beginPath();g.arc(0,0,1.9,0,7);g.fillStyle='#c8d0d8';g.fill();g.restore();} // escudo redondo (Escudero)
+ if(o.esc&&o.a!=null){g.save();g.translate(hx,hy);g.rotate(a);g.translate((o.off||0)*.5,0);g.fillStyle='#6b4a2a';g.fillRect(-2.6,-1.2,5,2.4);g.beginPath();g.arc(-2.8,0,1.4,0,7);g.fillStyle='#d4a020';g.fill();g.fillStyle='#d4a020';g.fillRect(2,-3.4,2,6.8);g.strokeStyle='#8f640c';g.lineWidth=.6;g.strokeRect(2,-3.4,2,6.8);g.beginPath();g.moveTo(4,-1.9);g.lineTo(14,-1.7);g.lineTo(19,0);g.lineTo(14,1.7);g.lineTo(4,1.9);g.closePath();g.fillStyle='#eef3f8';g.fill();g.strokeStyle='#6f7a86';g.lineWidth=.8;g.stroke();g.fillStyle='#aab4be';g.fillRect(4.4,.2,11,1.1);g.restore();} // daga al frente, sobre el escudo
  D.craneo(g,0,-15.8,7.6,!!o.vivo);
  if(o.esc&&!o.ropa&&o.vivo){g.fillStyle='#d9772a';g.beginPath();g.moveTo(-4,-8.5);g.lineTo(4,-8.5);g.lineTo(2.4,-4.6);g.lineTo(-2.4,-3.6);g.closePath();g.fill();g.strokeStyle='#8f4a12';g.lineWidth=.8;g.stroke();} // jirón naranja de su túnica
  if(o.esc&&(o.vivo||o.ropa===1)){g.beginPath();g.moveTo(-1.5,-22.6);g.quadraticCurveTo(-3.5,-30,-9,-27.5);g.quadraticCurveTo(-5,-27,-1.5,-24);g.fillStyle='#f0a030';g.fill();g.strokeStyle='#9a5a10';g.lineWidth=.7;g.stroke();} // solo la pluma naranja (sin casco)
@@ -54,12 +54,12 @@ D.esbirro=function(g,e){const k=e.k||1.55,mov=e.mov,bob=mov?Math.abs(Math.sin(e.
  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,12,10,3.5,0,0,7);g.fill();
  g.strokeStyle='rgba(125,255,138,.55)';g.lineWidth=1.4;g.beginPath();g.ellipse(0,12,11,4,0,0,7);g.stroke(); // aro verde: es aliado
  g.scale(e.face,1);g.translate(0,-bob);if(e.desp>0){const q=Math.min(1,e.desp/1.5);g.translate(0,7*q*q);g.rotate(q*q*1.5708);} // se levanta del suelo
- const pa=e.pa||0,ez=x=>x*x*(3-2*x);let a=-.35+(mov?0:Math.sin(e.t*2.4+(e.idx||0))*.1),off=0,lean=0,pull=0; // ataque en 3 tiempos con progreso (pa 0..1): carga hacia atrás, golpe veloz con avance, recupera suave
- if(e.est==='alza'){const q=ez(pa);a=-.35-1.9*q;off=-8*q;lean=-1.8*q;pull=q;}
- else if(e.est==='tajo'){a=-2.25+3.5*pa;off=-8+20*pa;lean=-1.8+5.6*pa;}
- else if(e.est==='recupera'){const q=1-(1-pa)*(1-pa);a=1.25-1.6*q;off=12*(1-q);lean=3.8*(1-q);}
+ const pa=e.pa||0,ez=x=>x*x*(3-2*x);let a=-.35+(mov?0:Math.sin(e.t*2.4+(e.idx||0))*.1),off=0,lean=0,pull=0,up=0; // ataque en 3 tiempos con progreso (pa 0..1): carga hacia atrás, golpe veloz con avance, recupera suave
+ if(e.est==='alza'){const q=ez(pa);a=-.35-1.9*q;off=-8*q;lean=-1.8*q;pull=q;up=q;}
+ else if(e.est==='tajo'){up=1;a=-2.25+3.5*pa;off=-8+20*pa;lean=-1.8+5.6*pa;}
+ else if(e.est==='recupera'){const q=1-(1-pa)*(1-pa);up=1-q;a=1.25-1.6*q;off=12*(1-q);lean=3.8*(1-q);}
  g.translate(lean,0);
- D.esqHuesos(g,{st,vivo:true,lanza:e.lanza,jefe:e.jefe,arq:e.arq,esc:e.esc,off,a,pull,aim:e.aim});
+ D.esqHuesos(g,{st,vivo:true,lanza:e.lanza,jefe:e.jefe,arq:e.arq,esc:e.esc,up,off,a,pull,aim:e.aim});
  if(e.est==='tajo'&&!e.lanza&&!e.arq){g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2.6;g.lineCap='round';g.beginPath();g.arc(5,-7,16,-2.25,a);g.stroke();}
  if(e.est==='tajo'&&e.lanza){g.strokeStyle='rgba(255,255,255,.65)';g.lineWidth=1.8;g.save();g.translate(5,-6);g.rotate(e.aim==null?-.15:e.aim);g.beginPath();g.moveTo(10,0);g.lineTo(30,0);g.moveTo(14,-3);g.lineTo(32,-3);g.stroke();g.restore();}
  g.restore();};

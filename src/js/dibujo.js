@@ -502,8 +502,8 @@ function drawEscudero(ctx,h){
  ctx.fillStyle='#aab4be';ctx.fillRect(-5.6,-12.6,11.2,1.8);ctx.strokeStyle='#5b646d';ctx.lineWidth=.8;ctx.strokeRect(-5.6,-12.6,11.2,1.8);
  ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(-2,-15.6,1.8,.9,-.4,0,Math.PI*2);ctx.fill();
  ctx.beginPath();ctx.moveTo(-1,-17.4);ctx.quadraticCurveTo(-3,-23,-8,-21);ctx.quadraticCurveTo(-4,-20.4,-1,-17.4);ctx.fillStyle='#f0a030';ctx.fill();ol('#9a5a10',.7);
- // escudo redondo: de lado al caminar; al atacar sube y se adelanta para cubrir
- ctx.save();ctx.translate(5.6+3*up,2-6.5*up);const k=1+.22*up;ctx.scale(k,k);
+ // escudo redondo: en el brazo de atrás (como el soldado) al caminar; al atacar sube y se adelanta para cubrir
+ ctx.save();ctx.translate(-6.2+14.8*up,2-6.5*up);const k=1+.22*up;ctx.scale(k,k);
  ctx.beginPath();ctx.arc(0,0,6.6,0,7);ctx.fillStyle='#8a5a2a';ctx.fill();ol('#4a2f18',1);
  ctx.strokeStyle='#9aa3ad';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,5.4,0,7);ctx.stroke();
  ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(-3,-4.6);ctx.lineTo(-3,4.6);ctx.moveTo(3,-4.6);ctx.lineTo(3,4.6);ctx.stroke();

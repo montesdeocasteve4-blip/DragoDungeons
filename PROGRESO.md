@@ -389,3 +389,4 @@
 - Velocidad de almas SIN límite: +5% por nivel (C.alma.velM(n), velPaso), costo barato y creciente: oro 250·1.15^n, almas 2+1.2n. Los niveles ya comprados se conservan pero ahora valen +5% c/u (antes hasta x3.2).
 - Escudero: transformación y esqueleto PROPIOS (ya no reciclan los del soldado): etapa 1 con túnica naranja y gorro de cuero con banda de acero, etapa 2 jirones naranjas, etapa 3 huesos con su escudo; esqueleto esbirro con gorro, pluma naranja, jirón naranja, escudo redondo y daga (D.esqHuesos, o.esc).
 - Esqueleto del Escudero: sin casco/gorro, solo conserva la pluma naranja.
+- Escudero (héroe y esqueleto): el escudo va siempre en el brazo de atrás (como el soldado) y la daga en el de adelante; al atacar el escudo sube al frente para cubrirse (o.up en D.esqHuesos, up en drawEscudero). La daga del esqueleto se dibuja sobre el escudo, más grande y con empuñadura.
