@@ -65,59 +65,78 @@ D.esbirro=function(g,e){const k=e.k||1.55,mov=e.mov,bob=mov?Math.abs(Math.sin(e.
  g.restore();};
 
 // ===== PERRO ESQUELETO (mascota) =====
-// Perro pequeño hecho de huesos, mismo estilo que los esbirros: calavera con ojos verdes, orejas puntiagudas, collar rojo con chapa, costillar con cavidad oscura, columna de vértebras, cola que se menea y patas de hueso.
-// p: x,y (pies), face, t, mov (camina), est: 'idle' | 'dig' (escarba) | 'bite' (muerde, pa 0..1)
-D.perro=function(g,p){const t=p.t||0,mov=!!p.mov,dig=p.est==='dig',bite=p.est==='bite',pa=p.pa||0;
- const bob=mov?Math.abs(Math.sin(t*14))*1.1:(dig?0:Math.sin(t*3)*.3);
- let lx=0;if(bite)lx=pa<.35?-3*pa/.35:pa<.6?-3+11*(pa-.35)/.25:8*(1-(pa-.6)/.4); // estocada hacia delante
- const jaw=bite?Math.sin(Math.max(0,Math.min(1,(pa-.3)/.4))*Math.PI)*.7:(dig?.05:.1+.08*Math.sin(t*7)); // mandíbula
+// Perro pequeño hecho de huesos, mismo estilo que los esbirros: calavera con ojos verdes, orejas puntiagudas, collar rojo con chapa, costillar con cavidad oscura, columna de vértebras, cola que se menea y patas de hueso con cadera/rodilla (cinemática inversa).
+// p: x,y (pies), face, t, mov (camina), run (galope), est: 'idle' | 'dig' (escarba) | 'bite' (mordida) | 'claw' (zarpazo) | 'crouch' (se agacha) | 'leap' (salto) | 'land'; pa 0..1 (bite/claw), lt segundos (crouch/leap/land), z altura del salto
+function ikPata(hx,hy,fx,fy,L1,L2,dir){let dx=fx-hx,dy=fy-hy,d=Math.hypot(dx,dy)||1;const m=L1+L2-.05;if(d>m){fx=hx+dx/d*m;fy=hy+dy/d*m;dx=fx-hx;dy=fy-hy;d=m;}
+ const a=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(0,L1*L1-a*a)),mx=hx+dx/d*a,my=hy+dy/d*a;return{kx:mx+(-dy/d)*h*dir,ky:my+(dx/d)*h*dir,fx,fy};}
+D.perro=function(g,p){const t=p.t||0,mov=!!p.mov,run=!!p.run,est=p.est||'idle',dig=est==='dig',pa=p.pa||0,lt=p.lt||0,z=p.z||0;
+ const cr=est==='crouch'?Math.min(1,lt/.22):est==='land'?1-Math.min(1,lt/.25):0; // agachado antes del salto / al aterrizar
+ const cyc=t*(run?15:11),bob=(mov&&est==='idle')?Math.abs(Math.sin(cyc))*(run?2:1.1):(dig?0:Math.sin(t*3)*.3);
+ let lx=0,pitch=0,lean=0;
+ if(est==='bite')lx=pa<.35?-3*pa/.35:pa<.6?-3+11*(pa-.35)/.25:8*(1-(pa-.6)/.4); // estocada hacia delante
+ if(est==='claw'){lean=pa<.4?-1.5*pa/.4:-1.5+5*Math.min(1,(pa-.4)/.25)*(pa<.7?1:Math.max(0,1-(pa-.7)/.3));}
+ if(est==='leap'){const u=Math.min(1,lt/.5);pitch=-.42+.9*u;}
+ if(mov&&est==='idle')pitch=Math.sin(cyc*2)*(run?.07:.03)-(run?.05:0);
+ const jaw=est==='bite'?Math.sin(Math.max(0,Math.min(1,(pa-.3)/.4))*Math.PI)*.7:est==='leap'?.55:dig?.05:est==='claw'?.12:.1+.08*Math.sin(t*7);
  g.save();g.translate(p.x,p.y);
- g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,1,15,4,0,0,7);g.fill();
+ g.fillStyle='rgba(0,0,0,'+(.35*(1-Math.min(.6,z/50))).toFixed(2)+')';g.beginPath();g.ellipse(0,1,15*(1-z/120),4*(1-z/120),0,0,7);g.fill();
  g.strokeStyle='rgba(125,255,138,.55)';g.lineWidth=1.2;g.beginPath();g.ellipse(0,1,16.5,4.8,0,0,7);g.stroke(); // aro verde: es aliado
- g.scale(p.face||1,1);g.translate(lx,-bob);
- const leg=(x0,ph,front,far)=>{const sw=mov?Math.sin(t*14+ph)*3.4:0,sc=dig&&front?Math.sin(t*20+ph)*3:0;g.save();if(far)g.globalAlpha=.7;
-  const kx=x0+(front?1:-1.6)+sw*.4,ky=-5,fx=x0+(front?1.5:-3)+sw+sc,fy=-.6-(mov?Math.max(0,Math.cos(t*14+ph))*1.6:0)-(dig&&front?Math.max(0,sc)*.5:0);
-  hueso(g,x0,-10,kx,ky,1.7);hueso(g,kx,ky,fx,fy,1.5);elip(g,fx+.8,fy+.3,2.1,1.2,HU.b,HU.l,1); // pata: hueso del muslo, de la espinilla y almohadilla
-  g.fillStyle=HU.l;for(const q of[-.4,.7,1.8]){g.beginPath();g.arc(fx+1.9+q*.3,fy+.9,.28,0,7);g.fill();} // uñas
+ g.scale(p.face||1,1);g.translate(lx+lean,-bob-z+cr*3.2);g.translate(0,-10);g.rotate(pitch);g.translate(0,10);
+ // pata: cadera (x0,-10) → rodilla → pie; la marcha es un trote en diagonal (o galope), el pie sube y baja en arco
+ const pie=(x0,front,ph)=>{const base=x0+(front?1.8:-2.4);let fx=base,fy=0;
+  const cycle=(c0,S,L)=>{const u=(((c0/(Math.PI*2))%1)+1)%1;if(u<.5){fx=base+S*(1-4*u);fy=0;}else{const v=(u-.5)*2,e=v*v*(3-2*v);fx=base-S+2*S*e;fy=-Math.sin(v*Math.PI)*L;}};
+  if(est==='leap'){const u=Math.min(1,lt/.5);if(front){fx=base+8-2*u;fy=-3-6*Math.sin(u*Math.PI)-(1-u)*1;}else{fx=base-8+3*u;fy=-3-4*Math.sin(u*Math.PI);}}
+  else if(est==='crouch'||est==='land'){fx=base+(front?3:-1.5);fy=front?-.5:-1.5;}
+  else if(est==='claw'&&front&&ph>=1){const w=Math.min(1,pa/.4),sw=Math.max(0,Math.min(1,(pa-.4)/.3));if(pa<.4){fx=base+2-6*w;fy=-6-5*w;}else{fx=base-4+17*sw;fy=-11+8*sw*sw;if(pa>.7){const r=(pa-.7)/.3;fx=base+13-11*r;fy=-3+0*r;}}}
+  else if(dig&&front){const q=Math.sin(t*20+ph*3.14);fx=base+8+q*3;fy=-Math.max(0,Math.cos(t*20+ph*3.14))*4.5;}
+  else if(mov&&est==='idle'){if(run)cycle(cyc+(front?ph*.9:ph*.9+3.3),5.2,4.6);else cycle(cyc+ph*Math.PI,3.6,3.2);}
+  else if(est==='bite'){fx=base+(front?2:-1);}
+  return{fx,fy};};
+ const leg=(x0,ph,front,far)=>{const q=pie(x0,front,ph),k=ikPata(x0,-10.2,q.fx,q.fy,5.5,5.3,front?-1:1);g.save();if(far)g.globalAlpha=.7;
+  hueso(g,x0,-10.2,k.kx,k.ky,1.8);hueso(g,k.kx,k.ky,k.fx,k.fy,1.55);elip(g,k.kx,k.ky,1.5,1.4,HU.b,HU.l,.9); // muslo, espinilla y articulación
+  elip(g,k.fx+.9,k.fy+.2,2.2,1.2,HU.b,HU.l,1);g.fillStyle=HU.l;for(const w of[-.2,.9,2]){g.beginPath();g.arc(k.fx+1.9+w*.3,k.fy+.8,.28,0,7);g.fill();} // pata y uñas
   g.restore();};
- leg(-8,Math.PI,false,true);leg(7,0,true,true);
- // cola de vértebras que se menea
- {let x=-11.5,y=-12.6,a=-.85;for(let i=0;i<6;i++){a+=Math.sin(t*(mov?13:6)+i*.7)*.14;const nx=x+Math.cos(a-Math.PI)*-2.5*-1,ny=y+Math.sin(a)*2.5;
-   hueso(g,x,y,x-Math.cos(a)*2.1,y+Math.sin(a)*2.1,1.5-i*.16);x-=Math.cos(a)*2.1;y+=Math.sin(a)*2.1;}}
+ // (far = lado lejano, más oscuro) diagonal: delantera cercana con trasera lejana
+ leg(-8,1,false,true);leg(7,0,true,true);
+ // cola de vértebras que se menea (sube al agacharse, ondea más al correr)
+ {let x=-11.5,y=-12.6,a=-.85-cr*.4+(run?.25:0);for(let i=0;i<6;i++){a+=Math.sin(t*(mov?13:6)+i*.7)*(run?.1:.14);hueso(g,x,y,x-Math.cos(a)*2.1,y+Math.sin(a)*2.1,1.5-i*.16);x-=Math.cos(a)*2.1;y+=Math.sin(a)*2.1;}}
  // cavidad del pecho oscura + costillas (4) + esternón
  g.fillStyle='rgba(36,30,22,.78)';g.beginPath();g.ellipse(1.5,-9,8.6,4.6,0,0,7);g.fill();
- for(let i=0;i<4;i++){const x=-4.5+i*3.3,sw=mov?Math.sin(t*14+i)*.25:Math.sin(t*3+i)*.2;g.lineCap='round';
+ for(let i=0;i<4;i++){const x=-4.5+i*3.3,sw=mov?Math.sin(cyc+i)*.3:Math.sin(t*3+i)*.2;g.lineCap='round';
   g.strokeStyle=HU.l;g.lineWidth=2.5;g.beginPath();g.moveTo(x,-12.6);g.quadraticCurveTo(x+2.6,-8.4,x+.8+sw,-5.2);g.stroke();
   g.strokeStyle=HU.b;g.lineWidth=1.3;g.beginPath();g.moveTo(x,-12.6);g.quadraticCurveTo(x+2.6,-8.4,x+.8+sw,-5.2);g.stroke();}
  g.strokeStyle='rgba(233,225,200,.55)';g.lineWidth=.8;g.beginPath();g.moveTo(-5,-5.4);g.lineTo(7,-5.8);g.stroke();
  // columna (vértebras) y pelvis
- for(let i=0;i<8;i++){const x=-10+i*2.5,y=-12.4-Math.sin(i/7*Math.PI)*1.3;elip(g,x,y,1.6,1.4,HU.b,HU.l,.9);}
+ for(let i=0;i<8;i++){const x=-10+i*2.5,y=-12.4-Math.sin(i/7*Math.PI)*1.3-(mov&&run?Math.sin(cyc*2+i*.5)*.4:0);elip(g,x,y,1.6,1.4,HU.b,HU.l,.9);}
  elip(g,-10,-10.4,3.2,3.9,HU.b,HU.l,1.2);elip(g,-10.6,-10.8,1.1,1.2,'#14110c');
- // patas cercanas
- leg(-9.5,0,false,false);leg(5.5,Math.PI,true,false);
- // cuello + cabeza (baja al escarbar)
- const hx=14+(dig?3:0),hy=-18+(dig?6.5:0)+(bite?1:0),tilt=dig?.5:(bite?-.08:Math.sin(t*2.2)*.04);
+ leg(-9.5,0,false,false);leg(5.5,1,true,false);
+ // cuello + cabeza (baja al escarbar o al agacharse)
+ const hx=14+(dig?3:0)+cr*1.5,hy=-18+(dig?6.5:0)+(est==='bite'?1:0)+cr*3+(mov&&est==='idle'?Math.sin(cyc*2)*.5:0)+(est==='leap'?-1.5:0),tilt=dig?.5:(est==='bite'?-.08:est==='leap'?-.1:Math.sin(t*2.2)*.04);
  hueso(g,8,-13.5,hx-3,hy+2.4,2.2);elip(g,10.5,-14.5,1.6,1.5,HU.b,HU.l,.9);
  // collar rojo con chapa dorada
  g.save();g.translate(10.8,hy+(dig?-1.5:1.8)+4.6);g.rotate(dig?.9:.35);rr(g,-1.5,-4.6,3.2,7.6,1.4,'#d8363f','#6a1018',1);g.fillStyle='rgba(255,255,255,.3)';g.fillRect(-1,-4,.8,5.4);g.restore();
- {const cx=11.6+(dig?3.6:0),cy=-12.2+(dig?3:0)+Math.sin(t*6)*.4;g.beginPath();g.arc(cx,cy+1.2,1.6,0,7);g.fillStyle='#f0c040';g.fill();g.strokeStyle='#8f640c';g.lineWidth=.8;g.stroke();}
+ {const cx=11.6+(dig?3.6:0)+cr*1.2,cy=-12.2+(dig?3:0)+cr*3+Math.sin(t*6)*.4;g.beginPath();g.arc(cx,cy+1.2,1.6,0,7);g.fillStyle='#f0c040';g.fill();g.strokeStyle='#8f640c';g.lineWidth=.8;g.stroke();}
  g.save();g.translate(hx,hy);g.rotate(tilt);
- // orejas puntiagudas (la lejana más oscura)
- for(const[ox,dk]of[[-3.6,true],[-.6,false]]){g.save();if(dk)g.globalAlpha=.75;g.beginPath();g.moveTo(ox-1.6,-2.6);g.lineTo(ox-2.4+(dk?-1:0),-9.4);g.lineTo(ox+2.4,-3.4);g.closePath();g.fillStyle=HU.b;g.fill();g.strokeStyle=HU.l;g.lineWidth=1.1;g.lineJoin='round';g.stroke();
-  g.beginPath();g.moveTo(ox-.9,-3.4);g.lineTo(ox-1.7+(dk?-1:0),-7.6);g.lineTo(ox+1,-4);g.closePath();g.fillStyle='#4a3f30';g.fill();g.restore();}
+ // orejas puntiagudas (la lejana más oscura); se echan atrás al correr y saltar
+ const eb=(run&&mov)||est==='leap'?-1.6:0;
+ for(const[ox,dk]of[[-3.6,true],[-.6,false]]){g.save();if(dk)g.globalAlpha=.75;g.beginPath();g.moveTo(ox-1.6,-2.6);g.lineTo(ox-2.4+(dk?-1:0)+eb,-9.4+Math.abs(eb)*.6);g.lineTo(ox+2.4,-3.4);g.closePath();g.fillStyle=HU.b;g.fill();g.strokeStyle=HU.l;g.lineWidth=1.1;g.lineJoin='round';g.stroke();
+  g.beginPath();g.moveTo(ox-.9,-3.4);g.lineTo(ox-1.7+(dk?-1:0)+eb,-7.6+Math.abs(eb)*.5);g.lineTo(ox+1,-4);g.closePath();g.fillStyle='#4a3f30';g.fill();g.restore();}
  // mandíbula inferior (se abre) con dientes
  g.save();g.translate(1.6,3.4);g.rotate(jaw);rr(g,-1,-.2,10,2.3,1.1,HU.s,HU.l,1);g.fillStyle='#f4efe0';for(const q of[2.4,5,7.6]){g.beginPath();g.moveTo(q-.9,-.2);g.lineTo(q,-1.7);g.lineTo(q+.9,-.2);g.fill();}g.restore();
  // cráneo + hocico
- rr(g,2.4,-1.6,10,4.2,2,HU.b,HU.l,1.2); // hocico
+ rr(g,2.4,-1.6,10,4.2,2,HU.b,HU.l,1.2);
  const gr=g.createLinearGradient(-5,-6,5,5);gr.addColorStop(0,'#f7f1dc');gr.addColorStop(1,HU.s);g.beginPath();g.ellipse(0,-.4,5.4,4.8,0,0,7);g.fillStyle=gr;g.fill();g.strokeStyle=HU.l;g.lineWidth=1.3;g.stroke();
  g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.ellipse(-1.8,-3.2,1.8,.9,-.5,0,7);g.fill();
- elip(g,11.6,-.4,1.5,1.1,'#14110c'); // nariz
- g.fillStyle='#f4efe0';for(const q of[5.4,8.2]){g.beginPath();g.moveTo(q-.9,2.6);g.lineTo(q,4.3);g.lineTo(q+.9,2.6);g.fill();} // colmillos superiores
- g.strokeStyle='rgba(44,38,28,.6)';g.lineWidth=.7;g.beginPath();g.moveTo(-2,-4.2);g.lineTo(-.8,-2.4);g.lineTo(-2.2,-1.4);g.stroke(); // grieta
- elip(g,2,-1.2,2.2,2,'#14110c');g.fillStyle=HU.v;g.beginPath();g.arc(2.4,-1.2,.95,0,7);g.fill();g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.arc(2,-1.7,.32,0,7);g.fill(); // ojo verde brillante
- g.strokeStyle=HU.l;g.lineWidth=1;g.lineCap='round';g.beginPath();g.moveTo(.2,-3.4);g.lineTo(4.4,-2.9);g.stroke(); // ceja
+ elip(g,11.6,-.4,1.5,1.1,'#14110c');
+ g.fillStyle='#f4efe0';for(const q of[5.4,8.2]){g.beginPath();g.moveTo(q-.9,2.6);g.lineTo(q,4.3);g.lineTo(q+.9,2.6);g.fill();}
+ g.strokeStyle='rgba(44,38,28,.6)';g.lineWidth=.7;g.beginPath();g.moveTo(-2,-4.2);g.lineTo(-.8,-2.4);g.lineTo(-2.2,-1.4);g.stroke();
+ elip(g,2,-1.2,2.2,2,'#14110c');g.fillStyle=HU.v;g.beginPath();g.arc(2.4,-1.2,.95+(est==='leap'||est==='bite'?.25:0),0,7);g.fill();g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.arc(2,-1.7,.32,0,7);g.fill();
+ g.strokeStyle=HU.l;g.lineWidth=1;g.lineCap='round';g.beginPath();g.moveTo(.2,-3.4-(est==='bite'||est==='leap'?.8:0));g.lineTo(4.4,-2.9+(est==='bite'||est==='leap'?.8:0));g.stroke(); // ceja (fruncida al atacar)
  g.restore();
- // tierra y chispas de alma al escarbar
+ g.restore();
+ // fuera del giro del cuerpo: estela del zarpazo y tierra al escarbar
+ g.save();g.translate(p.x,p.y);g.scale(p.face||1,1);
+ if(est==='claw'&&pa>.4&&pa<.8){g.strokeStyle='rgba(255,255,255,'+(.85*(1-(pa-.4)/.4)).toFixed(2)+')';g.lineWidth=2;g.lineCap='round';for(const o of[0,3.2]){g.beginPath();g.arc(12+lean,-9,11+o,-.9,1.1);g.stroke();}}
  if(dig){for(let i=0;i<5;i++){const q=(t*2.4+i*.37)%1;g.fillStyle='rgba(125,255,138,'+(.8*(1-q)).toFixed(2)+')';g.beginPath();g.arc(17+Math.sin(i*2.3)*4+q*3,-2-q*10,1.3*(1-q*.4),0,7);g.fill();}
   for(let i=0;i<4;i++){const q=(t*3+i*.29)%1;g.fillStyle='rgba(110,90,60,'+(.9*(1-q)).toFixed(2)+')';g.beginPath();g.arc(20+q*8-i,-1-Math.sin(q*3.14)*6,1.2,0,7);g.fill();}}
  g.restore();};
