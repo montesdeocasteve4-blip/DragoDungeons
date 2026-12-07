@@ -70,7 +70,7 @@ C.conq={hp:600}; // Conquista: vida de cada puerta cerrada
 C.puertas=[]; // puertas cerradas en los muros divisores (solo en la Conquista): [{hp,max,fl}] en el mismo orden que C.divs
 // Habilidades que se desbloquean por oleada (la más alta alcanzada, C.gem.maxOla). En la Conquista todas están disponibles.
 C.desbl={aleteo:3,dash:5,canon:10};C.desblN={aleteo:'ALETEO',dash:'DASH',canon:'BOLA DE FUEGO'};
-C.hab=k=>DG.activo()||Math.max(C.gem.maxOla||0,C.estado.oleada)>=C.desbl[k];
+C.hab=k=>DG.activo()||C.modo==='test'||Math.max(C.gem.maxOla||0,C.estado.oleada)>=C.desbl[k];
 C.esJ=t=>t==='jefe'||t==='jefeE'; // tipos de jefe (grandes, inamovibles)
 C.jefeE={vida:1450,subeVida:0,subeDano:0,vel:56,r:16,dano:11,alcance:66,alza:.35,tajo:.12,recupera:.6,pausa:.6,k:2.1,guardia:70}; // JEFE ESCUDERO (nivel 2): muchísima vida, golpea menos que el jefe; se planta delante de sus arqueros
 C.esbirroJE={vida:420,vel:52,dano:9,alcance:56,alza:.4,tajo:.12,recupera:.7,pausa:.7}; // el jefe escudero ya esqueleto: mucha vida, poco daño

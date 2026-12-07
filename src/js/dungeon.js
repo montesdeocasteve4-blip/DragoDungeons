@@ -6,7 +6,7 @@ DG.niveles=[{n:'NIVEL 1',t:'HÉROE JEFE',jefe:'jefe',niv:3,hp:600,g:['soldado','
 DG.mapa=0;DG.grupo=DG.niveles[0].g;
 DG.activo=()=>C.modo==='conquista';
 DG.esbJ=()=>!!(typeof dr!=='undefined'&&dr&&dr.esb&&!dr.espec); // botones de esbirro (espada) en vez de los del dragón
-DG.sacude=()=>est==='jefe'&&DG.tj>1.3&&DG.tj<2.9?(Math.random()-.5)*7:0;
+DG.sacude=()=>est==='jefe'&&DG.tj>1.3&&DG.tj<2.9?(Math.random()-.5)*7:TS.sac>0?(Math.random()-.5)*TS.sac*12:0;
 DG.misma=(a,b)=>!DG.activo()||C.salaDe(a.y)===C.salaDe(b.y); // en la Conquista nadie golpea a través de una puerta cerrada
 DG.preparar=function(){DG.nivel=DG.niveles[DG.mapa].niv;const hp=DG.niveles[DG.mapa].hp;C.puertas=C.divs.map(()=>({hp,max:hp,fl:0}));dr.espec=true;dr.ce=null;DG.home={x:dr.x,y:dr.y};cola=DG.grupo.length;sp=1;DG.jefeVisto=false;DG.total=0;DG.fh=null;DG.jefeNuevo=false;};
 DG.reparte=function(){const E=C.estado,n=E.salas,cnt=r=>E.ord.filter(o=>o===r).length;
@@ -177,7 +177,7 @@ DG.finDibujar=function(g){const v=est==='victoria';g.fillStyle='rgba(20,16,28,.7
  else{g.fillText('Los héroes saquearon tu tesoro',C.W/2,320);}
  g.fillStyle='#fff';g.fillText('Toca para volver a tu mazmorra',C.W/2,450);};
 // ===== Panel de modos =====
-const DM={abierto:false,pg:false,bCerrar:{x:110,y:578,w:140,h:34},bAccion:{x:36,y:500,w:288,h:56},bPart:{x:28,y:578,w:76,h:34}};
+const DM={abierto:false,pg:false,bCerrar:{x:110,y:578,w:140,h:34},bAccion:{x:36,y:500,w:288,h:56},bPart:{x:28,y:578,w:76,h:34},bTest:{x:256,y:578,w:76,h:34}};
 DM.abrir=()=>{DM.abierto=true;DM.pg=false;};DM.cerrar=()=>{DM.abierto=false;DM.pg=false;};
 // ----- PARTIDAS: 3 guardados independientes (probar cosas o balance sin tocar tu partida) -----
 DM.resumen=n=>{try{const a=JSON.parse(localStorage.getItem(KS(n))||'null'),b=JSON.parse(localStorage.getItem(KG(n))||'{}');if(!a&&!b.n&&!b.desbl)return null;return{ola:a?a.oleada||1:1,salas:a?a.salas||1:1,oro:a?a.oro||0:0,gem:b.n||0};}catch(e){return null;}};
@@ -196,6 +196,7 @@ DM.dibujarPg=function(g,t){
 DM.bNiv=i=>({x:36+i*148,y:104,w:140,h:40});
 DM.tocar=function(x,y){const p={x,y};if(dentro(p,DM.bCerrar)||x<10||x>350||y<30||y>630){if(DM.pg&&dentro(p,DM.bCerrar)){DM.pg=false;return;}DM.cerrar();return;}
  if(dentro(p,DM.bPart)){DM.pg=!DM.pg;return;}
+ if(!DM.pg&&!DG.activo()&&dentro(p,DM.bTest)){TS.entrar();return;}
  if(DM.pg){DM.tocarPg(p);return;}
  if(!DG.activo())for(let i=0;i<DG.niveles.length;i++)if(dentro(p,DM.bNiv(i))){DG.mapa=i;return;}
  if(dentro(p,DM.bAccion)){if(DG.activo())DG.salir();else DG.entrar();}};
@@ -215,7 +216,7 @@ DM.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H)
  D.gema(g,70,438,1.1);g.fillStyle='#ffd8dc';g.font='13px '+FT;g.fillText('Gemas: '+C.gem.n+(got?'   ·   '+(n2?'Jefe escudero':'Jefe')+' conseguido':''),86,443);
  const b=DM.bAccion,dun=DG.activo();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,12);const gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,dun?'#e6c878':'#e0566a');gr.addColorStop(1,dun?'#caa650':'#a8243a');g.fillStyle=gr;g.fill();g.strokeStyle=dun?'#8f640c':'#4a0a14';g.lineWidth=3;g.stroke();
  g.fillStyle=dun?'#4a2c14':'#fff';g.font='15px '+FT;g.textAlign='center';g.fillText(dun?'VOLVER A MI MAZMORRA':'ENTRAR A LA CONQUISTA',b.x+b.w/2+10,b.y+b.h/2+5);D.puertaIco(g,b.x+30,b.y+b.h/2,1);
- btn(g,DM.bPart,{txt:'PARTIDAS',sub:'guardado '+SLOT+'/3',col:['#9a8ab0','#6a5a88','#2a1f44']});botonX(g,DM.bCerrar);avisoPanel(g,556);};
+ btn(g,DM.bPart,{txt:'PARTIDAS',sub:'guardado '+SLOT+'/3',col:['#9a8ab0','#6a5a88','#2a1f44']});if(!DG.activo())btn(g,DM.bTest,{txt:'TEST',sub:'habilidades',col:['#7ad04a','#3f8a24','#1a4a10']});botonX(g,DM.bCerrar);avisoPanel(g,556);};
 // ===== Tienda de gemas rojas: objetos para tu mazmorra =====
 const GE={abierto:false,bCerrar:{x:110,y:578,w:140,h:34}};
 GE.items=[{id:'pm',tipo:'maldita',nombre:'POCIÓN MALDITA',costo:2,desc:['Devuelve a la vida a un esbirro','para usarlo de preso','(panel de esqueletos)'],ok:'¡Poción maldita!'},
