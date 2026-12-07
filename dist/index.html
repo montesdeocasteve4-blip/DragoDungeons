@@ -2286,7 +2286,9 @@ PET.tick=function(dt){
  }else{
   // 1) cadáveres listos (esqueleto) → almacén
   if(p.c&&(!E.cuerpos.includes(p.c)||E.sk.length>=C.alma.almacen)){p.c=null;p.tim=0;if(p.est==='dig')p.est='idle';}
-  if(!p.c&&E.sk.length<C.alma.almacen){let bd=1e9;for(const c of E.cuerpos){if(!CU.listo(c))continue;const q=Math.hypot(c.x-p.x,c.y-p.y)+Math.abs(C.salaDe(c.y)-C.salaDe(p.y))*150;if(q<bd){bd=q;p.c=c;}}p.tim=0;}
+  const hay=hs.some(h=>!h.muerto);if(!hay)p.pelea=false; // la oleada terminó: deja de estar 'defendiendo'
+  const defiende=C.gem.petPri==='defender'; // prioridad: 'recoger' (por defecto) o 'defender'. Siempre termina lo que ya empezó (el esqueleto o la oleada)
+  if(!p.c&&!p.pelea&&!(defiende&&hay)&&E.sk.length<C.alma.almacen){let bd=1e9;for(const c of E.cuerpos){if(!CU.listo(c))continue;const q=Math.hypot(c.x-p.x,c.y-p.y)+Math.abs(C.salaDe(c.y)-C.salaDe(p.y))*150;if(q<bd){bd=q;p.c=c;}}p.tim=0;}
   if(p.c){const d=PET.ir(p,p.c.x,p.c.y+4,C.pet.vel,dt);p.run=d>70;
    if(d<8){p.est='dig';p.tim+=dt;p.face=p.c.x>=p.x?1:-1;
     if(p.tim>=C.pet.recoge){const i=E.cuerpos.indexOf(p.c);if(i>=0){E.sk.push({t:p.c.t||'soldado',nv:1,as:0});E.cuerpos.splice(i,1);PET.st().rec++;C.guardar();C.guardarGem();S.despierta&&S.despierta();aviso={txt:'El perro llevó un esqueleto al ALMACÉN',t:2.2};}p.c=null;p.tim=0;p.est='idle';}}
@@ -2295,7 +2297,7 @@ PET.tick=function(dt){
    // 2) sin cadáveres: ataca al enemigo más cercano (combo + salto)
    let ob=null,bd=1e9;for(const h of hs){if(h.muerto)continue;const q=Math.hypot(h.x-p.x,h.y-p.y)+Math.abs(C.salaDe(h.y)-C.salaDe(p.y))*150;if(q<bd){bd=q;ob=h;}}
    p.est='idle';
-   if(ob){const dx=ob.x-p.x,dy=ob.y-p.y,d0=Math.hypot(dx,dy),misma=C.salaDe(ob.y)===C.salaDe(p.y);
+   if(ob){p.pelea=true;const dx=ob.x-p.x,dy=ob.y-p.y,d0=Math.hypot(dx,dy),misma=C.salaDe(ob.y)===C.salaDe(p.y);
     if(misma&&p.leapCd<=0&&d0>C.pet.saltoMin&&d0<C.pet.saltoMax){p.est='crouch';p.lt=0;p.face=dx>=0?1:-1;p.sx=p.x;p.sy=p.y;p.tx=ob.x-(dx>=0?16:-16);p.ty=ob.y+2;}
     else if(Math.abs(dx)<26&&Math.abs(dy)<14){p.face=dx>=0?1:-1;if(p.atk<=0){p.est=p.combo===C.pet.combo-1?'claw':'bite';p.pa=0;p.golpea=ob;p.combo++;}}
     else{const d=PET.ir(p,ob.x-(dx>0?18:-18),ob.y+3,C.pet.vel*1.1,dt);p.run=d>50;}}
@@ -2310,14 +2312,15 @@ PET.dibujar=function(g){const p=PET.p;if(!p)return;const k=1.02;
  if(p.est==='dig'&&p.c){const w=34,x=p.x-w/2,y=p.y-30;rr(g,x,y,w,5,2.5,'#1d1a22','#000',.8);rr(g,x+1,y+1,(w-2)*Math.min(1,p.tim/C.pet.recoge),3,1.5,'#7dff8a');}}; // barra: progreso al recoger
 
 // ----- Panel de mascotas -----
-const MA={abierto:false,bCerrar:{x:110,y:580,w:140,h:32},bEq:{x:194,y:162,w:132,h:42}};
+const MA={abierto:false,bCerrar:{x:110,y:580,w:140,h:32},bEq:{x:194,y:162,w:132,h:42},bPri:{x:196,y:379,w:126,h:18}};
 MA.lista=[{id:'perro',nombre:'Perro esqueleto',costo:()=>C.pet.costo,
  desc:['Recoge cadáveres y los lleva al ALMACÉN','Los enemigos lo ignoran','Equipado: x1.5 vida a los aliados de su sala','Sin cadáveres: combo de mordidas y zarpazo,','y salta sobre enemigos a media distancia'],
  dib:(g,t)=>D.perro(g,{x:0,y:0,face:1,t,mov:false,est:'idle',pa:0})}];
+MA.pri=()=>C.gem.petPri==='defender'?'defender':'recoger';
 MA.tiene=id=>C.gem.pets.includes(id);
 MA.abrir=()=>{MA.abierto=true;};MA.cerrar=()=>{MA.abierto=false;C.guardarGem();};
 MA.tocar=function(x,y){const p={x,y};if(dentro(p,MA.bCerrar)||x<10||x>350||y<30||y>630){MA.cerrar();return;}
- const m=MA.lista[0];if(dentro(p,MA.bEq)){if(!MA.tiene(m.id)){aviso={txt:'Se compra con gemas rojas en la tienda de gemas',t:2.2};return;}C.gem.petOn=C.gem.petOn===m.id?'':m.id;C.guardarGem();PET.p=null;aviso={txt:C.gem.petOn?'Perro equipado':'Perro guardado',t:1.6};}};
+ const m=MA.lista[0];if(dentro(p,MA.bPri)){C.gem.petPri=MA.pri()==='recoger'?'defender':'recoger';C.guardarGem();aviso={txt:C.gem.petPri==='defender'?'DEFENDER primero (recoge si no hay enemigos). Termina lo que empezó':'RECOGER primero (defiende si no hay cadáveres). Termina lo que empezó',t:2.4};return;}if(dentro(p,MA.bEq)){if(!MA.tiene(m.id)){aviso={txt:'Se compra con gemas rojas en la tienda de gemas',t:2.2};return;}C.gem.petOn=C.gem.petOn===m.id?'':m.id;C.guardarGem();PET.p=null;aviso={txt:C.gem.petOn?'Perro equipado':'Perro guardado',t:1.6};}};
 MA.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.86)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:584},'MASCOTAS','Compañeros del dragón');
  const m=MA.lista[0],tiene=MA.tiene(m.id),on=C.gem.petOn===m.id,c={x:24,y:92,w:312,h:232};
  g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,14);const gr=g.createLinearGradient(0,c.y,0,c.y+c.h);gr.addColorStop(0,'#f4ead0');gr.addColorStop(1,'#dccca2');g.fillStyle=gr;g.fill();g.strokeStyle=on?'#4aa84a':'#7a5a34';g.lineWidth=on?3:2.4;g.stroke();
@@ -2337,17 +2340,18 @@ MA.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.86)';g.fillRect(0,0,C.W,C.H)
  fx(g,'ESTADÍSTICAS',q.x+14,q.y+24,'#4a2c14',13,'left','rgba(255,240,200,0)',FT2);
  const sala=PET.p?C.salaDe(PET.p.y):C.salaDe(dr.y),d=PET.dano(sala),f1=n=>(Math.round(n*10)/10).toString(),K=C.pet,S=PET.st();
  fx(g,'Daño base: '+f1(d)+' (el del esbirro más fuerte de su sala)',q.x+14,q.y+38,'#8a6a3a',9,'left','rgba(255,240,200,0)');
- const fila=(i,lab,val,col)=>{const y=q.y+58+i*17;fx(g,lab,q.x+14,y,'#6a4a2a',10,'left','rgba(255,240,200,0)');fx(g,val,q.x+q.w-14,y,col||'#2a1a05',11,'right','rgba(255,240,200,0)');g.strokeStyle='rgba(90,60,30,.18)';g.lineWidth=1;g.beginPath();g.moveTo(q.x+12,y+5);g.lineTo(q.x+q.w-12,y+5);g.stroke();};
- fila(0,'Mordida (x'+K.mult.bite+', combo x2)',f1(d*K.mult.bite),'#b0442c');
- fila(1,'Zarpazo (x'+K.mult.claw+', empuja)',f1(d*K.mult.claw),'#b0442c');
- fila(2,'Salto: daño en área (x'+K.mult.salto+')',f1(d*K.mult.salto)+'  ·  radio '+K.saltoRad,'#b0442c');
- fila(3,'Salto: alcance / enfriamiento',K.saltoMin+'–'+K.saltoMax+' px  ·  '+K.saltoCd+' s','#4a2c14');
- fila(4,'Velocidad (trote / galope)',K.vel+' / '+Math.round(K.vel*1.1)+' px/s','#2f6a8a');
- fila(5,'Recolección',K.recoge+' s por cadáver','#2f7a3a');
- fila(6,'Bono de vida (en su sala)','x'+K.vida,'#2f7a3a');
+ const fila=(i,lab,val,col)=>{const y=q.y+58+i*16;fx(g,lab,q.x+14,y,'#6a4a2a',10,'left','rgba(255,240,200,0)');fx(g,val,q.x+q.w-14,y,col||'#2a1a05',11,'right','rgba(255,240,200,0)');g.strokeStyle='rgba(90,60,30,.18)';g.lineWidth=1;g.beginPath();g.moveTo(q.x+12,y+5);g.lineTo(q.x+q.w-12,y+5);g.stroke();};
+ fila(0,'Prioridad','','#2a1a05');{const b=MA.bPri,def=MA.pri()==='defender';g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.fillStyle=def?'#c0453a':'#2f8a3a';g.fill();g.strokeStyle=def?'#6a1a14':'#14501c';g.lineWidth=1.6;g.stroke();fx(g,(def?'DEFENDER':'RECOGER')+' (cambiar)',b.x+b.w/2,b.y+13,'#fff',10,'center','rgba(0,0,0,.5)');}
+ fila(1,'Mordida (x'+K.mult.bite+', combo x2)',f1(d*K.mult.bite),'#b0442c');
+ fila(2,'Zarpazo (x'+K.mult.claw+', empuja)',f1(d*K.mult.claw),'#b0442c');
+ fila(3,'Salto: daño en área (x'+K.mult.salto+')',f1(d*K.mult.salto)+'  ·  radio '+K.saltoRad,'#b0442c');
+ fila(4,'Salto: alcance / enfriamiento',K.saltoMin+'–'+K.saltoMax+' px  ·  '+K.saltoCd+' s','#4a2c14');
+ fila(5,'Velocidad (trote / galope)',K.vel+' / '+Math.round(K.vel*1.1)+' px/s','#2f6a8a');
+ fila(6,'Recolección',K.recoge+' s por cadáver','#2f7a3a');
+ fila(7,'Bono de vida (en su sala)','x'+K.vida,'#2f7a3a');
  // récords de por vida
- fx(g,'DE POR VIDA',q.x+14,q.y+192,'#8a6a3a',9,'left','rgba(255,240,200,0)');
- [['Cadáveres',S.rec],['Daño total',Math.round(S.dano)],['Saltos',S.saltos]].forEach(([l,v],i)=>{const b={x:q.x+12+i*100,y:q.y+196,w:92,h:30};g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle='rgba(60,45,30,.16)';g.fill();fx(g,v,b.x+b.w/2,b.y+14,'#2a1a05',13,'center','rgba(255,240,200,0)');fx(g,l,b.x+b.w/2,b.y+26,'#6a4a2a',8,'center','rgba(255,240,200,0)');});
+ fx(g,'DE POR VIDA',q.x+14,q.y+190,'#8a6a3a',9,'left','rgba(255,240,200,0)');
+ [['Cadáveres',S.rec],['Daño total',Math.round(S.dano)],['Saltos',S.saltos]].forEach(([l,v],i)=>{const b={x:q.x+12+i*100,y:q.y+195,w:92,h:30};g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle='rgba(60,45,30,.16)';g.fill();fx(g,v,b.x+b.w/2,b.y+14,'#2a1a05',13,'center','rgba(255,240,200,0)');fx(g,l,b.x+b.w/2,b.y+26,'#6a4a2a',8,'center','rgba(255,240,200,0)');});
  botonX(g,MA.bCerrar);avisoPanel(g,566);};
 
 // ===== EVENTOS ALEATORIOS (entre oleadas) =====
