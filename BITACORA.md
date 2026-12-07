@@ -39,6 +39,8 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Esqueleto/esbirro: mini barra de vida sobre cada soldado; cuerpos en vivo; pose de caída conservada
 - Lancero desde oleada 2 (más rango, lento, 85 vida, 19 daño). 10% de dejar cuerpo (máx 2/oleada) y 10% de soltar poción (cura 50%). Esbirros: 1 sigue + 2 por sala, panel EQ, patrullan y persisten entre oleadas.
 - Lancero deja cuerpo y esqueleto con lanza (túnica verde, penacho dorado); esbirro lancero: 56 vida, 11 daño, alcance 48, más lento.
+- Ladrones: sin esbirros vivos (fuera de Conquista) los héroes roban ~5% del oro (mín 30) y 35% de 1 gema, escapan por la entrada (pierdes lo robado) o lo devuelven al morir; si defiendes (<380 px del oro) 1 ataca y otro roba, rol fijo. Héroe Escudero (170 vida, 9 daño, escudo redondo y daga, se planta frente a su arquero), con esbirro/cuerpo/esqueleto propios (preso: vida x1.2 a esbirros). Oleadas hasta 4 héroes; tipo al azar con igual probabilidad (lancero 2, arquero 4, escudero 5).
+- Eventos (eventos.js, EV.lista): EMBOSCADA 20% desde oleada 2, solo con >1 sala; tras terminar una oleada espera 2 s y ES la oleada (2 soldados por sala salvo la de entrada, llegan escalonados); aviso fijo 'Quedan N'.
 
 ## Habilidades
 - Lanzallamas (L): mantener botón FUEGO, apunta donde dejaste el joystick, leve empuje.
@@ -55,6 +57,8 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Botón TIENDA / tecla T. 8 objetos. COMPRAR → fantasma, tocar/arrastrar y ✔ COLOCAR. Quitar último devuelve 50 %.
 - Colocación libre con fantasma; solo en la sala visible del dragón (mover al dragón para otra sala)
 - Pestaña PARED: estandarte, antorcha con luz, escudo, cadenas y 4 ventanas nocturnas (luna, tormenta, estrellas, bosque); margen 66 px junto a la puerta. Mochila (I) guarda/coloca objetos.
+- Almas: ritual sigue sumando sin conexión (tope 24 h). Velocidad de almas sin límite (+5%/nivel, oro 250·1.15^n, almas 2+1.2n). ALMACÉN: sacrificar esqueleto = almas igual a su nivel (doble toque; top 5 o equipado pregunta 2 veces y dice dónde), candado para bloquear. Botón ESQUELETO movido arriba (y 84).
+- Mascotas (mascota.js): Perro esqueleto, 8 gemas rojas, panel MASCOTAS (botón huella). Recoge cadáveres-esqueleto al almacén (15 s), enemigos lo ignoran, x1.5 vida a aliados de su sala, combo mordida/mordida/zarpazo y salto con daño en área; stats y récords en el panel; prioridad RECOGER/DEFENDER (termina lo que empezó).
 
 ## Ideas pendientes
 - Gastar oro en mejoras del dragón, trampas por sala (sugerencias de Claude, no del usuario).
@@ -62,3 +66,4 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Bitácora ahora es la skill 'bitacora' (.claude/skills), sobrevive a /clear
 - Tirón al inicio de oleada: no reproducible en medición (ni actualizar ni dibujar); pendiente saber en qué teléfono ocurre. Posible contador de ms en pantalla
 - (Claude, sin aprobar) Trampas de piso, héroes arquero/curandero/mago/jefe, árbol de mejoras del dragón, tipos de esqueleto, eventos de oleada, robo de tesoro, salas especiales.
+- (Claude, sin pedir) Esbirro Escudero que bloquee; más mascotas/habilidades en MA.lista; ajustar valores de C.pet y probabilidad de emboscada.
