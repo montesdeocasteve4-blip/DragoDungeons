@@ -1,0 +1,12 @@
+# Áreas de trabajo (lo único que ve el usuario al decir "menú").
+# Formato: area | partes de mapa.txt separadas por coma | descripción
+# Partes que no estén en ninguna área (audio, ui, config...) quedan ocultas: son internas, se leen solo cuando hacen falta.
+Esbirros | esbirros, esqueleto, esbirros-eq, almacen | Esbirros reclutados, esqueletos, almacén y puestos por sala
+Eventos de oleada (próximamente) | eventos | Eventos aleatorios entre oleadas
+Modo Dungeon (Conquista) | conquista | Super oleada contra tu mazmorra y gemas rojas
+Dragón y habilidades | dragon, habilidades, controles | Dragón, lanzallamas, aleteo, cañón, controles
+Héroes y oleadas | heroe, soldado, juego | Héroes enemigos, oleadas, oro, bucle del juego
+Mazmorra y salas | salas, mapa, tienda, mochila | Salas, dibujo de la mazmorra, tienda y mochila
+Ritual de almas | ritual, ritual-dib | Oficiantes, almas y mejoras
+Mascotas | mascota | Mascotas
+Estadísticas | stats | Multiplicadores, daño, oro, gemas

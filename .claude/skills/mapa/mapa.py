@@ -24,9 +24,20 @@ def tramo(p):
     fin = re.compile(b) if b else re.compile(r'^// =====')
     j = next((k for k in range(i + 1, len(L)) if fin.search(L[k])), len(L))
     return L[i:j], i + 1, j
+def areas():
+    out = []
+    for l in open(os.path.join(R, 'areas.txt'), encoding='utf-8'):
+        l = l.strip()
+        if l and not l.startswith('#'):
+            p = [x.strip() for x in l.split('|')]
+            if len(p) == 3: out.append((p[0], [x.strip() for x in p[1].split(',')], p[2]))
+    return out
 a = sys.argv[1:]
-P = partes()
+P = partes(); A = areas()
 if not a:
+    for i, (n, ps, d) in enumerate(A, 1): print(f'{i}. {n} — {d}')
+    print('\n(Detalle técnico: mapa.py -t · Leer área o parte: mapa.py <nombre>)')
+elif a[0] == '-t':
     sec = None
     for p in P:
         if p[0] != sec: sec = p[0]; print('\n' + sec)
@@ -44,7 +55,14 @@ elif a[0] == '-c':
     bad = [p[1] for p in P if not tramo(p)]
     usados = {p[2] for p in P}
     libres = [f for f in sorted(os.listdir(J)) if f not in usados]
+    enA = {x for _, ps, _ in A for x in ps}; print('Partes sin área (ocultas):', [p[1] for p in P if p[1] not in enA] or 'ninguna')
     print('Partes rotas:', bad or 'ninguna'); print('Archivos sin parte:', libres or 'ninguno')
+elif any(a[0].lower() == n.lower() or a[0].isdigit() and int(a[0]) == i for i, (n, _, _) in enumerate(A, 1)):
+    n, ps, d = next(x for i, x in enumerate(A, 1) if a[0].lower() == x[0].lower() or a[0] == str(i))
+    print(f'Área {n}: partes {", ".join(ps)} (leer cada una con mapa.py <parte>)')
+    for p in P:
+        if p[1] in ps:
+            t = tramo(p); print(f'  {p[1]:<12} {p[2]}:{f"{t[1]}-{t[2]}" if t else "NO ENCONTRADA"}  {p[5]}')
 else:
     p = next((x for x in P if x[1] == a[0]), None)
     if not p: sys.exit('No existe esa parte. Ejecuta mapa.py sin argumentos.')

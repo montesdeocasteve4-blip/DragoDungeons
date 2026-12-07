@@ -4,12 +4,12 @@ description: Menú de las partes independientes del juego (paneles, habilidades,
 ---
 # Mapa (menú del código)
 
-Cuando el usuario diga "menú": correr el comando del menú y PEGAR su salida completa en la respuesta (el usuario no ve la salida de herramientas ni de hooks). Nunca decir "está arriba".
+Cuando el usuario diga "menú": correr `mapa.py` y PEGAR su salida en la respuesta (el usuario no ve la salida de herramientas ni de hooks). Nunca decir "está arriba". El menú muestra solo ÁREAS DE TRABAJO (areas.txt); las partes técnicas (audio, ui, config...) están ocultas: verlas con `mapa.py -t`. Nueva área = una línea en areas.txt.
 
 Regla: nunca abrir un .js entero. Primero el menú, luego solo la parte pedida.
 
 ## Comandos (desde la raíz)
-- Menú: `python3 .claude/skills/mapa/mapa.py`
+- Menú de áreas: `python3 .claude/skills/mapa/mapa.py` · detalle técnico: `-t` · una área: `mapa.py Esbirros` (o su número)
 - Leer una parte: `python3 .claude/skills/mapa/mapa.py ritual`
 - Buscar un texto (da archivo:línea): `python3 .claude/skills/mapa/mapa.py -b "C.gem"`
 - Revisar el menú (partes rotas / archivos sin parte): `python3 .claude/skills/mapa/mapa.py -c`
