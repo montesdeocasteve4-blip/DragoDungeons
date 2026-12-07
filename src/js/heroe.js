@@ -50,7 +50,7 @@ function Heroe(oleada,i,tipo){
     if((h.tipo==='escudo'||h.tipo==='jefeE')&&mismo){let ar=null,bd=1e9;for(const q of hs)if(q.tipo==='arquero'&&!q.muerto&&C.salaDe(q.y)===a){const w=Math.hypot(dr.x-q.x,dr.y-q.y);if(w<bd){bd=w;ar=q;}}
      if(ar){const g=Math.min(E.guardia,Math.max(10,bd-26));mx=ar.x+(dr.x-ar.x)/(bd||1)*g;my=ar.y+(dr.y-ar.y)/(bd||1)*g;if(Math.hypot(mx-h.x,my-h.y)<8)hold=true;}} // Escudero: se planta entre el enemigo y su arquero (sin arqueros ataca como un soldado normal)
     if(E.front&&mismo){let ad=1e9;for(const q of hs)if(q!==h&&!q.muerto&&(q.tipo==='soldado'||C.esJ(q.tipo))&&C.salaDe(q.y)===a)ad=Math.min(ad,Math.hypot(dr.x-q.x,dr.y-q.y));if(ad<1e9&&d<ad-12)hold=true;} // el lancero no se adelanta a la primera línea
-    if(h.tipo==='arquero'&&DG.activo()){const bj=hs.find(q=>q.tipo==='jefeE'&&!q.muerto);if(bj&&(C.salaDe(h.y)>C.salaDe(bj.y)||(C.salaDe(h.y)===C.salaDe(bj.y)&&h.y>bj.y-26)))hold=true;} // nivel 2: los arqueros no pasan al jefe escudero
+    if(h.tipo==='arquero'&&DG.activo()){const bj=hs.find(q=>q.tipo==='jefeE'&&!q.muerto);if(bj&&(C.salaDe(h.y)>C.salaDe(bj.y)||(C.salaDe(h.y)===C.salaDe(bj.y)&&h.y>bj.y-40)))hold=true;} // nivel 2: los arqueros no pasan al jefe escudero
     if(!hold){const ex=mx-h.x,ey=my-h.y,l=Math.hypot(ex,ey)||1;h.x+=ex/l*E.vel*dt;h.y+=ey/l*E.vel*dt;h.mov=true;if(mismo&&d>E.alcance*1.4)Pos.pared(h,16,dt);}}
   }else if(h.est==='alza'){
    if(h.t>=E.alza){h.est='tajo';h.t=0; // el golpe cae al empezar el tajo: alcanza lo que esté delante
