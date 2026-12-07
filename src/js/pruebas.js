@@ -11,7 +11,9 @@ TS.sacude=a=>{TS.sac=Math.max(TS.sac,a);};
 
 // ===== lista de habilidades (las que el usuario dejó para pulir) =====
 TS.hab=[
- {id:'tor',n:'TORNADO',cd:9,usar(d){const v=TS.dir(d),s=C.sala;TS.fx.push({k:'tor',x:Math.max(s.x+70,Math.min(s.x+s.w-70,d.x+v.x*150)),y:Math.max(s.y+70,Math.min(s.y+s.h-40,d.y+v.y*110)),t:0,max:5.6,sala:C.salaDe(d.y)});S.ale&&S.ale();}},
+ {id:'bra',n:'LLUVIA DE BRASAS',cd:8,usar(d){const v=TS.dir(d),s=C.sala,cx=Math.max(s.x+60,Math.min(s.x+s.w-60,d.x+v.x*150)),cy=Math.max(s.y+60,Math.min(s.y+s.h-30,d.y+v.y*105)),em=[];
+   for(let k=0;k<7;k++){const an=k*2.4,r=k?18+k*5:0;em.push({t0:.3+k*.1,tx:Math.max(s.x+20,Math.min(s.x+s.w-20,cx+Math.cos(an)*r)),ty:Math.max(s.y+30,Math.min(s.y+s.h-14,cy+Math.sin(an)*r*.7)),ya:false});}
+   TS.fx.push({k:'bra',t:0,max:4.2,em,pu:[],fc:Math.abs(v.x)>.2?(v.x>0?1:-1):(d.face||1),sala:C.salaDe(d.y)});S.carga&&S.carga();}},
  {id:'gar',n:'GARRAS',cd:2.5,usar(d){TS.fx.push({k:'gar',t:0,max:.8,n:0,m:[],sala:C.salaDe(d.y)});}},
  {id:'ant',n:'ALIENTO ANTIGUO',cd:10,usar(d){const v=TS.dir(d);TS.fx.push({k:'ant',t:0,max:2.3,a:Math.atan2(v.y,v.x),L:340,sala:C.salaDe(d.y)});S.carga&&S.carga();}},
  {id:'mor',n:'MORDIDA',cd:7,usar(d){const v=TS.dir(d);if(Math.abs(v.x)>.2)d.face=v.x>0?1:-1;TS.fx.push({k:'mor',t:0,max:1.3,vx:v.x,vy:v.y,sala:C.salaDe(d.y)});S.carga&&S.carga();}}
@@ -50,16 +52,11 @@ TS.mueve=(h,x,y)=>{const ya=h.y,s=C.sala;h.x=Math.max(s.x+14,Math.min(s.x+s.w-14
 TS.largo=(f,x,y,a,max)=>{const s=C.sala;let L=0;while(L<max){const px=x+Math.cos(a)*(L+8),py=y+Math.sin(a)*(L+8)*.8;if(px<s.x+4||px>s.x+s.w-4||py<s.y+16||C.salaDe(py+14)!==f.sala)break;L+=8;}return Math.max(40,L);};
 TS.paso={
  // TORNADO: fijo; atrae a todos al centro, los levanta y los hace girar; al terminar los lanza hacia afuera
- tor(f,dt,d){const F0=.55,E=f.max-.6,on=f.t>F0&&f.t<E,fin=f.t<E&&f.t+dt>=E,R=Math.min(1,Math.max(0,(f.t-F0)/.7));
-  if(f.t<.65)d.aleT=Math.max(.001,f.t/.65); // el dragón bate las alas para invocarlo
-  if(on||fin)for(const h of TS.vivos(d,170,f.x,f.y)){const dx=f.x-h.x,dy=f.y-h.y,l=Math.hypot(dx,dy);
-   if(fin){if(l<110){const q=l||1;TS.golpe(h,TD()*2,{stun:1,kx:-dx/q*680,ky:-dy/q*520});}continue;}
-   h.stun=Math.max(h.stun||0,.15);h.kx=h.ky=0;h.est='persigue';h.t=0;
-   if(l>40){const sp=Math.min(l-30,200)*dt*R;TS.mueve(h,h.x+dx/l*sp,h.y+dy/l*sp);}
-   else{const an=Math.atan2(h.y-f.y,h.x-f.x)+7*dt,r=Math.max(5,l-20*dt);TS.mueve(h,f.x+Math.cos(an)*r,f.y+Math.sin(an)*r*.7);}
-   h.alz=Math.max(h.alz||0,Math.max(0,1-l/90)*R*22);
-   if(l<60*R+8)TS.golpe(h,TD()*1.3*dt,{cont:true});}
-  if(fin){TS.sacude(.3);S.boom&&S.boom();}},
+ // LLUVIA DE BRASAS: el dragón escupe brasas en arco; cada una explota y deja un charco de fuego un rato
+ bra(f,dt,d){const t=f.t,K=C.dragon.k;if(t<.9){d.furia=1;d.pecho=Math.min(1,t/.3)*(t>.7?Math.max(0,1-(t-.7)/.2):1);}if(f.fc)d.face=f.fc;
+  for(const e of f.em){if(!e.ya&&t>=e.t0+.55){e.ya=true;TS.sacude(.12);S.choque&&S.choque();f.pu.push({x:e.tx,y:e.ty,t:0,life:2.6,b:t});
+   for(const h of TS.vivos(d,46,e.tx,e.ty)){const dx=h.x-e.tx,dy=h.y-e.ty,l=Math.hypot(dx,dy)||1;TS.golpe(h,TD()*1.8,{stun:.25,kx:dx/l*190,ky:dy/l*140});}}}
+  for(const q of f.pu){q.t+=dt;if(q.t<q.life)for(const h of TS.vivos(d,34,q.x,q.y)){h.dano(TD()*1.1*dt,true);h.lento=Math.max(h.lento||0,.3);}}},
  // GARRAS: tres zarpazos cortos con la pata delantera; cada uno da un pasito
  gar(f,dt,d){const v=TS.dir(d),P=.22,n=Math.min(2,Math.floor(f.t/P)),q=f.t-n*P,s=C.sala;d.pz=Math.min(1,q/P);d.furia=1;
   if(q>.06&&q<.12){d.x=Math.max(s.x+20,Math.min(s.x+s.w-20,d.x+v.x*240*dt));d.y=Math.max(s.y+30,Math.min(s.y+s.h-14,d.y+v.y*180*dt));}
@@ -84,37 +81,21 @@ TS.dibujar=function(g,d,t){if(!TS.activo())return;
   if(h.ard>0)D.llama(g,h.x,h.y-4-(h.alz||0),.8,t);
   if(h.stun>0){g.strokeStyle='#ffe27a';g.lineWidth=1.6;for(let i=0;i<3;i++){const a=t*7+i*2.1;g.beginPath();g.arc(h.x+Math.cos(a)*10,h.y-52-(h.alz||0)+Math.sin(a)*3,2.4,0,7);g.stroke();}}}};
 TS.pinta={
- tor(g,f,d,t){const F0=.55,F1=1.25,E=f.max-.6,form=Math.max(0,Math.min(1,(f.t-F0)/(F1-F0))),col=f.t>E?Math.min(1,(f.t-E)/.6):0,R=54*form*(1-col*.9),Y=.6,K=R/64;g.save();g.lineCap='round';g.lineJoin='round';
-  // ráfagas de viento que salen de las alas hacia el punto
-  if(f.t<F1){const sx=d.x,sy=d.y-30,mx=(sx+f.x)/2,my=(sy+f.y)/2,nx=-(f.y-sy),ny=f.x-sx,nl=Math.hypot(nx,ny)||1,fa=Math.min(1,(F1-f.t)/.4);
-   for(let i=0;i<4;i++){if(f.t<i*.09)continue;const q=Math.min(1.25,(f.t-i*.09)*2.2),b=(i%2?1:-1)*(18+i*6),cxp=mx+nx/nl*b,cyp=my+ny/nl*b;g.beginPath();
-    for(let k=0;k<=10;k++){const u=Math.max(0,q-.35)+Math.min(q,.35)*k/10;if(u>1)break;const a=1-u;g.lineTo(a*a*sx+2*a*u*cxp+u*u*f.x,a*a*sy+2*a*u*cyp+u*u*f.y);}
-    g.strokeStyle='rgba(235,245,255,'+(.55*fa)+')';g.lineWidth=2.2;g.stroke();}}
-  g.translate(f.x,f.y);
-  // polvo que empieza a girar antes de que nazca
-  const pre=Math.min(1,f.t/F0)*(1-col);
-  const sg=g.createRadialGradient(0,0,4,0,0,R+22);sg.addColorStop(0,'rgba(10,8,6,.55)');sg.addColorStop(1,'rgba(10,8,6,0)');g.fillStyle=sg;g.save();g.scale(1,Y);g.beginPath();g.arc(0,0,R+22,0,7);g.fill();g.restore();
-  g.setLineDash([5,9]);g.lineDashOffset=-t*90;g.strokeStyle='rgba(200,185,160,'+(.5*pre)+')';g.lineWidth=1.6;g.beginPath();g.ellipse(0,0,R+10+(1-form)*18,(R+10+(1-form)*18)*Y,0,0,7);g.stroke();g.setLineDash([]);
-  // remolino visto desde arriba: borde irregular, capas con grosor y brazos que se afinan
-  const G=Math.max(.01,form*(1-col*.5)),Rm=an=>R*(1+.13*Math.sin(2*an+t*1.3)+.08*Math.sin(3*an-t*2.1)+.05*Math.sin(5*an+t*3));
-  if(R>3){g.save();g.rotate(-.12);
-   g.fillStyle='rgba(20,14,10,.38)';g.beginPath();for(let i=0;i<=40;i++){const an=i/40*6.283,r=Rm(an)*1.12;i?g.lineTo(Math.cos(an)*r,Math.sin(an)*r*Y+7):g.moveTo(Math.cos(an)*r,Math.sin(an)*r*Y+7);}g.fill();
-   for(const[off,tone,sc2]of[[8,0,1],[0,1,.96]]){
-    g.fillStyle=tone?'#d9e1e6':'#6b7882';g.strokeStyle='#2c383f';g.lineWidth=1.4;g.beginPath();for(let i=0;i<=40;i++){const an=i/40*6.283,r=Rm(an)*sc2;i?g.lineTo(Math.cos(an)*r,Math.sin(an)*r*Y+off):g.moveTo(Math.cos(an)*r,Math.sin(an)*r*Y+off);}g.closePath();g.fill();g.stroke();
-    for(let b=0;b<6;b++){const a0=t*(6.2+(b%2)*.8)+b*1.047,len=3.1+.5*(b%3),N=22,P=[];for(let i=0;i<=N;i++){const q=i/N,an=a0+q*len,r=Rm(an)*Math.pow(1-q,1.05)*sc2,w=((1-q)*9+1)*K;P.push([Math.cos(an),Math.sin(an),r,w]);}
-     g.beginPath();for(const p of P)g.lineTo(p[0]*(p[2]+p[3]),p[1]*(p[2]+p[3])*Y+off);for(let i=N;i>=0;i--){const p=P[i];g.lineTo(p[0]*Math.max(0,p[2]-p[3]*.7),p[1]*Math.max(0,p[2]-p[3]*.7)*Y+off);}g.closePath();
-     g.fillStyle=tone?(b%2?'#f4f8fa':'#c3ced5'):(b%2?'#7d8a94':'#59666f');g.fill();g.strokeStyle=tone?'rgba(45,60,70,.7)':'rgba(20,28,34,.6)';g.lineWidth=1;g.stroke();
-     if(tone){g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=1.3;g.beginPath();for(const p of P)g.lineTo(p[0]*p[2],p[1]*p[2]*Y+off);g.stroke();}}}
-   // líneas de viento que se escapan del borde
-   for(let i=0;i<9;i++){const an=t*3.2+i*.7,r0=Rm(an)*(1.05+.18*((i*.31+t*.4)%1)),an2=an-.5;g.strokeStyle='rgba(235,242,246,'+(.8-.5*((i*.31+t*.4)%1))+')';g.lineWidth=1.6;g.beginPath();g.moveTo(Math.cos(an2)*r0,Math.sin(an2)*r0*Y);g.lineTo(Math.cos(an)*r0*1.02,Math.sin(an)*r0*1.02*Y);g.stroke();}
-   // ojo
-   g.fillStyle='#14161c';g.beginPath();g.ellipse(0,0,8*K,5*K,0,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=1.1;g.beginPath();g.ellipse(0,0,5*K,3.2*K,0,t*10,t*10+4);g.stroke();
-   g.restore();}
-  // nube de polvo con contorno en el borde
-  for(let i=0;i<13;i++){const an=t*3.6+i*.483,f2=Math.sin(an)>0,r=Rm(an)*1.08,z=(4+(i%3)*2)*(.4+.6*G);g.fillStyle=f2?'#c9bca8':'#a79a87';g.strokeStyle='#4a3f35';g.lineWidth=1.2;g.beginPath();g.arc(Math.cos(an)*r,Math.sin(an)*r*Y+3,z,0,7);g.fill();g.stroke();}
-  // piedritas lanzadas
-  for(let i=0;i<6;i++){const an=t*(5+i%3)+i*1.05,rr=Rm(an)*(.35+.6*((i*.37+t*.25)%1));if(rr<4)continue;g.save();g.translate(Math.cos(an)*rr,Math.sin(an)*rr*Y-5-4*Math.abs(Math.sin(t*3+i)));g.rotate(an*2);g.fillStyle='#7a6a60';g.strokeStyle='#1e1612';g.lineWidth=1;g.fillRect(-3,-2,6,4);g.strokeRect(-3,-2,6,4);g.restore();}
-  if(col>0){const r=30+col*100;g.strokeStyle='rgba(230,225,215,'+(1-col)+')';g.lineWidth=4*(1-col)+1;g.beginPath();g.ellipse(0,0,r,r*Y,0,0,7);g.stroke();}
+ bra(g,f,d,t){const K=C.dragon.k,mx=d.x+(f.fc||1)*17*K*.9,my=d.y-24*K*.9;g.save();g.lineJoin='round';g.lineCap='round';
+  // marcas rojas donde va a caer cada brasa
+  for(const e of f.em){if(e.ya)continue;const u=Math.max(0,(f.t-e.t0)/.55),a=Math.min(1,f.t/.3)*.9;g.strokeStyle='rgba(200,40,20,'+a+')';g.lineWidth=2;g.fillStyle='rgba(255,90,40,'+(.16+.12*u)+')';g.beginPath();g.ellipse(e.tx,e.ty,17+4*Math.sin(t*10),9+2*Math.sin(t*10),0,0,7);g.fill();g.stroke();}
+  // charcos de fuego (planos, con contorno)
+  for(const q of f.pu){const fa=Math.min(1,q.t/.15)*Math.min(1,(q.life-q.t)/.6);if(fa<=0)continue;const R=(24+2.5*Math.sin(t*6+q.x))*fa;g.save();g.translate(q.x,q.y);
+   g.fillStyle='#e0501c';g.strokeStyle='#6e1a0a';g.lineWidth=1.8;g.beginPath();for(let i=0;i<=14;i++){const an=i/14*6.283,r=R*(1+.12*Math.sin(an*3+q.x)),x=Math.cos(an)*r,y=Math.sin(an)*r*.55;i?g.lineTo(x,y):g.moveTo(x,y);}g.closePath();g.fill();g.stroke();
+   g.fillStyle='#ff9a2e';g.beginPath();g.ellipse(-2,-1,R*.66,R*.34,0,0,7);g.fill();g.fillStyle='#ffd966';g.beginPath();g.ellipse(-4,-2,R*.3,R*.15,0,0,7);g.fill();
+   for(const[ox,oy,k]of[[-R*.45,2,.9],[R*.35,4,1],[0,-3,1.15]])D.llama(g,ox,oy+3,k*fa,t+ox);g.restore();}
+  // brasas en vuelo
+  for(const e of f.em){const u=(f.t-e.t0)/.55;if(u<0||u>1)continue;const pos=w=>({x:mx+(e.tx-mx)*w,y:my+(e.ty-my)*w-110*Math.sin(w*Math.PI)*(1-.2*w)});const P=pos(u);
+   g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(mx+(e.tx-mx)*u,d.y+(e.ty-d.y)*u,8-3*Math.sin(u*Math.PI),3.5,0,0,7);g.fill();
+   for(let k=3;k>=1;k--){const Q=pos(Math.max(0,u-k*.05));g.fillStyle=k===1?'#ff8a2a':k===2?'#ee5a1c':'#c8401a';g.beginPath();g.arc(Q.x,Q.y,7-k*1.5,0,7);g.fill();}
+   g.fillStyle='#ff8a2a';g.strokeStyle='#8a1d0c';g.lineWidth=1.8;g.beginPath();g.arc(P.x,P.y,8,0,7);g.fill();g.stroke();g.fillStyle='#ffd966';g.beginPath();g.arc(P.x-1.5,P.y-1.5,4.8,0,7);g.fill();g.fillStyle='#fff3c4';g.beginPath();g.arc(P.x-2.6,P.y-2.8,1.9,0,7);g.fill();}
+  // explosión plana al caer
+  for(const q of f.pu){const k=q.t/.35;if(k>=1)continue;g.save();g.translate(q.x,q.y-6);g.globalAlpha=1-k*.6;const r=14+k*30;g.beginPath();for(let i=0;i<16;i++){const an=i/16*6.283,rr=i%2?r*.55:r;i?g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr*.7):g.moveTo(Math.cos(an)*rr,Math.sin(an)*rr*.7);}g.closePath();g.fillStyle='#fff3c4';g.strokeStyle='#ff8a2a';g.lineWidth=2.4*(1-k)+1;g.fill();g.stroke();g.restore();}
   g.restore();},
  gar(g,f,d,t){for(const m of f.m){const q=f.t-m.t0;if(q>.3)continue;const p=Math.min(1,q/.06),fa=q<.1?1:1-(q-.1)/.2,big=m.n===3?1.25:1;
    g.save();g.translate(m.x,m.y);g.rotate(m.a+[.55,-.55,0][m.n-1]);g.lineCap='round';
@@ -139,62 +120,63 @@ TS.pinta={
   g.restore();},
  mor(g,f,d,t){const v={x:f.vx,y:f.vy},a=Math.atan2(v.y,v.x),T=f.t,K=C.dragon.k,fa=T<.3?T/.3:T>1?Math.max(0,1-(T-1)/.3):1,L=(x,y,w)=>x+(y-x)*w;
   if(fa<=0)return;
-  // posición de la cabeza a lo largo de la dirección: sube sobre el dragón, se echa atrás, se lanza y muerde
-  let r,lift,op,sc=1.15;
-  if(T<.3){r=-10;lift=26;op=0;}else if(T<.5){const u=(T-.3)/.2;r=L(-10,-34,u);lift=L(26,30,u);op=u;}else if(T<.7){const u=Math.pow((T-.5)/.2,2.2);r=L(-34,58,u);lift=L(30,12,u);op=1;}else{const u=Math.min(1,(T-.7)/.07);r=58+(T-.7)*18;lift=12;op=1-u;}
-  const hx=d.x+v.x*r*1.1,hy=d.y-8-lift+v.y*r*.75,ax=d.x-v.x*18,ay=d.y-6;
-  g.save();g.lineJoin='round';g.lineCap='round';g.globalAlpha=fa;
-  // armadura de energía alrededor del dragón (costillas y hombros, como un susano)
-  {const al=Math.min(1,T/.35);g.save();g.translate(d.x,d.y-13*K);g.scale(K*.9,K*.9);g.globalAlpha=fa*al;
-   g.beginPath();g.moveTo(-30,16);g.quadraticCurveTo(-40,-14,-20,-34);g.quadraticCurveTo(0,-46,20,-34);g.quadraticCurveTo(38,-14,30,16);g.quadraticCurveTo(0,22,-30,16);g.closePath();
-   g.fillStyle='rgba(255,95,35,.2)';g.fill();g.save();g.clip();g.strokeStyle='rgba(255,200,120,.2)';g.lineWidth=.7;g.beginPath();for(let i=-60;i<50;i+=3.4){g.moveTo(i,-50);g.lineTo(i+26,22);}g.stroke();
-   g.strokeStyle='rgba(255,150,60,.5)';g.lineWidth=1.1;for(let k=0;k<3;k++){g.beginPath();g.ellipse(0,-6,36-k*9,40-k*9,0,Math.PI,0);g.stroke();}g.restore();
-   g.strokeStyle='rgba(140,30,10,.5)';g.lineWidth=2.6;g.stroke();g.strokeStyle='rgba(255,205,110,.95)';g.lineWidth=1;g.stroke();
-   for(let i=0;i<9;i++){const x=-28+i*7,h=(5+3*Math.sin(t*10+i*1.4))*al;g.beginPath();g.moveTo(x-2.4,-24-Math.abs(x)*.25+6);g.quadraticCurveTo(x+Math.sin(t*8+i),-24-Math.abs(x)*.25-h*.6,x+Math.sin(t*6+i)*1.5,-30-Math.abs(x)*.25-h);g.quadraticCurveTo(x+1,-24-Math.abs(x)*.25-h*.5,x+2.4,-24-Math.abs(x)*.25+6);g.fillStyle='rgba(255,150,40,.6)';g.fill();}
+  let r,lift;
+  if(T<.3){r=-10;lift=26;}else if(T<.5){const u=(T-.3)/.2;r=L(-10,-34,u);lift=L(26,30,u);}else if(T<.7){const u=Math.pow((T-.5)/.2,2.2);r=L(-34,58,u);lift=L(30,12,u);}else{r=58+(T-.7)*18;lift=12;}
+  const hx=d.x+v.x*r*1.1,hy=d.y-8-lift+v.y*r*.75,ax=d.x-v.x*18,ay=d.y-6,open=T<.3?0:T<.5?(T-.3)/.2:T<.7?1:Math.max(0,1-(T-.7)/.07);
+  const OR='#ff8a2a',OR2='#e2401c',DK='#7a1a0c',CR='#fff1c9',CRD='#b98d4a',w2=Math.sin(t*5);
+  g.save();g.lineJoin='round';g.lineCap='round';g.globalAlpha=fa*.9;
+  // armadura de energía alrededor del dragón: cúpula plana con lengüetas de fuego redondeadas
+  {const al=Math.min(1,T/.35);g.save();g.translate(d.x,d.y-12*K);g.scale(K*.95,K*.95);g.globalAlpha=fa*al*.75;
+   g.beginPath();g.moveTo(-31,17);g.quadraticCurveTo(-42,-14,-20,-33);g.quadraticCurveTo(0,-43,20,-33);g.quadraticCurveTo(42,-14,31,17);g.quadraticCurveTo(0,23,-31,17);g.closePath();
+   g.fillStyle='rgba(255,120,40,.3)';g.fill();g.strokeStyle=DK;g.lineWidth=2;g.stroke();
+   g.strokeStyle='rgba(255,236,170,.8)';g.lineWidth=2.2;g.beginPath();g.moveTo(-26,-14);g.quadraticCurveTo(-24,-28,-8,-34);g.stroke();
+   for(let i=0;i<5;i++){const x=-22+i*11,h=7+2.5*Math.sin(t*9+i*1.7),y0=-33+Math.abs(x)*.28;g.beginPath();g.moveTo(x-4,y0+3);g.quadraticCurveTo(x-3,y0-h*.5,x+Math.sin(t*7+i)*1.5,y0-h);g.quadraticCurveTo(x+3,y0-h*.5,x+4,y0+3);g.closePath();g.fillStyle=OR;g.fill();g.strokeStyle=DK;g.lineWidth=1.2;g.stroke();}
    g.restore();}
-  // cuello serpentino de energía (desde el lomo hasta la cabeza)
-  if(op>0||T<.7){const nk=Math.max(.05,T<.3?T/.3:1),N=18,pts=[];for(let i=0;i<=N;i++){const q=i/N,u=1-q,cx=ax+(hx-ax)*.5-v.y*0+Math.sin(t*3)*3,cy=Math.min(ay,hy)-34-Math.abs(r)*.1;pts.push([u*u*ax+2*u*q*cx+q*q*hx,u*u*ay+2*u*q*cy+q*q*hy+Math.sin(q*6+t*4)*2.2*(1-q)]);}
-   for(const[w,col]of[[13,'rgba(140,28,10,.3)'],[9,'rgba(255,100,35,.38)'],[3,'rgba(255,210,130,.4)']]){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.strokeStyle=col;g.lineWidth=w*nk*(sc*.9);g.stroke();}
-   g.strokeStyle='rgba(255,236,170,.8)';g.lineWidth=1.1;for(let i=1;i<N;i+=2){const p=pts[i],n=pts[i+1]||pts[i],ang=Math.atan2(n[1]-p[1],n[0]-p[0])+1.57,w=(7-i*.15)*nk;g.beginPath();g.moveTo(p[0]-Math.cos(ang)*w*.5,p[1]-Math.sin(ang)*w*.5);g.lineTo(p[0]+Math.cos(ang)*w*.5,p[1]+Math.sin(ang)*w*.5);g.stroke();}}
-  // CABEZA DE DRAGÓN (referencia: dragón chino) hecha de energía
-  const open=T<.3?0:T<.5?(T-.3)/.2:T<.7?1:Math.max(0,1-(T-.7)/.07);
-  g.translate(hx,hy);g.rotate(a);if(Math.cos(a)<0)g.scale(1,-1);g.scale(sc*Math.min(1,.3+T*2.4),sc*Math.min(1,.3+T*2.4));
-  const E='rgba(255,236,170,',F='rgba(255,100,38,',D='rgba(120,24,8,',w2=Math.sin(t*5);
-  const lin=(al2,w)=>{g.strokeStyle=D+(.55)+')';g.lineWidth=w+1.8;g.stroke();g.strokeStyle=E+al2+')';g.lineWidth=w;g.stroke();};
-  // melena y cuernos (detrás)
-  for(let i=0;i<6;i++){const y0=-14+i*4,L2=34-i*2.5+Math.sin(t*6+i)*3;g.beginPath();g.moveTo(-8,y0);g.quadraticCurveTo(-8-L2*.6,y0-8+Math.sin(t*5+i)*3,-10-L2,y0+4+Math.sin(t*4+i*2)*4);g.quadraticCurveTo(-12-L2*.5,y0+4,-4,y0+5);g.closePath();g.fillStyle=F+(.5-i*.04)+')';g.fill();lin(.6,.9);}
-  for(const[bx,by,ex,ey,c1x,c1y]of[[-4,-18,-46,-42,-22,-44],[4,-19,-26,-52,-8,-50]]){g.beginPath();g.moveTo(bx,by);g.quadraticCurveTo(c1x,c1y,ex,ey);g.quadraticCurveTo(c1x+4,c1y+8,bx+6,by+3);g.closePath();g.fillStyle=E+'.5)';g.fill();lin(.9,1);
-   g.beginPath();g.moveTo(L(bx,ex,.55),L(by,ey,.55)-4);g.lineTo(L(bx,ex,.55)-10,L(by,ey,.55)-18);lin(.8,1.4);}
-  // mandíbula inferior (rota con la apertura)
-  g.save();g.translate(-2,5);g.rotate(open*.62);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(24,6,52,3);g.lineTo(50,12);g.quadraticCurveTo(26,18,2,13);g.closePath();g.fillStyle=F+'.55)';g.fill();lin(.85,1.2);
-  g.fillStyle=E+'.95)';for(let i=0;i<5;i++){const x=10+i*9,L3=i===2?10:6.5;g.beginPath();g.moveTo(x-2.6,3.4-i*.2);g.lineTo(x+.8,3-L3);g.lineTo(x+3.2,3.2-i*.15);g.closePath();g.fill();g.strokeStyle=D+'.6)';g.lineWidth=.7;g.stroke();}
-  g.beginPath();g.moveTo(52,6);g.quadraticCurveTo(58,16,54,24+w2);g.strokeStyle=E+'.7)';g.lineWidth=1.4;g.stroke();g.restore();
-  // interior de la boca
-  if(open>.05){g.beginPath();g.moveTo(-2,5);g.lineTo(46,3);g.lineTo(46+open*10,3+open*28);g.closePath();g.fillStyle='rgba(60,6,4,'+(.45*open)+')';g.fill();}
-  // cráneo y hocico largo con la nariz hacia arriba
-  g.beginPath();g.moveTo(-14,-16);g.quadraticCurveTo(0,-26,14,-23);g.quadraticCurveTo(30,-20,40,-16);g.quadraticCurveTo(54,-16,60,-24);g.quadraticCurveTo(64,-16,60,-7);g.quadraticCurveTo(58,-2,50,0);g.lineTo(-2,5);g.quadraticCurveTo(-14,4,-16,-6);g.closePath();
-  g.fillStyle=F+'.36)';g.fill();g.save();g.clip();g.strokeStyle=E+'.24)';g.lineWidth=.8;for(let i=-20;i<66;i+=4){g.beginPath();g.moveTo(i,-30);g.lineTo(i+10,8);g.stroke();}
-  g.strokeStyle=E+'.5)';g.lineWidth=1.1;for(let k=0;k<2;k++){g.beginPath();g.moveTo(-10,-4+k*3);g.quadraticCurveTo(24,-10+k*3,56,-6+k*2);g.stroke();}g.restore();
-  g.beginPath();g.moveTo(-14,-16);g.quadraticCurveTo(0,-26,14,-23);g.quadraticCurveTo(30,-20,40,-16);g.quadraticCurveTo(54,-16,60,-24);g.quadraticCurveTo(64,-16,60,-7);g.quadraticCurveTo(58,-2,50,0);g.lineTo(-2,5);lin(.95,1.4);
-  // colmillos superiores
-  g.fillStyle=E+'1)';for(const[x,L3]of[[44,12],[32,7],[20,6],[9,5]]){g.beginPath();g.moveTo(x-2.6,1.2-(50-x)*.012);g.lineTo(x+.6,1.2+L3);g.lineTo(x+3,.8);g.closePath();g.fill();g.strokeStyle=D+'.6)';g.lineWidth=.7;g.stroke();}
-  // nariz, ceja fiera y ojo
-  g.fillStyle=D+'.7)';g.beginPath();g.ellipse(54,-14,2.2,1.5,.4,0,7);g.fill();
-  g.beginPath();g.moveTo(2,-17);g.quadraticCurveTo(14,-26,28,-17);g.lineTo(26,-13);g.quadraticCurveTo(14,-19,4,-12);g.closePath();g.fillStyle=E+'.75)';g.fill();lin(.9,.8);
-  g.beginPath();g.moveTo(8,-12);g.quadraticCurveTo(16,-17,24,-11);g.quadraticCurveTo(16,-8,8,-12);g.fillStyle='#fff6cf';g.fill();g.fillStyle='#8a1208';g.beginPath();g.ellipse(17,-12,1.2,3,0,0,7);g.fill();
-  // bigotes largos que ondean
-  for(const s2 of[-1,1]){g.beginPath();g.moveTo(50,s2<0?-6:-1);for(let i=1;i<=12;i++){const q=i/12;g.lineTo(50-q*70+Math.sin(t*5+q*5)*5*q,(s2<0?-6:0)+s2*q*24+Math.sin(t*4+q*6+s2)*6*q+q*q*8);}lin(.8,1.3);}
+  // cuello: tira gruesa y redondeada de energía
+  {const nk=Math.max(.1,Math.min(1,T/.3)),N=16,pts=[];for(let i=0;i<=N;i++){const q=i/N,u=1-q,cx=ax+(hx-ax)*.5,cy=Math.min(ay,hy)-30;pts.push([u*u*ax+2*u*q*cx+q*q*hx,u*u*ay+2*u*q*cy+q*q*hy+Math.sin(q*5+t*4)*2*(1-q)]);}
+   const path=()=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));};
+   path();g.strokeStyle=DK;g.lineWidth=17*nk;g.stroke();path();g.strokeStyle=OR2;g.lineWidth=13*nk;g.stroke();path();g.strokeStyle=OR;g.lineWidth=8*nk;g.stroke();
+   g.save();g.translate(-2,-3);path();g.strokeStyle='rgba(255,236,170,.75)';g.lineWidth=2.6*nk;g.stroke();g.restore();
+   for(let i=3;i<N-1;i+=3){const p=pts[i],n=pts[i+1],an=Math.atan2(n[1]-p[1],n[0]-p[0])-1.57;g.beginPath();g.moveTo(p[0]-Math.cos(an)*3.5,p[1]-Math.sin(an)*3.5);g.lineTo(p[0]+Math.cos(an)*12*nk,p[1]+Math.sin(an)*12*nk);g.lineTo(p[0]+Math.cos(an)*0+Math.cos(an+1.57)*5,p[1]+Math.sin(an+1.57)*5);g.closePath();g.fillStyle=CR;g.fill();g.strokeStyle=CRD;g.lineWidth=1;g.stroke();}}
+  // CABEZA: dragón chibi pero aterrador (cráneo grande, hocico corto y ancho, colmillos enormes, ojo furioso)
+  g.translate(hx,hy);g.rotate(a);if(Math.cos(a)<0)g.scale(1,-1);const S0=1.25*Math.min(1,.3+T*2.4);g.scale(S0,S0);
+  const gr=g.createLinearGradient(-24,-30,40,12);gr.addColorStop(0,'#ffa23c');gr.addColorStop(1,OR2);
+  const ol=(w)=>{g.strokeStyle=DK;g.lineWidth=w||2;g.stroke();};
+  // melena de fuego (3 lóbulos redondeados)
+  for(let i=0;i<3;i++){const y0=-22+i*9,Lx=-30-i*3+Math.sin(t*6+i*2)*3;g.beginPath();g.moveTo(-14,y0-6);g.quadraticCurveTo(Lx*.6,y0-14+Math.sin(t*5+i)*3,Lx,y0+Math.sin(t*4+i*2)*4);g.quadraticCurveTo(Lx*.5,y0+8,-14,y0+7);g.closePath();g.fillStyle=i%2?OR:'#ffb84a';g.fill();ol(1.6);}
+  // cuernos como los del dragón
+  for(const[bx,by,cx,cy,ex,ey]of[[-8,-24,-24,-46,-36,-44],[4,-26,-8,-52,-18,-54]]){g.beginPath();g.moveTo(bx-5,by+2);g.quadraticCurveTo(cx-4,cy+6,ex,ey);g.quadraticCurveTo(cx+8,cy-2,bx+6,by-1);g.closePath();g.fillStyle=CR;g.fill();ol(1.5);g.strokeStyle=CRD;g.lineWidth=1.5;g.stroke();}
+  // mandíbula inferior
+  g.save();g.translate(-4,6);g.rotate(open*.6);g.beginPath();g.moveTo(-6,-2);g.quadraticCurveTo(-8,13,8,14);g.lineTo(46,11);g.quadraticCurveTo(56,9,54,1);g.lineTo(2,0);g.closePath();g.fillStyle=OR2;g.fill();ol(2);
+  g.fillStyle=CR;for(const[x,L3]of[[40,11],[22,8]]){g.beginPath();g.moveTo(x-4.5,1);g.quadraticCurveTo(x-2,-L3*.6,x+.5,-L3);g.quadraticCurveTo(x+3,-L3*.5,x+4.5,1);g.closePath();g.fill();g.strokeStyle=CRD;g.lineWidth=1.2;g.stroke();}
+  g.fillStyle='#ff9a8a';g.beginPath();g.ellipse(24,-3,15,3.4,0,Math.PI,0);g.fill();g.restore();
+  if(open>.08){g.beginPath();g.moveTo(0,5);g.lineTo(48,3);g.lineTo(46+open*9,3+open*26);g.quadraticCurveTo(20,3+open*30,0,5+open*8);g.closePath();g.fillStyle='#4a0c0a';g.fill();}
+  // cráneo + hocico (una sola silueta redonda)
+  g.beginPath();g.moveTo(-24,-4);g.bezierCurveTo(-30,-26,-8,-36,12,-31);g.bezierCurveTo(24,-29,34,-22,44,-20);g.bezierCurveTo(58,-19,62,-8,58,0);g.bezierCurveTo(56,5,48,6,40,5);g.lineTo(-2,6);g.bezierCurveTo(-18,6,-24,2,-24,-4);g.closePath();
+  g.fillStyle=gr;g.fill();ol(2.4);
+  g.fillStyle='rgba(255,236,170,.55)';g.beginPath();g.ellipse(-6,-24,13,5,-.35,0,7);g.fill();
+  g.fillStyle='rgba(120,26,10,.28)';g.beginPath();g.ellipse(26,2,26,3.4,0,0,7);g.fill();
+  // mejilla con púas
+  for(let i=0;i<3;i++){const x=-16+i*2,y=-2+i*4;g.beginPath();g.moveTo(x,y-3);g.quadraticCurveTo(x-10,y-1,x-14,y+4);g.quadraticCurveTo(x-6,y+4,x+1,y+3);g.closePath();g.fillStyle=CR;g.fill();g.strokeStyle=CRD;g.lineWidth=1.1;g.stroke();}
+  // colmillos superiores enormes
+  g.fillStyle=CR;for(const[x,L3,w]of[[46,15,6],[28,12,5.5],[12,7,4]]){g.beginPath();g.moveTo(x-w,4.6);g.quadraticCurveTo(x-w*.7,4.6+L3*.6,x+1,4.6+L3);g.quadraticCurveTo(x+w*.5,4.6+L3*.5,x+w,4.4);g.closePath();g.fill();g.strokeStyle=CRD;g.lineWidth=1.3;g.stroke();}
+  // nariz y ojo furioso
+  g.fillStyle=DK;g.beginPath();g.ellipse(53,-10,2.6,1.8,.4,0,7);g.fill();
+  g.fillStyle='#fff6cf';g.strokeStyle=DK;g.lineWidth=1.8;g.beginPath();g.ellipse(18,-13,8,7,-.15,0,7);g.fill();g.stroke();
+  g.fillStyle='#d2260f';g.beginPath();g.ellipse(20,-13,3.3,6.2,0,0,7);g.fill();g.fillStyle='#220604';g.beginPath();g.ellipse(20,-13,1.2,5.4,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(17.5,-16.5,1.6,0,7);g.fill();
+  g.beginPath();g.moveTo(5,-24);g.quadraticCurveTo(14,-21,30,-14);g.lineTo(31,-20);g.quadraticCurveTo(16,-30,4,-30);g.closePath();g.fillStyle=OR2;g.fill();ol(1.8);
+  // bigotes: dos tiras gruesas que ondean hacia delante y abajo
+  for(const s2 of[0,1]){const x0=54,y0=-6+s2*8;g.beginPath();g.moveTo(x0,y0);for(let i=1;i<=10;i++){const q=i/10;g.lineTo(x0+q*(30+s2*8),y0+q*(14+s2*10)+Math.sin(t*6+q*6+s2*2)*5*q);}
+   g.strokeStyle=DK;g.lineWidth=5.4;g.stroke();g.strokeStyle='#ffc24a';g.lineWidth=3;g.stroke();}
   g.restore();
-  // impacto de la mordida
-  if(f.th){const q=(T-f.th)/.45;if(q<1){g.save();g.translate(f.cx,f.cy);g.globalAlpha=1-q;g.strokeStyle='rgba(255,246,210,.95)';g.lineWidth=3.5*(1-q)+1;g.beginPath();g.ellipse(0,0,18+q*60,11+q*34,0,0,7);g.stroke();
-   g.strokeStyle='rgba(255,140,50,'+(1-q)+')';g.lineWidth=2;for(let i=0;i<8;i++){const an=i*.785+.2,r1=16+q*34,r2=r1+12+q*10;g.beginPath();g.moveTo(Math.cos(an)*r1,Math.sin(an)*r1*.6);g.lineTo(Math.cos(an)*r2,Math.sin(an)*r2*.6);g.stroke();}
-   g.restore();}}}
+  // impacto plano de la mordida
+  if(f.th){const q=(T-f.th)/.45;if(q<1){g.save();g.translate(f.cx,f.cy);g.globalAlpha=1-q;const R2=16+q*34;g.beginPath();for(let i=0;i<20;i++){const an=i/20*6.283,rr=i%2?R2*.55:R2;i?g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr*.7):g.moveTo(Math.cos(an)*rr,Math.sin(an)*rr*.7);}g.closePath();g.fillStyle='#fff3c4';g.strokeStyle=OR;g.lineWidth=3*(1-q)+1;g.fill();g.stroke();g.restore();}}}
 };
 
 // ===== HUD del modo test (pantalla) =====
 TS.icono=function(g,id,x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.lineCap='round';g.lineJoin='round';
  const I={
-  tor(){g.strokeStyle='#ffb050';g.lineWidth=2.4;for(let i=0;i<4;i++){g.beginPath();g.ellipse(0,-9+i*6,3+i*3.2,1.8+i*.5,0,0,6.3);g.stroke();}},
+  bra(){g.fillStyle='#ffb13a';g.strokeStyle='#fff3c4';g.lineWidth=1.6;for(const[x,y,r]of[[-6,-4,3.6],[2,-8,3.2],[7,0,3.6],[-1,5,3.2]]){g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();}g.strokeStyle='#ff7a2a';g.lineWidth=2;g.beginPath();g.moveTo(-12,-2);g.lineTo(-9,-4);g.moveTo(-3,-11);g.lineTo(0,-9);g.stroke();},
   gar(){g.strokeStyle='#ffd8a0';g.lineWidth=2.6;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(i*6-5,-10);g.quadraticCurveTo(i*6+2,0,i*6+5,11);g.stroke();}},
   ant(){g.fillStyle='#ff8a2a';g.beginPath();g.moveTo(-12,-3);g.lineTo(12,-10);g.lineTo(12,10);g.lineTo(-12,3);g.closePath();g.fill();g.fillStyle='#ffe9a0';g.beginPath();g.moveTo(-12,-1.2);g.lineTo(12,-4);g.lineTo(12,4);g.lineTo(-12,1.2);g.closePath();g.fill();},
   mor(){g.fillStyle='#fffaf0';g.strokeStyle='#ffb050';g.lineWidth=1.6;for(const s of[-1,1]){g.beginPath();g.moveTo(-11,s*3);g.quadraticCurveTo(0,s*12,11,s*3);g.stroke();for(let i=0;i<4;i++){const x=-7.5+i*5;g.beginPath();g.moveTo(x-2,s*(4+2));g.lineTo(x,s*1);g.lineTo(x+2,s*(4+2));g.closePath();g.fill();}}},
