@@ -38,6 +38,7 @@ TS.usar=function(i){const h=TS.hab[i===undefined?TS.sel:i];if((TS.cd[h.id]||0)>0
 TS.usarId=id=>TS.usar(TS.hab.findIndex(h=>h.id===id));
 TS.tick=function(dt,d){if(S.cg&&!K.cargando&&!TS.fx.some(f=>f.k==='ant'&&f.t<.65))S.cargaFin&&S.cargaFin();d.pz=-1;d.furia=0;d.pecho=0;d.aleT=0;d.serio=0;d.boca=0;d.esc=1;TS.t+=dt;TS.sac=Math.max(0,TS.sac-dt*1.4);if(TS.activo())d.vida=d.vidaMax;
  for(const k in TS.cd)TS.cd[k]=Math.max(0,TS.cd[k]-dt);
+ {const viv=hs.some(h=>!h.muerto&&h.vida>0);if(viv&&!TS.hadH&&!TS.activo())TS.cd.mor=Math.max(TS.cd.mor||0,8);TS.hadH=viv;} // la mordida no está lista hasta ~8 s después de empezar la batalla
  const s=C.sala;
  for(const h of hs){if(h.muerto)continue;
   if(h.ard>0){h.ard-=dt;h.dano(TD()*.22*dt,true);}
@@ -46,7 +47,9 @@ TS.tick=function(dt,d){if(S.cg&&!K.cargando&&!TS.fx.some(f=>f.k==='ant'&&f.t<.65
   if(h.miedo>0){h.miedo-=dt;const dx=h.x-d.x,dy=h.y-d.y,l=Math.hypot(dx,dy)||1;h.x+=dx/l*80*dt;h.y+=dy/l*60*dt;h.est='persigue';h.t=-.2;h.face=dx>0?-1:1;}
   if(h.kb>0){h.kb-=dt;const ya=h.y;h.x+=(h.kx||0)*dt;h.y+=(h.ky||0)*dt;const f=Math.pow(.02,dt);h.kx*=f;h.ky*=f;h.x=Math.max(s.x+14,Math.min(s.x+s.w-14,h.x));h.y=Math.max(s.y+24,Math.min(s.y+s.h-12,h.y));C.chocar(h,ya);}
   if(h.stun>0){h.stun-=dt;const ya=h.y;h.x+=(h.kx||0)*dt;h.y+=(h.ky||0)*dt;const f=Math.pow(.02,dt);h.kx*=f;h.ky*=f;h.x=Math.max(s.x+14,Math.min(s.x+s.w-14,h.x));h.y=Math.max(s.y+24,Math.min(s.y+s.h-12,h.y));C.chocar(h,ya);}}
- for(let i=TS.fx.length-1;i>=0;i--){const f=TS.fx[i];f.t+=dt;TS.paso[f.k](f,dt,d);if(f.t>=f.max)TS.fx.splice(i,1);}};
+ for(let i=TS.fx.length-1;i>=0;i--){const f=TS.fx[i];f.t+=dt;TS.paso[f.k](f,dt,d);if(f.t>=f.max){TS.fx.splice(i,1);if(f.k==='gar')TS.combo(d,f);}}};
+// MORDIDA como remate de las garras: solo si tras las 3 garras aún hay un enemigo cerca, cooldown propio de 10 s
+TS.combo=(d,f)=>{if(TS.activo()||f.n<3||!C.hab('mordida')||(TS.cd.mor||0)>0||dr.esb||dr.espec)return;let b=null,bd=125;for(const h of TS.vivos(d)){const l=Math.hypot(h.x-d.x,h.y-d.y);if(l<bd){bd=l;b=h;}}if(!b)return;const l=bd||1,vx=(b.x-d.x)/l,vy=(b.y-d.y)/l;if(Math.abs(vx)>.2)d.face=vx>0?1:-1;TS.cd.mor=10;TS.fx.push({k:'mor',t:0,max:1.3,vx,vy,sala:C.salaDe(d.y)});S.ale&&S.ale();};
 TS.mueve=(h,x,y)=>{const ya=h.y,s=C.sala;h.x=Math.max(s.x+14,Math.min(s.x+s.w-14,x));h.y=Math.max(s.y+24,Math.min(s.y+s.h-12,y));C.chocar(h,ya);};
 TS.largo=(f,x,y,a,max)=>{const s=C.sala;let L=0;while(L<max){const px=x+Math.cos(a)*(L+8),py=y+Math.sin(a)*(L+8)*.8;if(px<s.x+4||px>s.x+s.w-4||py<s.y+16||C.salaDe(py+14)!==f.sala)break;L+=8;}return Math.max(40,L);};
 TS.paso={

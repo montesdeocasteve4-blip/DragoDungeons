@@ -78,7 +78,7 @@ C.guardarGem=()=>{try{localStorage.setItem(KG(SLOT),JSON.stringify(C.gem));}catc
 C.conq={hp:600}; // Conquista: vida de cada puerta cerrada
 C.puertas=[]; // puertas cerradas en los muros divisores (solo en la Conquista): [{hp,max,fl}] en el mismo orden que C.divs
 // Habilidades que se desbloquean por oleada (la más alta alcanzada, C.gem.maxOla). En la Conquista todas están disponibles.
-C.desbl={aleteo:3,dash:5,canon:10,garra:7,mordida:12,aliento:15};C.desblN={aleteo:'ALETEO',dash:'DASH',canon:'BOLA DE FUEGO',garra:'GARRAS',mordida:'MORDIDA',aliento:'ALIENTO ANTIGUO'};
+C.desbl={dash:3,aleteo:5,canon:10,garra:7,mordida:12,aliento:15};C.desblN={aleteo:'DASH x2',dash:'DASH',canon:'BOLA DE FUEGO',garra:'GARRAS',mordida:'MORDIDA',aliento:'ALIENTO ANTIGUO'};
 C.hab=k=>DG.activo()||C.modo==='test'||Math.max(C.gem.maxOla||0,C.estado.oleada)>=C.desbl[k];
 C.esJ=t=>t==='jefe'||t==='jefeE'; // tipos de jefe (grandes, inamovibles)
 C.jefeE={vida:1450,subeVida:0,subeDano:0,vel:56,r:16,dano:11,alcance:66,alza:.35,tajo:.12,recupera:.6,pausa:.6,k:2.1,guardia:70}; // JEFE ESCUDERO (nivel 2): muchísima vida, golpea menos que el jefe; se planta delante de sus arqueros
@@ -1120,7 +1120,7 @@ D.dragon = function (g, d) { // el aro queda en (d.x,d.y)
 // Joystick virtual (mitad izquierda) y botón FUEGO (mantener = lanzallamas).
 // Teclado: WASD mover, ESPACIO mantener = fuego.
 const IN={dx:0,dy:0,fire:false,tap:false,_o:null,_id:null,_fid:null,_k:{}};
-IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:32,h:30};IN.bRi={x:170,y:38,w:32,h:30};IN.bStats={x:206,y:38,w:32,h:30};IN.bMa={x:242,y:38,w:32,h:30};IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:288,y:476,r:27};IN.nu=null;IN.nuevas=[{k:'garra',id:'gar',b:{x:235,y:499,r:25},c:['#e0605a','#5a1410','#ffd0c0']},{k:'mordida',id:'mor',b:{x:224,y:439,r:25},c:['#ff8a6a','#a82a1a','#ffd0c0']},{k:'aliento',id:'ant',b:{x:280,y:421,r:26},c:['#ffb25a','#c4300f','#ffe0a0']}];IN.bDash={x:212,y:552,r:25};IN.dash=false;IN.canon=false;IN.canonSuelta=false;IN._kid=null;IN.sk=false;IN.ri=false;IN.stats=false;IN.eq=false;IN.mo=false;IN.cal=false;IN.bCompra={x:278,y:38,w:72,h:30};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:606,r:25};IN.bTienda={x:6,y:38,w:52,h:30}; // botón de comprar sala (arriba, en el HUD)
+IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:32,h:30};IN.bRi={x:170,y:38,w:32,h:30};IN.bStats={x:206,y:38,w:32,h:30};IN.bMa={x:242,y:38,w:32,h:30};IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:290,y:478,r:27};IN.nu=null;IN.nuevas=[{k:'garra',id:'gar',b:{x:232,y:500,r:25},c:['#e0605a','#5a1410','#ffd0c0']},{k:'aliento',id:'ant',b:{x:244,y:434,r:26},c:['#ffb25a','#c4300f','#ffe0a0']}];IN.bDash={x:208,y:556,r:26};IN.dash=false;IN.canon=false;IN.canonSuelta=false;IN._kid=null;IN.sk=false;IN.ri=false;IN.stats=false;IN.eq=false;IN.mo=false;IN.cal=false;IN.bCompra={x:278,y:38,w:72,h:30};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:606,r:25};IN.bTienda={x:6,y:38,w:52,h:30}; // botón de comprar sala (arriba, en el HUD)
 (function(){
  const cv=document.getElementById('c');
  const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*C.W/r.width,y:(e.clientY-r.top)*C.H/r.height};};
@@ -1144,7 +1144,7 @@ IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:
   if(TS.toque(p))return;
   if(dentro(p,IN.bModo)){DM.abrir();return;}
   if(C.gem.desbl&&dentro(p,IN.bGem)){GE.abrir();return;}
-  {const esb=DG.esbJ(),c=[];if(C.modo!=='test'){if(C.hab('dash'))c.push(['dash',IN.bDash]);if(!esb){if(C.hab('aleteo'))c.push(['aleteo',IN.bAleteo]);if(C.hab('canon'))c.push(['canon',IN.bCanon]);for(const n of IN.nuevas)if(C.hab(n.k))c.push([n.id,n.b]);}}
+  {const esb=DG.esbJ(),c=[];if(C.modo!=='test'){if(C.hab('dash'))c.push(['dash',IN.bDash]);if(!esb){if(C.hab('canon'))c.push(['canon',IN.bCanon]);for(const n of IN.nuevas)if(C.hab(n.k))c.push([n.id,n.b]);}}
    else{if(C.hab('dash'))c.push(['dash',IN.bDash]);if(C.hab('aleteo'))c.push(['aleteo',IN.bAleteo]);if(C.hab('canon'))c.push(['canon',IN.bCanon]);}
    let best=null,bd=1e9;for(const[k,b]of c){const d=Math.hypot(p.x-b.x,p.y-b.y)-b.r;if(d<12&&d<bd){bd=d;best=k;}}
    if(best){if(best==='dash')IN.dash=true;else if(best==='aleteo')IN.aleteo=true;else if(best==='canon'){IN.canon=true;IN._kid=e.pointerId;cv.setPointerCapture(e.pointerId);}else IN.nu=best;return;}}
@@ -1254,14 +1254,15 @@ IN.ic={
 IN.dibBotones=function(g,combustible,sobrecalent,aleteo,dash){const esb=DG.esbJ(),list=[],tst=C.modo==='test';
  list.push({k:'fuego',b:IN.bFuego,ic:esb?IN.ic.espada:IN.ic.fuego,c:['#ff9a3a','#a8200c','#ffd98a'],lis:esb||!sobrecalent,pres:IN.fire,sobre:sobrecalent&&!esb,arco:esb?undefined:combustible,arcoC:sobrecalent?'#ff6a5a':'#fff'});
  if(tst){for(const o of list)IN.boton(g,o.b,o);return;}
- const dcd=esb?C.dashE.cd:C.dash.cd;
- if(!C.hab('dash'))list.push({k:'dash',b:IN.bDash,bloq:true,txt:C.desbl.dash});else list.push({k:'dash',b:IN.bDash,ic:IN.ic.dash,c:['#6fd3ee','#1b6f96','#d6f1ff'],lis:dash>=1,frac:dash,seg:(1-dash)*dcd});
+ const dcd=esb?C.dashE.cd:C.dash.cd,dn=dr.dashC===undefined?1:dr.dashC|0,dm=dr.dMax||1;
+ if(C.hab('dash'))list.push({k:'dash',b:IN.bDash,ic:IN.ic.dash,c:['#6fd3ee','#1b6f96','#d6f1ff'],lis:dn>=1,frac:dash,seg:(1-dash)*dcd});
  if(!esb){
-  if(!C.hab('aleteo'))list.push({k:'aleteo',b:IN.bAleteo,bloq:true,txt:C.desbl.aleteo});else list.push({k:'aleteo',b:IN.bAleteo,ic:IN.ic.aleteo,c:['#6cc4ee','#1d5f94','#d6f1ff'],lis:aleteo>=1,frac:aleteo,seg:(1-aleteo)*A.rec});
-  if(!C.hab('canon'))list.push({k:'canon',b:IN.bCanon,bloq:true,txt:C.desbl.canon});else{const lc=K.cd<=0&&!K.cargando&&!K.bola;list.push({k:'canon',b:IN.bCanon,ic:IN.ic.canon,c:['#ffa050','#8a1f12','#ffcf9a'],lis:lc,pres:K.cargando,carga:K.cargando?K.frac():0,arco:K.cargando?K.frac():undefined,arcoC:'#ffd35c',frac:K.cargando?undefined:1-K.cd/K.cdMax,seg:K.cargando?0:K.cd});}
-  let sig=false;for(const n of IN.nuevas){if(!C.hab(n.k)){if(sig)continue;sig=true;list.push({k:n.k,b:n.b,bloq:true,txt:C.desbl[n.k]});continue;}
+  if(C.hab('canon')){const lc=K.cd<=0&&!K.cargando&&!K.bola;list.push({k:'canon',b:IN.bCanon,ic:IN.ic.canon,c:['#ffa050','#8a1f12','#ffcf9a'],lis:lc,pres:K.cargando,carga:K.cargando?K.frac():0,arco:K.cargando?K.frac():undefined,arcoC:'#ffd35c',frac:K.cargando?undefined:1-K.cd/K.cdMax,seg:K.cargando?0:K.cd});}
+  for(const n of IN.nuevas){if(!C.hab(n.k))continue;
    const h=TS.hab.find(q=>q.id===n.id),cd=TS.cd[n.id]||0;list.push({k:n.k,b:n.b,ic:IN.ic[n.k],c:n.c,lis:cd<=0,frac:1-cd/h.cd,seg:cd});}}
  for(const o of list)IN.boton(g,o.b,o);
+ if(C.hab('dash')&&dm>1){const b=IN.bDash;for(let i=0;i<dm;i++){const x=b.x+(i-.5)*13,y=b.y-b.r-5;g.fillStyle=i<dn?'#bff0ff':'rgba(10,8,16,.7)';g.strokeStyle='#0d0a12';g.lineWidth=1.6;g.beginPath();g.arc(x,y,4.2,0,7);g.fill();g.stroke();}}
+ if(!esb&&C.hab('garra')&&C.hab('mordida')){const b=IN.nuevas[0].b,cd=TS.cd.mor||0,x=b.x-b.r*.72,y=b.y-b.r*.78;g.fillStyle=cd<=0?'#ffe9d0':'rgba(10,8,16,.75)';g.strokeStyle='#0d0a12';g.lineWidth=1.6;g.beginPath();g.arc(x,y,7.5,0,7);g.fill();g.stroke();g.fillStyle=cd<=0?'#b3261a':'#8a8496';for(const q of[-3,3]){g.beginPath();g.moveTo(x+q-2.4,y-3);g.lineTo(x+q+2.4,y-3);g.lineTo(x+q,y+3.6);g.fill();}}
  if(!esb&&C.hab('canon')&&K.cargando){const b=IN.bCanon,tx='x'+K.mult().toFixed(1);g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.75)';g.lineWidth=3;g.font='12px '+FT;g.textAlign='center';g.strokeText(tx,b.x,b.y-b.r-8);g.fillText(tx,b.x,b.y-b.r-8);}};
 
 // Habilidad del dragón: LANZALLAMAS (de Dragoncito). Agregar nuevas habilidades aquí.
@@ -2609,6 +2610,7 @@ TS.usar=function(i){const h=TS.hab[i===undefined?TS.sel:i];if((TS.cd[h.id]||0)>0
 TS.usarId=id=>TS.usar(TS.hab.findIndex(h=>h.id===id));
 TS.tick=function(dt,d){if(S.cg&&!K.cargando&&!TS.fx.some(f=>f.k==='ant'&&f.t<.65))S.cargaFin&&S.cargaFin();d.pz=-1;d.furia=0;d.pecho=0;d.aleT=0;d.serio=0;d.boca=0;d.esc=1;TS.t+=dt;TS.sac=Math.max(0,TS.sac-dt*1.4);if(TS.activo())d.vida=d.vidaMax;
  for(const k in TS.cd)TS.cd[k]=Math.max(0,TS.cd[k]-dt);
+ {const viv=hs.some(h=>!h.muerto&&h.vida>0);if(viv&&!TS.hadH&&!TS.activo())TS.cd.mor=Math.max(TS.cd.mor||0,8);TS.hadH=viv;} // la mordida no está lista hasta ~8 s después de empezar la batalla
  const s=C.sala;
  for(const h of hs){if(h.muerto)continue;
   if(h.ard>0){h.ard-=dt;h.dano(TD()*.22*dt,true);}
@@ -2617,7 +2619,9 @@ TS.tick=function(dt,d){if(S.cg&&!K.cargando&&!TS.fx.some(f=>f.k==='ant'&&f.t<.65
   if(h.miedo>0){h.miedo-=dt;const dx=h.x-d.x,dy=h.y-d.y,l=Math.hypot(dx,dy)||1;h.x+=dx/l*80*dt;h.y+=dy/l*60*dt;h.est='persigue';h.t=-.2;h.face=dx>0?-1:1;}
   if(h.kb>0){h.kb-=dt;const ya=h.y;h.x+=(h.kx||0)*dt;h.y+=(h.ky||0)*dt;const f=Math.pow(.02,dt);h.kx*=f;h.ky*=f;h.x=Math.max(s.x+14,Math.min(s.x+s.w-14,h.x));h.y=Math.max(s.y+24,Math.min(s.y+s.h-12,h.y));C.chocar(h,ya);}
   if(h.stun>0){h.stun-=dt;const ya=h.y;h.x+=(h.kx||0)*dt;h.y+=(h.ky||0)*dt;const f=Math.pow(.02,dt);h.kx*=f;h.ky*=f;h.x=Math.max(s.x+14,Math.min(s.x+s.w-14,h.x));h.y=Math.max(s.y+24,Math.min(s.y+s.h-12,h.y));C.chocar(h,ya);}}
- for(let i=TS.fx.length-1;i>=0;i--){const f=TS.fx[i];f.t+=dt;TS.paso[f.k](f,dt,d);if(f.t>=f.max)TS.fx.splice(i,1);}};
+ for(let i=TS.fx.length-1;i>=0;i--){const f=TS.fx[i];f.t+=dt;TS.paso[f.k](f,dt,d);if(f.t>=f.max){TS.fx.splice(i,1);if(f.k==='gar')TS.combo(d,f);}}};
+// MORDIDA como remate de las garras: solo si tras las 3 garras aún hay un enemigo cerca, cooldown propio de 10 s
+TS.combo=(d,f)=>{if(TS.activo()||f.n<3||!C.hab('mordida')||(TS.cd.mor||0)>0||dr.esb||dr.espec)return;let b=null,bd=125;for(const h of TS.vivos(d)){const l=Math.hypot(h.x-d.x,h.y-d.y);if(l<bd){bd=l;b=h;}}if(!b)return;const l=bd||1,vx=(b.x-d.x)/l,vy=(b.y-d.y)/l;if(Math.abs(vx)>.2)d.face=vx>0?1:-1;TS.cd.mor=10;TS.fx.push({k:'mor',t:0,max:1.3,vx,vy,sala:C.salaDe(d.y)});S.ale&&S.ale();};
 TS.mueve=(h,x,y)=>{const ya=h.y,s=C.sala;h.x=Math.max(s.x+14,Math.min(s.x+s.w-14,x));h.y=Math.max(s.y+24,Math.min(s.y+s.h-12,y));C.chocar(h,ya);};
 TS.largo=(f,x,y,a,max)=>{const s=C.sala;let L=0;while(L<max){const px=x+Math.cos(a)*(L+8),py=y+Math.sin(a)*(L+8)*.8;if(px<s.x+4||px>s.x+s.w-4||py<s.y+16||C.salaDe(py+14)!==f.sala)break;L+=8;}return Math.max(40,L);};
 TS.paso={
@@ -2930,9 +2934,11 @@ function actualizar(dt){TS.tick(dt,dr);if(!DG.activo()&&(CU.ajT=(CU.ajT||0)+dt)>
  const l=Math.hypot(IN.dx,IN.dy);dr.t+=dt;const yAntes=dr.y,pAntes={x:dr.x,y:dr.y};
  if(l>.15){dr.vx=IN.dx*C.dragon.vel;dr.vy=IN.dy*C.dragon.vel*.8;if(Math.abs(IN.dx)>.15)dr.face=IN.dx>0?1:-1;const a=Math.atan2(IN.dy,IN.dx);dr.dirX=Math.cos(a);dr.dirY=Math.sin(a);}
  else{dr.vx=dr.vy=0;} // la dirección de disparo se queda donde soltaste el joystick
- dr.dashCd=Math.max(0,dr.dashCd-dt);dr.inv=Math.max(0,dr.inv-dt);
- if(IN.dash){IN.dash=false;if(dr.dashCd<=0){const D0=dr.esb?C.dashE:C.dash,ax=dr.dirX,ay=dr.dirY;dr.dashV={x:ax,y:ay};dr.dashT=D0.dur;dr.dashCd=D0.cd;dr.inv=.5;dr.dashHit=new Set();dr.fxd={gh:[],ln:[],ring:{x:dr.x,y:dr.y-10,t:0,a:Math.atan2(ay,ax)},gt:0};S.dash();}} // el dash va hacia donde miras (dirección de disparo)
- if(dr.dashT>0){dr.dashT-=dt;const D0=dr.esb?C.dashE:C.dash,F=dr.fxd;dr.vx=dr.dashV.x*D0.vel;dr.vy=dr.dashV.y*D0.vel*.8;if(dr.dashV.x)dr.face=dr.dashV.x>0?1:-1;
+ const dMax=dr.esb||!C.hab('aleteo')?1:2;if(dr.dashC===undefined||dr.dashC>dMax)dr.dashC=dMax;dr.dMax=dMax;
+ if(dr.dashC<dMax){dr.dashCd=Math.max(0,dr.dashCd-dt);if(dr.dashCd<=0){dr.dashC++;dr.dashCd=dr.dashC<dMax?(dr.esb?C.dashE:C.dash).cd:0;}}
+ dr.inv=Math.max(0,dr.inv-dt);
+ if(IN.dash){IN.dash=false;if(dr.dashC>=1){const D0=dr.esb?C.dashE:C.dash,ax=dr.dirX,ay=dr.dirY,mini=dMax===2&&dr.dashC<2;if(dr.dashC===dMax)dr.dashCd=D0.cd;dr.dashC--;dr.dashMini=mini;dr.dashV={x:ax,y:ay};dr.dashT=mini?.12:D0.dur;if(mini){A.t=0;A.cd=0;A.usar();}dr.inv=.5;dr.dashHit=new Set();dr.fxd={gh:[],ln:[],ring:{x:dr.x,y:dr.y-10,t:0,a:Math.atan2(ay,ax)},gt:0};S.dash();}} // el dash va hacia donde miras (dirección de disparo)
+ if(dr.dashT>0){dr.dashT-=dt;const D0=dr.esb?C.dashE:C.dash,F=dr.fxd;const vm=dr.dashMini?.55:1;dr.vx=dr.dashV.x*D0.vel*vm;dr.vy=dr.dashV.y*D0.vel*.8*vm;if(dr.dashV.x)dr.face=dr.dashV.x>0?1:-1;
   F.gt-=dt;if(F.gt<=0){F.gt=.025;F.gh.push({x:dr.x,y:dr.y,face:dr.face,t:0});}
   for(let i=0;i<2;i++){const o=(Math.random()-.5)*46;F.ln.push({x:dr.x-dr.dashV.x*(10+Math.random()*24)-dr.dashV.y*o,y:dr.y-12-dr.dashV.y*10+dr.dashV.x*o*.6,l:34+Math.random()*50,t:0});}
   for(const h of hs){if(h.muerto||dr.dashHit.has(h)||!DG.misma(h,dr))continue;if(Math.hypot(h.x-dr.x,h.y-dr.y)<D0.alcance+(h.tipo==='lanza'?C.lancero.r:C.heroe.r)){dr.dashHit.add(h);h.dano(D0.dano*(dr.mult||1));h.kx=dr.dashV.x*D0.empuje;h.ky=dr.dashV.y*D0.empuje;h.est='persigue';h.t=-.5;S.dashGolpe();}}}
@@ -3017,7 +3023,7 @@ function dibujar(){
  [...hs.map(h=>({y:h.tipo==='jefeE'?h.y+500:h.y,f:()=>h.dibujar(g)})),...es.map(e=>({y:e.y,f:()=>e.dibujar(g)})),...(PET.p?[{y:PET.p.y,f:()=>PET.dibujar(g)}]:[]),...flechas.map(f=>({y:f.y,f:()=>D.flecha(g,f)})),...(DG.activo()&&dr.espec?[{y:DG.home.y,f:()=>D.dragon(g,{x:DG.home.x,y:DG.home.y,vx:0,vy:0,t:t,face:1,dirX:1,dirY:0,firing:false,flash:0})}]:[]),{y:dr.y,f:()=>{if(dr.espec)return;if(dr.esb)DG.dibujarJugador(g);else if(dr.flash>0)D.destello(g,dr.x,dr.y-10,C.dragon.k,90,80,c=>drawDragon(c,Object.assign(Object.create(dr),{x:0,y:-3})),t);else D.dragon(g,dr);}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
  if(dr.fxd)D.dashAlto(g,dr);L.dibujar(g);A.dibujar(g);K.dibujar(g,dr,t);TS.dibujar(g,dr,t);dr.firing=fz;T.fantasma(g,t);D.mira(g,dr);fxs.forEach(f=>D.humo(g,f.x,f.y,f.t/.6));if(DG.activo())DG.niebla(g);
  for(const x of txs){g.globalAlpha=Math.min(1,(1.4-x.t)*2);D.moneda(g,x.x-16,x.y-5,1.6);g.fillStyle='#ffe27a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=3;g.font='20px '+FT;g.textAlign='left';g.strokeText(x.txt,x.x-6,x.y);g.fillText(x.txt,x.x-6,x.y);g.globalAlpha=1;}
- g.restore();if(est!=='jefe'){hud();DG.botones(g);}if(T.col)T.dibujarCol(g);else{if(!(DG.activo()&&(dr.espec||est==='jefe')))IN.dibujar(g,L.fuel,L.over>0,1-A.cd/A.rec,1-dr.dashCd/C.dash.cd);CU.dibujarAviso(g,t);TS.hud(g);}if(T.abierta)T.dibujar(g,t);if(CU.abierto!==null)CU.dibujar(g,t);if(EQ.abierto)EQ.dibujar(g,t);if(MO.abierto)MO.dibujar(g,t);if(CA.abierto)CA.dibujar(g,t);if(DM.abierto)DM.dibujar(g,t);if(ST.abierto)ST.dibujar(g,t);if(RI.abierto)RI.dibujar(g,t);if(SK.abierto)SK.dibujar(g,t);if(MA.abierto)MA.dibujar(g,t);if(GE.abierto)GE.dibujar(g,t);if(est==='jefe')DG.jefeDibujar(g,DG.tj);
+ g.restore();if(est!=='jefe'){hud();DG.botones(g);}if(T.col)T.dibujarCol(g);else{if(!(DG.activo()&&(dr.espec||est==='jefe')))IN.dibujar(g,L.fuel,L.over>0,0,dr.dashC>=dr.dMax?1:1-dr.dashCd/C.dash.cd);CU.dibujarAviso(g,t);TS.hud(g);}if(T.abierta)T.dibujar(g,t);if(CU.abierto!==null)CU.dibujar(g,t);if(EQ.abierto)EQ.dibujar(g,t);if(MO.abierto)MO.dibujar(g,t);if(CA.abierto)CA.dibujar(g,t);if(DM.abierto)DM.dibujar(g,t);if(ST.abierto)ST.dibujar(g,t);if(RI.abierto)RI.dibujar(g,t);if(SK.abierto)SK.dibujar(g,t);if(MA.abierto)MA.dibujar(g,t);if(GE.abierto)GE.dibujar(g,t);if(est==='jefe')DG.jefeDibujar(g,DG.tj);
  if(est==='victoria'||(est==='derrota'&&DG.activo()))DG.finDibujar(g);else if(est==='derrota'){g.fillStyle='rgba(20,16,28,.7)';g.fillRect(0,0,C.W,C.H);g.fillStyle='#fff';g.textAlign='center';
   g.font='34px '+FT;g.fillText(DG.activo()?'FIN DEL DUNGEON':'DERROTA',C.W/2,290);g.font='16px '+FT;if(DG.activo()){g.fillText('Llegaste a la oleada '+perdida,C.W/2,330);g.fillStyle='#ffd8dc';g.fillText('Gemas ganadas: '+DG.total,C.W/2,356);g.fillStyle='#fff';g.fillText('Toca para volver a tu mazmorra',C.W/2,390);}else{g.fillText(perdida>1?'Caíste en la oleada '+perdida+'. Vuelves a la oleada '+C.estado.oleada:'Perdiste',C.W/2,330);g.fillText('Toca para reintentar',C.W/2,356);}}
 }

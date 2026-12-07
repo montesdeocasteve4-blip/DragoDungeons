@@ -1,7 +1,7 @@
 // Joystick virtual (mitad izquierda) y botón FUEGO (mantener = lanzallamas).
 // Teclado: WASD mover, ESPACIO mantener = fuego.
 const IN={dx:0,dy:0,fire:false,tap:false,_o:null,_id:null,_fid:null,_k:{}};
-IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:32,h:30};IN.bRi={x:170,y:38,w:32,h:30};IN.bStats={x:206,y:38,w:32,h:30};IN.bMa={x:242,y:38,w:32,h:30};IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:288,y:476,r:27};IN.nu=null;IN.nuevas=[{k:'garra',id:'gar',b:{x:235,y:499,r:25},c:['#e0605a','#5a1410','#ffd0c0']},{k:'mordida',id:'mor',b:{x:224,y:439,r:25},c:['#ff8a6a','#a82a1a','#ffd0c0']},{k:'aliento',id:'ant',b:{x:280,y:421,r:26},c:['#ffb25a','#c4300f','#ffe0a0']}];IN.bDash={x:212,y:552,r:25};IN.dash=false;IN.canon=false;IN.canonSuelta=false;IN._kid=null;IN.sk=false;IN.ri=false;IN.stats=false;IN.eq=false;IN.mo=false;IN.cal=false;IN.bCompra={x:278,y:38,w:72,h:30};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:606,r:25};IN.bTienda={x:6,y:38,w:52,h:30}; // botón de comprar sala (arriba, en el HUD)
+IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:32,h:30};IN.bRi={x:170,y:38,w:32,h:30};IN.bStats={x:206,y:38,w:32,h:30};IN.bMa={x:242,y:38,w:32,h:30};IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:290,y:478,r:27};IN.nu=null;IN.nuevas=[{k:'garra',id:'gar',b:{x:232,y:500,r:25},c:['#e0605a','#5a1410','#ffd0c0']},{k:'aliento',id:'ant',b:{x:244,y:434,r:26},c:['#ffb25a','#c4300f','#ffe0a0']}];IN.bDash={x:208,y:556,r:26};IN.dash=false;IN.canon=false;IN.canonSuelta=false;IN._kid=null;IN.sk=false;IN.ri=false;IN.stats=false;IN.eq=false;IN.mo=false;IN.cal=false;IN.bCompra={x:278,y:38,w:72,h:30};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:606,r:25};IN.bTienda={x:6,y:38,w:52,h:30}; // botón de comprar sala (arriba, en el HUD)
 (function(){
  const cv=document.getElementById('c');
  const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*C.W/r.width,y:(e.clientY-r.top)*C.H/r.height};};
@@ -25,7 +25,7 @@ IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:
   if(TS.toque(p))return;
   if(dentro(p,IN.bModo)){DM.abrir();return;}
   if(C.gem.desbl&&dentro(p,IN.bGem)){GE.abrir();return;}
-  {const esb=DG.esbJ(),c=[];if(C.modo!=='test'){if(C.hab('dash'))c.push(['dash',IN.bDash]);if(!esb){if(C.hab('aleteo'))c.push(['aleteo',IN.bAleteo]);if(C.hab('canon'))c.push(['canon',IN.bCanon]);for(const n of IN.nuevas)if(C.hab(n.k))c.push([n.id,n.b]);}}
+  {const esb=DG.esbJ(),c=[];if(C.modo!=='test'){if(C.hab('dash'))c.push(['dash',IN.bDash]);if(!esb){if(C.hab('canon'))c.push(['canon',IN.bCanon]);for(const n of IN.nuevas)if(C.hab(n.k))c.push([n.id,n.b]);}}
    else{if(C.hab('dash'))c.push(['dash',IN.bDash]);if(C.hab('aleteo'))c.push(['aleteo',IN.bAleteo]);if(C.hab('canon'))c.push(['canon',IN.bCanon]);}
    let best=null,bd=1e9;for(const[k,b]of c){const d=Math.hypot(p.x-b.x,p.y-b.y)-b.r;if(d<12&&d<bd){bd=d;best=k;}}
    if(best){if(best==='dash')IN.dash=true;else if(best==='aleteo')IN.aleteo=true;else if(best==='canon'){IN.canon=true;IN._kid=e.pointerId;cv.setPointerCapture(e.pointerId);}else IN.nu=best;return;}}

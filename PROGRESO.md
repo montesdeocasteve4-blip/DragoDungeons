@@ -440,3 +440,8 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Nuevo botones.js: fuego grande en la esquina inferior derecha y las 6 habilidades en dos arcos a su alrededor (pensado para el pulgar derecho). Posiciones en controles.js (IN.bFuego, bDash, bCanon, bAleteo, IN.nuevas).
 - (Ahora ESTÁTICOS y guardados en lienzo: sin animación ni halo que late, para evitar lag.) Cada botón es una cápsula metálica con un dibujo de lo que hace (chorro de fuego con hocico, bola de fuego con estela, ala con viento, dragón con estela de velocidad, pata con zarpazos, cabeza de energía mordiendo, rayo con impacto). Recarga = barrido oscuro + segundos; listo = halo que late y destello; bloqueado = candado con la oleada.
 - Al tocar se elige el botón más cercano (zonas de toque más generosas). El modo TEST dibuja sus 3 botones con el estilo anterior.
+
+## Combos y botones (última)
+- Botones visibles: fuego, dash, garras, bola de fuego, aliento antiguo (los bloqueados ya no se muestran). Aleteo y mordida ya no tienen botón.
+- Dash con 2 cargas (desde oleada 5; dash base oleada 3): la 2ª carga es un dash corto que dispara el aleteo. Puntos sobre el botón = cargas.
+- Mordida (oleada 12) = remate automático de las garras: solo si tras las 3 garras hay un enemigo a ≤125 px; cooldown propio 10 s; bloqueada 8 s al empezar cada batalla. Colmillos en el botón de garras = lista/cargando.
