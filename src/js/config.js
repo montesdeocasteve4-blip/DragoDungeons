@@ -1,4 +1,4 @@
-const FT="'Pixelify Sans','Trebuchet MS',sans-serif",FT2="'Erica One','Impact',sans-serif"; // letras de videojuego (incrustadas en el HTML)
+const FT="'Digitos','Pixelify Sans','Trebuchet MS',sans-serif",FT2="'Digitos','Erica One','Impact',sans-serif"; // letras de videojuego (incrustadas en el HTML)
 if(document.fonts)for(const f of['16px "Pixelify Sans"','16px "Erica One"'])document.fonts.load(f);
 // Configuración y números del juego (ajustar aquí).
 const C={

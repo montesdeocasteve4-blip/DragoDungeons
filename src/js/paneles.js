@@ -68,8 +68,6 @@ EQ.puestos=function(){const E=C.estado,r=[],n=E.salas;
 EQ.aCelda=function(){if(EQ.sel===null)return;SK.sel={loc:'es',i:EQ.sel};SK.maldita();if(SK.sel===null)EQ.sel=null;};
 EQ.guardar=function(){if(EQ.sel===null)return;SK.sel={loc:'es',i:EQ.sel};SK.uso();if(SK.sel===null)EQ.sel=null;};
 EQ.bA=()=>({x:24,y:480,w:154,h:40});EQ.bG=()=>({x:182,y:480,w:154,h:40});
-// Tira de esbirros (pestaña PRESOS): elige uno y toca una celda libre.
-EQ.tira=k=>({x:24+(k%9)*35,y:498+Math.floor(k/9)*38,w:33,h:36});
 EQ.tocar=function(x,y){const p={x,y},E=C.estado;
  if(EQ.sel!==null&&CA.tab===1){if(dentro(p,EQ.bA())){EQ.aCelda();return;}if(dentro(p,EQ.bG())){EQ.guardar();return;}}
  for(const s of EQ.puestos().slots){if(!dentro(p,s))continue;
@@ -100,11 +98,6 @@ EQ.dibujar=function(g,t){const E=C.estado,P=EQ.puestos();
   btn(g,b,{txt:'AL ALMACÉN',sub:'deja de pelear',col:['#7ab0d8','#3f6f98','#1a3550']});}
  else{fx(g,'Toca un esbirro y luego otro puesto para moverlo o cambiarlos',180,498,'#6a4a2a',10,'center','rgba(255,240,200,0)');
  fx(g,'Esbirros '+E.esb+'/'+CU.cupo()+'  ·  máx. 2 por sala, 1 te sigue',180,516,'#4a2c14',11,'center','rgba(255,240,200,0)');}};
-// Tira de esbirros que se dibuja en la pestaña PRESOS.
-EQ.dibTira=function(g,t){const E=C.estado;
- fx(g,EQ.sel===null?'1) Toca un esbirro  2) toca una celda libre (maldita x'+C.gem.pm+')':'Ahora toca una celda LIBRE · o toca otra vez para soltar',180,492,EQ.sel===null?'#6a4a2a':'#2f7a3a',9,'center','rgba(255,240,200,0)');
- for(let k=0;k<E.esb;k++){const b=EQ.tira(k),sel=EQ.sel===k;g.save();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,6);g.fillStyle='#3a3441';g.fill();g.clip();g.translate(b.x+b.w/2,b.y+b.h/2+5);g.scale(.8,.8);D.esqHuesos(g,{vivo:true,a:-.35,lanza:E.tip[k]==='lanza',jefe:E.tip[k]==='jefe',arq:E.tip[k]==='arquero',esc:E.tip[k]==='escudo'});g.restore();
-  g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,6);g.strokeStyle=sel?'#ffd35c':'#241309';g.lineWidth=sel?3:1.6;g.stroke();}};
 
 // ===== MOCHILA: guarda lo que ya tienes en la mazmorra y vuelve a colocarlo. =====
 const MO={abierto:false,tab:0,bCerrar:{x:110,y:578,w:140,h:34},tabs:[{x:24,y:90,w:150,h:30},{x:186,y:90,w:150,h:30}]};
@@ -156,6 +149,63 @@ CA.celda=i=>({x:24+(i%4)*79,y:150+Math.floor(i/4)*62,w:74,h:58});
 CA.vb=c=>({x:c.x+2,y:c.y+2,w:24,h:22});CA.xb=c=>({x:c.x+c.w-26,y:c.y+2,w:24,h:22});
 CA.veneno=function(i){const E=C.estado,q=E.pris[i];if(C.gem.ve<1){aviso={txt:'No tienes veneno (tienda de gemas)',t:2};return;}if(E.sk.length>=C.alma.almacen){aviso={txt:'El almacén de esqueletos está lleno',t:2};return;}
  C.gem.ve--;C.guardarGem();E.sk.push({t:q.t||'soldado',nv:1,as:0});E.pris.splice(i,1);C.guardar();S.despierta();aviso={txt:'¡Envenenado! Vuelve como esqueleto (almacén)',t:2.4};};
+
+// ===== PRESOS (pestaña de SALAS): convierte esbirros en presos (poción maldita) y presos en esqueletos (veneno). =====
+const PR={sel:null,fx:[],bMain:{x:24,y:496,w:312,h:46},bVen:{x:24,y:496,w:196,h:46},bLib:{x:228,y:496,w:108,h:46}};
+PR.esb=k=>({x:24+(k%9)*35,y:196+Math.floor(k/9)*40,w:33,h:38});
+PR.cel=i=>({x:24+(i%6)*52,y:300+Math.floor(i/6)*56,w:50,h:52});
+PR.pot=k=>({x:24+k*160,y:110,w:152,h:52});
+// Hace la acción pedida y marca la poción gastada (número que sube y parpadeo en su casilla).
+PR.hacer=function(a){const E=C.estado,pm=C.gem.pm,ve=C.gem.ve,n=E.pris.length;
+ if(a==='mal')EQ.aCelda();
+ else if(a==='ven'){if(conf2('ven'+PR.sel,'Toca otra vez: el preso vuelve como esqueleto (almacén)'))CA.veneno(PR.sel);}
+ else if(conf2('lib'+PR.sel,'Toca otra vez para liberar al preso')){E.pris.splice(PR.sel,1);C.guardar();aviso={txt:'Preso liberado',t:1.4};}
+ if(C.gem.pm<pm)PR.fx.push({k:0,t:performance.now()});if(C.gem.ve<ve)PR.fx.push({k:1,t:performance.now()});
+ if(E.pris.length<n&&a!=='mal')PR.sel=null;};
+PR.dibujar=function(g,t){const E=C.estado,B=C.prisBono(),cap=E.cal.length*3,now=performance.now();
+ if(PR.sel!==null&&!E.pris[PR.sel])PR.sel=null;
+ const esb=EQ.sel!==null?EQ.sel:null,pre=PR.sel,uso=esb!==null?0:pre!==null?1:-1;
+ // 1) POCIONES: cuántas tienes y cuál se gastará
+ for(let k=0;k<2;k++){const b=PR.pot(k),n=k?C.gem.ve:C.gem.pm,col=k?['#cfeccb','#6bd04a','#1f6a1c','#0f3a10']:['#e6c8ff','#a45ad8','#4a1a7a','#2a0a4a'],act=uso===k;
+  const f=PR.fx.find(q=>q.k===k&&now-q.t<1100),pl=f?1-(now-f.t)/1100:0;
+  g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,12);g.fillStyle=f?'rgba(255,90,70,'+(.25+pl*.5)+')':act?col[0]:'#e9dcb4';if(f){g.fillStyle='#ffb0a0';}g.fill();g.strokeStyle=act||f?col[2]:'#8a7a5a';g.lineWidth=act?3.4:2;g.stroke();
+  D.frasco(g,b.x+26,b.y+30+Math.sin(t*2+k)*1.5,1.05,k?'veneno':'maldita');
+  fx(g,k?'VENENO':'POCIÓN MALDITA',b.x+50,b.y+20,col[3],k?11:10,'left','rgba(255,255,255,0)');
+  fx(g,'x'+n,b.x+50,b.y+43,n>0?col[3]:'#b03a2a',20,'left','rgba(255,255,255,.7)',FT2);
+  fx(g,k?'preso → esqueleto':'esbirro → preso',b.x+b.w-6,b.y+44,'#5a4528',8,'right','rgba(255,240,200,0)');
+  if(f){const yy=b.y+16-(1-pl)*14;fx(g,'-1',b.x+b.w-12,yy,'#d0281a',22,'right','rgba(255,255,255,.9)',FT2);}}
+ // 2) ESBIRROS
+ fx(g,'TUS ESBIRROS  '+E.esb+'/'+CU.cupo(),28,184,'#6a4a2a',10,'left','rgba(255,240,200,0)');
+ fx(g,'toca uno para elegirlo',332,184,'#8a7a5a',9,'right','rgba(255,240,200,0)');
+ if(!E.esb)fx(g,'No tienes esbirros peleando',180,225,'#8a7a5a',10,'center','rgba(255,240,200,0)');
+ for(let k=0;k<E.esb;k++){const b=PR.esb(k),sel=esb===k;g.save();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,6);g.fillStyle='#3a3441';g.fill();g.clip();g.translate(b.x+b.w/2,b.y+b.h/2+6);g.scale(.85,.85);D.esqHuesos(g,{vivo:true,a:-.35,lanza:E.tip[k]==='lanza',jefe:E.tip[k]==='jefe',arq:E.tip[k]==='arquero',esc:E.tip[k]==='escudo'});g.restore();
+  g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,6);g.strokeStyle=sel?'#ffd35c':'#241309';g.lineWidth=sel?3.4:1.6;g.stroke();}
+ // 3) CELDAS
+ fx(g,'CELDAS  '+E.pris.length+'/'+cap,28,290,'#6a4a2a',10,'left','rgba(255,240,200,0)');
+ fx(g,esb!==null?'toca una celda libre':'toca un preso para elegirlo',332,290,esb!==null?'#2f7a3a':'#8a7a5a',9,'right','rgba(255,240,200,0)');
+ if(!cap)fx(g,'Construye un calabozo en la pestaña SALAS',180,330,'#8a7a5a',10,'center','rgba(255,240,200,0)');
+ for(let i=0;i<cap;i++){const c=PR.cel(i),q=E.pris[i],sel=pre===i,m=!q&&esb!==null;
+  g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,8);g.fillStyle=q?'#3a3441':m?'rgba(120,220,120,.2)':'rgba(60,45,30,.18)';g.fill();
+  if(!q){g.setLineDash([4,3]);g.strokeStyle=m?'#2f9a3a':'#8a7a5a';g.lineWidth=m?2.6:1.4;g.stroke();g.setLineDash([]);fx(g,m?'AQUÍ':'libre',c.x+c.w/2,c.y+c.h/2+3,m?'#2f7a3a':'#8a7a5a',9,'center','rgba(255,240,200,0)');continue;}
+  g.save();g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,8);g.clip();g.translate(c.x+c.w/2-4,c.y+c.h-4);g.scale(.8,.8);dibH(q.t)(g,{x:0,y:0,face:1,vx:0,vy:0,t:0,state:'walk',st:0});g.restore();
+  g.strokeStyle='rgba(150,160,170,.55)';g.lineWidth=1.4;for(let k=0;k<4;k++){g.beginPath();g.moveTo(c.x+7+k*12,c.y+3);g.lineTo(c.x+7+k*12,c.y+c.h-3);g.stroke();}
+  g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,8);g.strokeStyle=sel?'#ffd35c':'#241309';g.lineWidth=sel?3.4:1.8;g.stroke();
+  const pt=C.prisTxt(q.t);fx(g,pt[0],c.x+c.w-3,c.y+c.h-3,['#9ad0ff','#ff9a7a','#8fd0ff','#ffd35c'][pt[1]],7,'right');}
+ // 4) BONOS
+ const zy=412;g.beginPath();g.roundRect(24,zy,312,40,10);g.fillStyle='#3a2a18';g.fill();g.strokeStyle='#f2c230';g.lineWidth=1.8;g.stroke();
+ fx(g,'BONOS DE LOS PRESOS',180,zy+14,'#ffe9b8',9,'center');D.moneda(g,44,zy+29,.9);fx(g,'oro x'+B.oro.toFixed(2),54,zy+33,'#ffd35c',10);fx(g,'daño x'+B.dano.toFixed(2),140,zy+33,'#ff9a7a',10);fx(g,'cadencia x'+B.vel.toFixed(2),230,zy+33,'#8fd0ff',10);
+ // 5) ACCIÓN con su costo
+ if(uso<0){fx(g,'Elige un esbirro para hacerlo PRESO, o un preso para cambiarlo',180,480,'#6a4a2a',9,'center','rgba(255,240,200,0)');
+  btn(g,PR.bMain,{txt:'ELIGE UN ESBIRRO O UN PRESO',on:false});}
+ else if(uso===0){const tp=C.prisTxt(E.tip[esb]||'soldado'),ok=C.gem.pm>0&&CU.celdaLibre()&&!E.lk[esb],n=C.gem.pm;
+  fx(g,'Esbirro Nv '+(E.niv[esb]||1)+' → preso ('+tp[0]+')',180,480,'#4a2c14',10,'center','rgba(255,240,200,0)');
+  const why=E.lk[esb]?'bloqueado (candado)':!n?'sin pociones malditas':!CU.celdaLibre()?'no hay celda libre':null;
+  btn(g,PR.bMain,{txt:why?'NO SE PUEDE':'HACER PRESO',sub:why||('gasta 1 poción · tienes '+n+' → '+(n-1)),on:ok,conf:confOn('mal'),col:['#b04ad0','#6a1a88','#34084a']});}
+ else{const n=C.gem.ve,ok=n>0&&E.sk.length<C.alma.almacen,tp=C.prisTxt(E.pris[pre].t);
+  fx(g,'Preso ('+tp[0]+') · con veneno vuelve como esqueleto al almacén',180,480,'#4a2c14',9,'center','rgba(255,240,200,0)');
+  btn(g,PR.bVen,{txt:ok?'VOLVER ESQUELETO':n?'ALMACÉN LLENO':'SIN VENENO',sub:ok?'gasta 1 veneno · tienes '+n+' → '+(n-1):'',on:ok,conf:confOn('ven'+pre),col:['#7ad04a','#3f8a24','#1a4a10']});
+  btn(g,PR.bLib,{txt:'LIBERAR',sub:'gratis',conf:confOn('lib'+pre),col:['#e0705a','#a8362a','#4a110e']});}
+ avisoPanel(g,566);}
 // ----- sección SALAS -----
 CA.secs=[
 {n:'SALAS',
@@ -185,30 +235,14 @@ CA.secs=[
    fx(g,c===null?'COMPLETO':'siguiente: '+(c>=10000?Math.round(c/1000)+'k':c),324,y+22,c===null?'#9aa':C.estado.oro>=c?'#ffe27a':'#ff9a8a',10,'right');});}},
 {n:'ESBIRROS',tocar:p=>EQ.tocar(p.x,p.y),dibujar:(g,t)=>EQ.dibujar(g,t)},
 {n:'PRESOS',
- tocar(p){const E=C.estado;
-  for(let k=0;k<E.esb;k++)if(dentro(p,EQ.tira(k))){EQ.sel=EQ.sel===k?null:k;return;}
-  if(EQ.sel!==null)for(let i=E.pris.length;i<E.cal.length*3;i++)if(dentro(p,CA.celda(i))){EQ.aCelda();return;}
-  for(let i=0;i<E.pris.length;i++){const c=CA.celda(i);
-   if(dentro(p,CA.vb(c))){if(conf2('ven'+i,'Toca otra vez para envenenar (preso → esqueleto)'))CA.veneno(i);return;}
-   if(dentro(p,CA.xb(c))){if(conf2('lib'+i,'Toca otra vez para liberar al preso')){E.pris.splice(i,1);C.guardar();aviso={txt:'Preso liberado',t:1.4};}return;}}},
- dibujar(g,t){const E=C.estado,B=C.prisBono(),cap=E.cal.length*3;
-  fx(g,'CELDAS  '+E.pris.length+'/'+cap,28,126,'#6a4a2a',11,'left','rgba(255,240,200,0)');fx(g,'Veneno: '+C.gem.ve+'   (gota verde = pasa a esqueleto)',332,126,'#3f6a2a',9,'right','rgba(255,240,200,0)');
-  if(!cap)fx(g,'Construye un calabozo en la sección SALAS',180,210,'#8a7a5a',11,'center','rgba(255,240,200,0)');
-  for(let i=0;i<cap;i++){const c=CA.celda(i),q=E.pris[i];
-   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.fillStyle=q?'#3a3441':'rgba(60,45,30,.18)';g.fill();
-   if(!q){const m=EQ.sel!==null;g.setLineDash([4,3]);g.strokeStyle=m?'#2f9a3a':'#8a7a5a';g.lineWidth=m?2.4:1.4;g.stroke();g.setLineDash([]);fx(g,m?'PONER AQUÍ':'libre',c.x+c.w/2,c.y+c.h/2+3,m?'#2f7a3a':'#8a7a5a',9,'center','rgba(255,240,200,0)');continue;}
-   g.save();g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.clip();g.translate(c.x+24,c.y+c.h-6);g.translate(0,-12);dibH(q.t)(g,{x:0,y:0,face:1,vx:0,vy:0,t:0,state:'walk',st:0});g.restore();
-   g.strokeStyle='rgba(150,160,170,.6)';g.lineWidth=1.6;for(let k=0;k<5;k++){g.beginPath();g.moveTo(c.x+6+k*12,c.y+3);g.lineTo(c.x+6+k*12,c.y+c.h-3);g.stroke();}
-   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.strokeStyle='#241309';g.lineWidth=1.8;g.stroke();
-   {const pt=C.prisTxt(q.t);fx(g,pt[0],c.x+c.w-4,c.y+c.h-5,['#9ad0ff','#ff9a7a','#8fd0ff','#ffd35c'][pt[1]],9,'right');}
-   const v=CA.vb(c),cv=confOn('ven'+i);g.beginPath();g.roundRect(v.x,v.y,v.w,v.h,6);g.fillStyle=cv?'#e0524a':C.gem.ve>0?'#4fa83a':'#6a7a62';g.fill();g.strokeStyle=cv?'#4a0e0a':'#1f4a1a';g.lineWidth=1.4;g.stroke();
-   if(cv)fx(g,'?',v.x+v.w/2,v.y+16,'#fff',13,'center');else{g.fillStyle='#eaffd0';g.beginPath();g.moveTo(v.x+12,v.y+4);g.quadraticCurveTo(v.x+18,v.y+13,v.x+12,v.y+18);g.quadraticCurveTo(v.x+6,v.y+13,v.x+12,v.y+4);g.fill();}
-   const x=CA.xb(c),cx2=confOn('lib'+i);g.beginPath();g.roundRect(x.x,x.y,x.w,x.h,6);g.fillStyle=cx2?'#ff6a5a':'#c4453a';g.fill();g.strokeStyle='#4a110e';g.lineWidth=1.4;g.stroke();
-   if(cx2)fx(g,'?',x.x+x.w/2,x.y+16,'#fff',13,'center');else{g.strokeStyle='#fff';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(x.x+8,x.y+6);g.lineTo(x.x+16,x.y+16);g.moveTo(x.x+16,x.y+6);g.lineTo(x.x+8,x.y+16);g.stroke();}}
-  const zy=150+4*62+8-20;g.beginPath();g.roundRect(24,zy,312,70,12);g.fillStyle='#3a2a18';g.fill();g.strokeStyle='#f2c230';g.lineWidth=2;g.stroke();
-  fx(g,'BONOS DE LOS PRESOS',180,zy+16,'#ffe9b8',11,'center');
-  D.moneda(g,44,zy+40,1.3);fx(g,'oro x'+B.oro.toFixed(2),56,zy+45,'#ffd35c',12);fx(g,'daño x'+B.dano.toFixed(2),140,zy+45,'#ff9a7a',12);fx(g,'cadencia x'+B.vel.toFixed(2),228,zy+45,'#8fd0ff',12);
-  EQ.dibTira(g,t);}}
+ // Todo en una sola pantalla: pociones arriba (cuántas tienes), esbirros, celdas y UN botón de acción con su costo.
+ tocar(p){const E=C.estado,cap=E.cal.length*3,pm0=C.gem.pm,ve0=C.gem.ve;
+  for(let k=0;k<E.esb;k++)if(dentro(p,PR.esb(k))){PR.sel=null;EQ.sel=EQ.sel===k?null:k;return;}
+  for(let i=0;i<cap;i++)if(dentro(p,PR.cel(i))){if(E.pris[i]){EQ.sel=null;PR.sel=PR.sel===i?null:i;}else if(EQ.sel!==null){PR.hacer('mal');}return;}
+  if(EQ.sel!==null&&dentro(p,PR.bMain)){PR.hacer('mal');return;}
+  if(PR.sel!==null){if(dentro(p,PR.bVen)){PR.hacer('ven');return;}if(dentro(p,PR.bLib)){PR.hacer('lib');return;}}
+  EQ.sel=null;PR.sel=null;},
+ dibujar(g,t){PR.dibujar(g,t);}}
 ];
 CA.tocar=function(x,y){const p={x,y},E=C.estado;
  if(CA.picker){const pk=CA.picker,L=C.salasExtra;
@@ -216,7 +250,7 @@ CA.tocar=function(x,y){const p={x,y},E=C.estado;
   if(L.length>CA.VIS){if(dentro(p,CA.pgB(-1))&&CA.pg>0){CA.pg--;return;}if(dentro(p,CA.pgB(1))&&(CA.pg+1)*CA.VIS<L.length){CA.pg++;return;}}
   for(let k=0;k<CA.VIS;k++){const o=L[CA.pg*CA.VIS+k];if(o&&dentro(p,CA.opt(k))){if(o.costo()===null){aviso={txt:o.n+': máximo alcanzado',t:1.6};return;}CA.picker=null;o.comprar(pk.r,pk.s);return;}}return;}
  if(dentro(p,CA.bCerrar)||x<10||x>350||y<30||y>630){CA.cerrar();return;}
- const tb=pestanasR(CA.secs.length,82);for(let i=0;i<tb.length;i++)if(dentro(p,tb[i])){if(CA.tab!==i){CA.tab=i;CA.mover=null;if(i===0)EQ.sel=null;}return;}
+ const tb=pestanasR(CA.secs.length,82);for(let i=0;i<tb.length;i++)if(dentro(p,tb[i])){if(CA.tab!==i){CA.tab=i;CA.mover=null;PR.sel=null;if(i===0)EQ.sel=null;}return;}
  CA.secs[CA.tab].tocar(p);};
 CA.dibujar=function(g,t){const E=C.estado;g.fillStyle='rgba(10,8,14,.84)';g.fillRect(0,0,C.W,C.H);
  marco(g,{x:12,y:46,w:336,h:584},'SALAS',['Acomoda tus salas','Dónde pelea cada esbirro · a celda o almacén','Esbirros ⇄ presos (celdas y bonos)'][CA.tab]||'');
