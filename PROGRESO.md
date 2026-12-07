@@ -416,3 +416,14 @@
 - 3 PARTIDAS independientes (SLOT/KS/KG en config.js, panel MODOS > PARTIDAS): la 1 usa las claves de siempre (no se pierde nada), la 2 y 3 son nuevas; cambiar recarga la página; BORRAR con doble toque.
 - Héroes ladrones (rol 'roba') ya se defienden: atacan si te acercas y el arquero sigue disparando mientras roba (heroe.js, h.atT).
 - Héroes: +10% de vida Y de daño por oleada (subeVida .1 en cada tipo; h.dm en heroe.js; el jefe escudero queda fijo). Ideas pendientes del usuario (sin hacer): desbloqueo gradual, paneles reorganizados con ficha por esbirro, más habilidades, sala de entrenamiento del dragón.
+
+## Plan de paneles y desbloqueos (ideas del USUARIO)
+- Desbloqueo de habilidades: aleteo en la oleada 3, dash en la 5, bola de fuego (cañón) en la 10. Todo el juego se desbloquea poco a poco.
+- Rehacer TODOS los paneles desde cero con la estructura propuesta (MAZMORRA, RITUAL/ENTRENAMIENTO, TIENDA, ESTADO) y ficha por esbirro.
+- Pestaña "Puestos" con forma de MAPA: que se entienda qué estás agregando.
+- Las salas (ritual, entrenamiento del dragón, etc.) se usan en una mesita o zona concreta de cada sala, para que se entienda para qué están.
+- Esbirros: graficar el veneno y separarlos de los presos; el panel de presos muestra las prisiones con dibujos pequeños y stats cortos.
+- Casi sin textos: quitar los innecesarios. Nueva skin para el marco exterior de los paneles.
+
+## Sugerencias de Claude (no pedidas): 30 ideas de habilidades
+Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, embestida, fuego persistente, lluvia de chispas, muro de fuego, aliento ácido, trueno, grito de guerra, vuelo en picada, remolino de fuego, onda de choque, mirada de miedo, siesta curativa, robar oro, tesoro-trampa, cadena de relámpagos, humo cegador, escupir lava, rugido de huesos, aura de calor, parpadeo, espejo de escamas, tormenta de ascuas, garra venenosa, sello rúnico, furia del dragón.
