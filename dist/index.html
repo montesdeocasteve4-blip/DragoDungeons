@@ -63,7 +63,7 @@ try{const g=JSON.parse(localStorage.getItem(KS(SLOT))||'{}');if(g.salas)C.estado
  {const E=C.estado,n=Math.max(E.esb,E.tip.length),fx=q=>({t:q.t==='lanza'||q.t==='arquero'||q.t==='jefe'||q.t==='jefeE'||q.t==='escudo'?q.t:'soldado',nv:Math.max(1,q.nv|0),as:Math.max(0,q.as|0),lk:!!q.lk}); // almacén de esqueletos, ritual de almas y niveles
   E.sk=Array.isArray(g.sk)?g.sk.filter(q=>q&&q.t).slice(0,C.alma.almacen).map(fx):[];E.alm=Math.max(0,g.alm|0);
   E.niv=[];E.asc=[];for(let i=0;i<n;i++){E.niv.push(Math.max(1,(g.niv&&g.niv[i])|0));E.asc.push(Math.max(0,(g.asc&&g.asc[i])|0));}E.lk=[];for(let i=0;i<n;i++)E.lk.push(!!(g.lk&&g.lk[i]));
-  const r=g.rit;E.rit=r&&typeof r==='object'&&(r.s===0||r.s===1)&&r.r>=0&&r.r<E.salas&&!E.cal.some(q=>q.r===r.r&&q.s===r.s)?{r:r.r|0,s:r.s,n:Math.max(0,r.n|0),p:Math.max(0,Math.min(.99,+r.p||0)),sk:(Array.isArray(r.sk)?r.sk:[]).filter(q=>q&&q.t&&q.t!=='jefe').slice(0,C.alma.max).map(fx)}:null;}
+  const r=g.rit;E.rit=r&&typeof r==='object'&&(r.s===0||r.s===1)&&r.r>=0&&r.r<E.salas&&!E.cal.some(q=>q.r===r.r&&q.s===r.s)?{r:r.r|0,s:r.s,n:Math.max(0,r.n|0),p:Math.max(0,Math.min(.99,+r.p||0)),ex:Math.max(0,Math.min(C.alma.ex.length,r.ex|0)),sup:Math.max(0,Math.min(C.alma.sup.max,r.sup|0)),sk:(Array.isArray(r.sk)?r.sk:[]).filter(q=>q&&q.t&&q.t!=='jefe').slice(0,C.alma.max).map(fx)}:null;}
  if(g.v===2){for(const o of C.estado.deco.concat(C.estado.cuerpos))o.x-=80;} // migración: los muros laterales vuelven a su grosor original (versión intermedia con alas)
 }catch(e){}
 };C.cargar();
