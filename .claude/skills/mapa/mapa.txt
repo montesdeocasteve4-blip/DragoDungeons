@@ -15,6 +15,7 @@ almacen | paneles.js | ^// ===== ALMAC | | Almacén de esqueletos SK: niveles, a
 config | config.js | - | | Constantes C (alma, gem, puertas, zoom, estado guardado), fuentes FT/FT2
 audio | audio.js | - | | Música y efectos sintetizados, tecla M
 controles | controles.js | - | | Joystick virtual y botón FUEGO
+botones | botones.js | - | | Botones de acción (fuego y habilidades) con mini escenas, recarga y colocación para el pulgar derecho
 dragon | dragon.js | - | | Dragón (copiado de Dragoncito, NO redibujar)
 pruebas | pruebas.js | - | | Habilidades de dragón (garras, aliento antiguo, mordida: motor TS, funcionan en el juego) y modo TEST (2 salas, héroes sin parar)
 habilidades | habilidades.js | - | | Lanzallamas (L), aleteo (A), cañón de fuego (K)

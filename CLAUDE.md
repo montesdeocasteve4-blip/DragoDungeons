@@ -30,7 +30,7 @@ Cada vez que se crea un héroe nuevo hay que hacer SIEMPRE: 1) su forma ESBIRRO 
 - Skill `mapa` (.claude/skills/mapa): al iniciar sesión o tras /clear, la primera respuesta es el menú COMPLETO copiado del hook (el usuario no ve hooks), sin frases de referencia. menú de partes del juego. ANTES de tocar código, listar el menú y leer solo la parte necesaria (`mapa.py <parte>`); no abrir .js enteros. Parte nueva = una línea en mapa.txt.
 
 ## Estructura
-- src/js/: dungeon (modo Conquista, gemas rojas, paneles DM/GE), audio (música y efectos sintetizados), config, dibujo, dragon, controles, habilidades, heroe, tienda, juego (un tema por archivo).
+- src/js/: botones (botones de acción con mini escenas), dungeon (modo Conquista, gemas rojas, paneles DM/GE), audio (música y efectos sintetizados), config, dibujo, dragon, controles, habilidades, heroe, tienda, juego (un tema por archivo).
 - Ritual de almas (RI) y ALMACÉN de esqueletos (SK) en paneles.js; datos/constantes en config.js (C.alma), dibujo en dibujo.js (D.ritual).
 - Habilidades en habilidades.js: lanzallamas (L), aleteo (A) y cañón de fuego (K). Paneles en paneles.js: SALAS (CA, con secciones SALAS/ESBIRROS(EQ)/PRESOS; añadir una = una entrada en CA.secs), ALMACÉN (SK), mochila MO, ritual RI, stats ST. Ayudas de UI: btn, fx, pestanas, conf2 (doble toque).
 - src/js/dragon.js: dragón copiado de Dragoncito (artifact del usuario). No redibujar. Solo se copió el dragón y el lanzallamas.

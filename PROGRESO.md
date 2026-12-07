@@ -435,3 +435,8 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Garras (oleada 7), mordida (oleada 12) y aliento antiguo (oleada 15) ya están en el juego (pruebas.js, motor TS; botones IN.nuevas en controles.js, ids 'gar','mor','ant'). En la Conquista están todas disponibles; no se pueden usar con el esbirro. Solo se ve el candado de la siguiente por desbloquear.
 - La lluvia de brasas se descartó (no gustó). El modo TEST sigue con las 3 habilidades.
 - Sugerencia de Claude (no del usuario): las oleadas de desbloqueo (7/12/15) son propuesta mía; cambiar en C.desbl (config.js).
+
+## Botones de acción rehechos (hecho)
+- Nuevo botones.js: fuego grande en la esquina inferior derecha y las 6 habilidades en dos arcos a su alrededor (pensado para el pulgar derecho). Posiciones en controles.js (IN.bFuego, bDash, bCanon, bAleteo, IN.nuevas).
+- Cada botón es una cápsula metálica con una mini escena animada de lo que hace (chorro de fuego con hocico, bola de fuego con estela, ala con viento, dragón con estela de velocidad, pata con zarpazos, cabeza de energía mordiendo, rayo con impacto). Recarga = barrido oscuro + segundos; listo = halo que late y destello; bloqueado = candado con la oleada.
+- Al tocar se elige el botón más cercano (zonas de toque más generosas). El modo TEST dibuja sus 3 botones con el estilo anterior.
