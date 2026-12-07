@@ -2092,7 +2092,7 @@ RI.dibujar=function(g,t){const E=C.estado,q=E.rit;g.fillStyle='rgba(10,8,14,.84)
  RI.vista(g,t,24,60,312,112);
  // almas y ritmo
  D.alma(g,42,196,1,t);g.textAlign='left';g.fillStyle='#2a1a05';g.font='22px '+FT;g.fillText(E.alm,60,205);g.font='9px '+FT;g.fillStyle='#6a4a2a';g.fillText('ALMAS',60,189);
- const v=RI.ritmo();g.textAlign='right';g.font='11px '+FT;g.fillStyle='#4a2c14';g.fillText(v?'Próxima alma en '+RI.mmssd((1-q.p)/v)+'  ·  1 cada '+RI.mmssd(1/v):'Sin oficiantes: no produce',334,193);
+ const v=RI.ritmo();g.textAlign='right';g.font='11px '+FT;g.fillStyle='#4a2c14';g.fillText(v?'Próxima en '+RI.mmssd((1-q.p)/v)+'  ·  '+(1+(q.ex|0))+' cada '+RI.mmssd(1/v):'Sin oficiantes: no produce',334,193);
  g.beginPath();g.roundRect(116,200,218,10,5);g.fillStyle='#3a3441';g.fill();if(q.p>0){g.beginPath();g.roundRect(117,201,Math.max(6,216*q.p),8,4);g.fillStyle='#7fe7d6';g.fill();}g.strokeStyle='#241309';g.lineWidth=1.4;g.beginPath();g.roundRect(116,200,218,10,5);g.stroke();
  // oficiantes
  g.textAlign='left';g.fillStyle='#6a4a2a';g.font='10px '+FT;g.fillText('OFICIANTES  '+q.sk.length+'/'+C.alma.max+'   (toca uno para cambiarlo)',26,228);
