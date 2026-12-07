@@ -390,3 +390,8 @@
 - Escudero: transformación y esqueleto PROPIOS (ya no reciclan los del soldado): etapa 1 con túnica naranja y gorro de cuero con banda de acero, etapa 2 jirones naranjas, etapa 3 huesos con su escudo; esqueleto esbirro con gorro, pluma naranja, jirón naranja, escudo redondo y daga (D.esqHuesos, o.esc).
 - Esqueleto del Escudero: sin casco/gorro, solo conserva la pluma naranja.
 - Escudero (héroe y esqueleto): el escudo va siempre en el brazo de atrás (como el soldado) y la daga en el de adelante; al atacar el escudo sube al frente para cubrirse (o.up en D.esqHuesos, up en drawEscudero). La daga del esqueleto se dibuja sobre el escudo, más grande y con empuñadura.
+
+## Sacrificar y candado (ALMACÉN)
+- Botón SACRIF. (SK.sacrificar): da almas = nivel del esqueleto (1 base + 1 por cada nivel extra). Doble toque normal; si es TOP 5 de nivel (SK.top5) o está equipado (peleando/ritual) pregunta DOS veces y dice dónde está.
+- Candado (icono en el retrato, SK.candado): un esqueleto bloqueado no se sacrifica ni se convierte en preso con la poción maldita; se ve un candado en su tarjeta. Se guarda en lk (E.lk para los activos, q.lk en almacén/ritual).
+- Sugerencia de Claude: los avisos largos del panel se encogen para caber (avisoPanel); las ascensiones no suman almas extra.

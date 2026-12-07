@@ -28,10 +28,11 @@ function botonHud(g,b,ic,badge,on){g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);
  g.fillStyle='rgba(255,255,255,.15)';g.beginPath();g.roundRect(b.x+3,b.y+3,b.w-6,7,4);g.fill();HUDIC[ic](g,b.x+b.w/2,b.y+b.h/2+1);
  if(badge){g.beginPath();g.arc(b.x+b.w-4,b.y+4,7,0,7);g.fillStyle='#c4453a';g.fill();g.strokeStyle='#fff';g.lineWidth=1.2;g.stroke();g.fillStyle='#fff';g.font='9px '+FT;g.textAlign='center';g.fillText(badge,b.x+b.w-4,b.y+7.2);}}
 // Cartel de aviso dentro de los paneles.
-function avisoPanel(g,y){if(aviso.t>0){g.globalAlpha=Math.min(1,aviso.t*2);g.fillStyle='#fff';g.font='13px '+FT;g.textAlign='center';g.strokeStyle='rgba(0,0,0,.8)';g.lineWidth=4;g.strokeText(aviso.txt,180,y);g.fillText(aviso.txt,180,y);g.globalAlpha=1;}}
+function avisoPanel(g,y){if(aviso.t>0){g.globalAlpha=Math.min(1,aviso.t*2);g.fillStyle='#fff';g.font='13px '+FT;const w0=g.measureText(aviso.txt).width;if(w0>330)g.font=Math.max(8,Math.floor(13*330/w0))+'px '+FT;g.textAlign='center';g.strokeStyle='rgba(0,0,0,.8)';g.lineWidth=4;g.strokeText(aviso.txt,180,y);g.fillText(aviso.txt,180,y);g.globalAlpha=1;}}
 
 // ---- Ayudas de interfaz (estilo videojuego): texto con contorno, botones con brillo, pestañas y confirmación con doble toque ----
 const CONF={k:null,t:0};
+function candado(g,x,y,s,col,abierto){g.save();g.translate(x,y);g.scale(s,s);g.strokeStyle=col;g.lineWidth=2.2;g.lineCap='round';g.beginPath();if(abierto){g.arc(0,-4,4.4,Math.PI*1.05,Math.PI*1.95);g.lineTo(4.4,-9.5);}else g.arc(0,-4,4.4,Math.PI,0);g.stroke();g.fillStyle=col;g.beginPath();g.roundRect(-6,-3,12,9.5,2.4);g.fill();g.restore();} // candado dibujado
 function conf2(k,msg){const n=performance.now();if(CONF.k===k&&n-CONF.t<3000){CONF.k=null;return true;}CONF.k=k;CONF.t=n;aviso={txt:msg||'Toca otra vez para confirmar',t:2};return false;}
 function confOn(k){return CONF.k===k&&performance.now()-CONF.t<3000;}
 function fx(g,txt,x,y,fill,px,al,stroke,fn){g.font=(px||12)+'px '+(fn||FT);g.textAlign=al||'left';g.lineJoin='round';g.lineWidth=Math.max(2.5,(px||12)/4);g.strokeStyle=stroke||'rgba(30,14,4,.85)';g.strokeText(txt,x,y);g.fillStyle=fill||'#fff';g.fillText(txt,x,y);}
@@ -387,14 +388,14 @@ RI.dibujar=function(g,t){const E=C.estado,q=E.rit;g.fillStyle='rgba(10,8,14,.84)
  if(RI.pick)RI.dibujarPick(g,t);else{botonX(g,RI.bCerrar);avisoPanel(g,572);}};
 
 // ===== ALMACÉN DE ESQUELETOS: todos tus esqueletos (peleando, en el ritual o guardados). Aquí suben de nivel, ascienden, se ven sus stats y se usan las pociones. =====
-const SK={abierto:false,sel:null,fil:0,pg:0,VIS:15,bCerrar:{x:110,y:580,w:140,h:32},bNiv:{x:24,y:486,w:312,h:40},bUso:{x:24,y:532,w:100,h:42},bRit:{x:130,y:532,w:100,h:42},bMal:{x:236,y:532,w:100,h:42}};
+const SK={abierto:false,sel:null,fil:0,pg:0,VIS:15,bCerrar:{x:110,y:580,w:140,h:32},bNiv:{x:24,y:486,w:312,h:40},bUso:{x:24,y:532,w:74,h:42},bRit:{x:103,y:532,w:74,h:42},bMal:{x:183,y:532,w:74,h:42},bSac:{x:262,y:532,w:74,h:42},bLock:{x:92,y:340,w:26,h:26}};
 SK.abrir=()=>{SK.abierto=true;SK.sel=null;SK.pg=0;};SK.cerrar=()=>{SK.abierto=false;SK.sel=null;C.guardar();};
 SK.todos=function(){const E=C.estado,L=[];for(let i=0;i<E.esb;i++)L.push({loc:'es',i});if(E.rit)E.rit.sk.forEach((q,i)=>L.push({loc:'ri',i}));E.sk.forEach((q,i)=>L.push({loc:'sk',i}));return L;};
 SK.FIL=[null,'es','ri','sk'];
 SK.orden=(a,b)=>{const x=SK.rec(a),y=SK.rec(b);return (C.lvMult(y.nv,y.as)-C.lvMult(x.nv,x.as))||(y.nv-x.nv);}; // más fuertes primero (nivel y ascensión)
 SK.items=function(){const f=SK.FIL[SK.fil];return SK.todos().filter(it=>!f||it.loc===f).sort(SK.orden);};
 SK.rec=function(it){const E=C.estado,n=r=>{if(r){r.as=r.as|0;r.nv=r.nv||1;}return r;};if(it.loc==='sk')return n(E.sk[it.i]);if(it.loc==='ri')return n(E.rit&&E.rit.sk[it.i]);const i=it.i;
- return{get t(){return E.tip[i]||'soldado';},get nv(){return E.niv[i]||1;},set nv(v){E.niv[i]=v;},get as(){return E.asc[i]||0;},set as(v){E.asc[i]=v;}};};
+ return{get t(){return E.tip[i]||'soldado';},get nv(){return E.niv[i]||1;},set nv(v){E.niv[i]=v;},get as(){return E.asc[i]||0;},set as(v){E.asc[i]=v;},get lk(){return !!E.lk[i];},set lk(v){E.lk[i]=!!v;}};};
 SK.card=k=>({x:24+(k%5)*63,y:118+Math.floor(k/5)*60,w:58,h:56});
 SK.pgB=d=>({x:d<0?252:296,y:302,w:40,h:20});
 SK.igual=(a,b)=>!!a&&!!b&&a.loc===b.loc&&a.i===b.i;
@@ -415,15 +416,32 @@ SK.ritual=function(){const E=C.estado,it=SK.sel,q=E.rit;if(!it||it.loc==='ri')re
  const r=SK.rec(it);if(r.t==='jefe'){aviso={txt:'Los jefes no entran al ritual',t:1.8};return;}
  q.sk.push(it.loc==='sk'?E.sk.splice(it.i,1)[0]:C.esbQuita(it.i));if(it.loc==='es')esbirrosNuevos();SK.sel=null;C.guardar();aviso={txt:'Esqueleto al ritual: no pelea ni da bonos',t:2};};
 // Poción maldita: devuelve el esqueleto a la vida como PRESO (doble toque).
-SK.maldita=function(){const E=C.estado,it=SK.sel;if(!it)return;if(C.gem.pm<1){aviso={txt:'No tienes pociones malditas (tienda de gemas)',t:2};return;}if(!CU.celdaLibre()){aviso={txt:'No hay celda libre en los calabozos',t:2};return;}
+SK.maldita=function(){const E=C.estado,it=SK.sel;if(!it)return;if(SK.rec(it).lk){aviso={txt:'Está BLOQUEADO (candado): ábrelo primero',t:2};return;}if(C.gem.pm<1){aviso={txt:'No tienes pociones malditas (tienda de gemas)',t:2};return;}if(!CU.celdaLibre()){aviso={txt:'No hay celda libre en los calabozos',t:2};return;}
  if(!conf2('mal','Toca otra vez: el esqueleto vuelve a la vida… como preso'))return;
  const r=SK.rec(it),t=r.t||'soldado';C.gem.pm--;C.guardarGem();
  if(it.loc==='es'){C.esbQuita(it.i);esbirrosNuevos();}else if(it.loc==='sk')E.sk.splice(it.i,1);else E.rit.sk.splice(it.i,1);
  E.pris.push({t});SK.sel=null;C.guardar();S.reja();aviso={txt:'¡Vuelve a la vida… como preso!',t:2.4};};
+// Candado: un esqueleto bloqueado no se puede sacrificar ni convertir en preso por accidente.
+SK.candado=function(){const it=SK.sel;if(!it)return;const r=SK.rec(it);r.lk=!r.lk;C.guardar();aviso={txt:r.lk?'Bloqueado: no se puede sacrificar':'Desbloqueado',t:1.6};};
+// Los 5 de nivel/poder más alto (cuenta los equipados y los guardados).
+SK.top5=function(){return SK.todos().sort(SK.orden).slice(0,5);};
+// Sacrificar: da 1 alma + 1 por cada nivel extra (Nv N = N almas). Si es top 5 o está equipado pregunta DOS veces y dice dónde está.
+SK.sacrificar=function(){const E=C.estado,it=SK.sel;if(!it)return;const r=SK.rec(it);
+ if(r.lk){aviso={txt:'Está BLOQUEADO (candado): ábrelo primero',t:2};return;}
+ const n=r.nv,top=SK.top5().some(q=>SK.igual(q,it)),eq=it.loc!=='sk',id='sac'+it.loc+it.i,now=performance.now();
+ if(top||eq){
+  if(!(SK.sacS===id&&now-SK.sacT<3000)){
+   const why=[top?'TOP 5 más fuertes':'',eq?SK.lugar(it)[0].toLowerCase():''].filter(Boolean).join(' + ');
+   if(!conf2(id+'a','¡Cuidado! '+SK.nombre(r.t)+' Nv'+n+': '+why+' · toca otra vez'))return;SK.sacS=id;SK.sacT=now;}
+  if(!conf2(id+'b','¿SEGURO? Sacrificar Nv'+n+' → +'+n+(n>1?' almas':' alma')+' · toca otra vez'))return;
+ }else if(!conf2(id,'Sacrificar '+SK.nombre(r.t)+' Nv'+n+' → +'+n+(n>1?' almas':' alma')+'. Toca otra vez'))return;
+ SK.sacS=null;
+ if(it.loc==='es'){C.esbQuita(it.i);esbirrosNuevos();}else if(it.loc==='ri')E.rit.sk.splice(it.i,1);else E.sk.splice(it.i,1);
+ E.alm+=n;SK.sel=null;C.guardar();S.despierta&&S.despierta();aviso={txt:'Sacrificado: +'+n+(n>1?' almas':' alma'),t:2.2};};
 SK.tocar=function(x,y){const p={x,y},L=SK.items();
  if(dentro(p,SK.bCerrar)||x<10||x>350||y<30||y>630){SK.cerrar();return;}
  const tb=pestanasR(4,82);for(let i=0;i<4;i++)if(dentro(p,tb[i])){SK.fil=i;SK.pg=0;SK.sel=null;return;}
- if(SK.sel){if(dentro(p,SK.bNiv)){SK.nivel();return;}if(dentro(p,SK.bUso)){SK.uso();return;}if(dentro(p,SK.bRit)){SK.ritual();return;}if(dentro(p,SK.bMal)){SK.maldita();return;}}
+ if(SK.sel){if(dentro(p,SK.bNiv)){SK.nivel();return;}if(dentro(p,SK.bUso)){SK.uso();return;}if(dentro(p,SK.bRit)){SK.ritual();return;}if(dentro(p,SK.bMal)){SK.maldita();return;}if(dentro(p,SK.bSac)){SK.sacrificar();return;}if(dentro(p,SK.bLock)){SK.candado();return;}}
  if(L.length>SK.VIS){if(dentro(p,SK.pgB(-1))&&SK.pg>0){SK.pg--;return;}if(dentro(p,SK.pgB(1))&&(SK.pg+1)*SK.VIS<L.length){SK.pg++;return;}}
  for(let k=0;k<SK.VIS;k++){const it=L[SK.pg*SK.VIS+k];if(it&&dentro(p,SK.card(k))){SK.sel=SK.igual(SK.sel,it)?null:it;return;}}
  if(y<328)SK.sel=null;};
@@ -439,7 +457,7 @@ SK.dibujar=function(g,t){const E=C.estado,L=SK.items(),T0=SK.todos(),cn=f=>T0.fi
   g.save();g.clip();const lg=g.createRadialGradient(c.x+c.w/2,c.y+30,2,c.x+c.w/2,c.y+30,40);lg.addColorStop(0,it.loc==='ri'?'rgba(120,240,220,.3)':'rgba(125,255,138,.2)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(c.x,c.y,c.w,c.h);
   g.translate(c.x+c.w/2-2,c.y+c.h/2+6+(sel?Math.sin(t*8)*-1:0));g.scale(1.15,1.15);D.esqHuesos(g,it.loc==='ri'?{vivo:true,a:-1.95,ropa:r.t==='lanza'||r.t==='arquero'?1:0}:{vivo:true,a:-.35,lanza:r.t==='lanza',jefe:r.t==='jefe',arq:r.t==='arquero',esc:r.t==='escudo'});g.restore();
   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.strokeStyle=sel?'#ffd35c':'#241309';g.lineWidth=sel?3.4:1.8;g.stroke();
-  fx(g,'Nv'+r.nv,c.x+c.w-4,c.y+c.h-5,'#fff',10,'right');
+  fx(g,'Nv'+r.nv,c.x+c.w-4,c.y+c.h-5,'#fff',10,'right');if(r.lk)candado(g,c.x+c.w-11,c.y+11,.8,'#ffd35c');
   for(let a=0;a<r.as;a++){g.fillStyle='#ffd35c';g.beginPath();g.arc(c.x+8+a*7,c.y+8,2.8,0,7);g.fill();g.strokeStyle='#8f640c';g.lineWidth=1;g.stroke();}
   if(it.loc!=='sk'){g.beginPath();g.roundRect(c.x+3,c.y+c.h-16,15,13,5);g.fillStyle=it.loc==='ri'?'#7a4ac0':'#2f9a3a';g.fill();fx(g,it.loc==='ri'?'R':'P',c.x+10.5,c.y+c.h-6,'#fff',9,'center','rgba(0,0,0,0)');}}
  if(L.length>SK.VIS){const pg=Math.ceil(L.length/SK.VIS);fx(g,'Pág. '+(SK.pg+1)+'/'+pg,246,317,'#4a2c14',10,'right','rgba(255,240,200,0)');for(const[d,ch,on]of[[-1,'▲',SK.pg>0],[1,'▼',(SK.pg+1)*SK.VIS<L.length]]){const q=SK.pgB(d);g.beginPath();g.roundRect(q.x,q.y,q.w,q.h,6);g.fillStyle=on?'#d9a21b':'#b4ac98';g.fill();fx(g,ch,q.x+20,q.y+15,'#2a1a05',10,'center','rgba(255,240,200,0)');}}
@@ -453,6 +471,7 @@ SK.dibujar=function(g,t){const E=C.estado,L=SK.items(),T0=SK.todos(),cn=f=>T0.fi
  const pb={x:28,y:338,w:92,h:92};piedra(g,pb,10);g.save();g.beginPath();g.roundRect(pb.x,pb.y,pb.w,pb.h,10);g.clip();const lg=g.createRadialGradient(pb.x+46,pb.y+50,2,pb.x+46,pb.y+50,60);lg.addColorStop(0,it.loc==='ri'?'rgba(120,240,220,.4)':'rgba(125,255,138,.3)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(pb.x,pb.y,pb.w,pb.h);
  g.translate(pb.x+46,pb.y+56);g.scale(2.2,2.2);D.esqHuesos(g,it.loc==='ri'?{vivo:true,a:-1.95+Math.sin(t*2.4)*.2,ropa:r.t==='lanza'||r.t==='arquero'?1:0}:{vivo:true,a:-.35+Math.sin(t*2)*.1,lanza:r.t==='lanza',jefe:r.t==='jefe',arq:r.t==='arquero',esc:r.t==='escudo'});g.restore();
  g.beginPath();g.roundRect(pb.x,pb.y,pb.w,pb.h,10);g.strokeStyle='#241309';g.lineWidth=2.2;g.stroke();
+ {const q=SK.bLock;g.beginPath();g.roundRect(q.x,q.y,q.w,q.h,7);g.fillStyle=r.lk?'#d9a21b':'rgba(20,14,24,.75)';g.fill();g.strokeStyle=r.lk?'#8f640c':'#5a4a6a';g.lineWidth=1.6;g.stroke();candado(g,q.x+q.w/2,q.y+q.h/2+1,1.1,r.lk?'#2a1a05':'#cfcad8',!r.lk);}
  const[lug,lc]=SK.lugar(it);fx(g,lug,74,pb.y+pb.h+14,'#4a2c14',9,'center','rgba(255,240,200,0)');
  // datos
  fx(g,SK.nombre(r.t),130,358,'#4a2c14',15,'left','rgba(255,240,200,.0)',FT2);
@@ -473,5 +492,6 @@ SK.dibujar=function(g,t){const E=C.estado,L=SK.items(),T0=SK.todos(),cn=f=>T0.fi
  btn(g,SK.bUso,{txt:it.loc==='sk'?'ACTIVAR':'GUARDAR',sub:it.loc==='sk'?'a pelear':'al almacén',col:['#5fd070','#2a7a36','#12401a']});
  {const ok=it.loc!=='ri'&&r.t!=='jefe'&&!!E.rit;btn(g,SK.bRit,{txt:it.loc==='ri'?'EN RITUAL':r.t==='jefe'?'JEFE':'AL RITUAL',sub:it.loc==='ri'?'ya está':r.t==='jefe'?'no entra':E.rit?'invocar almas':'sin ritual',on:ok&&it.loc!=='ri',col:['#9a62e0','#5a2a98','#2a1050']});}
  {const ok=C.gem.pm>0&&CU.celdaLibre();btn(g,SK.bMal,{txt:'MALDITA',sub:'x'+C.gem.pm+' → preso',on:ok,conf:confOn('mal'),col:['#b04ad0','#6a1a88','#34084a']});}
+ {const n=r.nv,bl=!!r.lk;btn(g,SK.bSac,{txt:bl?'BLOQ.':'SACRIF.',sub:bl?'candado':'+'+n+(n>1?' almas':' alma'),on:!bl,conf:confOn('sac'+it.loc+it.i)||confOn('sac'+it.loc+it.i+'a')||confOn('sac'+it.loc+it.i+'b'),col:['#d05a4a','#8a2a20','#4a0e0a']});}
  botonX(g,SK.bCerrar);avisoPanel(g,566);};
 
