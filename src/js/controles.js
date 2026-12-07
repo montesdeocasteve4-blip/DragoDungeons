@@ -44,7 +44,7 @@ IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:
   IN.dx=l>6?dx/l*m/40:0;IN.dy=l>6?dy/l*m/40:0;});
  const fin=e=>{if(e.pointerId===IN._id){IN._id=null;IN._o=null;IN.dx=IN.dy=0;}if(e.pointerId===IN._fid){IN._fid=null;IN.fire=false;}if(e.pointerId===IN._kid){IN._kid=null;IN.canonSuelta=true;}};
  cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
- addEventListener('keydown',e=>{const k=e.key.toLowerCase();S.init();if(k==='m')S.silencio();if(C.modo==='test'){const n=+k;if(n>=1&&n<=TS.hab.length)TS.sel=n-1;if(k==='f')TS.usar();}IN._k[k]=1;if(k===' '){IN.fire=true;e.preventDefault();}if(k==='b')IN.compra=true;if(k==='t')IN.tienda=true;if(k==='e'&&C.hab('aleteo'))IN.aleteo=true;if((k==='shift'||k==='x')&&!e.repeat&&C.hab('dash'))IN.dash=true;if(k==='r'&&!e.repeat&&C.hab('canon'))IN.canon=true;if(k==='q')IN.eq=true;if(k==='i')IN.mo=true;if(k==='c')IN.cal=true;if(k==='escape'){if(T.abierta)T.cerrar();EQ.abierto=false;MO.abierto=false;CA.abierto=false;DM.abierto=false;GE.abierto=false;ST.abierto=false;}if(k==='p')IN.stats=true;IN.tap=true;});
+ addEventListener('keydown',e=>{const k=e.key.toLowerCase();S.init();if(k==='m')S.silencio();if(C.modo==='test'){const n=+k;if(n>=1&&n<=3)TS.usar(TS.slot[n-1]);}IN._k[k]=1;if(k===' '){IN.fire=true;e.preventDefault();}if(k==='b')IN.compra=true;if(k==='t')IN.tienda=true;if(k==='e'&&C.hab('aleteo'))IN.aleteo=true;if((k==='shift'||k==='x')&&!e.repeat&&C.hab('dash'))IN.dash=true;if(k==='r'&&!e.repeat&&C.hab('canon'))IN.canon=true;if(k==='q')IN.eq=true;if(k==='i')IN.mo=true;if(k==='c')IN.cal=true;if(k==='escape'){if(T.abierta)T.cerrar();EQ.abierto=false;MO.abierto=false;CA.abierto=false;DM.abierto=false;GE.abierto=false;ST.abierto=false;}if(k==='p')IN.stats=true;IN.tap=true;});
  addEventListener('keyup',e=>{const k=e.key.toLowerCase();IN._k[k]=0;if(k===' ')IN.fire=false;if(k==='r')IN.canonSuelta=true;});
 })();
 IN.leer=function(){
@@ -88,6 +88,7 @@ IN.dibujar=function(g,combustible,sobrecalent,aleteo,dash){
  IN.base(g,b,'#ffb25a','#e0561c','#ffd98a',!sobrecalent,IN.fire);
  g.save();g.translate(b.x,b.y+2);IN.icoLlama(g,1.25,sobrecalent?'#8a8290':'#fff3c8');g.restore();
  IN.anillo(g,b,combustible,sobrecalent?'#ff6a5a':'rgba(255,255,255,.9)');
+ if(C.modo==='test')return; // en el modo TEST estos tres botones los dibuja TS.hud con las habilidades nuevas
  // ALETEO: ícono de alas, el anillo se llena al recargar
  b=IN.bAleteo;const la=aleteo>=1;
  if(!C.hab('aleteo'))IN.bloq(g,b,'aleteo');else{IN.base(g,b,'#8fd4f4','#2f7fb0','#d6f1ff',la,false);
