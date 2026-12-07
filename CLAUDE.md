@@ -21,7 +21,7 @@
 - Skill `bitacora` (.claude/skills/bitacora): cuando el usuario diga "guardar", úsala. BITACORA.md por partes; leer solo la parte pedida.
 
 ## Mapa del código
-- Skill `mapa` (.claude/skills/mapa): menú de partes del juego. ANTES de tocar código, listar el menú y leer solo la parte necesaria (`mapa.py <parte>`); no abrir .js enteros. Parte nueva = una línea en mapa.txt.
+- Skill `mapa` (.claude/skills/mapa): al iniciar sesión o tras /clear, la primera respuesta es el menú COMPLETO copiado del hook (el usuario no ve hooks), sin frases de referencia. menú de partes del juego. ANTES de tocar código, listar el menú y leer solo la parte necesaria (`mapa.py <parte>`); no abrir .js enteros. Parte nueva = una línea en mapa.txt.
 
 ## Estructura
 - src/js/: dungeon (modo Conquista, gemas rojas, paneles DM/GE), audio (música y efectos sintetizados), config, dibujo, dragon, controles, habilidades, heroe, tienda, juego (un tema por archivo).
