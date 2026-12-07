@@ -445,3 +445,5 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Botones visibles: fuego, dash, garras, bola de fuego, aliento antiguo (los bloqueados ya no se muestran). Aleteo y mordida ya no tienen botón.
 - Dash con 2 cargas (desde oleada 5; dash base oleada 3): la 2ª carga es un dash corto que dispara el aleteo. Puntos sobre el botón = cargas.
 - Mordida (oleada 12) = remate automático de las garras: solo si tras las 3 garras hay un enemigo a ≤125 px; cooldown propio 10 s; bloqueada 8 s al empezar cada batalla. Colmillos en el botón de garras = lista/cargando.
+- Mordida: mientras dura la armadura de energía el dragón recibe -90% de daño.
+- Lag: la barra superior (HUD) se guarda en un lienzo y se refresca a 10 Hz (HC en juego.js); el cuerpo estático de cada botón de acción también va en caché (IN.base). El dibujo bajó ~25%. Lo más pesado que queda: dibujo vectorial de los héroes (D.heroe, cada frame).

@@ -7,7 +7,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(ajustar,150
 let perdida=1,flechas=[],pots=[],dr,es,hs,cola,sp,limpia,fxs,txs,est,t=0,ult=0,tFin=0,espera=0,aviso={txt:'',t:0};
 function iniciar(){
  const s=C.sala;
- dr={x:s.x+s.w/2,y:s.y+s.h-108,vx:0,vy:0,t:0,dirX:1,dirY:0,firing:false,face:1,vida:C.dragon.vida,vidaMax:C.dragon.vida,esb:false,espec:false,ce:null,ast:'idle',at:0,flash:0,dashT:0,dashCd:0,inv:0,kx:0,ky:0,dano:d=>{if(dr.espec||dr.inv>0)return;if(dr.ce){dr.ce.vida-=d;dr.vida=dr.ce.vida;}else dr.vida-=d;dr.flash=.15;S.golpe();}};
+ dr={x:s.x+s.w/2,y:s.y+s.h-108,vx:0,vy:0,t:0,dirX:1,dirY:0,firing:false,face:1,vida:C.dragon.vida,vidaMax:C.dragon.vida,esb:false,espec:false,ce:null,ast:'idle',at:0,flash:0,dashT:0,dashCd:0,inv:0,kx:0,ky:0,dano:d=>{if(dr.espec||dr.inv>0)return;if(TS.fx.some(f=>f.k==='mor'))d*=.1;if(dr.ce){dr.ce.vida-=d;dr.vida=dr.ce.vida;}else dr.vida-=d;dr.flash=.15;S.golpe();}};
  pots=[];flechas=[];oleadaNueva(true);fxs=[];txs=[];est='jugando';espera=0;L.reset();A.reset();K.reset();IN.tap=false;IN.compra=false;C.puertas=[];if(DG.activo())DG.preparar();
 }
 // Oleada: de 1 a 3 soldados (sube 1 cada 2 oleadas), entran separados 1.6 s.
@@ -121,7 +121,7 @@ function camara(){const M=C.mundo;
  if(DG.activo()&&!DG.snap){cam.x+=(tx-cam.x)*.12;cam.y+=(ty-cam.y)*.12;}else{cam.x=tx;cam.y=ty;DG.snap=false;} // en la Conquista la cámara se desliza (sin saltos al cambiar de sala)
 }
 function hpHeroes(){const base=Math.round(C.heroe.vida*(1+C.heroe.subeVida*(C.estado.oleada-1))),n=hs.length+cola;if(limpia||!n)return 0;let v=cola*base,m=n*base;for(const h of hs){m+=h.vidaMax-base;if(!h.muerto)v+=h.vida;}return Math.max(0,v/m);}
-function hud(){S.dibujar(g);
+function hudDib(g){S.dibujar(g);
  g.fillStyle='rgba(25,20,36,.9)';g.fillRect(0,0,C.W,74);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(0,0,C.W,2);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,74,C.W,2);
  if(DG.activo()){DG.hud(g);return;}
  // fila 1: vida, oro, multiplicador de daño y oleada
@@ -138,6 +138,12 @@ function hud(){S.dibujar(g);
  const b=IN.bCompra,max=C.estado.salas>=C.eco.max,ok=!max&&C.estado.oro>=C.costo();
  g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle=ok?'#d9a21b':'#3a3340';g.fill();g.strokeStyle=ok?'#fff0a0':'#5a5260';g.lineWidth=2;g.stroke();
  g.fillStyle=ok?'#2a1a05':'#a59cb0';g.font='10px '+FT;g.textAlign='center';g.fillText(max?'AL MÁXIMO':'▲ '+C.costo(),b.x+b.w/2,b.y+19);
+}
+// La barra superior es estática casi siempre: se guarda en un lienzo y se refresca a 10 Hz (en la Conquista se dibuja directa).
+const HC={cv:null,g:null,q:0,ms:0};
+function hud(){if(DG.activo()){hudDib(g);return;}
+ const now=performance.now();if(!HC.cv||HC.q!==Q||now-HC.ms>100){if(!HC.cv||HC.q!==Q){HC.cv=document.createElement('canvas');HC.cv.width=Math.ceil(C.W*Q);HC.cv.height=Math.ceil(80*Q);HC.g=HC.cv.getContext('2d');HC.q=Q;}HC.g.setTransform(1,0,0,1,0,0);HC.g.clearRect(0,0,HC.cv.width,HC.cv.height);HC.g.setTransform(Q,0,0,Q,0,0);hudDib(HC.g);HC.ms=now;}
+ g.drawImage(HC.cv,0,0,C.W,80);
  {const q=EV.quedan();if(q>0){g.fillStyle='#ff6a5a';g.font='14px '+FT;g.textAlign='center';g.strokeStyle='rgba(0,0,0,.75)';g.lineWidth=3.5;const tx='¡EMBOSCADA! Quedan '+q;g.strokeText(tx,C.W/2,146);g.fillText(tx,C.W/2,146);}} // aviso fijo mientras dure la emboscada
  if(aviso.t>0){g.globalAlpha=Math.min(1,aviso.t*2);g.fillStyle='#fff';g.font='17px '+FT;g.textAlign='center';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=4;g.strokeText(aviso.txt,C.W/2,124);g.fillText(aviso.txt,C.W/2,124);g.globalAlpha=1;}
 }

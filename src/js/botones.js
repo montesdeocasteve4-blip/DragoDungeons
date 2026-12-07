@@ -8,11 +8,16 @@ IN.cara=function(o,R){const key=o.k+(o.bloq?'b':'')+(o.sobre?'s':'')+Math.round(
  else{const fg=g.createRadialGradient(-R*.35,-R*.45,2,0,0,R*1.15);fg.addColorStop(0,o.c[0]);fg.addColorStop(1,o.c[1]);g.fillStyle=fg;g.fillRect(-R,-R,2*R,2*R);g.save();g.scale(R/30,R/30);o.ic(g,.3,{sobre:o.sobre,carga:0});g.restore();}
  const sh=g.createLinearGradient(0,-R,0,R);sh.addColorStop(.55,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.38)');g.fillStyle=sh;g.fillRect(-R,-R,2*R,2*R);
  g.fillStyle='rgba(255,255,255,.2)';g.beginPath();g.ellipse(-R*.3,-R*.6,R*.48,R*.18,-.45,0,7);g.fill();return IN._cache[key]=cv;};
-IN.boton=function(g,b,o){const r=b.r;g.save();g.translate(b.x,b.y);if(o.pres)g.scale(.93,.93);
+// cuerpo estático del botón (sombra + aro + cara) guardado en un lienzo: solo lo que cambia se dibuja cada frame
+IN._base={};
+IN.base=function(o,r){const key=o.k+(o.bloq?'b':'')+(o.sobre?'s':'')+r,hit=IN._base[key];if(hit)return hit;const Z=3,cv=document.createElement('canvas');cv.width=Math.ceil((2*r+6)*Z);cv.height=Math.ceil((2*r+16)*Z);const g=cv.getContext('2d');g.scale(Z,Z);g.translate(r+3,r+3);
  g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(0,r*.92,r*.92,r*.26,0,0,7);g.fill();
  const rg=g.createLinearGradient(-r,-r,r,r);rg.addColorStop(0,'#9a92a6');rg.addColorStop(.5,'#3e374a');rg.addColorStop(1,'#15111d');
  g.fillStyle=rg;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.strokeStyle='#0d0a12';g.lineWidth=1.6;g.stroke();
- const R=r-4.5;g.drawImage(IN.cara(o,R),-R,-R,2*R,2*R);
+ const R=r-4.5;
+ g.drawImage(IN.cara(o,R),-R,-R,2*R,2*R);return IN._base[key]=cv;};
+IN.boton=function(g,b,o){const r=b.r;g.save();g.translate(b.x,b.y);if(o.pres)g.scale(.93,.93);
+ g.drawImage(IN.base(o,r),-r-3,-r-3,2*r+6,2*r+16);const R=r-4.5;
  if(!o.bloq&&!o.lis&&o.frac!==undefined){g.save();g.beginPath();g.arc(0,0,R,0,7);g.clip();g.fillStyle='rgba(10,8,16,.6)';g.beginPath();g.moveTo(0,0);g.arc(0,0,R+2,-Math.PI/2+Math.PI*2*Math.max(0,Math.min(1,o.frac)),Math.PI*1.5);g.closePath();g.fill();g.restore();}
  g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=1;g.beginPath();g.arc(0,0,R,0,7);g.stroke();
  if(o.arco!==undefined){g.lineCap='round';g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=4.4;g.beginPath();g.arc(0,0,r-2.2,0,7);g.stroke();g.strokeStyle=o.arcoC||'#fff';g.lineWidth=3;g.beginPath();g.arc(0,0,r-2.2,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(0,Math.min(1,o.arco)));g.stroke();}
