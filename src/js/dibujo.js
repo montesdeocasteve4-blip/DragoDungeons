@@ -584,7 +584,12 @@ D.heroe=function(g,h){ // h.est del juego → fase del soldado; los pies quedan 
  p.vx=h.mov?20:0;p.vy=0;
  p.state={persigue:'walk',alza:'windup',tajo:'swing',recupera:'recover'}[h.est];p.st=h.t;
  if(h.flash>0)D.destello(g,h.x+(Math.random()-.5)*3,h.y-12*k,k,jf?150:100,jf?110:70,c=>dib(c,p),h.t);
- else{g.save();g.translate(h.x,h.y-12*k);g.scale(k,k);dib(g,p);g.restore();}
+ else{ // sprite en caché por pose (tipo, estado, fase de la animación, aim): se dibuja una vez y luego solo drawImage
+  const Z=Math.max(1,Math.min(3,Math.round(g.getTransform().a*k*2)/2)),N=h.tipo==='jefe'||h.tipo==='jefeE'?32:16,P=N===32?Math.PI:Math.PI/5,mov=!!h.mov,w=p.state==='walk';
+  const b=w?(mov?Math.floor((((h.t%P)+P)%P)/P*N):0):Math.max(-13,Math.min(40,Math.floor(h.t*25))),aim=h.aim==null?'n':Math.round(h.aim*8),key=h.tipo+'|'+p.state+'|'+mov+'|'+b+'|'+aim+'|'+Z,M=D._hs=D._hs||{};let c=M[key];
+  if(!c){const W=78,H=64,tt=w?(b+.5)*P/N:(b+.5)/25;c=document.createElement('canvas');c.width=Math.ceil(W*Z);c.height=Math.ceil(H*Z);const q=c.getContext('2d');q.scale(Z,Z);q.translate(20,32);
+   const pp=Object.create(h);pp.x=0;pp.y=0;pp.face=1;pp.vx=mov?20:0;pp.vy=0;pp.state=p.state;pp.t=tt;pp.st=tt;pp.aim=h.aim==null?null:aim/8;dib(q,pp);M[key]=c;}
+  g.save();g.translate(h.x,h.y-12*k);g.scale(h.face*k,k);g.drawImage(c,-20,-32,78,64);g.restore();}
 };
 D.mira=function(g,d){ // flechita tenue: hacia dónde dispara
  g.save();g.translate(d.x+d.dirX*52,d.y-12+d.dirY*34);g.rotate(Math.atan2(d.dirY,d.dirX));g.globalAlpha=.55;g.fillStyle='#fff3c8';g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1.2;
