@@ -4,6 +4,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 ## Dragón
 - Copiado de Dragoncito (dragon.js), no redibujar. Escala k=1.7, aro bajo los pies. Alas se animan (más grandes y fuertes al usar Aleteo).
 - Dash: Shift/X o botón de chevrones; 0.17 s a 520 de vel, invulnerable mientras dura, recarga 1.3 s. Al perder vuelve a oleada 1 y conserva oro, salas, objetos, esqueletos y cuerpos.
+- Ritual: al cargar la partida se perdían alma extra (ex) y super ritual (sup); corregido en config.js. El panel muestra 'N cada X' y las bolitas de nivel ya no tienen una de más. Compensación temporal eliminada.
 
 ## Mazmorra y salas
 - Lienzo 360x640 a resolución real; cámara sigue al dragón (zoom .78).
@@ -52,6 +53,8 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Cañón de fuego (K, R): mantener = cargar, soltar = disparar; daño x3.5/s cargado (máx x6.5 a 1.86 s), recarga 1.5 s por x1, área 80 (+35%). Pulsaciones con bolita en la boca. Sonido: zumbido grave + latidos.
 - Dash: hacia donde miras, más rápido, 16 de daño con empuje, efectos de residuales/líneas/onda y sonido más potente.
 - Dash simplificado: sin humo, sin brillos ni segunda onda ni mancha; quedan residuales, líneas y una onda.
+- Botones de acción: fuego, dash, garras, bola de fuego y aliento antiguo (los bloqueados no se muestran). Desbloqueo por oleada: dash 3, dash x2/aleteo 5, garras 7, bola 10, mordida 12, aliento 15.
+- Dash con 2 cargas: la 2ª es un dash corto que dispara el aleteo. Mordida = remate automático de las garras (enemigo a ≤125 px, cooldown 10 s, bloqueada 8 s al empezar batalla) y da -90% de daño recibido mientras dura.
 
 ## Tienda y decoración
 - Botón TIENDA / tecla T. 8 objetos. COMPRAR → fantasma, tocar/arrastrar y ✔ COLOCAR. Quitar último devuelve 50 %.
@@ -71,3 +74,4 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 
 ## Herramientas
 - Skill mapa: al decir "menú" se muestra en la respuesta una lista de 9 ÁREAS de trabajo (areas.txt); partes técnicas (audio, ui, config) ocultas, visibles con mapa.py -t. Nueva área = una línea en areas.txt.
+- Rendimiento: HUD superior en lienzo a 10 Hz, cuerpo de botones en caché (IN.base) y sprites de héroes en caché por pose (D.heroe). Dibujo de héroes ~10x más barato.
