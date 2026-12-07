@@ -438,5 +438,5 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 
 ## Botones de acción rehechos (hecho)
 - Nuevo botones.js: fuego grande en la esquina inferior derecha y las 6 habilidades en dos arcos a su alrededor (pensado para el pulgar derecho). Posiciones en controles.js (IN.bFuego, bDash, bCanon, bAleteo, IN.nuevas).
-- Cada botón es una cápsula metálica con una mini escena animada de lo que hace (chorro de fuego con hocico, bola de fuego con estela, ala con viento, dragón con estela de velocidad, pata con zarpazos, cabeza de energía mordiendo, rayo con impacto). Recarga = barrido oscuro + segundos; listo = halo que late y destello; bloqueado = candado con la oleada.
+- (Ahora ESTÁTICOS y guardados en lienzo: sin animación ni halo que late, para evitar lag.) Cada botón es una cápsula metálica con un dibujo de lo que hace (chorro de fuego con hocico, bola de fuego con estela, ala con viento, dragón con estela de velocidad, pata con zarpazos, cabeza de energía mordiendo, rayo con impacto). Recarga = barrido oscuro + segundos; listo = halo que late y destello; bloqueado = candado con la oleada.
 - Al tocar se elige el botón más cercano (zonas de toque más generosas). El modo TEST dibuja sus 3 botones con el estilo anterior.
