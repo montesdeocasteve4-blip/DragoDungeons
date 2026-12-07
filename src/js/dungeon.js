@@ -171,19 +171,21 @@ DM.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H)
 // ===== Tienda de gemas rojas: objetos para tu mazmorra =====
 const GE={abierto:false,bCerrar:{x:110,y:578,w:140,h:34}};
 GE.items=[{id:'pm',tipo:'maldita',nombre:'POCIÓN MALDITA',costo:2,desc:['Devuelve a la vida a un esbirro','para usarlo de preso','(panel de esqueletos)'],ok:'¡Poción maldita!'},
- {id:'ve',tipo:'veneno',nombre:'VENENO',costo:2,desc:['Envenena a un preso y lo','vuelve esbirro otra vez','(panel de calabozos)'],ok:'¡Veneno!'}];
-GE.card=i=>({x:26,y:140+i*214,w:308,h:200});GE.btn=i=>{const c=GE.card(i);return{x:c.x+34,y:c.y+c.h-58,w:c.w-68,h:46};};
+ {id:'ve',tipo:'veneno',nombre:'VENENO',costo:2,desc:['Envenena a un preso y lo','vuelve esbirro otra vez','(panel de calabozos)'],ok:'¡Veneno!'},
+ {id:'perro',tipo:'mascota',nombre:'PERRO ESQUELETO',costo:8,desc:['Mascota: recoge cadáveres,','muerde y da x1.5 vida','(equípalo en MASCOTAS)'],ok:'¡Perro esqueleto!'}];
+GE.card=i=>({x:26,y:130+i*148,w:308,h:140});GE.btn=i=>{const c=GE.card(i);return{x:c.x+112,y:c.y+c.h-46,w:c.w-126,h:38};};
 GE.abrir=()=>{if(C.gem.desbl)GE.abierto=true;};GE.cerrar=()=>{GE.abierto=false;};
 GE.tocar=function(x,y){const p={x,y};if(dentro(p,GE.bCerrar)||x<10||x>350||y<30||y>630){GE.cerrar();return;}
  GE.items.forEach((it,i)=>{if(!dentro(p,GE.btn(i)))return;if(C.gem.n<it.costo){aviso={txt:'Te faltan '+(it.costo-C.gem.n)+' gemas',t:1.8};return;}
+  if(it.tipo==='mascota'){if(C.gem.pets.includes(it.id)){aviso={txt:'Ya la tienes: equípala en MASCOTAS',t:2};return;}C.gem.n-=it.costo;C.gem.pets.push(it.id);C.guardarGem();S.pocion();aviso={txt:it.ok+' Equípalo en MASCOTAS',t:2.6};return;}
   C.gem.n-=it.costo;C.gem[it.id]++;C.guardarGem();S.pocion();aviso={txt:it.ok+' Tienes '+C.gem[it.id],t:2.4};});};
 GE.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:584},'GEMAS ROJAS','Objetos para tu mazmorra');
  g.beginPath();g.roundRect(110,92,140,30,15);g.fillStyle='#2a1c2e';g.fill();g.strokeStyle='#d8243a';g.lineWidth=2;g.stroke();D.gema(g,134,107,1.2);g.fillStyle='#ffd8dc';g.font='17px '+FT;g.textAlign='left';g.fillText(C.gem.n,152,113);
  GE.items.forEach((it,i)=>{const c=GE.card(i),b=GE.btn(i),ok=C.gem.n>=it.costo;
   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,14);let gr=g.createLinearGradient(0,c.y,0,c.y+c.h);gr.addColorStop(0,'#f4ead0');gr.addColorStop(1,'#dccca2');g.fillStyle=gr;g.fill();g.strokeStyle='#7a5a34';g.lineWidth=2.4;g.stroke();
   const gl=g.createRadialGradient(c.x+62,c.y+58,4,c.x+62,c.y+58,50);gl.addColorStop(0,it.tipo==='maldita'?'rgba(190,120,255,.45)':'rgba(120,255,140,.45)');gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(c.x+10,c.y+8,104,100);
-  D.frasco(g,c.x+62,c.y+66+Math.sin(t*2+i)*2,2,it.tipo);
-  g.fillStyle='#4a2c14';g.textAlign='left';g.font='15px '+FT;g.fillText(it.nombre,c.x+112,c.y+36);g.font='11px '+FT;it.desc.forEach((d,k)=>g.fillText(d,c.x+112,c.y+58+k*15));g.fillStyle='#7a5a3a';g.font='10px '+FT;g.fillText('Tienes: '+C.gem[it.id],c.x+112,c.y+108);
+  if(it.tipo==='mascota'){g.save();g.translate(c.x+58,c.y+74);g.scale(1.75,1.75);D.perro(g,{x:0,y:0,face:1,t,mov:false,est:'idle',pa:0});g.restore();}else D.frasco(g,c.x+62,c.y+66+Math.sin(t*2+i)*2,2,it.tipo);
+  g.fillStyle='#4a2c14';g.textAlign='left';g.font='15px '+FT;g.fillText(it.nombre,c.x+112,c.y+28);g.font='11px '+FT;it.desc.forEach((d,k)=>g.fillText(d,c.x+112,c.y+48+k*14));g.fillStyle='#7a5a3a';g.font='10px '+FT;g.fillText(it.tipo==='mascota'?(C.gem.pets.includes(it.id)?'Comprado':'No la tienes'):'Tienes: '+C.gem[it.id],c.x+14,c.y+128);
   g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,12);const g2=g.createLinearGradient(0,b.y,0,b.y+b.h);g2.addColorStop(0,ok?'#e0566a':'#b8b0a0');g2.addColorStop(1,ok?'#a8243a':'#9a9284');g.fillStyle=g2;g.fill();g.strokeStyle=ok?'#4a0a14':'#6a6258';g.lineWidth=3;g.stroke();
   D.gema(g,b.x+b.w/2-22,b.y+b.h/2,1.4);g.fillStyle=ok?'#fff':'#6a2a20';g.font='22px '+FT;g.textAlign='left';g.fillText(it.costo,b.x+b.w/2-4,b.y+b.h/2+8);});
  botonX(g,GE.bCerrar);avisoPanel(g,556);};

@@ -21,6 +21,7 @@ const HUDIC={
  cal:(g,x,y)=>{g.save();g.translate(x,y);g.beginPath();g.roundRect(-8,-9,16,18,3);g.fillStyle='#2b2630';g.fill();g.strokeStyle='#9aa3ab';g.lineWidth=1.6;g.stroke();g.strokeStyle='#c4ccd4';g.lineWidth=1.8;g.lineCap='round';for(const q of[-4,0,4]){g.beginPath();g.moveTo(q,-7);g.lineTo(q,7);g.stroke();}g.beginPath();g.moveTo(-8,-1);g.lineTo(8,-1);g.stroke();g.restore();},
  sk:(g,x,y)=>{g.save();g.translate(x,y);g.rotate(-.7);for(const r of[0,1.57]){g.save();g.rotate(r);g.fillStyle='#f4ecd8';g.strokeStyle='#7a6a50';g.lineWidth=1.2;g.beginPath();g.roundRect(-9,-2,18,4,2);g.fill();g.stroke();for(const s of[-9,9]){g.beginPath();g.arc(s,-2,2.6,0,7);g.arc(s,2,2.6,0,7);g.fill();}g.restore();}g.restore();},
  ri:(g,x,y)=>{g.save();g.translate(x,y);g.beginPath();g.ellipse(0,5,10,5,0,0,7);g.strokeStyle='#7fe7d6';g.lineWidth=1.6;g.stroke();D.alma(g,0,-3,.62,0);g.restore();},
+ pe:(g,x,y)=>{g.save();g.translate(x,y+1);g.fillStyle='#f4ecd8';g.strokeStyle='#7a6a50';g.lineWidth=1.1;g.beginPath();g.ellipse(0,4,6.4,5,0,0,7);g.fill();g.stroke();for(const[a,b,r]of[[-7,-1,2.6],[-2.6,-6,2.8],[2.6,-6,2.8],[7,-1,2.6]]){g.beginPath();g.ellipse(a,b,r*.8,r,0,0,7);g.fill();g.stroke();}g.restore();}, // huella de pata
  mo:(g,x,y)=>{g.save();g.translate(x,y);g.beginPath();g.roundRect(-8,-6,16,15,5);g.fillStyle='#b4793a';g.fill();g.strokeStyle='#5a3414';g.lineWidth=1.5;g.stroke();
   g.fillStyle='#d8a05a';g.beginPath();g.roundRect(-8,-6,16,7,4);g.fill();g.strokeStyle='#5a3414';g.stroke();
   g.fillStyle='#f2c230';g.fillRect(-2,0,4,5);g.beginPath();g.arc(0,-8,4,Math.PI,0);g.strokeStyle='#5a3414';g.lineWidth=2;g.stroke();g.restore();}};
@@ -400,7 +401,7 @@ SK.card=k=>({x:24+(k%5)*63,y:118+Math.floor(k/5)*60,w:58,h:56});
 SK.pgB=d=>({x:d<0?252:296,y:302,w:40,h:20});
 SK.igual=(a,b)=>!!a&&!!b&&a.loc===b.loc&&a.i===b.i;
 SK.base=t=>t==='escudo'?C.esbirroE:t==='lanza'?C.esbirroL:t==='jefe'?C.esbirroJ:t==='arquero'?C.esbirroA:C.esbirro;
-SK.refresca=function(it){if(it.loc!=='es')return;const e=es[it.i],E=C.estado;if(!e)return;const f=e.vida/e.vidaMax;e.lv=C.lvMult(E.niv[it.i]||1,E.asc[it.i]);e.vidaMax=Math.round(e.E.vida*e.lv);e.vida=Math.max(1,Math.round(e.vidaMax*f));};
+SK.refresca=function(it){if(it.loc!=='es')return;const e=es[it.i],E=C.estado;if(!e)return;const f=e.vida/e.vidaMax;e.petM=1;e.lv=C.lvMult(E.niv[it.i]||1,E.asc[it.i]);e.vidaMax=Math.round(e.E.vida*e.lv);e.vida=Math.max(1,Math.round(e.vidaMax*f));};
 SK.nivel=function(){const E=C.estado,it=SK.sel,r=it&&SK.rec(it);if(!r)return;const tope=C.tope(r.as);
  if(r.nv<tope){const c=C.alma.costoNivel(r.nv);if(E.alm<c){aviso={txt:'Te faltan almas: '+(c-E.alm),t:1.8};return;}E.alm-=c;r.nv++;SK.refresca(it);C.guardar();S.sala();aviso={txt:'¡Nivel '+r.nv+'!',t:1.6};return;}
  if(r.as>=C.alma.maxAsc){aviso={txt:'Ascensión máxima',t:1.6};return;}const a=C.alma.ascenso(r.as);

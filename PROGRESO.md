@@ -395,3 +395,10 @@
 - Botón SACRIF. (SK.sacrificar): da almas = nivel del esqueleto (1 base + 1 por cada nivel extra). Doble toque normal; si es TOP 5 de nivel (SK.top5) o está equipado (peleando/ritual) pregunta DOS veces y dice dónde está.
 - Candado (icono en el retrato, SK.candado): un esqueleto bloqueado no se sacrifica ni se convierte en preso con la poción maldita; se ve un candado en su tarjeta. Se guarda en lk (E.lk para los activos, q.lk en almacén/ritual).
 - Sugerencia de Claude: los avisos largos del panel se encogen para caber (avisoPanel); las ascensiones no suman almas extra.
+
+## Mascotas: Perro esqueleto
+- Botón "ESQUELETO" (CU.bAbrir) bajado a y 84.
+- Se compra con 8 gemas rojas en la tienda de gemas (GE; ahora 3 tarjetas más compactas). Panel propio MASCOTAS (MA en src/js/mascota.js, botón de huella en el HUD, x242). MA.lista = registro para añadir más mascotas; C.gem.pets (compradas) y C.gem.petOn (equipada, solo una).
+- Dibujo D.perro (esqueleto.js, estilo esbirros): calavera con ojos verdes y orejas, costillar con cavidad oscura, columna, cola que se menea, collar rojo con chapa, patas de hueso; estados idle/camina/escarba/muerde.
+- Comportamiento (PET en mascota.js, solo modo normal): 1) recoge cadáveres ya esqueleto (CU.listo) y los manda al ALMACÉN, 15 s cada uno (barra de progreso); 2) los héroes lo ignoran; 3) equipado: x1.5 vida a los esbirros y al dragón en la sala donde está (u.petM); 4) sin cadáveres persigue al enemigo más cercano (cruza salas por los arcos) y muerde (cada .9 s) con el daño del esbirro de mayor daño de esa sala (aunque haya caído) o de uno nivel 1.
+- Sugerencias de Claude (no pedidas): costo 8 gemas, mordida cada .9 s, el bono de vida incluye al dragón; en Conquista no aparece.
