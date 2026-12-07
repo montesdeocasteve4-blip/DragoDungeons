@@ -10,6 +10,8 @@ canvas{background:#2b2722;touch-action:none}
 <script>const FT="'Digitos','Pixelify Sans','Trebuchet MS',sans-serif",FT2="'Digitos','Erica One','Impact',sans-serif"; // letras de videojuego (incrustadas en el HTML)
 if(document.fonts)for(const f of['16px "Pixelify Sans"','16px "Erica One"'])document.fonts.load(f);
 // Configuración y números del juego (ajustar aquí).
+// 3 partidas independientes (para probar cosas/balance): la 1 usa las claves de siempre; la 2 y 3 llevan sufijo. Se cambia en MODOS > PARTIDAS (recarga la página).
+const SLOT=(()=>{try{return Math.max(1,Math.min(3,+localStorage.getItem('dd_slot')||1));}catch(e){return 1;}})(),KS=n=>n===1?'dd1':'dd1_s'+n,KG=n=>n===1?'dd_gem':'dd_gem_s'+n;
 const C={
  W:360,H:640,zoom:.78,T:48, // pantalla lógica y tamaño de loseta
  piso:{cols:10,filas:8},muro:{lado:72,arriba:112,abajo:64},
@@ -55,7 +57,7 @@ C.chocar=function(e,yAntes){const cx=C.sala.x+C.sala.w/2;
    else e.y=yAntes<=(a+b)/2?a:b;}
   if(pu&&pu.hp>0&&Math.abs(e.x-cx)<=C.puerta){if(yAntes<=d+1){if(e.y>d-8)e.y=d-8;}else if(e.y<b)e.y=b;}}}; // puerta cerrada: no se cruza ni con pasos grandes (fps bajos); sale por el lado de donde venía // puerta cerrada: no se cruza (se evalúa DESPUÉS de ajustar al arco; si ya estaba en la franja, sale por el lado más cercano)
 C.cargar=function(){C.estado=C.estadoNuevo();
-try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.salas=Math.min(C.eco.max,g.salas);C.estado.oro=g.oro||0;C.estado.ts=g.ts||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=Math.min(C.cuerpo.esbirros,g.esb||0);C.estado.ord=Array.isArray(g.ord)?g.ord.slice(0,C.estado.esb):[];while(C.estado.ord.length<C.estado.esb)C.estado.ord.push(-1);C.estado.inv=Array.isArray(g.inv)?g.inv:[];C.estado.tip=Array.isArray(g.tip)?g.tip.slice(0,C.estado.esb):[];while(C.estado.tip.length<C.estado.esb)C.estado.tip.push('soldado');{const v=g.v;C.estado.cal=v===4&&Array.isArray(g.cal)?g.cal.filter((c,i,a)=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<C.estado.salas&&(c.s===0||c.s===1)&&a.findIndex(d=>d&&d.r===c.r&&d.s===c.s)===i).slice(0,C.prision.max):[];
+try{const g=JSON.parse(localStorage.getItem(KS(SLOT))||'{}');if(g.salas)C.estado.salas=Math.min(C.eco.max,g.salas);C.estado.oro=g.oro||0;C.estado.ts=g.ts||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=Math.min(C.cuerpo.esbirros,g.esb||0);C.estado.ord=Array.isArray(g.ord)?g.ord.slice(0,C.estado.esb):[];while(C.estado.ord.length<C.estado.esb)C.estado.ord.push(-1);C.estado.inv=Array.isArray(g.inv)?g.inv:[];C.estado.tip=Array.isArray(g.tip)?g.tip.slice(0,C.estado.esb):[];while(C.estado.tip.length<C.estado.esb)C.estado.tip.push('soldado');{const v=g.v;C.estado.cal=v===4&&Array.isArray(g.cal)?g.cal.filter((c,i,a)=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<C.estado.salas&&(c.s===0||c.s===1)&&a.findIndex(d=>d&&d.r===c.r&&d.s===c.s)===i).slice(0,C.prision.max):[];
  if(v===3&&g.cal>0){C.estado.oro+=[0,120,360,760][Math.min(3,g.cal)];for(const o of C.estado.deco.concat(C.estado.cuerpos))o.y-=g.cal*352;}}
  C.estado.pris=Array.isArray(g.pris)?g.v===4?g.pris.slice(0,C.estado.cal.length*3):[]:[];
  {const E=C.estado,n=Math.max(E.esb,E.tip.length),fx=q=>({t:q.t==='lanza'||q.t==='arquero'||q.t==='jefe'||q.t==='jefeE'||q.t==='escudo'?q.t:'soldado',nv:Math.max(1,q.nv|0),as:Math.max(0,q.as|0),lk:!!q.lk}); // almacén de esqueletos, ritual de almas y niveles
@@ -65,18 +67,18 @@ try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.sa
  if(g.v===2){for(const o of C.estado.deco.concat(C.estado.cuerpos))o.x-=80;} // migración: los muros laterales vuelven a su grosor original (versión intermedia con alas)
 }catch(e){}
 };C.cargar();
-C.guardar=()=>{if(C.modo!=='normal')return;C.estado.ts=Date.now();try{localStorage.setItem('dd1',JSON.stringify(C.estado));}catch(e){}}; // el Dungeon nunca toca tu progreso real
+C.guardar=()=>{if(C.modo!=='normal')return;C.estado.ts=Date.now();try{localStorage.setItem(KS(SLOT),JSON.stringify(C.estado));}catch(e){}}; // el Dungeon nunca toca tu progreso real
 // Gemas rojas (se ganan en el Dungeon; valen en ambos mapas): guardado aparte
 C.gem={n:0,desbl:false,pm:0,ve:0,jefe:false,jefeE:false}; // gemas rojas (se ganan en la Conquista): guardado aparte. pm = pociones malditas, ve = venenos, jefe = ya conseguiste al héroe jefe
-try{const q=JSON.parse(localStorage.getItem('dd_gem')||'{}');Object.assign(C.gem,q);
+try{const q=JSON.parse(localStorage.getItem(KG(SLOT))||'{}');Object.assign(C.gem,q);
  if(q.orbe||q.orbeD||q.orbeV||q.vidaN){const sv=n=>{let c=1,t=1;for(let i=2;i<=n;i++){c+=i<=3?(i===2?1:2):2+Math.floor((i-1)/10);t+=c;}return n>0?t:0;}; // los orbes se quitaron: se devuelven sus gemas
-  C.gem.n+=(q.orbe||q.orbeD?1:0)+(q.vidaN>0?sv(q.vidaN):(q.orbe||q.orbeV?20:0));for(const k of['orbe','orbeD','orbeV','vidaN','mejor'])delete C.gem[k];localStorage.setItem('dd_gem',JSON.stringify(C.gem));}}catch(e){}
+  C.gem.n+=(q.orbe||q.orbeD?1:0)+(q.vidaN>0?sv(q.vidaN):(q.orbe||q.orbeV?20:0));for(const k of['orbe','orbeD','orbeV','vidaN','mejor'])delete C.gem[k];localStorage.setItem(KG(SLOT),JSON.stringify(C.gem));}}catch(e){}
 if(!Array.isArray(C.gem.pets))C.gem.pets=[];if(typeof C.gem.petOn!=='string')C.gem.petOn=''; // mascotas compradas / equipada
-C.guardarGem=()=>{try{localStorage.setItem('dd_gem',JSON.stringify(C.gem));}catch(e){}};
+C.guardarGem=()=>{try{localStorage.setItem(KG(SLOT),JSON.stringify(C.gem));}catch(e){}};
 C.conq={hp:600}; // Conquista: vida de cada puerta cerrada
 C.puertas=[]; // puertas cerradas en los muros divisores (solo en la Conquista): [{hp,max,fl}] en el mismo orden que C.divs
 C.esJ=t=>t==='jefe'||t==='jefeE'; // tipos de jefe (grandes, inamovibles)
-C.jefeE={vida:1100,subeVida:.1,vel:56,r:16,dano:11,alcance:66,alza:.35,tajo:.12,recupera:.6,pausa:.6,k:2.1,guardia:70}; // JEFE ESCUDERO (nivel 2): muchísima vida, golpea menos que el jefe; se planta delante de sus arqueros
+C.jefeE={vida:1450,subeVida:0,vel:56,r:16,dano:11,alcance:66,alza:.35,tajo:.12,recupera:.6,pausa:.6,k:2.1,guardia:70}; // JEFE ESCUDERO (nivel 2): muchísima vida, golpea menos que el jefe; se planta delante de sus arqueros
 C.esbirroJE={vida:420,vel:52,dano:9,alcance:56,alza:.4,tajo:.12,recupera:.7,pausa:.7}; // el jefe escudero ya esqueleto: mucha vida, poco daño
 C.jefe={vida:600,subeVida:.1,vel:88,r:16,dano:15,alcance:74,alza:.3,tajo:.1,recupera:.5,pausa:.55,k:2.1}; // héroe jefe: más lento, grande y fuerte
 C.arquero={vida:70,subeVida:.15,vel:56,r:12,dano:11,alcance:230,huye:140,alza:.55,tajo:.1,recupera:.6,pausa:1,k:1.7,flecha:300}; // arquero: dispara desde lejos y se aleja si te acercas
@@ -841,14 +843,14 @@ D.craneo=function(g,x,y,r,vivo){
  g.strokeStyle='rgba(44,38,28,.45)';g.lineWidth=.7;g.beginPath();for(const x of[-2.2,0,2.2]){g.moveTo(x,5.6);g.lineTo(x,6.6);}g.stroke();
  g.restore();};
 // Esqueleto de pie (coordenadas del soldado: pies en y=12). o: st=paso, a=ángulo de la espada (null = sin espada), vivo=ojos verdes, ropa=0 nada | 1 túnica y casco | 2 restos de tela.
-D.esqHuesos=function(g,o){const st=o.st||0,lzT=!!o.lanza,arT=!!o.arq;
- if(o.jefe){g.beginPath();g.moveTo(-5,-9);g.lineTo(5,-9);g.lineTo(9,9);g.lineTo(5,6);g.lineTo(1,10.5);g.lineTo(-3,6);g.lineTo(-9,9);g.closePath();g.fillStyle='#7a1a2a';g.fill();g.strokeStyle='#3f0c16';g.lineWidth=1;g.stroke();} // jirones de su capa
+D.esqHuesos=function(g,o){const st=o.st||0,lzT=!!o.lanza,arT=!!o.arq,JE=!!(o.jefe&&o.esc); // JE = jefe escudero (azul y acero, nada de amarillo)
+ if(o.jefe){g.beginPath();g.moveTo(-5,-9);g.lineTo(5,-9);g.lineTo(9,9);g.lineTo(5,6);g.lineTo(1,10.5);g.lineTo(-3,6);g.lineTo(-9,9);g.closePath();g.fillStyle=JE?'#2b4f80':'#7a1a2a';g.fill();g.strokeStyle=JE?'#10233f':'#3f0c16';g.lineWidth=1;g.stroke();} // jirones de su capa
  hueso(g,-2,5,-3+st,11.5,2.2);hueso(g,2,5,3-st,11.5,2.2);elip(g,-3+st,12,2.6,1.4,HU.b,HU.l,1.1);elip(g,3-st,12,2.6,1.4,HU.b,HU.l,1.1);
  elip(g,0,4.5,5,2.4,HU.b,HU.l,1.3);
  rr(g,-5.5,-9,11,13,4,HU.s,HU.l,1.4);g.strokeStyle=HU.l;g.lineWidth=1;for(let i=0;i<3;i++){g.beginPath();g.moveTo(-4.2,-5.6+i*3.4);g.lineTo(4.2,-5.6+i*3.4);g.stroke();}
  g.beginPath();g.moveTo(0,-9);g.lineTo(0,4);g.stroke();
- if(o.ropa===1){rr(g,-6.5,-9.5,13,12,3,lzT?'#4f7f3a':arT?'#4f9a3e':o.esc?'#d9772a':HU.tun,lzT?'#2f5a24':arT?'#2f6a24':o.esc?'#8f4a12':HU.tunO,1.4);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(-5,-8.5,10,2);}
- if(o.ropa===2){g.beginPath();g.moveTo(-5,-9);g.lineTo(2,-10);g.lineTo(5,-4);g.lineTo(0,-2);g.lineTo(-4,-5);g.closePath();g.fillStyle=lzT?'#4f7f3a':arT?'#4f9a3e':o.esc?'#d9772a':HU.tun;g.fill();g.strokeStyle=lzT?'#2f5a24':arT?'#2f6a24':o.esc?'#8f4a12':HU.tunO;g.lineWidth=1.2;g.stroke();}
+ if(o.ropa===1){rr(g,-6.5,-9.5,13,12,3,lzT?'#4f7f3a':arT?'#4f9a3e':o.esc?(JE?'#3a5f8a':'#d9772a'):HU.tun,lzT?'#2f5a24':arT?'#2f6a24':o.esc?(JE?'#14284a':'#8f4a12'):HU.tunO,1.4);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(-5,-8.5,10,2);}
+ if(o.ropa===2){g.beginPath();g.moveTo(-5,-9);g.lineTo(2,-10);g.lineTo(5,-4);g.lineTo(0,-2);g.lineTo(-4,-5);g.closePath();g.fillStyle=lzT?'#4f7f3a':arT?'#4f9a3e':o.esc?(JE?'#3a5f8a':'#d9772a'):HU.tun;g.fill();g.strokeStyle=lzT?'#2f5a24':arT?'#2f6a24':o.esc?(JE?'#14284a':'#8f4a12'):HU.tunO;g.lineWidth=1.2;g.stroke();}
  hueso(g,-5,-7,-9,0,2);elip(g,-9.4,1,1.6,1.6,HU.b,HU.l,1);
  const lz=!!o.lanza,a=lz?(o.aim==null?-.15:o.aim):(o.a==null?1.3:o.a),hx=5+Math.cos(a)*4,hy=-6+Math.sin(a)*4;
  hueso(g,5,-7,hx,hy,2);
@@ -859,11 +861,13 @@ D.esqHuesos=function(g,o){const st=o.st||0,lzT=!!o.lanza,arT=!!o.arq;
  if(o.esc){g.save();g.translate(-6.5+13.5*(o.up||0),1-5*(o.up||0));g.beginPath();g.arc(0,0,5.6,0,7);g.fillStyle='#8a5a2a';g.fill();g.strokeStyle='#4a2f18';g.lineWidth=1;g.stroke();g.strokeStyle='#9aa3ad';g.lineWidth=1.3;g.beginPath();g.arc(0,0,4.5,0,7);g.stroke();g.beginPath();g.arc(0,0,1.9,0,7);g.fillStyle='#c8d0d8';g.fill();g.restore();} // escudo redondo (Escudero)
  if(o.esc&&o.a!=null){g.save();g.translate(hx,hy);g.rotate(a);g.translate((o.off||0)*.5,0);g.fillStyle='#6b4a2a';g.fillRect(-2.6,-1.2,5,2.4);g.beginPath();g.arc(-2.8,0,1.4,0,7);g.fillStyle='#d4a020';g.fill();g.fillStyle='#d4a020';g.fillRect(2,-3.4,2,6.8);g.strokeStyle='#8f640c';g.lineWidth=.6;g.strokeRect(2,-3.4,2,6.8);g.beginPath();g.moveTo(4,-1.9);g.lineTo(14,-1.7);g.lineTo(19,0);g.lineTo(14,1.7);g.lineTo(4,1.9);g.closePath();g.fillStyle='#eef3f8';g.fill();g.strokeStyle='#6f7a86';g.lineWidth=.8;g.stroke();g.fillStyle='#aab4be';g.fillRect(4.4,.2,11,1.1);g.restore();} // daga al frente, sobre el escudo
  D.craneo(g,0,-15.8,7.6,!!o.vivo);
- if(o.esc&&!o.ropa&&o.vivo){g.fillStyle='#d9772a';g.beginPath();g.moveTo(-4,-8.5);g.lineTo(4,-8.5);g.lineTo(2.4,-4.6);g.lineTo(-2.4,-3.6);g.closePath();g.fill();g.strokeStyle='#8f4a12';g.lineWidth=.8;g.stroke();} // jirón naranja de su túnica
- if(o.esc&&(o.vivo||o.ropa===1)){g.beginPath();g.moveTo(-1.5,-22.6);g.quadraticCurveTo(-3.5,-30,-9,-27.5);g.quadraticCurveTo(-5,-27,-1.5,-24);g.fillStyle='#f0a030';g.fill();g.strokeStyle='#9a5a10';g.lineWidth=.7;g.stroke();} // solo la pluma naranja (sin casco)
+ if(o.esc&&!o.ropa&&o.vivo){g.fillStyle=JE?'#3a5f8a':'#d9772a';g.beginPath();g.moveTo(-4,-8.5);g.lineTo(4,-8.5);g.lineTo(2.4,-4.6);g.lineTo(-2.4,-3.6);g.closePath();g.fill();g.strokeStyle=JE?'#14284a':'#8f4a12';g.lineWidth=.8;g.stroke();} // jirón naranja de su túnica
+ if(o.esc&&(o.vivo||o.ropa===1)){g.beginPath();g.moveTo(-1.5,-22.6);g.quadraticCurveTo(-3.5,-30,-9,-27.5);g.quadraticCurveTo(-5,-27,-1.5,-24);g.fillStyle=JE?'#3a8cf0':'#f0a030';g.fill();g.strokeStyle=JE?'#14447f':'#9a5a10';g.lineWidth=.7;g.stroke();} // solo la pluma naranja (azul en el jefe escudero) (sin casco)
  if(lzT&&o.ropa!==1){g.fillStyle='#4f7f3a';g.beginPath();g.moveTo(-4,-8.5);g.lineTo(4,-8.5);g.lineTo(2,-5);g.lineTo(-2,-4);g.closePath();g.fill();g.strokeStyle='#2f5a24';g.lineWidth=.8;g.stroke();} // jirón verde de su túnica
  if(lzT){g.fillStyle='#f0b030';g.beginPath();g.ellipse(-2,-23.4,3.6,1.7,-.5,0,7);g.fill();g.strokeStyle='#9a6a14';g.lineWidth=.8;g.stroke();} // el penacho dorado sobrevive
- if(o.jefe){elip(g,-6.8,-8,2.6,2.2,'#e0a824','#8f640c',.9);elip(g,6.8,-8,2.6,2.2,'#e0a824','#8f640c',.9);g.beginPath();g.moveTo(-6,-21);g.lineTo(-6.6,-26.4);g.lineTo(-3,-23.6);g.lineTo(0,-28);g.lineTo(3,-23.6);g.lineTo(6.6,-26.4);g.lineTo(6,-21);g.closePath();g.fillStyle='#e0a824';g.fill();g.strokeStyle='#8f640c';g.lineWidth=.9;g.stroke();} // hombreras y corona
+ if(JE){elip(g,-6.8,-8,2.8,2.4,'#c4ced8','#5b6a7a',.9);elip(g,6.8,-8,2.8,2.4,'#c4ced8','#5b6a7a',.9);}
+ else if(o.jefe){elip(g,-6.8,-8,2.6,2.2,'#e0a824','#8f640c',.9);elip(g,6.8,-8,2.6,2.2,'#e0a824','#8f640c',.9);g.beginPath();g.moveTo(-6,-21);g.lineTo(-6.6,-26.4);g.lineTo(-3,-23.6);g.lineTo(0,-28);g.lineTo(3,-23.6);g.lineTo(6.6,-26.4);g.lineTo(6,-21);g.closePath();g.fillStyle='#e0a824';g.fill();g.strokeStyle='#8f640c';g.lineWidth=.9;g.stroke();} // hombreras y corona
+ if(JE&&o.ropa===1){g.beginPath();g.arc(0,-17.6,7.4,Math.PI,0);g.closePath();g.fillStyle='#aeb9c4';g.fill();g.strokeStyle='#4a5560';g.lineWidth=1.3;g.stroke();} // yelmo de acero
  if(o.ropa===1&&!o.esc){g.beginPath();g.arc(0,-17.6,7.4,Math.PI,0);g.closePath();g.fillStyle=HU.cas;g.fill();g.strokeStyle=HU.casO;g.lineWidth=1.3;g.stroke();}
  if(arT){g.beginPath();g.moveTo(-1.5,-22.6);g.quadraticCurveTo(-5,-30,-10,-26);g.quadraticCurveTo(-5,-26.4,-1.5,-22.6);g.fillStyle='#e8364f';g.fill();g.strokeStyle='#8f1e30';g.lineWidth=.8;g.stroke();}}; // pluma roja: distingue al arquero
 // Cuerpo caído: misma pose que el soldado al caer (tendido de lado). etapa 0: soldado; 1: esqueleto con túnica y casco; 2: restos de tela; 3: solo huesos.
@@ -2163,7 +2167,7 @@ DG.ctrl=function(){DG.fh=null;let mx=-1;for(const h of hs)if(!h.muerto){const r=
  else if(!dr.ce){const e=es.find(q=>!q.muerto&&!(q.desp>0)&&C.salaDe(q.y)===v);if(e)DG.tomar(e);}};
 // Cuerpo del héroe jefe: se queda como los demás; la primera vez se guarda también en tu mazmorra real.
 DG.cuerpoJefe=function(x,y,tp){tp=tp||'jefe';const s=C.sala,c={x:Math.round(Math.max(s.x+34,Math.min(s.x+s.w-34,x))),y:Math.round(y),o:C.estado.oleada,f:-1,t:tp};CU.ajusta(c);C.estado.cuerpos.push(c);
- if(!C.gem[tp]){C.gem[tp]=true;DG.jefeNuevo=tp;C.guardarGem();try{const r=JSON.parse(localStorage.getItem('dd1')||'{}');if(!Array.isArray(r.cuerpos))r.cuerpos=[];r.cuerpos.push(c);localStorage.setItem('dd1',JSON.stringify(r));}catch(e){}}};
+ if(!C.gem[tp]){C.gem[tp]=true;DG.jefeNuevo=tp;C.guardarGem();try{const r=JSON.parse(localStorage.getItem(KS(SLOT))||'{}');if(!Array.isArray(r.cuerpos))r.cuerpos=[];r.cuerpos.push(c);localStorage.setItem(KS(SLOT),JSON.stringify(r));}catch(e){}}};
 DG.victoria=function(){est='victoria';tFin=t;DG.nuevaTienda=!C.gem.desbl;C.gem.n+=DG.gemas;C.gem.desbl=true;DG.total=DG.gemas;C.guardarGem();};
 // Cuerpo a cuerpo del esbirro jugador: alza .12 s, tajo .1 s, recupera .2 s; el golpe cae al empezar el tajo.
 DG.melee=function(dt){const E=dr.ce?dr.ce.E:C.esbirro,v=C.prisBono().vel;dr.at=(dr.at||0)+dt;dr.ast=dr.ast||'idle';
@@ -2312,14 +2316,31 @@ DG.finDibujar=function(g){const v=est==='victoria';g.fillStyle='rgba(20,16,28,.7
  else{g.fillText('Los héroes saquearon tu tesoro',C.W/2,320);}
  g.fillStyle='#fff';g.fillText('Toca para volver a tu mazmorra',C.W/2,450);};
 // ===== Panel de modos =====
-const DM={abierto:false,bCerrar:{x:110,y:578,w:140,h:34},bAccion:{x:36,y:500,w:288,h:56}};
-DM.abrir=()=>{DM.abierto=true;};DM.cerrar=()=>{DM.abierto=false;};
+const DM={abierto:false,pg:false,bCerrar:{x:110,y:578,w:140,h:34},bAccion:{x:36,y:500,w:288,h:56},bPart:{x:28,y:578,w:76,h:34}};
+DM.abrir=()=>{DM.abierto=true;DM.pg=false;};DM.cerrar=()=>{DM.abierto=false;DM.pg=false;};
+// ----- PARTIDAS: 3 guardados independientes (probar cosas o balance sin tocar tu partida) -----
+DM.resumen=n=>{try{const a=JSON.parse(localStorage.getItem(KS(n))||'null'),b=JSON.parse(localStorage.getItem(KG(n))||'{}');if(!a&&!b.n&&!b.desbl)return null;return{ola:a?a.oleada||1:1,salas:a?a.salas||1:1,oro:a?a.oro||0:0,gem:b.n||0};}catch(e){return null;}};
+DM.bSlot=(i,k)=>k?({x:226,y:104+i*118+60,w:90,h:34}):({x:44,y:104+i*118+60,w:176,h:34});
+DM.cambiar=n=>{if(C.modo==='normal')C.guardar();try{localStorage.setItem('dd_slot',String(n));}catch(e){}location.reload();};
+DM.borrar=n=>{try{localStorage.removeItem(KS(n));localStorage.removeItem(KG(n));}catch(e){}if(n===SLOT){try{localStorage.setItem('dd_slot',String(n));}catch(e){}C.modo='x';location.reload();}else aviso={txt:'Partida '+n+' borrada',t:1.6};};
+DM.tocarPg=function(p){for(let i=1;i<=3;i++){const j=i-1;if(i!==SLOT&&dentro(p,DM.bSlot(j,0))){DM.cambiar(i);return;}
+  if(DM.resumen(i)&&dentro(p,DM.bSlot(j,1))){if(conf2('slb'+i,'Toca otra vez: BORRAR la partida '+i))DM.borrar(i);return;}}};
+DM.dibujarPg=function(g,t){
+ for(let i=1;i<=3;i++){const j=i-1,y=104+j*118,r=DM.resumen(i),on=i===SLOT;
+  g.beginPath();g.roundRect(40,y,280,108,12);g.fillStyle=on?'#4a2a3a':'#2f2236';g.fill();g.strokeStyle=on?'#ffd35c':'#6a5a70';g.lineWidth=on?3:1.6;g.stroke();
+  fx(g,'PARTIDA '+i,52,y+24,on?'#ffe9b8':'#e0d0e8',16);if(on)fx(g,'ACTUAL',308,y+22,'#7dff8a',11,'right');
+  fx(g,r?'Ola '+(r.ola)+'  ·  Salas '+r.salas+'  ·  Oro '+r.oro+'  ·  Gemas '+r.gem:'Vacía (partida nueva)',52,y+46,'#cfc0d8',10);
+  if(on)btn(g,DM.bSlot(j,0),{txt:'JUGANDO AQUÍ',on:false});else btn(g,DM.bSlot(j,0),{txt:r?'CONTINUAR':'EMPEZAR',col:['#7ad04a','#3f8a24','#1a4a10']});
+  btn(g,DM.bSlot(j,1),{txt:'BORRAR',on:!!r,conf:confOn('slb'+i),col:['#e0705a','#a8362a','#4a110e']});}};
 DM.bNiv=i=>({x:36+i*148,y:104,w:140,h:40});
-DM.tocar=function(x,y){const p={x,y};if(dentro(p,DM.bCerrar)||x<10||x>350||y<30||y>630){DM.cerrar();return;}
+DM.tocar=function(x,y){const p={x,y};if(dentro(p,DM.bCerrar)||x<10||x>350||y<30||y>630){if(DM.pg&&dentro(p,DM.bCerrar)){DM.pg=false;return;}DM.cerrar();return;}
+ if(dentro(p,DM.bPart)){DM.pg=!DM.pg;return;}
+ if(DM.pg){DM.tocarPg(p);return;}
  if(!DG.activo())for(let i=0;i<DG.niveles.length;i++)if(dentro(p,DM.bNiv(i))){DG.mapa=i;return;}
  if(dentro(p,DM.bAccion)){if(DG.activo())DG.salir();else DG.entrar();}};
 DM.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:584},'MODOS',DG.activo()?'Estás en la Conquista':'Estás en tu mazmorra');
  g.beginPath();g.roundRect(28,98,304,360,12);g.fillStyle='#2a1c2e';g.fill();g.strokeStyle='#d8243a';g.lineWidth=2.4;g.stroke();
+ if(DM.pg){DM.dibujarPg(g,t);btn(g,DM.bPart,{txt:'VOLVER',col:['#9a8ab0','#6a5a88','#2a1f44']});botonX(g,DM.bCerrar);avisoPanel(g,556);return;}
  for(let i=0;i<DG.niveles.length;i++){const q=DG.niveles[i],b=DM.bNiv(i),on=DG.mapa===i;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,10);g.fillStyle=on?'#d8243a':'#3a2a40';g.fill();g.strokeStyle=on?'#ffd8dc':'#6a5a70';g.lineWidth=on?2.6:1.6;g.stroke();
   fx(g,q.n,b.x+b.w/2,b.y+17,on?'#fff':'#bfb0c8',12,'center');fx(g,q.t,b.x+b.w/2,b.y+32,on?'#ffe9b8':'#9a8aa4',9,'center');}
  g.fillStyle='#ffd8dc';g.font='18px '+FT;g.textAlign='center';g.fillText('CONQUISTA · '+DG.niveles[DG.mapa].n,180,176);
@@ -2333,7 +2354,7 @@ DM.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H)
  D.gema(g,70,438,1.1);g.fillStyle='#ffd8dc';g.font='13px '+FT;g.fillText('Gemas: '+C.gem.n+(got?'   ·   '+(n2?'Jefe escudero':'Jefe')+' conseguido':''),86,443);
  const b=DM.bAccion,dun=DG.activo();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,12);const gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,dun?'#e6c878':'#e0566a');gr.addColorStop(1,dun?'#caa650':'#a8243a');g.fillStyle=gr;g.fill();g.strokeStyle=dun?'#8f640c':'#4a0a14';g.lineWidth=3;g.stroke();
  g.fillStyle=dun?'#4a2c14':'#fff';g.font='15px '+FT;g.textAlign='center';g.fillText(dun?'VOLVER A MI MAZMORRA':'ENTRAR A LA CONQUISTA',b.x+b.w/2+10,b.y+b.h/2+5);D.puertaIco(g,b.x+30,b.y+b.h/2,1);
- botonX(g,DM.bCerrar);avisoPanel(g,556);};
+ btn(g,DM.bPart,{txt:'PARTIDAS',sub:'guardado '+SLOT+'/3',col:['#9a8ab0','#6a5a88','#2a1f44']});botonX(g,DM.bCerrar);avisoPanel(g,556);};
 // ===== Tienda de gemas rojas: objetos para tu mazmorra =====
 const GE={abierto:false,bCerrar:{x:110,y:578,w:140,h:34}};
 GE.items=[{id:'pm',tipo:'maldita',nombre:'POCIÓN MALDITA',costo:2,desc:['Devuelve a la vida a un esbirro','para usarlo de preso','(panel de esqueletos)'],ok:'¡Poción maldita!'},

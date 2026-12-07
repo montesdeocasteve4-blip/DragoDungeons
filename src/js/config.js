@@ -1,6 +1,8 @@
 const FT="'Digitos','Pixelify Sans','Trebuchet MS',sans-serif",FT2="'Digitos','Erica One','Impact',sans-serif"; // letras de videojuego (incrustadas en el HTML)
 if(document.fonts)for(const f of['16px "Pixelify Sans"','16px "Erica One"'])document.fonts.load(f);
 // Configuración y números del juego (ajustar aquí).
+// 3 partidas independientes (para probar cosas/balance): la 1 usa las claves de siempre; la 2 y 3 llevan sufijo. Se cambia en MODOS > PARTIDAS (recarga la página).
+const SLOT=(()=>{try{return Math.max(1,Math.min(3,+localStorage.getItem('dd_slot')||1));}catch(e){return 1;}})(),KS=n=>n===1?'dd1':'dd1_s'+n,KG=n=>n===1?'dd_gem':'dd_gem_s'+n;
 const C={
  W:360,H:640,zoom:.78,T:48, // pantalla lógica y tamaño de loseta
  piso:{cols:10,filas:8},muro:{lado:72,arriba:112,abajo:64},
@@ -46,7 +48,7 @@ C.chocar=function(e,yAntes){const cx=C.sala.x+C.sala.w/2;
    else e.y=yAntes<=(a+b)/2?a:b;}
   if(pu&&pu.hp>0&&Math.abs(e.x-cx)<=C.puerta){if(yAntes<=d+1){if(e.y>d-8)e.y=d-8;}else if(e.y<b)e.y=b;}}}; // puerta cerrada: no se cruza ni con pasos grandes (fps bajos); sale por el lado de donde venía // puerta cerrada: no se cruza (se evalúa DESPUÉS de ajustar al arco; si ya estaba en la franja, sale por el lado más cercano)
 C.cargar=function(){C.estado=C.estadoNuevo();
-try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.salas=Math.min(C.eco.max,g.salas);C.estado.oro=g.oro||0;C.estado.ts=g.ts||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=Math.min(C.cuerpo.esbirros,g.esb||0);C.estado.ord=Array.isArray(g.ord)?g.ord.slice(0,C.estado.esb):[];while(C.estado.ord.length<C.estado.esb)C.estado.ord.push(-1);C.estado.inv=Array.isArray(g.inv)?g.inv:[];C.estado.tip=Array.isArray(g.tip)?g.tip.slice(0,C.estado.esb):[];while(C.estado.tip.length<C.estado.esb)C.estado.tip.push('soldado');{const v=g.v;C.estado.cal=v===4&&Array.isArray(g.cal)?g.cal.filter((c,i,a)=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<C.estado.salas&&(c.s===0||c.s===1)&&a.findIndex(d=>d&&d.r===c.r&&d.s===c.s)===i).slice(0,C.prision.max):[];
+try{const g=JSON.parse(localStorage.getItem(KS(SLOT))||'{}');if(g.salas)C.estado.salas=Math.min(C.eco.max,g.salas);C.estado.oro=g.oro||0;C.estado.ts=g.ts||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=Math.min(C.cuerpo.esbirros,g.esb||0);C.estado.ord=Array.isArray(g.ord)?g.ord.slice(0,C.estado.esb):[];while(C.estado.ord.length<C.estado.esb)C.estado.ord.push(-1);C.estado.inv=Array.isArray(g.inv)?g.inv:[];C.estado.tip=Array.isArray(g.tip)?g.tip.slice(0,C.estado.esb):[];while(C.estado.tip.length<C.estado.esb)C.estado.tip.push('soldado');{const v=g.v;C.estado.cal=v===4&&Array.isArray(g.cal)?g.cal.filter((c,i,a)=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<C.estado.salas&&(c.s===0||c.s===1)&&a.findIndex(d=>d&&d.r===c.r&&d.s===c.s)===i).slice(0,C.prision.max):[];
  if(v===3&&g.cal>0){C.estado.oro+=[0,120,360,760][Math.min(3,g.cal)];for(const o of C.estado.deco.concat(C.estado.cuerpos))o.y-=g.cal*352;}}
  C.estado.pris=Array.isArray(g.pris)?g.v===4?g.pris.slice(0,C.estado.cal.length*3):[]:[];
  {const E=C.estado,n=Math.max(E.esb,E.tip.length),fx=q=>({t:q.t==='lanza'||q.t==='arquero'||q.t==='jefe'||q.t==='jefeE'||q.t==='escudo'?q.t:'soldado',nv:Math.max(1,q.nv|0),as:Math.max(0,q.as|0),lk:!!q.lk}); // almacén de esqueletos, ritual de almas y niveles
@@ -56,18 +58,18 @@ try{const g=JSON.parse(localStorage.getItem('dd1')||'{}');if(g.salas)C.estado.sa
  if(g.v===2){for(const o of C.estado.deco.concat(C.estado.cuerpos))o.x-=80;} // migración: los muros laterales vuelven a su grosor original (versión intermedia con alas)
 }catch(e){}
 };C.cargar();
-C.guardar=()=>{if(C.modo!=='normal')return;C.estado.ts=Date.now();try{localStorage.setItem('dd1',JSON.stringify(C.estado));}catch(e){}}; // el Dungeon nunca toca tu progreso real
+C.guardar=()=>{if(C.modo!=='normal')return;C.estado.ts=Date.now();try{localStorage.setItem(KS(SLOT),JSON.stringify(C.estado));}catch(e){}}; // el Dungeon nunca toca tu progreso real
 // Gemas rojas (se ganan en el Dungeon; valen en ambos mapas): guardado aparte
 C.gem={n:0,desbl:false,pm:0,ve:0,jefe:false,jefeE:false}; // gemas rojas (se ganan en la Conquista): guardado aparte. pm = pociones malditas, ve = venenos, jefe = ya conseguiste al héroe jefe
-try{const q=JSON.parse(localStorage.getItem('dd_gem')||'{}');Object.assign(C.gem,q);
+try{const q=JSON.parse(localStorage.getItem(KG(SLOT))||'{}');Object.assign(C.gem,q);
  if(q.orbe||q.orbeD||q.orbeV||q.vidaN){const sv=n=>{let c=1,t=1;for(let i=2;i<=n;i++){c+=i<=3?(i===2?1:2):2+Math.floor((i-1)/10);t+=c;}return n>0?t:0;}; // los orbes se quitaron: se devuelven sus gemas
-  C.gem.n+=(q.orbe||q.orbeD?1:0)+(q.vidaN>0?sv(q.vidaN):(q.orbe||q.orbeV?20:0));for(const k of['orbe','orbeD','orbeV','vidaN','mejor'])delete C.gem[k];localStorage.setItem('dd_gem',JSON.stringify(C.gem));}}catch(e){}
+  C.gem.n+=(q.orbe||q.orbeD?1:0)+(q.vidaN>0?sv(q.vidaN):(q.orbe||q.orbeV?20:0));for(const k of['orbe','orbeD','orbeV','vidaN','mejor'])delete C.gem[k];localStorage.setItem(KG(SLOT),JSON.stringify(C.gem));}}catch(e){}
 if(!Array.isArray(C.gem.pets))C.gem.pets=[];if(typeof C.gem.petOn!=='string')C.gem.petOn=''; // mascotas compradas / equipada
-C.guardarGem=()=>{try{localStorage.setItem('dd_gem',JSON.stringify(C.gem));}catch(e){}};
+C.guardarGem=()=>{try{localStorage.setItem(KG(SLOT),JSON.stringify(C.gem));}catch(e){}};
 C.conq={hp:600}; // Conquista: vida de cada puerta cerrada
 C.puertas=[]; // puertas cerradas en los muros divisores (solo en la Conquista): [{hp,max,fl}] en el mismo orden que C.divs
 C.esJ=t=>t==='jefe'||t==='jefeE'; // tipos de jefe (grandes, inamovibles)
-C.jefeE={vida:1100,subeVida:.1,vel:56,r:16,dano:11,alcance:66,alza:.35,tajo:.12,recupera:.6,pausa:.6,k:2.1,guardia:70}; // JEFE ESCUDERO (nivel 2): muchísima vida, golpea menos que el jefe; se planta delante de sus arqueros
+C.jefeE={vida:1450,subeVida:0,vel:56,r:16,dano:11,alcance:66,alza:.35,tajo:.12,recupera:.6,pausa:.6,k:2.1,guardia:70}; // JEFE ESCUDERO (nivel 2): muchísima vida, golpea menos que el jefe; se planta delante de sus arqueros
 C.esbirroJE={vida:420,vel:52,dano:9,alcance:56,alza:.4,tajo:.12,recupera:.7,pausa:.7}; // el jefe escudero ya esqueleto: mucha vida, poco daño
 C.jefe={vida:600,subeVida:.1,vel:88,r:16,dano:15,alcance:74,alza:.3,tajo:.1,recupera:.5,pausa:.55,k:2.1}; // héroe jefe: más lento, grande y fuerte
 C.arquero={vida:70,subeVida:.15,vel:56,r:12,dano:11,alcance:230,huye:140,alza:.55,tajo:.1,recupera:.6,pausa:1,k:1.7,flecha:300}; // arquero: dispara desde lejos y se aleja si te acercas

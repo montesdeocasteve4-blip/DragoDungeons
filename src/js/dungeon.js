@@ -28,7 +28,7 @@ DG.ctrl=function(){DG.fh=null;let mx=-1;for(const h of hs)if(!h.muerto){const r=
  else if(!dr.ce){const e=es.find(q=>!q.muerto&&!(q.desp>0)&&C.salaDe(q.y)===v);if(e)DG.tomar(e);}};
 // Cuerpo del héroe jefe: se queda como los demás; la primera vez se guarda también en tu mazmorra real.
 DG.cuerpoJefe=function(x,y,tp){tp=tp||'jefe';const s=C.sala,c={x:Math.round(Math.max(s.x+34,Math.min(s.x+s.w-34,x))),y:Math.round(y),o:C.estado.oleada,f:-1,t:tp};CU.ajusta(c);C.estado.cuerpos.push(c);
- if(!C.gem[tp]){C.gem[tp]=true;DG.jefeNuevo=tp;C.guardarGem();try{const r=JSON.parse(localStorage.getItem('dd1')||'{}');if(!Array.isArray(r.cuerpos))r.cuerpos=[];r.cuerpos.push(c);localStorage.setItem('dd1',JSON.stringify(r));}catch(e){}}};
+ if(!C.gem[tp]){C.gem[tp]=true;DG.jefeNuevo=tp;C.guardarGem();try{const r=JSON.parse(localStorage.getItem(KS(SLOT))||'{}');if(!Array.isArray(r.cuerpos))r.cuerpos=[];r.cuerpos.push(c);localStorage.setItem(KS(SLOT),JSON.stringify(r));}catch(e){}}};
 DG.victoria=function(){est='victoria';tFin=t;DG.nuevaTienda=!C.gem.desbl;C.gem.n+=DG.gemas;C.gem.desbl=true;DG.total=DG.gemas;C.guardarGem();};
 // Cuerpo a cuerpo del esbirro jugador: alza .12 s, tajo .1 s, recupera .2 s; el golpe cae al empezar el tajo.
 DG.melee=function(dt){const E=dr.ce?dr.ce.E:C.esbirro,v=C.prisBono().vel;dr.at=(dr.at||0)+dt;dr.ast=dr.ast||'idle';
@@ -177,14 +177,31 @@ DG.finDibujar=function(g){const v=est==='victoria';g.fillStyle='rgba(20,16,28,.7
  else{g.fillText('Los héroes saquearon tu tesoro',C.W/2,320);}
  g.fillStyle='#fff';g.fillText('Toca para volver a tu mazmorra',C.W/2,450);};
 // ===== Panel de modos =====
-const DM={abierto:false,bCerrar:{x:110,y:578,w:140,h:34},bAccion:{x:36,y:500,w:288,h:56}};
-DM.abrir=()=>{DM.abierto=true;};DM.cerrar=()=>{DM.abierto=false;};
+const DM={abierto:false,pg:false,bCerrar:{x:110,y:578,w:140,h:34},bAccion:{x:36,y:500,w:288,h:56},bPart:{x:28,y:578,w:76,h:34}};
+DM.abrir=()=>{DM.abierto=true;DM.pg=false;};DM.cerrar=()=>{DM.abierto=false;DM.pg=false;};
+// ----- PARTIDAS: 3 guardados independientes (probar cosas o balance sin tocar tu partida) -----
+DM.resumen=n=>{try{const a=JSON.parse(localStorage.getItem(KS(n))||'null'),b=JSON.parse(localStorage.getItem(KG(n))||'{}');if(!a&&!b.n&&!b.desbl)return null;return{ola:a?a.oleada||1:1,salas:a?a.salas||1:1,oro:a?a.oro||0:0,gem:b.n||0};}catch(e){return null;}};
+DM.bSlot=(i,k)=>k?({x:226,y:104+i*118+60,w:90,h:34}):({x:44,y:104+i*118+60,w:176,h:34});
+DM.cambiar=n=>{if(C.modo==='normal')C.guardar();try{localStorage.setItem('dd_slot',String(n));}catch(e){}location.reload();};
+DM.borrar=n=>{try{localStorage.removeItem(KS(n));localStorage.removeItem(KG(n));}catch(e){}if(n===SLOT){try{localStorage.setItem('dd_slot',String(n));}catch(e){}C.modo='x';location.reload();}else aviso={txt:'Partida '+n+' borrada',t:1.6};};
+DM.tocarPg=function(p){for(let i=1;i<=3;i++){const j=i-1;if(i!==SLOT&&dentro(p,DM.bSlot(j,0))){DM.cambiar(i);return;}
+  if(DM.resumen(i)&&dentro(p,DM.bSlot(j,1))){if(conf2('slb'+i,'Toca otra vez: BORRAR la partida '+i))DM.borrar(i);return;}}};
+DM.dibujarPg=function(g,t){
+ for(let i=1;i<=3;i++){const j=i-1,y=104+j*118,r=DM.resumen(i),on=i===SLOT;
+  g.beginPath();g.roundRect(40,y,280,108,12);g.fillStyle=on?'#4a2a3a':'#2f2236';g.fill();g.strokeStyle=on?'#ffd35c':'#6a5a70';g.lineWidth=on?3:1.6;g.stroke();
+  fx(g,'PARTIDA '+i,52,y+24,on?'#ffe9b8':'#e0d0e8',16);if(on)fx(g,'ACTUAL',308,y+22,'#7dff8a',11,'right');
+  fx(g,r?'Ola '+(r.ola)+'  ·  Salas '+r.salas+'  ·  Oro '+r.oro+'  ·  Gemas '+r.gem:'Vacía (partida nueva)',52,y+46,'#cfc0d8',10);
+  if(on)btn(g,DM.bSlot(j,0),{txt:'JUGANDO AQUÍ',on:false});else btn(g,DM.bSlot(j,0),{txt:r?'CONTINUAR':'EMPEZAR',col:['#7ad04a','#3f8a24','#1a4a10']});
+  btn(g,DM.bSlot(j,1),{txt:'BORRAR',on:!!r,conf:confOn('slb'+i),col:['#e0705a','#a8362a','#4a110e']});}};
 DM.bNiv=i=>({x:36+i*148,y:104,w:140,h:40});
-DM.tocar=function(x,y){const p={x,y};if(dentro(p,DM.bCerrar)||x<10||x>350||y<30||y>630){DM.cerrar();return;}
+DM.tocar=function(x,y){const p={x,y};if(dentro(p,DM.bCerrar)||x<10||x>350||y<30||y>630){if(DM.pg&&dentro(p,DM.bCerrar)){DM.pg=false;return;}DM.cerrar();return;}
+ if(dentro(p,DM.bPart)){DM.pg=!DM.pg;return;}
+ if(DM.pg){DM.tocarPg(p);return;}
  if(!DG.activo())for(let i=0;i<DG.niveles.length;i++)if(dentro(p,DM.bNiv(i))){DG.mapa=i;return;}
  if(dentro(p,DM.bAccion)){if(DG.activo())DG.salir();else DG.entrar();}};
 DM.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:584},'MODOS',DG.activo()?'Estás en la Conquista':'Estás en tu mazmorra');
  g.beginPath();g.roundRect(28,98,304,360,12);g.fillStyle='#2a1c2e';g.fill();g.strokeStyle='#d8243a';g.lineWidth=2.4;g.stroke();
+ if(DM.pg){DM.dibujarPg(g,t);btn(g,DM.bPart,{txt:'VOLVER',col:['#9a8ab0','#6a5a88','#2a1f44']});botonX(g,DM.bCerrar);avisoPanel(g,556);return;}
  for(let i=0;i<DG.niveles.length;i++){const q=DG.niveles[i],b=DM.bNiv(i),on=DG.mapa===i;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,10);g.fillStyle=on?'#d8243a':'#3a2a40';g.fill();g.strokeStyle=on?'#ffd8dc':'#6a5a70';g.lineWidth=on?2.6:1.6;g.stroke();
   fx(g,q.n,b.x+b.w/2,b.y+17,on?'#fff':'#bfb0c8',12,'center');fx(g,q.t,b.x+b.w/2,b.y+32,on?'#ffe9b8':'#9a8aa4',9,'center');}
  g.fillStyle='#ffd8dc';g.font='18px '+FT;g.textAlign='center';g.fillText('CONQUISTA · '+DG.niveles[DG.mapa].n,180,176);
@@ -198,7 +215,7 @@ DM.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H)
  D.gema(g,70,438,1.1);g.fillStyle='#ffd8dc';g.font='13px '+FT;g.fillText('Gemas: '+C.gem.n+(got?'   ·   '+(n2?'Jefe escudero':'Jefe')+' conseguido':''),86,443);
  const b=DM.bAccion,dun=DG.activo();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,12);const gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,dun?'#e6c878':'#e0566a');gr.addColorStop(1,dun?'#caa650':'#a8243a');g.fillStyle=gr;g.fill();g.strokeStyle=dun?'#8f640c':'#4a0a14';g.lineWidth=3;g.stroke();
  g.fillStyle=dun?'#4a2c14':'#fff';g.font='15px '+FT;g.textAlign='center';g.fillText(dun?'VOLVER A MI MAZMORRA':'ENTRAR A LA CONQUISTA',b.x+b.w/2+10,b.y+b.h/2+5);D.puertaIco(g,b.x+30,b.y+b.h/2,1);
- botonX(g,DM.bCerrar);avisoPanel(g,556);};
+ btn(g,DM.bPart,{txt:'PARTIDAS',sub:'guardado '+SLOT+'/3',col:['#9a8ab0','#6a5a88','#2a1f44']});botonX(g,DM.bCerrar);avisoPanel(g,556);};
 // ===== Tienda de gemas rojas: objetos para tu mazmorra =====
 const GE={abierto:false,bCerrar:{x:110,y:578,w:140,h:34}};
 GE.items=[{id:'pm',tipo:'maldita',nombre:'POCIÓN MALDITA',costo:2,desc:['Devuelve a la vida a un esbirro','para usarlo de preso','(panel de esqueletos)'],ok:'¡Poción maldita!'},

@@ -17,6 +17,12 @@
 - Único subagente permitido: `ayudante` (uno a la vez, solo si ahorra trabajo; no dibuja).
 - Referencias originales en referencias/ (no recrearlas).
 
+## Héroe nuevo (checklist obligatoria)
+Cada vez que se crea un héroe nuevo hay que hacer SIEMPRE: 1) su forma ESBIRRO (C.esbirroX en config.js, Esbirro() en esbirros.js, esqHuesos en esqueleto.js, SK.base/SK.nombre en paneles.js); 2) su TRANSFORMACIÓN durante las oleadas tras caer (D.cadaver, etapas 0 cuerpo → 1 esqueleto con ropa → 2 restos → 3 huesos, en esqueleto.js); 3) el CAMBIO FINAL: reclutar/encarcelar (CU.reclutar, panel de cuerpo, C.prisTxt y C.prisBono en config.js, ritual si aplica). Estilo/colores del héroe en las tres formas.
+
+## Partidas
+3 guardados independientes (SLOT, KS/KG en config.js; claves dd1/dd_gem, dd1_s2/dd_gem_s2, dd1_s3/dd_gem_s3; elegir en MODOS > PARTIDAS, recarga la página). Cualquier clave nueva de localStorage debe usar KS(SLOT)/KG(SLOT).
+
 ## Bitácora
 - Skill `bitacora` (.claude/skills/bitacora): cuando el usuario diga "guardar", úsala. BITACORA.md por partes; leer solo la parte pedida.
 
