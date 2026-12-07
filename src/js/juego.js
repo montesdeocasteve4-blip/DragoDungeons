@@ -90,7 +90,7 @@ function actualizar(dt){if(!DG.activo()&&(CU.ajT=(CU.ajT||0)+dt)>.5){CU.ajT=0;CU
 
    if(p>0)txs.push({x:he.x,y:he.y-60,t:0,txt:'+'+p});chispa(he.x,he.y-16,'humo');C.guardar();}}
  separa(dt); // separación firme entre héroes, esbirros y tú (sin amontonarse ni atravesar puertas)
- if(!limpia&&cola===0&&hs.length&&!EV.cola.length&&hs.every(h=>h.muerto)){if(DG.activo()){DG.victoria();return;}limpia=true;espera=3;const E=C.estado;aviso={txt:'¡Oleada '+E.oleada+' superada!',t:2.4};E.oleada++;C.guardar();}
+ if(!limpia&&cola===0&&hs.length&&!EV.cola.length&&hs.every(h=>h.muerto)){if(DG.activo()){DG.victoria();return;}limpia=true;espera=3;const E=C.estado;aviso={txt:'¡Oleada '+E.oleada+' superada!',t:2.4};E.oleada++;{const mo=C.gem.maxOla||0;if(E.oleada>mo){C.gem.maxOla=E.oleada;C.guardarGem();for(const k in C.desbl)if(C.desbl[k]===E.oleada&&E.oleada>mo){aviso={txt:'¡Nueva habilidad: '+C.desblN[k]+'!',t:3.2};S.despierta&&S.despierta();}}}C.guardar();}
  for(const f of flechas){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(C.salaDe(f.y)!==f.sa||f.t>1.6||f.x<C.sala.x||f.x>C.sala.x+C.sala.w){f.dead=true;continue;}
   if(f.ally){for(const h of hs){if(h.muerto||C.salaDe(h.y)!==f.sa)continue;if(Math.hypot(h.x-f.x,h.y-f.y)<(C.esJ(h.tipo)?22:16)){h.dano(f.d);empuja(h,h.x-f.vx,h.y-f.vy,60);f.dead=true;break;}}continue;} // flecha aliada: daña héroes
   for(const e of es){if(e.muerto||e.ctl||e.desp>0)continue;if(Math.hypot(e.x-f.x,e.y-f.y)<15){e.dano(f.d);empuja(e,e.x-f.vx,e.y-f.vy,70);f.dead=true;break;}}

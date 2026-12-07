@@ -427,3 +427,4 @@
 
 ## Sugerencias de Claude (no pedidas): 30 ideas de habilidades
 Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, embestida, fuego persistente, lluvia de chispas, muro de fuego, aliento ácido, trueno, grito de guerra, vuelo en picada, remolino de fuego, onda de choque, mirada de miedo, siesta curativa, robar oro, tesoro-trampa, cadena de relámpagos, humo cegador, escupir lava, rugido de huesos, aura de calor, parpadeo, espejo de escamas, tormenta de ascuas, garra venenosa, sello rúnico, furia del dragón.
+- Habilidades desbloqueadas por oleada (C.desbl en config.js): aleteo 3, dash 5, bola de fuego 10; se guarda la oleada más alta (C.gem.maxOla) y hay aviso al desbloquear. Botón bloqueado = gris con candado y la oleada. Usuario eligió de la lista: tornado (remolino de fuego) y colazo (barrido de cola) para añadir después.
