@@ -30,7 +30,9 @@ function Heroe(oleada,i,tipo){
   if(a!==b){const k=b>a?a:a-1,dv=C.divs[k],pu=C.puertas[k];cerrada=!!(pu&&pu.hp>0);if(cerrada){mx=cx+h.slot;my=b>a?dv-12:dv+14;h.puK=pu;h.pk=k;}else{mx=cx+h.slot;my=b>a?dv+16:dv-C.pared-16;}} // primero a la puerta (si está cerrada, la golpea); cada uno por su carril del arco
   const dx=dr.x-h.x,dy=dr.y-h.y,d=Math.hypot(dx,dy)||1,mismo=a===b;
   if(E.front){const q=Math.atan2(dy,Math.max(4,Math.abs(dx)));h.aim=h.aim==null?q:h.aim+(q-h.aim)*Math.min(1,dt*12);} // lancero: la lanza apunta hacia donde está el enemigo
-  if(h.rol==='roba'&&!DG.activo()){ // ladrón: va al oro de abajo y luego corre a la entrada
+  if(h.rol==='roba'&&!DG.activo()&&h.est==='persigue'){h.atT=(h.atT||0)+dt; // el ladrón también se defiende: ataca si te acercas (el arquero dispara sin dejar de robar)
+   if(mismo&&h.atT>=E.pausa&&d<=(E.flecha?E.alcance*.95:E.alcance*.9)){h.atT=0;h.face=dx>0?1:-1;h.est='alza';h.t=0;h.huT=0;}}
+  if(h.rol==='roba'&&!DG.activo()&&h.est==='persigue'){ // ladrón: va al oro de abajo y luego corre a la entrada
    const T=Pos.tesoro(),S0=C.sala,cxs=S0.x+S0.w/2;let tx,ty;if(!h.carga){tx=T.x+h.slot*2;ty=T.y;}else{tx=cxs+h.slot;ty=S0.y+34;}
    const a2=C.salaDe(h.y),b2=C.salaDe(ty);if(a2!==b2){const k=b2>a2?a2:a2-1,dv=C.divs[k];tx=cxs+h.slot;ty=b2>a2?dv+16:dv-C.pared-16;}
    const ex=tx-h.x,ey=ty-h.y,l=Math.hypot(ex,ey)||1,vm=E.vel*(h.carga?1.3:1);if(l>4){h.x+=ex/l*vm*dt;h.y+=ey/l*vm*dt;h.mov=true;if(Math.abs(ex)>3)h.face=ex>0?1:-1;}

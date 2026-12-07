@@ -414,3 +414,4 @@
 - Nivel 2 más fuerte (DG.niveles: niv 6 y puertas 900 hp contra niv 3 y 600; 10 arqueros, jefe 1100 de vida). Skin del jefe escudero sin amarillo (acero y azul). Intro propia del nivel 2 (DG.intro2: atardecer rojo, rocas; el jefe llega primero y los arqueros quedan detrás; solo la mazmorra es igual). El jefe se dibuja por encima de todos y los arqueros no lo pasan.
 - Jefe escudero: transformación completa (D.cadaver etapas 0-3 y esbirro final en azul y acero; en esqueleto.js JE = jefe+esc). Vida base 1450 sin escalado por nivel (C.jefeE.subeVida=0). Checklist de héroe nuevo y partidas añadidas a CLAUDE.md.
 - 3 PARTIDAS independientes (SLOT/KS/KG en config.js, panel MODOS > PARTIDAS): la 1 usa las claves de siempre (no se pierde nada), la 2 y 3 son nuevas; cambiar recarga la página; BORRAR con doble toque.
+- Héroes ladrones (rol 'roba') ya se defienden: atacan si te acercas y el arquero sigue disparando mientras roba (heroe.js, h.atT).
