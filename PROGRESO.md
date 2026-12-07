@@ -17,6 +17,7 @@
 - FALTA de la prueba inicial: una habilidad NUEVA del dragón (la Brasa Rebote se eliminó a pedido). Hoy solo hay el lanzallamas de Dragoncito.
 - Ojo del soldado visible (casco más arriba). Efecto de golpe sin transparencia (D.destello) en soldado y dragón.
 - Oro por héroe vencido (25 + 8 por oleada), oleadas continuas con héroe más fuerte (+15% vida), y compra de salas hacia arriba (80, 135, 230, 390; máx. 5). El héroe cruza las puertas entre salas. Progreso guardado en localStorage.
+- Skill `mapa`: menú de partes del código (mapa.txt) + lector/buscador/revisor (mapa.py).
 ## Ideas del usuario (pendientes de explicar)
 - Resto del juego, más habilidades, mapas, defensa de mazmorra completa.
 ## Sugerencias de Claude (no aprobadas)

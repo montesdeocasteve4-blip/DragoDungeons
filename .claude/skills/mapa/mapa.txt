@@ -1,0 +1,33 @@
+# Menú de partes independientes del juego.
+# Formato:  nombre | archivo (en src/js/) | inicio (regex, "-" = archivo entero) | fin (regex, vacío = hasta el próximo "// =====" o fin) | descripción
+# Para añadir una parte nueva: una línea aquí. Nada más.
+
+## Paneles (paneles.js)
+ui | paneles.js | ^// Paneles nuevos | ^// ===== ESBIRROS | Ayudas de UI: marco, botonX, botonHud, btn, fx, pestanas, conf2, piedra, avisoPanel
+esbirros-eq | paneles.js | ^// ===== ESBIRROS | | Sección ESBIRROS (EQ): puestos por sala, 1 te sigue, máx 2 por sala
+mochila | paneles.js | ^// ===== MOCHILA | | Mochila MO: guardar/colocar objetos de la tienda
+salas | paneles.js | ^// ===== SALAS | ^// ===== ESTAD | Panel SALAS (CA): secciones SALAS/ESBIRROS/PRESOS (CA.secs)
+stats | paneles.js | ^// ===== ESTAD | | Estadísticas ST: multiplicadores, daño, oro, esbirros, gemas
+ritual | paneles.js | ^// ===== RITUAL | | Ritual de almas RI: oficiantes, almas, mejoras, progreso offline
+almacen | paneles.js | ^// ===== ALMAC | | Almacén de esqueletos SK: niveles, ascender, pociones, sacrificar, candado
+
+## Archivos enteros
+config | config.js | - | | Constantes C (alma, gem, puertas, zoom, estado guardado), fuentes FT/FT2
+audio | audio.js | - | | Música y efectos sintetizados, tecla M
+controles | controles.js | - | | Joystick virtual y botón FUEGO
+dragon | dragon.js | - | | Dragón (copiado de Dragoncito, NO redibujar)
+habilidades | habilidades.js | - | | Lanzallamas (L), aleteo (A), cañón de fuego (K)
+heroe | heroe.js | - | | Soldado, lancero, arquero, jefe
+conquista | dungeon.js | - | | Modo Conquista y gemas rojas, puertas cerradas
+tienda | tienda.js | - | | Tienda de decoración
+esbirros | esbirros.js | - | | Cuerpos caídos, panel de esqueleto, esbirros reclutados
+esqueleto | esqueleto.js | - | | Piezas del cuerpo, esqueleto y esbirro (dibujo)
+mascota | mascota.js | - | | Mascotas
+eventos | eventos.js | - | | Eventos aleatorios entre oleadas
+juego | juego.js | - | | Bucle principal, oleadas, oro, cámara, reinicio
+
+## Dibujo (dibujo.js, 673 líneas: usar buscar, no leer entero)
+mapa | dibujo.js | ^D\.mapa= | ^D\.LUZ= | D.mapa: dibujo de la mazmorra
+vivos | dibujo.js | ^D\.vivos= | ^function drawSoldier | D.vivos: entidades vivas
+soldado | dibujo.js | ^function drawSoldier | ^// ===== RITUAL | drawSoldier (copiado, NO redibujar)
+ritual-dib | dibujo.js | ^// ===== RITUAL | | D.ritual: sala del ritual

@@ -20,6 +20,9 @@
 ## Bitácora
 - Skill `bitacora` (.claude/skills/bitacora): cuando el usuario diga "guardar", úsala. BITACORA.md por partes; leer solo la parte pedida.
 
+## Mapa del código
+- Skill `mapa` (.claude/skills/mapa): menú de partes del juego. ANTES de tocar código, listar el menú y leer solo la parte necesaria (`mapa.py <parte>`); no abrir .js enteros. Parte nueva = una línea en mapa.txt.
+
 ## Estructura
 - src/js/: dungeon (modo Conquista, gemas rojas, paneles DM/GE), audio (música y efectos sintetizados), config, dibujo, dragon, controles, habilidades, heroe, tienda, juego (un tema por archivo).
 - Ritual de almas (RI) y ALMACÉN de esqueletos (SK) en paneles.js; datos/constantes en config.js (C.alma), dibujo en dibujo.js (D.ritual).
