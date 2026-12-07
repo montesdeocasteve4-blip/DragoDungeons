@@ -67,3 +67,7 @@ Cada parte empieza con `## `. Solo se lee/edita la parte pedida (ver `bitacora.p
 - Tirón al inicio de oleada: no reproducible en medición (ni actualizar ni dibujar); pendiente saber en qué teléfono ocurre. Posible contador de ms en pantalla
 - (Claude, sin aprobar) Trampas de piso, héroes arquero/curandero/mago/jefe, árbol de mejoras del dragón, tipos de esqueleto, eventos de oleada, robo de tesoro, salas especiales.
 - (Claude, sin pedir) Esbirro Escudero que bloquee; más mascotas/habilidades en MA.lista; ajustar valores de C.pet y probabilidad de emboscada.
+- (Usuario) Eventos de oleada: próximamente, ya figura como área en el menú.
+
+## Herramientas
+- Skill mapa: al decir "menú" se muestra en la respuesta una lista de 9 ÁREAS de trabajo (areas.txt); partes técnicas (audio, ui, config) ocultas, visibles con mapa.py -t. Nueva área = una línea en areas.txt.
