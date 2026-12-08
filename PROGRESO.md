@@ -527,3 +527,8 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Almacén: leyenda clara (P, R, candado). Ritual: texto del Super ritual ya no se tapa con el botón.
 - Conquista ahora es una sección del MENÚ (PROGRESO; se desbloquea en la ola 5 o con gemas), con marcador de victorias/derrotas/gemas ganadas (C.gem.mn.cq, MN.cq()). Se quitaron PARTIDAS y TEST del panel de modos (viven en Ajustes).
 - Pendiente (sugerencia de Claude): reescribir por completo Salas/Presos/Almacén/Datos con el mismo diseño del menú; mejorar Conquista (más niveles, recompensas por racha).
+
+## Corrección: eran los PANELES, no las salas
+- Revertido el rediseño visual de salas (salas.js, carteles, calabozo del mapa). Se mantiene solo la economía: salas 80/300/900/2600 y +15% oro por sala extra (C.bonoSala, C.premioOro).
+- Panel PRESOS rehecho desde 0 (PR en paneles.js): pasos numerados (1 elige esbirro, 2 elige celda), celdas grandes con nombre y bono del preso, botón de acción que dice qué pasará, y cuadro "¿Cómo funciona?".
+- Siguiente (uno por uno): Esbirros, Salas, Almacén, Mochila, Mascotas, Datos, Tienda, Modos, Tienda de gemas. Ritual y menú/bestiario/eventos/ajustes ya son recientes.

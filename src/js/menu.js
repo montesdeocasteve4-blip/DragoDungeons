@@ -104,7 +104,7 @@ MN.dibHub=function(g,t){marco(g,{x:12,y:46,w:336,h:584},'MENÚ','Toca una secci�
 MN.tocarHub=function(p){if(dentro(p,MN.bCerrar)||p.x<10||p.x>350||p.y<30||p.y>630){MN.cerrar();return;}for(const{s,b}of MN.layout().K)if(dentro(p,b)){MN.abre(s.id);return;}};
 
 // ---------- Cabecera de las secciones de SALAS (esbirros / presos / salas por separado) ----------
-MN.ayuda=['Toca una sala vacía para construirla. Luego la puedes mover gratis.','Elige un esbirro y luego su nuevo puesto para moverlo.','Los presos dan bonos. Elige un esbirro para encarcelarlo.'];
+MN.ayuda=['Toca una sala vacía para construirla. Luego la puedes mover gratis.','Elige un esbirro y luego su nuevo puesto para moverlo.','Un preso es un esbirro encerrado: ya no pelea, pero da un bono.'];
 MN.cabecera=function(g,i){const b={x:26,y:82,w:308,h:28};g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.fillStyle='rgba(60,40,20,.14)';g.fill();g.strokeStyle='rgba(90,60,30,.5)';g.lineWidth=1.4;g.stroke();
  g.font='9px '+FT;const L=MN.wrap(g,MN.ayuda[i]||'',296);L.slice(0,2).forEach((q,k)=>fx(g,q,180,b.y+(L.length>1?11+k*11:18),'#5a4528',9,'center','rgba(255,240,200,0)'));};
 
