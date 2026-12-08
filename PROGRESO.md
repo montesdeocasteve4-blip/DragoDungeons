@@ -498,3 +498,10 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 ## Modo test con habilidades reales + más vida a The player (hecho)
 - Modo TEST: ya no hay paleta de habilidades de prueba ni botones asignables; salen los botones y habilidades del juego real (fuego, dash x2 con aleteo, cañón, garras, aliento antiguo y mordida como remate de las garras, con sus recargas). Siguen LIMPIAR / HÉROES / JEFE y el panel EVENTOS.
 - The player: vida base 150 → 300 (C.jugador.vida; +10% por oleada).
+
+## The player: 2º dash, daga, objetivos y escape del Aliento Antiguo (hecho)
+- 2 cargas de dash (C.jugador.dashGap .2 s entre ambas; cada carga recarga en dashCd 2 s): dos puntos celestes sobre él. Sirve para esquivar + hit & run encadenados.
+- Ataque a distancia: daga arrojadiza giratoria (lanzaCd 3.5 s, 1.8x su daño, entre 110 y 300 px, solo con línea libre). Es una "flecha" con f.daga (D.flecha).
+- Objetivo (JU.objetivo): caza primero a los arqueros; si no hay, al esbirro con MENOS vida (de la sala); solo ataca al dragón si lo tiene a <80 px o no hay esbirros.
+- 2 pociones de velocidad (también tras revivir).
+- Aliento Antiguo y Mordida: detecta el haz/las fauces y sale de ahí; si ya le dio (panic) reacciona sin retraso, usa dash, o poción de velocidad si no tiene dash, o corre más rápido en perpendicular.
