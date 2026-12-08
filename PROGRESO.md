@@ -486,3 +486,7 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - HIT & RUN (JU en eventos.js): tras su golpe se aparta en arco mirando al enemigo (~.6 s); si lo agobian (2+ cerca o <70% vida) hace dash de desenganche; si un esbirro acaba de fallar (tajo/recupera) entra veloz a castigar.
 - APRENDE: h.xp por tipo de ataque (flecha, golpe, fuego, cañón, bola, aleteo, dash). Esquivar suma 1, que le peguen suma 2 y cambia de lado. Con más xp reacciona más rápido (hasta -55%) y anticipa antes (flechas, cono de fuego, carga del cañón). Cada 4 puntos dice que ya le pilló el truco; estrellitas junto a "JUGADOR" = nivel (máx 5).
 - Poción de REVIVIR (morada, h.pot.rev=1): al caer se levanta con 50% de vida una sola vez (con efecto morado y globo "¡Todavía no!"). Se ve en el cinto y en las bolitas del inventario.
+
+## The player: chats cortos y revivir con pociones (hecho)
+- Globos de chat cortos ("¡Casi!", "Auch", "Glup", "Lo sé"...) y más espaciados (5 s entre globos).
+- Al revivir recupera las pociones de +30 (2) y de velocidad (1); la cura total NO se recupera.
