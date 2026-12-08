@@ -559,3 +559,6 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 ## Arreglos del tutorial
 - Bug: el aviso salía con un héroe vivo y se tragaba los toques. Ahora el paso 1 espera a que no quede ningún héroe vivo y solo cuenta tocar la barrita (después de 3 s); el resto de toques juegan normal.
 - Flecha corregida (encima del botón apunta hacia abajo; debajo, hacia arriba), foco oscuro alrededor del botón a pulsar y "Paso N de 8" en la barrita.
+
+## Aviso del paso 1 sin pausa
+- Al caer el soldado el aviso es solo informativo: el juego sigue normal (sin pausa, sin tocar nada) y se quita solo a los 9 s. Las pausas empiezan en el paso 3 (reclutar).
