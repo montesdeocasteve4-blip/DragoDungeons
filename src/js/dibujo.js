@@ -180,10 +180,10 @@ D.cadenasP=function(g){ // argolla con cadenas colgantes y grilletes
   g.beginPath();g.arc(x*1.05,20,5.5,0,7);g.strokeStyle=P.hierroO;g.lineWidth=3.6;g.stroke();g.strokeStyle='#8b949c';g.lineWidth=1.6;g.stroke();}
  g.fillStyle='rgba(20,16,12,.3)';g.fillRect(-16,-30,32,3);};
 // Poción de curación: frasco redondo con líquido rojo, corcho y brillo (flota un poco).
-D.pocion=function(g,x,y,t){const b=Math.sin(t*3+x)*1.6;D.sombra(g,x,y+3,9,3,.5);g.save();g.translate(x,y-8+b);
- g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(0,0,2,0,0,20);gl.addColorStop(0,'rgba(255,90,90,'+(.28+.1*Math.sin(t*5))+')');gl.addColorStop(1,'rgba(255,60,60,0)');g.fillStyle=gl;g.beginPath();g.arc(0,0,20,0,7);g.fill();g.restore();
+D.pocion=function(g,x,y,t,k){const nar=k==='n';const b=Math.sin(t*3+x)*1.6;D.sombra(g,x,y+3,9,3,.5);g.save();g.translate(x,y-8+b);
+ g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(0,0,2,0,0,20);gl.addColorStop(0,(nar?'rgba(255,170,50,':'rgba(255,90,90,')+(.28+.1*Math.sin(t*5))+')');gl.addColorStop(1,nar?'rgba(255,150,30,0)':'rgba(255,60,60,0)');g.fillStyle=gl;g.beginPath();g.arc(0,0,20,0,7);g.fill();g.restore();
  g.beginPath();g.arc(0,2,8,0,7);g.fillStyle='rgba(215,235,240,.55)';g.fill();g.strokeStyle='#3a4a52';g.lineWidth=1.5;g.stroke();
- g.save();g.beginPath();g.arc(0,2,7,0,7);g.clip();g.fillStyle='#d93a3a';g.fillRect(-8,0,16,10);g.fillStyle='#ff7a6a';g.fillRect(-8,0,16,1.6);g.restore();
+ g.save();g.beginPath();g.arc(0,2,7,0,7);g.clip();g.fillStyle=nar?'#f08a1c':'#d93a3a';g.fillRect(-8,0,16,10);g.fillStyle=nar?'#ffc468':'#ff7a6a';g.fillRect(-8,0,16,1.6);g.restore();
  g.fillStyle='rgba(215,235,240,.7)';g.fillRect(-2.6,-9,5.2,7);g.strokeStyle='#3a4a52';g.lineWidth=1.2;g.strokeRect(-2.6,-9,5.2,7);rr(g,-3.4,-12,6.8,4,1.5,'#9a6a3a','#5a3a1a',1.1);
  g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(-3,-.5,1.5,2.6,.4,0,7);g.fill();g.restore();};
 // CALABOZO: 4 celdas (68x84) que prolongan la sala dentro de los muros laterales (no estorban el combate). Cada una es una habitación:

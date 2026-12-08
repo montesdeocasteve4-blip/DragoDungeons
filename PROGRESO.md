@@ -544,3 +544,7 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 
 ## Tutorial guiado por paneles
 - Ya no hay cartel grande. El juego señala con un aro dorado y una flecha el botón exacto (MENÚ → Almacén → tu esqueleto → ACTIVAR → MENÚ → Esbirros → tu esbirro → una sala) y escribe una frase corta en una barrita abajo a la izquierda (no tapa nada). Si abres otro panel, señala ◀ para volver. Paso 1: cualquier toque cierra el aviso. (MN.tutObjetivo / MN.tutCartel en menu.js.)
+
+## Poción naranja y sin robo al inicio
+- Poción naranja (cura 30%): al vencer un héroe suelta una con prob. C.pocNaranja(): 75% hasta la oleada 10, luego baja 7% por oleada hasta 8%. Si no sale, queda el 10% de la roja (50%). Máx 12 pociones en el suelo (C.eco.pocN).
+- Oleadas 1 a 10 (C.eco.sinRobo): los héroes no van a por tu oro, todos atacan (Rol.asigna).
