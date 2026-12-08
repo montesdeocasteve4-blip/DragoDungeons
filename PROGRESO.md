@@ -490,3 +490,7 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 ## The player: chats cortos y revivir con pociones (hecho)
 - Globos de chat cortos ("¡Casi!", "Auch", "Glup", "Lo sé"...) y más espaciados (5 s entre globos).
 - Al revivir recupera las pociones de +30 (2) y de velocidad (1); la cura total NO se recupera.
+
+## Corrección: dash de 2 cargas y mordida (hecho)
+- Dash con DASH x2: con 2 cargas, el 1º uso = dash normal; el 2º uso seguido = aleteo + mini dash (dr.dashCombo). Con 1 carga que se recargó (o sin aleteo) = dash solo. La marca se borra al recargar a 2 cargas o al gastar la última.
+- Mordida (remate del dragón): ahora apunta sola al enemigo más cercano (TS.apunta); sin enemigos usa hacia donde miras. El remate tras las garras ya buscaba al más cercano.
