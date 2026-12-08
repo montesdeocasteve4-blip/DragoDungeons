@@ -505,3 +505,6 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Objetivo (JU.objetivo): caza primero a los arqueros; si no hay, al esbirro con MENOS vida (de la sala); solo ataca al dragón si lo tiene a <80 px o no hay esbirros.
 - 2 pociones de velocidad (también tras revivir).
 - Aliento Antiguo y Mordida: detecta el haz/las fauces y sale de ahí; si ya le dio (panic) reacciona sin retraso, usa dash, o poción de velocidad si no tiene dash, o corre más rápido en perpendicular.
+
+## Sorteo de eventos sin prioridad (hecho)
+- EV.sortea usa un solo dado: Emboscada 20% (desde ola 2, >1 sala), The player 15% (desde ola 5), ninguno 65% (desde la 5). Antes el orden de la lista daba prioridad.
