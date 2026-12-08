@@ -84,7 +84,7 @@ function actualizar(dt){TS.tick(dt,dr);if(!DG.activo()&&(CU.ajT=(CU.ajT||0)+dt)>
  else if(dr.esb){IN.aleteo=IN.canon=IN.canonSuelta=false;IN.nu=null;DG.melee(dt);}
  else{S.llamas(dr.firing);L.actualizar(dt,dr,hs,IN.fire&&!K.cargando,chispa);if(IN.aleteo){IN.aleteo=false;A.usar();}A.actualizar(dt,dr,hs,chispa);if(IN.canon){IN.canon=false;K.usar();}if(IN.canonSuelta){IN.canonSuelta=false;K.soltar(dr);}K.actualizar(dt,dr,hs,chispa);if(IN.nu){TS.usarId(IN.nu);IN.nu=null;}}
  EV.tick(dt);
- if(cola>0){sp-=dt;if(sp<=0){hs.push(DG.activo()?Heroe(DG.nivel,hs.length,DG.grupo[hs.length]):Heroe(C.estado.oleada,hs.length,tipoHeroe()));cola--;sp=DG.activo()?1.1:1.6;}}
+ if(cola>0&&!MN.tutPausa()){sp-=dt;if(sp<=0){hs.push(DG.activo()?Heroe(DG.nivel,hs.length,DG.grupo[hs.length]):Heroe(C.estado.oleada,hs.length,tipoHeroe()));cola--;sp=DG.activo()?1.1:1.6;}}
  for(const e of es)e.actualizar(dt,dr,hs,chispa);
  PET.tick(dt);
  Rol.asigna();
@@ -101,7 +101,7 @@ function actualizar(dt){TS.tick(dt,dr);if(!DG.activo()&&(CU.ajT=(CU.ajT||0)+dt)>
  flechas=flechas.filter(f=>!f.dead);
  for(let i=pots.length-1;i>=0;i--){const q=pots[i];if(dr.vida<dr.vidaMax&&Math.hypot(q.x-dr.x,q.y-dr.y)<34){dr.vida=Math.min(dr.vidaMax,dr.vida+dr.vidaMax*.5);pots.splice(i,1);S.pocion();aviso={txt:'¡Poción! +50% de vida',t:1.8};chispa(dr.x,dr.y-16,'humo');}}
  if(!DG.activo())CU.revisar(dr);for(const pu of C.puertas)pu.fl=Math.max(0,(pu.fl||0)-dt);
- if(limpia){espera-=dt;if(espera<=0)oleadaNueva();}
+ if(limpia&&!MN.tutPausa()){espera-=dt;if(espera<=0)oleadaNueva();}
  fxs.forEach(f=>f.t+=dt);fxs=fxs.filter(f=>f.t<.6);txs.forEach(x=>{x.t+=dt;x.y-=22*dt;});txs=txs.filter(x=>x.t<1.4);
  if(dr.ce)dr.vida=dr.ce.vida;
  if(dr.vida<=0&&!dr.ce&&!dr.espec){est='derrota';tFin=t;if(DG.activo())MN.cq().d++;perdida=C.estado.oleada;const o=C.estado.oleada;if(o>1&&!DG.activo()){const d=Math.min(2,o-1);for(const c of C.estado.cuerpos)c.o-=d;C.estado.oleada=o-d;} // al perder retrocedes solo 2 oleadas (mínimo la 1): conservas oro, salas, objetos, esqueletos y cuerpos (con su edad)

@@ -37,9 +37,9 @@ C.alma={velM:n=>1+C.alma.ritual.velPaso*n,almacen:16,max:3,base:600, // almacén
  ex:[{oro:120000,alm:120},{oro:300000,alm:300},{oro:700000,alm:700}],
  nivBase:10,nivSube:3,stat:.04,maxAsc:6,nivTiempo:.003,ascBono:.10,ascTiempo:.02,costoNivel:n=>Math.max(1,Math.round(1+.12*n*n+.6*n)),ascenso:a=>({alm:80*(a+1),gem:5*(a+1)})}; // tope de nivel 10 (+3 por ascensión); +4% vida y daño por nivel; ascender = almas + gemas
 C.supProb=q=>q&&q.sup>0?C.alma.sup.base+C.alma.sup.paso*(q.sup-1):0;C.lvMult=(nv,as)=>(1+C.alma.stat*(Math.max(1,nv)-1))*(1+C.alma.ascBono*(as|0));C.tope=a=>C.alma.nivBase+C.alma.nivSube*a;
-C.eco={premio:25,sube:8,sala:{base:80,mult:1.7},max:5};
+C.eco={premio:25,sube:8,sala:{base:80,mult:1.7},max:3}; // máximo de salas por ahora: 3 (más sería excesivo)
 C.estadoNuevo=()=>({salas:1,oro:0,oleada:1,deco:[],cuerpos:[],esb:0,ord:[],tip:[],inv:[],cal:[],pris:[],sk:[],rit:null,alm:0,niv:[],asc:[],lk:[],v:4});C.estado=C.estadoNuevo();C.modo='normal'; // tip = tipo de cada esbirro (soldado|lanza); cal = salas-calabozo [{r,s}] (r = sala contando desde la de abajo, s = 0 izquierda | 1 derecha); pris = presos [{t}] (celda i = i-ésima celda de los calabozos); v = versión de guardado // deco = objetos comprados en la tienda [{t,x,y}]
-C.eco.sala.precios=[80,300,900,2600]; // 2.ª sala barata; las siguientes suben fuerte, pero cada sala extra da +15% de oro por héroe (C.bonoSala)
+C.eco.sala.precios=[80,450,900,2600]; // 2.ª sala barata; las siguientes suben fuerte, pero cada sala extra da +15% de oro por héroe (C.bonoSala)
 C.bonoSala=()=>1+.15*(C.estado.salas-1);
 C.premioOro=()=>Math.round((C.eco.premio+C.eco.sube*(C.estado.oleada-1))*C.prisBono().oro*C.bonoSala());
 C.costo=()=>C.eco.sala.precios[Math.min(C.estado.salas-1,C.eco.sala.precios.length-1)];
@@ -61,7 +61,7 @@ C.chocar=function(e,yAntes){const cx=C.sala.x+C.sala.w/2;
    else e.y=yAntes<=(a+b)/2?a:b;}
   if(pu&&pu.hp>0&&Math.abs(e.x-cx)<=C.puerta){if(yAntes<=d+1){if(e.y>d-8)e.y=d-8;}else if(e.y<b)e.y=b;}}}; // puerta cerrada: no se cruza ni con pasos grandes (fps bajos); sale por el lado de donde venía // puerta cerrada: no se cruza (se evalúa DESPUÉS de ajustar al arco; si ya estaba en la franja, sale por el lado más cercano)
 C.cargar=function(){C.estado=C.estadoNuevo();
-try{const g=JSON.parse(localStorage.getItem(KS(SLOT))||'{}');if(g.salas)C.estado.salas=Math.min(C.eco.max,g.salas);C.estado.oro=g.oro||0;C.estado.ts=g.ts||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=Math.min(C.cuerpo.esbirros,g.esb||0);C.estado.ord=Array.isArray(g.ord)?g.ord.slice(0,C.estado.esb):[];while(C.estado.ord.length<C.estado.esb)C.estado.ord.push(-1);C.estado.inv=Array.isArray(g.inv)?g.inv:[];C.estado.tip=Array.isArray(g.tip)?g.tip.slice(0,C.estado.esb):[];while(C.estado.tip.length<C.estado.esb)C.estado.tip.push('soldado');{const v=g.v;C.estado.cal=v===4&&Array.isArray(g.cal)?g.cal.filter((c,i,a)=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<C.estado.salas&&(c.s===0||c.s===1)&&a.findIndex(d=>d&&d.r===c.r&&d.s===c.s)===i).slice(0,C.prision.max):[];
+try{const g=JSON.parse(localStorage.getItem(KS(SLOT))||'{}');if(g.salas)C.estado.salas=Math.min(5,g.salas);C.estado.oro=g.oro||0;C.estado.ts=g.ts||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=Math.min(C.cuerpo.esbirros,g.esb||0);C.estado.ord=Array.isArray(g.ord)?g.ord.slice(0,C.estado.esb):[];while(C.estado.ord.length<C.estado.esb)C.estado.ord.push(-1);C.estado.inv=Array.isArray(g.inv)?g.inv:[];C.estado.tip=Array.isArray(g.tip)?g.tip.slice(0,C.estado.esb):[];while(C.estado.tip.length<C.estado.esb)C.estado.tip.push('soldado');{const v=g.v;C.estado.cal=v===4&&Array.isArray(g.cal)?g.cal.filter((c,i,a)=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<C.estado.salas&&(c.s===0||c.s===1)&&a.findIndex(d=>d&&d.r===c.r&&d.s===c.s)===i).slice(0,C.prision.max):[];
  if(v===3&&g.cal>0){C.estado.oro+=[0,120,360,760][Math.min(3,g.cal)];for(const o of C.estado.deco.concat(C.estado.cuerpos))o.y-=g.cal*352;}}
  C.estado.pris=Array.isArray(g.pris)?g.v===4?g.pris.slice(0,C.estado.cal.length*3):[]:[];
  {const E=C.estado,n=Math.max(E.esb,E.tip.length),fx=q=>({t:q.t==='lanza'||q.t==='arquero'||q.t==='jefe'||q.t==='jefeE'||q.t==='escudo'?q.t:'soldado',nv:Math.max(1,q.nv|0),as:Math.max(0,q.as|0),lk:!!q.lk}); // almacén de esqueletos, ritual de almas y niveles
@@ -1260,6 +1260,7 @@ IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:
   if(CU.abierto!==null){CU.tocar(p.x,p.y);return;}
   if(CU.cerca!==null||CU.carcel!==null){const b=CU.bAbrir;if(p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h){if(CU.cerca!==null)CU.abrir();else CU.encarcelar();return;}}
   if(T.col){IN._cid=e.pointerId;cv.setPointerCapture(e.pointerId);T.toqueCol(p,true);return;}
+  if(MN.tutToca(p))return;
   if(MN.toqueHud(p))return;
   if(TS.toque(p))return;
   if(dentro(p,IN.bModo)){DM.abrir();return;}
@@ -3259,21 +3260,32 @@ D.sello=function(g,t){
 D.selloToca=function(p){if(C.modo!=='normal'||DG.activo()||C.estado.salas>=C.eco.max)return false;
  const r=C.selloRect(),x=p.x/C.zoom+cam.x,y=p.y/C.zoom+cam.y;return x>r.x-10&&x<r.x+r.w+10&&y>r.y-6&&y<r.y+r.h+50;};
 
-// TUTORIAL DE ESBIRROS: en la oleada C.cuerpo.garantiza el primer soldado vencido SIEMPRE deja cuerpo (una sola vez); luego el juego te guía:
-// 1 acércate al cuerpo y recluta · 2 abre MENÚ → Esbirros · 3 colócalo en una sala. Se guarda en C.gem.mn.tut (por partida).
+// TUTORIAL DE ESBIRROS (guardado en C.gem.mn.tut.p): en la oleada C.cuerpo.garantiza el primer soldado vencido SIEMPRE deja cuerpo (una vez).
+// 1 aviso del cuerpo (pausa, toca el cartel para seguir) · 2 espera a que se vuelva esqueleto (juego normal) · 3 reclutar el cuerpo ya esqueleto (pausa)
+// · 4 Almacén → ACTIVAR (pausa) · 5 Esbirros → colocarlo en una sala (pausa). Mientras explica (1,3,4,5) NO avanzan las oleadas.
 MN.tut=()=>{const m=MN.d();m.tut=m.tut||{p:0,hecho:false};return m.tut;};
-MN.tutForza=tipo=>{const E=C.estado,t=MN.tut();return C.modo==='normal'&&!DG.activo()&&tipo==='soldado'&&!t.hecho&&t.p===0&&E.oleada>=C.cuerpo.garantiza&&E.esb===0;};
+MN.tutForza=tipo=>{const E=C.estado,t=MN.tut();return C.modo==='normal'&&!DG.activo()&&tipo==='soldado'&&!t.hecho&&t.p===0&&E.oleada>=C.cuerpo.garantiza&&E.esb===0&&E.sk.length===0;};
 MN.tutInicia=()=>{const t=MN.tut();t.p=1;C.guardarGem();};
-MN.tutTick=()=>{const t=MN.tut(),E=C.estado;if(t.hecho||t.p===0)return;
- if(t.p===1&&(E.esb>=1)){t.p=2;C.guardarGem();}
- if(t.p===1&&E.esb===0&&!E.cuerpos.length){t.p=0;} // lo perdió: se repite con el siguiente soldado
- if(t.p===2&&E.ord.some(v=>v>=0)){t.p=0;t.hecho=true;C.guardarGem();aviso={txt:'¡Listo! Tu esbirro defiende esa sala',t:3};}};
-MN.tutFlecha=function(g,t){const T=MN.tut();if(T.p!==1)return;for(const c of C.estado.cuerpos){const y=c.y-34+Math.sin(t*5)*4;g.save();g.translate(c.x,y);g.beginPath();g.moveTo(0,10);g.lineTo(-10,-4);g.lineTo(-4,-4);g.lineTo(-4,-14);g.lineTo(4,-14);g.lineTo(4,-4);g.lineTo(10,-4);g.closePath();g.fillStyle='#ffd24a';g.fill();g.strokeStyle='#6a440a';g.lineWidth=2;g.stroke();g.restore();}};
-MN.tutCartel=function(g,t){const T=MN.tut();if(T.hecho||!T.p||MN.v||DG.activo())return;
- const L=T.p===1?['¡Cayó un soldado!','Acércate a su cuerpo (flecha) para reclutarlo']:['¡Ya tienes un esbirro!','Abre MENÚ → Esbirros, tócalo y elige una sala'];
- const x=24,y=150,w=312,h=46,pul=T.p===2?.5+.5*Math.sin(t*5):0;g.save();g.beginPath();g.roundRect(x,y,w,h,12);g.fillStyle='rgba(30,22,40,.92)';g.fill();g.strokeStyle=T.p===2?'rgba(255,210,74,'+(.6+.4*pul)+')':'#ffd24a';g.lineWidth=2.4;g.stroke();
- g.beginPath();g.arc(x+22,y+h/2,12,0,7);g.fillStyle='#d9a21b';g.fill();fx(g,String(T.p),x+22,y+h/2+5,'#2a1a05',14,'center','rgba(0,0,0,0)',FT2);
- fx(g,L[0],x+42,y+19,'#ffe9b8',12,'left','rgba(0,0,0,.8)',FT2);fx(g,L[1],x+42,y+36,'#f4ead0',10,'left','rgba(0,0,0,.8)');g.restore();};
+MN.tutPausa=()=>{const t=MN.tut();return !t.hecho&&(t.p===1||t.p>=3);};
+MN.tutTick=()=>{const t=MN.tut(),E=C.estado;if(t.hecho||t.p===0)return;let c=t.p;
+ if(t.p===2&&E.cuerpos.some(CU.listo)&&hs.every(h=>h.muerto))t.p=3;
+ if(t.p===2&&!E.cuerpos.length&&!E.sk.length&&!E.esb)t.p=0; // perdió el cuerpo: se repite con el siguiente soldado
+ if(t.p===3&&(E.sk.length>0||E.esb>0))t.p=4;
+ if(t.p===4&&E.esb>0)t.p=5;
+ if(t.p===5&&E.ord.some(v=>v>=0)){t.p=0;t.hecho=true;aviso={txt:'¡Listo! Tu esbirro defiende esa sala',t:3};}
+ if(t.p!==c)C.guardarGem();};
+MN.tutFlecha=function(g,t){const T=MN.tut();if(T.p!==1&&T.p!==3)return;for(const c of C.estado.cuerpos){if(T.p===3&&!CU.listo(c))continue;const y=c.y-34+Math.sin(t*5)*4;g.save();g.translate(c.x,y);g.beginPath();g.moveTo(0,10);g.lineTo(-10,-4);g.lineTo(-4,-4);g.lineTo(-4,-14);g.lineTo(4,-14);g.lineTo(4,-4);g.lineTo(10,-4);g.closePath();g.fillStyle='#ffd24a';g.fill();g.strokeStyle='#6a440a';g.lineWidth=2;g.stroke();g.restore();}};
+MN.tutR=null;
+MN.tutToca=function(p){const T=MN.tut();if(T.p!==1||!MN.tutR||!dentro(p,MN.tutR))return false;T.p=2;C.guardarGem();return true;};
+MN.tutCartel=function(g,t){const T=MN.tut();MN.tutR=null;if(T.hecho||!T.p||T.p===2||MN.v||DG.activo())return;
+ const c0=C.estado.cuerpos[0],n=c0?Math.max(1,C.cuerpo.listo-CU.edad(c0)):C.cuerpo.listo;
+ const L=[null,['¡Cayó un soldado!','Su cuerpo será esqueleto en '+n+' oleadas','TOCA AQUÍ PARA SEGUIR'],null,['¡Su cuerpo ya es esqueleto!','Acércate a él (flecha) para reclutarlo',''],['¡Esqueleto guardado!','MENÚ → Almacén: tócalo y pulsa ACTIVAR',''],['¡Ya pelea por ti!','MENÚ → Esbirros: tócalo y elige una sala','']][T.p];if(!L)return;
+ // no tapar el cuerpo: el cartel va arriba o abajo según dónde esté
+ let sy=-999;for(const c of C.estado.cuerpos)if(T.p===1||CU.listo(c))sy=(c.y-cam.y)*C.zoom;
+ const w=250,h=L[2]?60:46,x=T.p===1?55:8,y=sy>130&&sy<290?420:150,pul=.5+.5*Math.sin(t*5);MN.tutR={x,y,w,h};
+ g.save();g.beginPath();g.roundRect(x,y,w,h,12);g.fillStyle='rgba(30,22,40,.94)';g.fill();g.strokeStyle='rgba(255,210,74,'+(T.p>=4?.6+.4*pul:1)+')';g.lineWidth=2.4;g.stroke();
+ g.beginPath();g.arc(x+18,y+22,11,0,7);g.fillStyle='#d9a21b';g.fill();fx(g,String(Math.min(4,Math.max(1,T.p-1))),x+18,y+27,'#2a1a05',13,'center','rgba(0,0,0,0)',FT2);
+ fx(g,L[0],x+36,y+19,'#ffe9b8',11,'left','rgba(0,0,0,.8)',FT2);fx(g,L[1],x+36,y+35,'#f4ead0',8.5,'left','rgba(0,0,0,.8)');if(L[2])fx(g,L[2],x+w/2,y+53,'#ffd24a',9,'center','rgba(0,0,0,.8)',FT2);g.restore();};
 
 // Sonido sintetizado (WebAudio, sin archivos): música de mazmorra en bucle + efectos básicos. Empieza tras el primer toque. Botón/tecla M = silencio.
 const S={ctx:null,mute:false,mus:null,fx:null,fuego:null,paso:0,prox:0};
@@ -3421,7 +3433,7 @@ function actualizar(dt){TS.tick(dt,dr);if(!DG.activo()&&(CU.ajT=(CU.ajT||0)+dt)>
  else if(dr.esb){IN.aleteo=IN.canon=IN.canonSuelta=false;IN.nu=null;DG.melee(dt);}
  else{S.llamas(dr.firing);L.actualizar(dt,dr,hs,IN.fire&&!K.cargando,chispa);if(IN.aleteo){IN.aleteo=false;A.usar();}A.actualizar(dt,dr,hs,chispa);if(IN.canon){IN.canon=false;K.usar();}if(IN.canonSuelta){IN.canonSuelta=false;K.soltar(dr);}K.actualizar(dt,dr,hs,chispa);if(IN.nu){TS.usarId(IN.nu);IN.nu=null;}}
  EV.tick(dt);
- if(cola>0){sp-=dt;if(sp<=0){hs.push(DG.activo()?Heroe(DG.nivel,hs.length,DG.grupo[hs.length]):Heroe(C.estado.oleada,hs.length,tipoHeroe()));cola--;sp=DG.activo()?1.1:1.6;}}
+ if(cola>0&&!MN.tutPausa()){sp-=dt;if(sp<=0){hs.push(DG.activo()?Heroe(DG.nivel,hs.length,DG.grupo[hs.length]):Heroe(C.estado.oleada,hs.length,tipoHeroe()));cola--;sp=DG.activo()?1.1:1.6;}}
  for(const e of es)e.actualizar(dt,dr,hs,chispa);
  PET.tick(dt);
  Rol.asigna();
@@ -3438,7 +3450,7 @@ function actualizar(dt){TS.tick(dt,dr);if(!DG.activo()&&(CU.ajT=(CU.ajT||0)+dt)>
  flechas=flechas.filter(f=>!f.dead);
  for(let i=pots.length-1;i>=0;i--){const q=pots[i];if(dr.vida<dr.vidaMax&&Math.hypot(q.x-dr.x,q.y-dr.y)<34){dr.vida=Math.min(dr.vidaMax,dr.vida+dr.vidaMax*.5);pots.splice(i,1);S.pocion();aviso={txt:'¡Poción! +50% de vida',t:1.8};chispa(dr.x,dr.y-16,'humo');}}
  if(!DG.activo())CU.revisar(dr);for(const pu of C.puertas)pu.fl=Math.max(0,(pu.fl||0)-dt);
- if(limpia){espera-=dt;if(espera<=0)oleadaNueva();}
+ if(limpia&&!MN.tutPausa()){espera-=dt;if(espera<=0)oleadaNueva();}
  fxs.forEach(f=>f.t+=dt);fxs=fxs.filter(f=>f.t<.6);txs.forEach(x=>{x.t+=dt;x.y-=22*dt;});txs=txs.filter(x=>x.t<1.4);
  if(dr.ce)dr.vida=dr.ce.vida;
  if(dr.vida<=0&&!dr.ce&&!dr.espec){est='derrota';tFin=t;if(DG.activo())MN.cq().d++;perdida=C.estado.oleada;const o=C.estado.oleada;if(o>1&&!DG.activo()){const d=Math.min(2,o-1);for(const c of C.estado.cuerpos)c.o-=d;C.estado.oleada=o-d;} // al perder retrocedes solo 2 oleadas (mínimo la 1): conservas oro, salas, objetos, esqueletos y cuerpos (con su edad)

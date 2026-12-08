@@ -201,18 +201,29 @@ D.sello=function(g,t){
 D.selloToca=function(p){if(C.modo!=='normal'||DG.activo()||C.estado.salas>=C.eco.max)return false;
  const r=C.selloRect(),x=p.x/C.zoom+cam.x,y=p.y/C.zoom+cam.y;return x>r.x-10&&x<r.x+r.w+10&&y>r.y-6&&y<r.y+r.h+50;};
 
-// TUTORIAL DE ESBIRROS: en la oleada C.cuerpo.garantiza el primer soldado vencido SIEMPRE deja cuerpo (una sola vez); luego el juego te guía:
-// 1 acércate al cuerpo y recluta · 2 abre MENÚ → Esbirros · 3 colócalo en una sala. Se guarda en C.gem.mn.tut (por partida).
+// TUTORIAL DE ESBIRROS (guardado en C.gem.mn.tut.p): en la oleada C.cuerpo.garantiza el primer soldado vencido SIEMPRE deja cuerpo (una vez).
+// 1 aviso del cuerpo (pausa, toca el cartel para seguir) · 2 espera a que se vuelva esqueleto (juego normal) · 3 reclutar el cuerpo ya esqueleto (pausa)
+// · 4 Almacén → ACTIVAR (pausa) · 5 Esbirros → colocarlo en una sala (pausa). Mientras explica (1,3,4,5) NO avanzan las oleadas.
 MN.tut=()=>{const m=MN.d();m.tut=m.tut||{p:0,hecho:false};return m.tut;};
-MN.tutForza=tipo=>{const E=C.estado,t=MN.tut();return C.modo==='normal'&&!DG.activo()&&tipo==='soldado'&&!t.hecho&&t.p===0&&E.oleada>=C.cuerpo.garantiza&&E.esb===0;};
+MN.tutForza=tipo=>{const E=C.estado,t=MN.tut();return C.modo==='normal'&&!DG.activo()&&tipo==='soldado'&&!t.hecho&&t.p===0&&E.oleada>=C.cuerpo.garantiza&&E.esb===0&&E.sk.length===0;};
 MN.tutInicia=()=>{const t=MN.tut();t.p=1;C.guardarGem();};
-MN.tutTick=()=>{const t=MN.tut(),E=C.estado;if(t.hecho||t.p===0)return;
- if(t.p===1&&(E.esb>=1)){t.p=2;C.guardarGem();}
- if(t.p===1&&E.esb===0&&!E.cuerpos.length){t.p=0;} // lo perdió: se repite con el siguiente soldado
- if(t.p===2&&E.ord.some(v=>v>=0)){t.p=0;t.hecho=true;C.guardarGem();aviso={txt:'¡Listo! Tu esbirro defiende esa sala',t:3};}};
-MN.tutFlecha=function(g,t){const T=MN.tut();if(T.p!==1)return;for(const c of C.estado.cuerpos){const y=c.y-34+Math.sin(t*5)*4;g.save();g.translate(c.x,y);g.beginPath();g.moveTo(0,10);g.lineTo(-10,-4);g.lineTo(-4,-4);g.lineTo(-4,-14);g.lineTo(4,-14);g.lineTo(4,-4);g.lineTo(10,-4);g.closePath();g.fillStyle='#ffd24a';g.fill();g.strokeStyle='#6a440a';g.lineWidth=2;g.stroke();g.restore();}};
-MN.tutCartel=function(g,t){const T=MN.tut();if(T.hecho||!T.p||MN.v||DG.activo())return;
- const L=T.p===1?['¡Cayó un soldado!','Acércate a su cuerpo (flecha) para reclutarlo']:['¡Ya tienes un esbirro!','Abre MENÚ → Esbirros, tócalo y elige una sala'];
- const x=24,y=150,w=312,h=46,pul=T.p===2?.5+.5*Math.sin(t*5):0;g.save();g.beginPath();g.roundRect(x,y,w,h,12);g.fillStyle='rgba(30,22,40,.92)';g.fill();g.strokeStyle=T.p===2?'rgba(255,210,74,'+(.6+.4*pul)+')':'#ffd24a';g.lineWidth=2.4;g.stroke();
- g.beginPath();g.arc(x+22,y+h/2,12,0,7);g.fillStyle='#d9a21b';g.fill();fx(g,String(T.p),x+22,y+h/2+5,'#2a1a05',14,'center','rgba(0,0,0,0)',FT2);
- fx(g,L[0],x+42,y+19,'#ffe9b8',12,'left','rgba(0,0,0,.8)',FT2);fx(g,L[1],x+42,y+36,'#f4ead0',10,'left','rgba(0,0,0,.8)');g.restore();};
+MN.tutPausa=()=>{const t=MN.tut();return !t.hecho&&(t.p===1||t.p>=3);};
+MN.tutTick=()=>{const t=MN.tut(),E=C.estado;if(t.hecho||t.p===0)return;let c=t.p;
+ if(t.p===2&&E.cuerpos.some(CU.listo)&&hs.every(h=>h.muerto))t.p=3;
+ if(t.p===2&&!E.cuerpos.length&&!E.sk.length&&!E.esb)t.p=0; // perdió el cuerpo: se repite con el siguiente soldado
+ if(t.p===3&&(E.sk.length>0||E.esb>0))t.p=4;
+ if(t.p===4&&E.esb>0)t.p=5;
+ if(t.p===5&&E.ord.some(v=>v>=0)){t.p=0;t.hecho=true;aviso={txt:'¡Listo! Tu esbirro defiende esa sala',t:3};}
+ if(t.p!==c)C.guardarGem();};
+MN.tutFlecha=function(g,t){const T=MN.tut();if(T.p!==1&&T.p!==3)return;for(const c of C.estado.cuerpos){if(T.p===3&&!CU.listo(c))continue;const y=c.y-34+Math.sin(t*5)*4;g.save();g.translate(c.x,y);g.beginPath();g.moveTo(0,10);g.lineTo(-10,-4);g.lineTo(-4,-4);g.lineTo(-4,-14);g.lineTo(4,-14);g.lineTo(4,-4);g.lineTo(10,-4);g.closePath();g.fillStyle='#ffd24a';g.fill();g.strokeStyle='#6a440a';g.lineWidth=2;g.stroke();g.restore();}};
+MN.tutR=null;
+MN.tutToca=function(p){const T=MN.tut();if(T.p!==1||!MN.tutR||!dentro(p,MN.tutR))return false;T.p=2;C.guardarGem();return true;};
+MN.tutCartel=function(g,t){const T=MN.tut();MN.tutR=null;if(T.hecho||!T.p||T.p===2||MN.v||DG.activo())return;
+ const c0=C.estado.cuerpos[0],n=c0?Math.max(1,C.cuerpo.listo-CU.edad(c0)):C.cuerpo.listo;
+ const L=[null,['¡Cayó un soldado!','Su cuerpo será esqueleto en '+n+' oleadas','TOCA AQUÍ PARA SEGUIR'],null,['¡Su cuerpo ya es esqueleto!','Acércate a él (flecha) para reclutarlo',''],['¡Esqueleto guardado!','MENÚ → Almacén: tócalo y pulsa ACTIVAR',''],['¡Ya pelea por ti!','MENÚ → Esbirros: tócalo y elige una sala','']][T.p];if(!L)return;
+ // no tapar el cuerpo: el cartel va arriba o abajo según dónde esté
+ let sy=-999;for(const c of C.estado.cuerpos)if(T.p===1||CU.listo(c))sy=(c.y-cam.y)*C.zoom;
+ const w=250,h=L[2]?60:46,x=T.p===1?55:8,y=sy>130&&sy<290?420:150,pul=.5+.5*Math.sin(t*5);MN.tutR={x,y,w,h};
+ g.save();g.beginPath();g.roundRect(x,y,w,h,12);g.fillStyle='rgba(30,22,40,.94)';g.fill();g.strokeStyle='rgba(255,210,74,'+(T.p>=4?.6+.4*pul:1)+')';g.lineWidth=2.4;g.stroke();
+ g.beginPath();g.arc(x+18,y+22,11,0,7);g.fillStyle='#d9a21b';g.fill();fx(g,String(Math.min(4,Math.max(1,T.p-1))),x+18,y+27,'#2a1a05',13,'center','rgba(0,0,0,0)',FT2);
+ fx(g,L[0],x+36,y+19,'#ffe9b8',11,'left','rgba(0,0,0,.8)',FT2);fx(g,L[1],x+36,y+35,'#f4ead0',8.5,'left','rgba(0,0,0,.8)');if(L[2])fx(g,L[2],x+w/2,y+53,'#ffd24a',9,'center','rgba(0,0,0,.8)',FT2);g.restore();};

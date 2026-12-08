@@ -537,3 +537,7 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Comprar sala: hay que tocar la puerta DOS veces (conf2 'sala', 3 s); el cartel dice "¡TOCA 2 VECES!".
 - Al superar cada oleada recuperas 10% de la vida máxima (texto flotante "+N vida"); no aplica en Conquista/test.
 - Tutorial de esbirros (MN.tut* en menu.js, guardado en C.gem.mn.tut): en la oleada C.cuerpo.garantiza (3) el primer soldado vencido deja cuerpo SIEMPRE, una sola vez (si aún no tienes esbirros). Pasos: 1 flecha sobre el cuerpo + cartel "recluta", 2 cartel "Abre MENÚ → Esbirros", 3 al colocar el esbirro en una sala termina.
+
+## Tutorial de esbirros corregido + máximo de salas
+- El tutorial ahora pausa las oleadas (no salen héroes ni empieza la siguiente) mientras explica: 1 aviso del cuerpo (tocar el cartel para seguir), 2 espera a que sea esqueleto (juego normal; tarda C.cuerpo.listo oleadas), 3 reclutar, 4 Almacén → ACTIVAR, 5 Esbirros → colocar en una sala. El cartel se mueve arriba/abajo para no tapar el cuerpo.
+- Máximo de salas bajado a 3 (C.eco.max). Partidas con más salas las conservan pero no pueden comprar más. Precios 80 / 450.
