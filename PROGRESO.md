@@ -586,3 +586,8 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Costo en gemas rojas por logros hechos: 0,2,3,5,7,10,13,17,22,28 (solo sube si logras; fallar no lo encarece). Salir del cuarto cancela el intento.
 - El multiplicador lo llevas tú: afecta al dragón y esbirros de la sala donde estás; cambiar a otra sala tarda 1 s (ENT.cd). No aplica en Conquista ni modo test.
 - Guarda en estado.ent {r,s,n,mx}. Stats muestra multiplicador y mejor DPS.
+
+## Entrenamiento: sala grande, zonas y peluche esquivador
+- Sala de entrenamiento más ancha (C.ent.w=448, alto hasta 520 si hay sitio; el mundo se ensancha acorde). C.calGeo la trata aparte.
+- Dos zonas separadas por una línea pintada: PRUEBA DE DAÑO (dummy, al fondo) y ARENA DEL PELUCHE (hacia la puerta). El dummy solo recibe daño desde su zona y el peluche desde la arena.
+- El peluche esquiva más cuantos más logros llevas: huye de ti si te acercas y, al apuntarle, salta de lado (probabilidad y frecuencia suben con el nivel).

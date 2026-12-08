@@ -10,11 +10,13 @@ ENT.mult=y=>{const q=ENT.q();return q&&q.n>0&&ENT.sal>=0&&C.salaDe(y)===ENT.sal?
 ENT.costo=q=>C.ent.gemas[Math.min(q.n,C.ent.gemas.length-1)];
 ENT.lista=h=>ENT.objs.length?h.concat(ENT.objs):h; // héroes + dummy/peluche cuando estás dentro del cuarto
 ENT.dentro=()=>{const q=ENT.q();if(!q||!dr)return false;const g=C.calGeo(q);return dr.x>g.x0&&dr.x<g.x1&&dr.y>g.y0&&dr.y<g.y1;};
-ENT.dummyPos=g=>({x:g.L?g.x0+62:g.x1-62,y:(g.y0+g.y1)/2-70});
+ENT.split=g=>g.L?g.x0+C.ent.zd:g.x1-C.ent.zd; // línea que separa la zona del dummy (fondo) de la arena del peluche (hacia la puerta)
+ENT.enDummy=g=>g.L?dr.x<ENT.split(g):dr.x>ENT.split(g);
+ENT.dummyPos=g=>({x:g.L?g.x0+C.ent.zd/2+8:g.x1-C.ent.zd/2-8,y:(g.y0+g.y1)/2});
 ENT.nuevoDummy=g=>{const{x,y}=ENT.dummyPos(g);
  return{x,y,vida:1e9,vidaMax:1e9,muerto:false,kx:0,ky:0,est:'',t:0,flash:0,tipo:'dummy',
   dano(d){this.vida=1e9;ENT.reg.push({t:performance.now(),d});this.flash=.12;}};};
-ENT.nuevoPeluche=(g,q)=>{const h=Heroe(1,0,'soldado');h.vida=h.vidaMax=1e9;h.x=(g.x0+g.x1)/2;h.y=g.y1-90;h.face=1;h.est='persigue';h.mov=true;h.tipo='soldado';
+ENT.nuevoPeluche=(g,q)=>{const h=Heroe(1,0,'soldado');h.vida=h.vidaMax=1e9;h.x=g.L?g.x1-90:g.x0+90;h.y=(g.y0+g.y1)/2;h.face=1;h.est='persigue';h.mov=true;h.tipo='soldado';
  h.ac=0;h.meta=C.ent.meta+C.ent.metaSube*q.n;h.rest=C.ent.dur;h.fase='run';h.dirT=0;h.vx=h.vy=0;h.fin=0;
  h.dano=function(d){if(h.fase!=='run')return;h.ac+=d/((C.lanza.dano*(dr.mult||1))||1);h.flash=.1;};return h;};
 ENT.empezar=function(){const q=ENT.q();if(!q||!ENT.dentro()||(ENT.pl&&ENT.pl.fase==='run'))return;
@@ -32,15 +34,22 @@ ENT.tick=function(dt){const q=ENT.q();ENT.cd=Math.max(0,ENT.cd-dt);
  const d=ENT.dummy;d.flash=Math.max(0,d.flash-dt);d.vida=1e9;
  const now=performance.now();while(ENT.reg.length&&now-ENT.reg[0].t>2000)ENT.reg.shift();
  let s=0;for(const r of ENT.reg)s+=r.d;ENT.dps=s/2;if(ENT.dps>ENT.mx)ENT.mx=ENT.dps;
- const pl=ENT.pl;ENT.objs.length=0;ENT.objs.push(d);
+ const pl=ENT.pl,zd=ENT.enDummy(g);ENT.objs.length=0;if(zd)ENT.objs.push(d); // el dummy solo se golpea desde su zona; el peluche, desde la arena
  if(pl){
   pl.flash=Math.max(0,pl.flash-dt);pl.t+=dt;pl.fc=Math.max(0,(pl.fc||0)-dt);
-  if(pl.fase==='run'){ENT.objs.push(pl);pl.rest-=dt;pl.dirT-=dt;
-   const sp=Math.min(C.ent.velMax,C.ent.vel+C.ent.velSube*q.n);
+  if(pl.fase==='run'){if(!zd)ENT.objs.push(pl);pl.rest-=dt;pl.dirT-=dt;
+   const sp=Math.min(C.ent.velMax,C.ent.vel+C.ent.velSube*q.n),esq=Math.min(1,.12+.1*q.n); // esq = ganas de esquivar (sube con cada logro)
    if(pl.dirT<=0){const a=Math.random()*6.283;pl.vx=Math.cos(a)*sp;pl.vy=Math.sin(a)*sp*.8;pl.dirT=.7+Math.random()*.9;}
-   const x0=g.x0+34,x1=g.x1-34,y0=g.y0+130,y1=g.y1-40;let nx=pl.x+pl.vx*dt,ny=pl.y+pl.vy*dt;
-   if(nx<x0||nx>x1){pl.vx=-pl.vx;nx=Math.max(x0,Math.min(x1,nx));}if(ny<y0||ny>y1){pl.vy=-pl.vy;ny=Math.max(y0,Math.min(y1,ny));}
-   pl.x=nx;pl.y=ny;if(Math.abs(pl.vx)>8)pl.face=pl.vx>0?1:-1;
+   const ddx=pl.x-dr.x,ddy=pl.y-dr.y,dist=Math.hypot(ddx,ddy)||1;
+   pl.eCd=Math.max(0,(pl.eCd||0)-dt);pl.eT=Math.max(0,(pl.eT||0)-dt);pl.eCk=(pl.eCk||0)-dt;
+   const ap=Math.hypot(dr.dirX,dr.dirY)||1,cosA=(dr.dirX*ddx+dr.dirY*ddy)/(ap*dist),apunta=cosA>.9&&dist<C.lanza.alcance+60&&(dr.firing||K.cargando||IN.fire);
+   if(apunta&&pl.eCd<=0&&pl.eCk<=0){pl.eCk=.2;if(Math.random()<esq){const sg=(dr.dirX*ddy-dr.dirY*ddx)>0?1:-1;pl.ex=-dr.dirY/ap*sg;pl.ey=dr.dirX/ap*sg;pl.eT=.22;pl.eCd=Math.max(.45,1.7-1.2*esq);S.ale&&S.ale();}} // esquiva: salto lateral al verte apuntar
+   let mvx=pl.vx,mvy=pl.vy;
+   if(dist<200){const f=(1-dist/200)*(40+210*esq);mvx+=ddx/dist*f;mvy+=ddy/dist*f*.8;} // huye de ti (más cuanto más difícil)
+   if(pl.eT>0){mvx=pl.ex*360;mvy=pl.ey*300;}
+   const ar=C.calGeo(q),sx=ENT.split(ar),xa=ar.L?sx+26:ar.x0+34,xb=ar.L?ar.x1-34:sx-26,y0=ar.y0+100,y1=ar.y1-40;let nx=pl.x+mvx*dt,ny=pl.y+mvy*dt;
+   if(nx<xa||nx>xb){pl.vx=-pl.vx;nx=Math.max(xa,Math.min(xb,nx));}if(ny<y0||ny>y1){pl.vy=-pl.vy;ny=Math.max(y0,Math.min(y1,ny));}
+   pl.x=nx;pl.y=ny;if(Math.abs(mvx)>8)pl.face=mvx>0?1:-1;
    if(pl.ac>=pl.meta){pl.fase='ok';pl.fin=1.4;q.n=Math.min(C.ent.max,q.n+1);C.guardar();S.sala&&S.sala();S.moneda&&S.moneda();aviso={txt:'¡LOGRADO! Multiplicador x'+ENT.m(q).toFixed(1),t:2.6};}
    else if(pl.rest<=0){pl.fase='mal';pl.fin=1.4;aviso={txt:'Se acabó el tiempo. Inténtalo de nuevo',t:2.2};}}
   else{pl.fin-=dt;if(pl.fin<=0)ENT.pl=null;}}
@@ -66,7 +75,8 @@ ENT.dibujar=function(g,t){const q=ENT.q();if(!q)return;const o=C.calGeo(q),vw=C.
  if(o.x1+30<cam.x||o.x0-30>cam.x+vw||o.y1+30<cam.y||o.y0-30>cam.y+vh)return;
  if(!ENT.dummy)ENT.dummy=ENT.nuevoDummy(o);const d=ENT.dummy;Object.assign(d,ENT.dummyPos(o));
  ENT.dibDummy(g,d,t);
- fx(g,'ENTRENAMIENTO',(o.x0+o.x1)/2,o.y0+34,'#ffe9b8',14,'center',null,FT2);
+ {const sx=ENT.split(o),ax=(sx+(o.L?o.x1:o.x0))/2,dx=(sx+(o.L?o.x0:o.x1))/2;g.save();g.strokeStyle='rgba(240,200,120,.55)';g.lineWidth=3;g.setLineDash([10,9]);g.beginPath();g.moveTo(sx,o.y0+28);g.lineTo(sx,o.y1-28);g.stroke();g.restore(); // línea pintada en el piso
+ fx(g,'PRUEBA DE DAÑO',dx,o.y0+40,'#ffe9b8',12,'center',null,FT2);fx(g,'ARENA DEL PELUCHE',ax,o.y0+40,'#ffb35a',12,'center',null,FT2);}
  const pl=ENT.pl;if(pl){D.heroe(g,pl);
   g.save();g.translate(pl.x,pl.y);g.strokeStyle='#e8364f';g.lineWidth=1.6;g.lineCap='round';g.beginPath();g.moveTo(-3,-22);g.lineTo(3,-16);g.moveTo(3,-22);g.lineTo(-3,-16);g.stroke();g.restore(); // puntada de peluche
   if(pl.fase==='run'){const w=44,p=Math.min(1,pl.ac/pl.meta),bx=pl.x-w/2,by=pl.y-52;g.fillStyle='rgba(20,14,10,.7)';g.beginPath();g.roundRect(bx-2,by-2,w+4,9,4);g.fill();g.fillStyle='#ff7a3a';g.beginPath();g.roundRect(bx,by,Math.max(2,w*p),5,3);g.fill();}

@@ -39,7 +39,7 @@ C.selloRect=()=>{const s=C.sala;return{x:s.x+s.w/2-38,y:s.y-58,w:76,h:58};}; // 
 // Geometría: sala de abajo = 9 filas (tesoro); cada sala extra = 7 filas + un muro igual al de arriba (cara de piedra con arco abierto).
 C.puerta=38;C.pared=112; // medio ancho transitable del arco; alto del muro divisor (igual que el muro superior)
 C.recalc=function(){const n=C.estado.salas,T=C.T,cl=C.estado.cal;C.piso.filas=C.modo==='test'?17:8+7*(n-1);
- const h=C.piso.filas*T+(n-1)*C.pared,ri=C.estado.rit,en=C.estado.ent,eL=cl.some(c=>c.s===0)||(ri&&ri.s===0)||(en&&en.s===0)?C.prision.lado:0,eR=cl.some(c=>c.s===1)||(ri&&ri.s===1)||(en&&en.s===1)?C.prision.lado:0; // el mundo se ensancha solo del lado donde hay un calabozo
+ const h=C.piso.filas*T+(n-1)*C.pared,ri=C.estado.rit,en=C.estado.ent,ld=sd=>Math.max(cl.some(c=>c.s===sd)||(ri&&ri.s===sd)?C.prision.lado:0,en&&en.s===sd?C.ent.w+32:0),eL=ld(0),eR=ld(1); // el mundo se ensancha solo del lado donde hay un calabozo
  C.mundo={w:C.piso.cols*T+2*C.muro.lado+eL+eR,h:h+C.muro.arriba+C.muro.abajo};
  C.sala={x:C.muro.lado+eL,y:C.muro.arriba,w:C.piso.cols*T,h:h};
  const B=C.sala.y+C.sala.h;C.divs=[];for(let i=n-1;i>=1;i--)C.divs.push(B-8*T-(i-1)*(7*T+C.pared));}; // y de la base de cada muro divisor, de arriba a abajo
@@ -94,8 +94,8 @@ C.recalc();
 
 // Bono de esbirros: cada esbirro vivo en la sala suma +10% de daño a los demás (y al dragón) de esa sala; se acumula.
 C.bono=.1;C.esbVivos=[];
-C.calGeo=function(c){const s=C.sala,P=C.prision,k=C.estado.salas-1-c.r,Ft=k===0?s.y:C.divs[k-1],Fb=k===C.divs.length?s.y+s.h:C.divs[k]-C.pared,y0=Math.round(Ft+(Fb-Ft-P.h)/2),L=c.s===0,x0=L?s.x-72-P.w:s.x+s.w+72,yc=y0+P.h/2;
- return{x0,x1:x0+P.w,y0,y1:y0+P.h,L,gy0:yc-P.gap,gy1:yc+P.gap};}; // cuarto lateral: 72 px de muro con arco y luego el cuarto
+C.calGeo=function(c){const s=C.sala,P=C.prision,k=C.estado.salas-1-c.r,Ft=k===0?s.y:C.divs[k-1],Fb=k===C.divs.length?s.y+s.h:C.divs[k]-C.pared,en=c===C.estado.ent,W=en?C.ent.w:P.w,H=en?Math.max(P.h,Math.min(C.ent.hMax,Fb-Ft)):P.h,y0=Math.round(Ft+(Fb-Ft-H)/2),L=c.s===0,x0=L?s.x-72-W:s.x+s.w+72,yc=y0+H/2; // la sala de entrenamiento es más ancha (y más alta si hay sitio)
+ return{x0,x1:x0+W,y0,y1:y0+H,L,gy0:yc-P.gap,gy1:yc+P.gap};}; // cuarto lateral: 72 px de muro con arco y luego el cuarto
 C.celdaGeo=function(i){const q=C.calGeo(C.estado.cal[Math.floor(i/3)]),j=i%3,Z=C.prision.cz,w=96*Z,x0=q.L?q.x0:q.x1-w; // 3 celdas apiladas al fondo del cuarto, con reja hacia el pasillo
  return{x0,x1:x0+w,cy:q.y0+(C.prision.h-276*Z)/2+(j+.5)*92*Z,izq:q.L};};
 // Zona transitable del dragón = la sala + (por cada cuarto añadido: calabozo o ritual) un pasillo de la puerta + el cuarto. Todo se calcula de la geometría
@@ -130,6 +130,6 @@ C.salasExtra=[
  {id:'ent',n:'ENTRENAMIENTO',d:'Dummy de DPS y peluche: multiplicador personal',col:['#6a3410','#f08a3a','#ffe0c0'],ocupa:(r,s)=>C.slotEnt(r,s)?0:null,
   costo:()=>C.estado.ent?null:C.ent.costoOro,cont:()=>(C.estado.ent?1:0)+'/1',comprar:(r,s)=>comprarEnt(r,s),mover:(i,r,s)=>moverEnt(r,s)}];
 C.salaEn=(r,s)=>{for(const t of C.salasExtra){const i=t.ocupa(r,s);if(i!==null)return{t,i};}return null;}; // qué sala extra ocupa ese lado
-C.ent={costoOro:5000,max:10,paso:.1,dur:14,meta:1.2,metaSube:.1,vel:55,velSube:9,velMax:130,gemas:[0,2,3,5,7,10,13,17,22,28]}; // entrenamiento: 1er intento gratis; cada logro +0.1 al multiplicador (x1.1, x1.2...) y el siguiente cuesta más gemas rojas
+C.ent={w:448,hMax:520,zd:150,costoOro:5000,max:10,paso:.1,dur:14,meta:1.2,metaSube:.1,vel:55,velSube:9,velMax:130,gemas:[0,2,3,5,7,10,13,17,22,28]}; // entrenamiento: 1er intento gratis; cada logro +0.1 al multiplicador (x1.1, x1.2...) y el siguiente cuesta más gemas rojas
 C.slotEnt=(r,s)=>{const q=C.estado.ent;return !!q&&q.r===r&&q.s===s;};
 C.slotRit=(r,s)=>{const q=C.estado.rit;return !!q&&q.r===r&&q.s===s;};
