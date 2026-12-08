@@ -494,3 +494,7 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 ## Corrección: dash de 2 cargas y mordida (hecho)
 - Dash con DASH x2: con 2 cargas, el 1º uso = dash normal; el 2º uso seguido = aleteo + mini dash (dr.dashCombo). Con 1 carga que se recargó (o sin aleteo) = dash solo. La marca se borra al recargar a 2 cargas o al gastar la última.
 - Mordida (remate del dragón): ahora apunta sola al enemigo más cercano (TS.apunta); sin enemigos usa hacia donde miras. El remate tras las garras ya buscaba al más cercano.
+
+## Modo test con habilidades reales + más vida a The player (hecho)
+- Modo TEST: ya no hay paleta de habilidades de prueba ni botones asignables; salen los botones y habilidades del juego real (fuego, dash x2 con aleteo, cañón, garras, aliento antiguo y mordida como remate de las garras, con sus recargas). Siguen LIMPIAR / HÉROES / JEFE y el panel EVENTOS.
+- The player: vida base 150 → 300 (C.jugador.vida; +10% por oleada).

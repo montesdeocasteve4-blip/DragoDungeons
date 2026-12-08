@@ -72,7 +72,6 @@ IN.ic={
 // ---- colocación y dibujo de todos los botones ----
 IN.dibBotones=function(g,combustible,sobrecalent,aleteo,dash){const esb=DG.esbJ(),list=[],tst=C.modo==='test';
  list.push({k:'fuego',b:IN.bFuego,ic:esb?IN.ic.espada:IN.ic.fuego,c:['#ff9a3a','#a8200c','#ffd98a'],lis:esb||!sobrecalent,pres:IN.fire,sobre:sobrecalent&&!esb,arco:esb?undefined:combustible,arcoC:sobrecalent?'#ff6a5a':'#fff'});
- if(tst){for(const o of list)IN.boton(g,o.b,o);return;}
  const dcd=esb?C.dashE.cd:C.dash.cd,dn=dr.dashC===undefined?1:dr.dashC|0,dm=dr.dMax||1;
  if(C.hab('dash'))list.push({k:'dash',b:IN.bDash,ic:IN.ic.dash,c:['#6fd3ee','#1b6f96','#d6f1ff'],lis:dn>=1,frac:dash,seg:(1-dash)*dcd});
  if(!esb){

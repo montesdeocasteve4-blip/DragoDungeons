@@ -27,8 +27,6 @@ TS.bPal=i=>({x:6+i*39,y:112,w:36,h:34});
 TS.bS=()=>[IN.bAleteo,IN.bDash,IN.bCanon];TS.bHer={x:8,y:480,w:64,h:28};TS.bJef={x:8,y:512,w:64,h:28};TS.bLim={x:8,y:448,w:64,h:28};
 TS.toque=function(p){if(!TS.activo())return false;let ok=false;
  if(dentro(p,IN.bModo)){TS.salir();return true;}
- for(let i=0;i<TS.hab.length;i++)if(dentro(p,TS.bPal(i))){const ya=TS.slot.indexOf(i);if(ya>=0)TS.asig=ya;else{TS.slot[TS.asig]=i;TS.asig=(TS.asig+1)%3;}TS.sel=i;return true;} // la paleta equipa la habilidad en el siguiente botón
- TS.bS().forEach((b,k)=>{if(Math.hypot(p.x-b.x,p.y-b.y)<b.r+10){TS.usar(TS.slot[k]);ok=true;}});if(ok)return true;
  if(dentro(p,TS.bHer)){for(let i=0;i<3;i++)hs.push(Heroe(C.estado.oleada,hs.length,tipoHeroe()));return true;}
  if(dentro(p,TS.bJef)){hs.push(Heroe(C.estado.oleada,hs.length,'jefeE'));for(let i=0;i<3;i++)hs.push(Heroe(C.estado.oleada,hs.length,'arquero'));return true;}
  if(dentro(p,TS.bLim)){for(const h of hs)h.muerto=true;return true;}
@@ -39,7 +37,7 @@ TS.usar=function(i){const h=TS.hab[i===undefined?TS.sel:i];if((TS.cd[h.id]||0)>0
 TS.usarId=id=>TS.usar(TS.hab.findIndex(h=>h.id===id));
 TS.tick=function(dt,d){if(S.cg&&!K.cargando&&!TS.fx.some(f=>f.k==='ant'&&f.t<.65))S.cargaFin&&S.cargaFin();d.pz=-1;d.furia=0;d.pecho=0;d.aleT=0;d.serio=0;d.boca=0;d.esc=1;TS.t+=dt;TS.sac=Math.max(0,TS.sac-dt*1.4);if(TS.activo())d.vida=d.vidaMax;
  for(const k in TS.cd)TS.cd[k]=Math.max(0,TS.cd[k]-dt);
- {const viv=hs.some(h=>!h.muerto&&h.vida>0);if(viv&&!TS.hadH&&!TS.activo())TS.cd.mor=Math.max(TS.cd.mor||0,8);TS.hadH=viv;} // la mordida no está lista hasta ~8 s después de empezar la batalla
+ {const viv=hs.some(h=>!h.muerto&&h.vida>0);if(viv&&!TS.hadH)TS.cd.mor=Math.max(TS.cd.mor||0,8);TS.hadH=viv;} // la mordida no está lista hasta ~8 s después de empezar la batalla
  const s=C.sala;
  for(const h of hs){if(h.muerto)continue;
   if(h.ard>0){h.ard-=dt;h.dano(TD()*.22*dt,true);}
@@ -50,7 +48,7 @@ TS.tick=function(dt,d){if(S.cg&&!K.cargando&&!TS.fx.some(f=>f.k==='ant'&&f.t<.65
   if(h.stun>0){h.stun-=dt;const ya=h.y;h.x+=(h.kx||0)*dt;h.y+=(h.ky||0)*dt;const f=Math.pow(.02,dt);h.kx*=f;h.ky*=f;h.x=Math.max(s.x+14,Math.min(s.x+s.w-14,h.x));h.y=Math.max(s.y+24,Math.min(s.y+s.h-12,h.y));C.chocar(h,ya);}}
  for(let i=TS.fx.length-1;i>=0;i--){const f=TS.fx[i];f.t+=dt;TS.paso[f.k](f,dt,d);if(f.t>=f.max){TS.fx.splice(i,1);if(f.k==='gar')TS.combo(d,f);}}};
 // MORDIDA como remate de las garras: solo si tras las 3 garras aún hay un enemigo cerca, cooldown propio de 10 s
-TS.combo=(d,f)=>{if(TS.activo()||f.n<3||!C.hab('mordida')||(TS.cd.mor||0)>0||dr.esb||dr.espec)return;let b=null,bd=125;for(const h of TS.vivos(d)){const l=Math.hypot(h.x-d.x,h.y-d.y);if(l<bd){bd=l;b=h;}}if(!b)return;const l=bd||1,vx=(b.x-d.x)/l,vy=(b.y-d.y)/l;if(Math.abs(vx)>.2)d.face=vx>0?1:-1;TS.cd.mor=10;TS.fx.push({k:'mor',t:0,max:1.3,vx,vy,sala:C.salaDe(d.y)});S.ale&&S.ale();};
+TS.combo=(d,f)=>{if(f.n<3||!C.hab('mordida')||(TS.cd.mor||0)>0||dr.esb||dr.espec)return;let b=null,bd=125;for(const h of TS.vivos(d)){const l=Math.hypot(h.x-d.x,h.y-d.y);if(l<bd){bd=l;b=h;}}if(!b)return;const l=bd||1,vx=(b.x-d.x)/l,vy=(b.y-d.y)/l;if(Math.abs(vx)>.2)d.face=vx>0?1:-1;TS.cd.mor=10;TS.fx.push({k:'mor',t:0,max:1.3,vx,vy,sala:C.salaDe(d.y)});S.ale&&S.ale();};
 TS.mueve=(h,x,y)=>{const ya=h.y,s=C.sala;h.x=Math.max(s.x+14,Math.min(s.x+s.w-14,x));h.y=Math.max(s.y+24,Math.min(s.y+s.h-12,y));C.chocar(h,ya);};
 TS.largo=(f,x,y,a,max)=>{const s=C.sala;let L=0;while(L<max){const px=x+Math.cos(a)*(L+8),py=y+Math.sin(a)*(L+8)*.8;if(px<s.x+4||px>s.x+s.w-4||py<s.y+16||C.salaDe(py+14)!==f.sala)break;L+=8;}return Math.max(40,L);};
 TS.paso={
@@ -209,9 +207,4 @@ TS.hud=function(g){if(!TS.activo())return;
  // botón de salir (sobre el de modos)
  const b=IN.bModo;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle='#2f6a3a';g.fill();g.strokeStyle='#7dff8a';g.lineWidth=1.8;g.stroke();g.strokeStyle='#fff';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(b.x+12,b.y+9);g.lineTo(b.x+b.w-12,b.y+b.h-9);g.moveTo(b.x+b.w-12,b.y+9);g.lineTo(b.x+12,b.y+b.h-9);g.stroke();
  fx(g,'TEST',54,104,'#7dff8a',11);
- TS.hab.forEach((h,i)=>{const q=TS.bPal(i),on=TS.slot.includes(i),cd=TS.cd[h.id]||0;g.beginPath();g.roundRect(q.x,q.y,q.w,q.h,8);g.fillStyle=on?'#6a4a1a':'#2a2530';g.fill();g.strokeStyle=on?'#ffd35c':'#6a5a70';g.lineWidth=on?2.6:1.4;g.stroke();
-  g.save();if(cd>0)g.globalAlpha=.45;TS.icono(g,h.id,q.x+q.w/2,q.y+q.h/2,.95);g.restore();if(cd>0){g.fillStyle='rgba(0,0,0,.5)';g.fillRect(q.x+3,q.y+q.h-6,(q.w-6)*(1-cd/h.cd),3);}});
- fx(g,TS.hab[TS.sel].n,180,158,'#ffe9b8',11,'center');
- TS.bS().forEach((u,k)=>{const h=TS.hab[TS.slot[k]],cd=TS.cd[h.id]||0,lis=cd<=0;IN.boton(g,u,{k:'ts'+h.id,b:u,ic:g2=>TS.icono(g2,h.id,0,0,1.5),c:['#ffb25a','#e0561c','#ffd98a'],lis,frac:1-cd/h.cd,seg:cd});
-  if(k===TS.asig){g.strokeStyle='#ffd35c';g.lineWidth=2.4;g.setLineDash([4,3]);g.beginPath();g.arc(u.x,u.y,u.r+6,0,7);g.stroke();g.setLineDash([]);}});
  for(const[bb,tx,col]of[[TS.bHer,'HÉROES',['#e0705a','#a8362a','#4a110e']],[TS.bJef,'JEFE',['#7ab0d8','#3f6f98','#1a3550']],[TS.bLim,'LIMPIAR',['#9a8ab0','#6a5a88','#2a1f44']]]){const o={x:bb.x,y:bb.y,w:bb.w,h:bb.h};btn(g,o,{txt:tx,col});}};
