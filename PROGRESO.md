@@ -532,3 +532,8 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Revertido el rediseño visual de salas (salas.js, carteles, calabozo del mapa). Se mantiene solo la economía: salas 80/300/900/2600 y +15% oro por sala extra (C.bonoSala, C.premioOro).
 - Panel PRESOS rehecho desde 0 (PR en paneles.js): pasos numerados (1 elige esbirro, 2 elige celda), celdas grandes con nombre y bono del preso, botón de acción que dice qué pasará, y cuadro "¿Cómo funciona?".
 - Siguiente (uno por uno): Esbirros, Salas, Almacén, Mochila, Mascotas, Datos, Tienda, Modos, Tienda de gemas. Ritual y menú/bestiario/eventos/ajustes ya son recientes.
+
+## Doble toque en salas, vida por oleada y tutorial de esbirros
+- Comprar sala: hay que tocar la puerta DOS veces (conf2 'sala', 3 s); el cartel dice "¡TOCA 2 VECES!".
+- Al superar cada oleada recuperas 10% de la vida máxima (texto flotante "+N vida"); no aplica en Conquista/test.
+- Tutorial de esbirros (MN.tut* en menu.js, guardado en C.gem.mn.tut): en la oleada C.cuerpo.garantiza (3) el primer soldado vencido deja cuerpo SIEMPRE, una sola vez (si aún no tienes esbirros). Pasos: 1 flecha sobre el cuerpo + cartel "recluta", 2 cartel "Abre MENÚ → Esbirros", 3 al colocar el esbirro en una sala termina.

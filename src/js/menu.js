@@ -67,7 +67,7 @@ Object.assign(HUDIC,{
 
 // ---------- BARRA DE ARRIBA ----------
 MN.corazon=(g,x,y,s,col)=>{g.save();g.translate(x,y);g.scale(s,s);g.beginPath();g.moveTo(0,5);g.bezierCurveTo(-9,-1,-6,-8,0,-3);g.bezierCurveTo(6,-8,9,-1,0,5);g.fillStyle=col;g.fill();g.strokeStyle='rgba(20,6,4,.9)';g.lineWidth=1.4;g.stroke();g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.ellipse(-3,-2.4,1.6,1,-.6,0,7);g.fill();g.restore();};
-MN.hud=function(g){
+MN.hud=function(g){MN.tutTick();
  const esb=dr.esb,pct=Math.max(0,Math.min(1,dr.vida/dr.vidaMax)),low=pct<.25&&!esb;
  // VIDA: panel con icono, nombre y barra con números
  g.beginPath();g.roundRect(8,5,152,32,11);g.fillStyle='#1d1a22';g.fill();g.strokeStyle=low?'#ff5a4a':esb?'#a8b0a8':'#54bc5a';g.lineWidth=2.2;g.stroke();
@@ -196,7 +196,23 @@ D.sello=function(g,t){
  // cartel con el precio
  const w=84,h=22,x=cx-w/2,y=b+6;g.beginPath();g.roundRect(x,y,w,h,8);g.fillStyle=ok?'#3f9a1e':'#3a3646';g.fill();g.strokeStyle=ok?'#d8ffb0':'#8a8498';g.lineWidth=2;g.stroke();
  D.moneda(g,x+16,y+11,1);fx(g,String(c),x+26,y+16,ok?'#fff6b0':'#c9c1d6',13,'left','rgba(0,0,0,.85)');
- fx(g,ok?'¡TOCA PARA ABRIR!':'SALA SELLADA',cx,y+h+14,ok?'#d8ffb0':'#e8e2f0',10,'center','rgba(0,0,0,.9)',FT2);
+ fx(g,ok?'¡TOCA 2 VECES!':'SALA SELLADA',cx,y+h+14,ok?'#d8ffb0':'#e8e2f0',10,'center','rgba(0,0,0,.9)',FT2);
  g.restore();};
 D.selloToca=function(p){if(C.modo!=='normal'||DG.activo()||C.estado.salas>=C.eco.max)return false;
  const r=C.selloRect(),x=p.x/C.zoom+cam.x,y=p.y/C.zoom+cam.y;return x>r.x-10&&x<r.x+r.w+10&&y>r.y-6&&y<r.y+r.h+50;};
+
+// TUTORIAL DE ESBIRROS: en la oleada C.cuerpo.garantiza el primer soldado vencido SIEMPRE deja cuerpo (una sola vez); luego el juego te guía:
+// 1 acércate al cuerpo y recluta · 2 abre MENÚ → Esbirros · 3 colócalo en una sala. Se guarda en C.gem.mn.tut (por partida).
+MN.tut=()=>{const m=MN.d();m.tut=m.tut||{p:0,hecho:false};return m.tut;};
+MN.tutForza=tipo=>{const E=C.estado,t=MN.tut();return C.modo==='normal'&&!DG.activo()&&tipo==='soldado'&&!t.hecho&&t.p===0&&E.oleada>=C.cuerpo.garantiza&&E.esb===0;};
+MN.tutInicia=()=>{const t=MN.tut();t.p=1;C.guardarGem();};
+MN.tutTick=()=>{const t=MN.tut(),E=C.estado;if(t.hecho||t.p===0)return;
+ if(t.p===1&&(E.esb>=1)){t.p=2;C.guardarGem();}
+ if(t.p===1&&E.esb===0&&!E.cuerpos.length){t.p=0;} // lo perdió: se repite con el siguiente soldado
+ if(t.p===2&&E.ord.some(v=>v>=0)){t.p=0;t.hecho=true;C.guardarGem();aviso={txt:'¡Listo! Tu esbirro defiende esa sala',t:3};}};
+MN.tutFlecha=function(g,t){const T=MN.tut();if(T.p!==1)return;for(const c of C.estado.cuerpos){const y=c.y-34+Math.sin(t*5)*4;g.save();g.translate(c.x,y);g.beginPath();g.moveTo(0,10);g.lineTo(-10,-4);g.lineTo(-4,-4);g.lineTo(-4,-14);g.lineTo(4,-14);g.lineTo(4,-4);g.lineTo(10,-4);g.closePath();g.fillStyle='#ffd24a';g.fill();g.strokeStyle='#6a440a';g.lineWidth=2;g.stroke();g.restore();}};
+MN.tutCartel=function(g,t){const T=MN.tut();if(T.hecho||!T.p||MN.v||DG.activo())return;
+ const L=T.p===1?['¡Cayó un soldado!','Acércate a su cuerpo (flecha) para reclutarlo']:['¡Ya tienes un esbirro!','Abre MENÚ → Esbirros, tócalo y elige una sala'];
+ const x=24,y=150,w=312,h=46,pul=T.p===2?.5+.5*Math.sin(t*5):0;g.save();g.beginPath();g.roundRect(x,y,w,h,12);g.fillStyle='rgba(30,22,40,.92)';g.fill();g.strokeStyle=T.p===2?'rgba(255,210,74,'+(.6+.4*pul)+')':'#ffd24a';g.lineWidth=2.4;g.stroke();
+ g.beginPath();g.arc(x+22,y+h/2,12,0,7);g.fillStyle='#d9a21b';g.fill();fx(g,String(T.p),x+22,y+h/2+5,'#2a1a05',14,'center','rgba(0,0,0,0)',FT2);
+ fx(g,L[0],x+42,y+19,'#ffe9b8',12,'left','rgba(0,0,0,.8)',FT2);fx(g,L[1],x+42,y+36,'#f4ead0',10,'left','rgba(0,0,0,.8)');g.restore();};

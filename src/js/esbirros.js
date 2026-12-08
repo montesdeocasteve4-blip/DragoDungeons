@@ -14,7 +14,7 @@ CU.ajusta=function(c){const s=C.sala,cx=s.x+s.w/2;let x=Math.max(s.x+34,Math.min
  for(const d of C.divs){const a=d-C.pared-8-16,b=d+10+16;if(y>a&&y<b)y=(y-a<b-y)?a:b;}
  x=Math.round(x);y=Math.round(y);if(x!==c.x||y!==c.y){c.x=x;c.y=y;return true;}return false;};
 CU.ajustaTodos=function(){let m=false;for(const c of C.estado.cuerpos)if(CU.ajusta(c))m=true;if(m)C.guardar();};
-CU.nuevo=function(x,y,tipo){const s=C.sala,L=C.estado.cuerpos,K=C.cuerpo;if(C.estado.oleada<K.desde||L.length>=K.max||L.filter(c=>c.o===C.estado.oleada).length>=K.porOleada||Math.random()>=K.prob)return; // 10% por héroe, máx 2 por oleada
+CU.nuevo=function(x,y,tipo){const s=C.sala,L=C.estado.cuerpos,K=C.cuerpo;const forz=MN.tutForza(tipo);if(!forz&&(C.estado.oleada<K.desde||L.length>=K.max||L.filter(c=>c.o===C.estado.oleada).length>=K.porOleada||Math.random()>=K.prob))return;if(forz)MN.tutInicia(); // 10% por héroe, máx 2 por oleada
  {const c={x:Math.round(Math.max(s.x+34,Math.min(s.x+s.w-34,x))),y:Math.round(y),o:C.estado.oleada,f:Math.random()<.5?-1:1,t:tipo||'soldado'};CU.ajusta(c);L.push(c);}};
 CU.celdaLibre=()=>C.estado.pris.length<C.estado.cal.length*3;
 CU.revisar=function(d){CU.cerca=null;CU.carcel=null;if(CU.abierto!==null)return;let m=64,m2=64;
