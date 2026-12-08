@@ -548,3 +548,6 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 ## Poción naranja y sin robo al inicio
 - Poción naranja (cura 30%): al vencer un héroe suelta una con prob. C.pocNaranja(): 75% hasta la oleada 10, luego baja 7% por oleada hasta 8%. Si no sale, queda el 10% de la roja (50%). Máx 12 pociones en el suelo (C.eco.pocN).
 - Oleadas 1 a 10 (C.eco.sinRobo): los héroes no van a por tu oro, todos atacan (Rol.asigna).
+
+## Héroes nerfeados (daño base x0.64)
+- Soldado 14→9, Lancero 19→12, Arquero 11→7, Escudero 9→6, Jefe 15→10, Jefe escudero 11→7, The player 10→6 (su daga = daño x1.8). Todo en config.js; el bestiario lo lee de ahí. Siguen escalando +10% de daño por oleada.
