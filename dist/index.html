@@ -3275,17 +3275,36 @@ MN.tutTick=()=>{const t=MN.tut(),E=C.estado;if(t.hecho||t.p===0)return;let c=t.p
  if(t.p===5&&E.ord.some(v=>v>=0)){t.p=0;t.hecho=true;aviso={txt:'¡Listo! Tu esbirro defiende esa sala',t:3};}
  if(t.p!==c)C.guardarGem();};
 MN.tutFlecha=function(g,t){const T=MN.tut();if(T.p!==1&&T.p!==3)return;for(const c of C.estado.cuerpos){if(T.p===3&&!CU.listo(c))continue;const y=c.y-34+Math.sin(t*5)*4;g.save();g.translate(c.x,y);g.beginPath();g.moveTo(0,10);g.lineTo(-10,-4);g.lineTo(-4,-4);g.lineTo(-4,-14);g.lineTo(4,-14);g.lineTo(4,-4);g.lineTo(10,-4);g.closePath();g.fillStyle='#ffd24a';g.fill();g.strokeStyle='#6a440a';g.lineWidth=2;g.stroke();g.restore();}};
-MN.tutR=null;
-MN.tutToca=function(p){const T=MN.tut();if(T.p!==1||!MN.tutR||!dentro(p,MN.tutR))return false;T.p=2;C.guardarGem();return true;};
-MN.tutCartel=function(g,t){const T=MN.tut();MN.tutR=null;if(T.hecho||!T.p||T.p===2||MN.v||DG.activo())return;
- const c0=C.estado.cuerpos[0],n=c0?Math.max(1,C.cuerpo.listo-CU.edad(c0)):C.cuerpo.listo;
- const L=[null,['¡Cayó un soldado!','Su cuerpo será esqueleto en '+n+' oleadas','TOCA AQUÍ PARA SEGUIR'],null,['¡Su cuerpo ya es esqueleto!','Acércate a él (flecha) para reclutarlo',''],['¡Esqueleto guardado!','MENÚ → Almacén: tócalo y pulsa ACTIVAR',''],['¡Ya pelea por ti!','MENÚ → Esbirros: tócalo y elige una sala','']][T.p];if(!L)return;
- // no tapar el cuerpo: el cartel va arriba o abajo según dónde esté
- let sy=-999;for(const c of C.estado.cuerpos)if(T.p===1||CU.listo(c))sy=(c.y-cam.y)*C.zoom;
- const w=250,h=L[2]?60:46,x=T.p===1?55:8,y=sy>130&&sy<290?420:150,pul=.5+.5*Math.sin(t*5);MN.tutR={x,y,w,h};
- g.save();g.beginPath();g.roundRect(x,y,w,h,12);g.fillStyle='rgba(30,22,40,.94)';g.fill();g.strokeStyle='rgba(255,210,74,'+(T.p>=4?.6+.4*pul:1)+')';g.lineWidth=2.4;g.stroke();
- g.beginPath();g.arc(x+18,y+22,11,0,7);g.fillStyle='#d9a21b';g.fill();fx(g,String(Math.min(4,Math.max(1,T.p-1))),x+18,y+27,'#2a1a05',13,'center','rgba(0,0,0,0)',FT2);
- fx(g,L[0],x+36,y+19,'#ffe9b8',11,'left','rgba(0,0,0,.8)',FT2);fx(g,L[1],x+36,y+35,'#f4ead0',8.5,'left','rgba(0,0,0,.8)');if(L[2])fx(g,L[2],x+w/2,y+53,'#ffd24a',9,'center','rgba(0,0,0,.8)',FT2);g.restore();};
+// Cualquier toque cierra el aviso del paso 1 (el toque se consume para no mover al dragón).
+MN.tutToca=function(p){const T=MN.tut();if(T.p!==1)return false;T.p=2;C.guardarGem();return true;};
+// GUÍA: señala con un aro dorado EL botón exacto que toca pulsar (menú → panel → botón) y escribe una frase corta en una barrita abajo a la izquierda (no tapa nada).
+MN.tutObjetivo=function(){const TU=MN.tut(),E=C.estado;if(TU.hecho||TU.p<3)return null;
+ const abierto=CA.abierto||SK.abierto||RI.abierto||MO.abierto||MA.abierto||ST.abierto||DM.abierto||T.abierta||GE.abierto;
+ if(TU.p===3)return null; // reclutar: flecha sobre el cuerpo
+ const hub=MN.v==='hub',card=id=>{const k=MN.layout().K.find(q=>q.s.id===id);return k&&k.b;};
+ const quiere=TU.p===4?'almacen':'esbirros';
+ if(TU.p===4&&SK.abierto){const it=SK.items(),i=it.findIndex(q=>q.loc==='sk');
+  if(SK.sel&&SK.sel.loc==='sk')return{r:SK.bUso,txt:'Pulsa ACTIVAR'};
+  if(i>=0)return{r:SK.card(i%SK.VIS),txt:'Toca tu esqueleto'};}
+ if(TU.p===5&&CA.abierto&&CA.tab===1){const P=EQ.puestos().slots;
+  if(EQ.sel===null){const q=P.find(z=>z.idx>=0&&z.sala<0);if(q)return{r:q,txt:'Toca tu esbirro'};}
+  else{const q=P.find(z=>z.idx<0&&z.sala>=0&&z.fila.length<z.cap);if(q)return{r:q,txt:'Ponlo en una sala'};}}
+ if(hub){const b=card(quiere);if(b)return{r:b,txt:'Elige '+(quiere==='almacen'?'ALMACÉN':'ESBIRROS')};}
+ if(MN.volv())return{r:MN.bVolver,txt:'Vuelve atrás'};
+ if(abierto||MN.v)return null;
+ return{r:IN.bMenu,txt:'Abre el MENÚ'};};
+MN.tutCartel=function(g,t){const T=MN.tut();if(T.hecho||!T.p||T.p===2||DG.activo())return;
+ let L=null,ob=null;
+ if(T.p===1){const c0=C.estado.cuerpos[0],n=c0?Math.max(1,C.cuerpo.listo-CU.edad(c0)):C.cuerpo.listo;L=['Cayó un soldado','Será esqueleto en '+n+' oleadas','Toca para seguir'];}
+ else if(T.p===3)L=['Su cuerpo ya es esqueleto','Acércate a él (flecha)','para reclutarlo'];
+ else{ob=MN.tutObjetivo();if(ob)L=[ob.txt];}
+ if(!L)return;
+ g.save();
+ if(ob){const r=ob.r,pul=.5+.5*Math.sin(t*6),i=4+pul*2;g.beginPath();g.roundRect(r.x-i,r.y-i,r.w+2*i,r.h+2*i,12);g.strokeStyle='rgba(255,226,122,'+(.5+.4*pul)+')';g.lineWidth=5;g.stroke();g.strokeStyle='#fff3b0';g.lineWidth=2;g.stroke();
+  const abajo=r.y<150,ax=r.x+r.w/2,ay=abajo?r.y+r.h+i+8+pul*4:r.y-i-8-pul*4,d=abajo?-1:1;g.beginPath();g.moveTo(ax,ay);g.lineTo(ax-9,ay+d*14);g.lineTo(ax+9,ay+d*14);g.closePath();g.fillStyle='#ffd24a';g.fill();g.strokeStyle='#6a440a';g.lineWidth=2;g.stroke();}
+ const h=L.length>1?14+L.length*12:28,w=ob?150:172,x=8,y=632-h;g.beginPath();g.roundRect(x,y,w,h,9);g.fillStyle='rgba(30,22,40,.94)';g.fill();g.strokeStyle='#ffd24a';g.lineWidth=2;g.stroke();
+ L.forEach((q,k)=>fx(g,q,x+10,y+16+k*12,k?'#f4ead0':'#ffe9b8',k?8.5:ob?11:10,'left','rgba(0,0,0,.8)',k?FT:FT2));
+ g.restore();};
 
 // Sonido sintetizado (WebAudio, sin archivos): música de mazmorra en bucle + efectos básicos. Empieza tras el primer toque. Botón/tecla M = silencio.
 const S={ctx:null,mute:false,mus:null,fx:null,fuego:null,paso:0,prox:0};

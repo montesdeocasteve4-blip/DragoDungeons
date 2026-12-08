@@ -541,3 +541,6 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 ## Tutorial de esbirros corregido + máximo de salas
 - El tutorial ahora pausa las oleadas (no salen héroes ni empieza la siguiente) mientras explica: 1 aviso del cuerpo (tocar el cartel para seguir), 2 espera a que sea esqueleto (juego normal; tarda C.cuerpo.listo oleadas), 3 reclutar, 4 Almacén → ACTIVAR, 5 Esbirros → colocar en una sala. El cartel se mueve arriba/abajo para no tapar el cuerpo.
 - Máximo de salas bajado a 3 (C.eco.max). Partidas con más salas las conservan pero no pueden comprar más. Precios 80 / 450.
+
+## Tutorial guiado por paneles
+- Ya no hay cartel grande. El juego señala con un aro dorado y una flecha el botón exacto (MENÚ → Almacén → tu esqueleto → ACTIVAR → MENÚ → Esbirros → tu esbirro → una sala) y escribe una frase corta en una barrita abajo a la izquierda (no tapa nada). Si abres otro panel, señala ◀ para volver. Paso 1: cualquier toque cierra el aviso. (MN.tutObjetivo / MN.tutCartel en menu.js.)
