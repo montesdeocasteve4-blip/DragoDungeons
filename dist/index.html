@@ -2626,25 +2626,33 @@ DM.dibujar=function(g,t){const E=C.estado,dun=DG.activo(),q=DG.niveles[DG.mapa],
  botonX(g,DM.bCerrar);avisoPanel(g);};
 // ===== Tienda de gemas rojas: objetos para tu mazmorra =====
 const GE={abierto:false,bCerrar:{x:110,y:578,w:140,h:34}};
-GE.items=[{id:'pm',tipo:'maldita',nombre:'POCIÓN MALDITA',costo:2,desc:['Devuelve a la vida a un esbirro','para usarlo de preso','(panel de esqueletos)'],ok:'¡Poción maldita!'},
- {id:'ve',tipo:'veneno',nombre:'VENENO',costo:2,desc:['Envenena a un preso y lo','vuelve esbirro otra vez','(panel de calabozos)'],ok:'¡Veneno!'},
+GE.items=[{id:'pm',tipo:'maldita',nombre:'POCIÓN MALDITA',costo:2,desc:['Devuelve a la vida a un esbirro','para usarlo de preso','(se usa en SALAS > ESBIRROS)'],ok:'¡Poción maldita!'},
+ {id:'ve',tipo:'veneno',nombre:'VENENO',costo:2,desc:['Envenena a un preso y lo','vuelve esbirro otra vez','(se usa en SALAS > PRESOS)'],ok:'¡Veneno!'},
  {id:'perro',tipo:'mascota',nombre:'PERRO ESQUELETO',costo:8,desc:['Mascota: recoge cadáveres,','muerde y da x1.5 vida','(equípalo en MASCOTAS)'],ok:'¡Perro esqueleto!'}];
-GE.card=i=>({x:26,y:130+i*148,w:308,h:140});GE.btn=i=>{const c=GE.card(i);return{x:c.x+112,y:c.y+c.h-46,w:c.w-126,h:38};};
+GE.card=i=>({x:24,y:128+i*124,w:312,h:116});GE.btn=i=>{const c=GE.card(i);return{x:c.x+196,y:c.y+c.h-46,w:106,h:38};};
 GE.abrir=()=>{if(C.gem.desbl)GE.abierto=true;};GE.cerrar=()=>{GE.abierto=false;};
+GE.tiene=it=>it.tipo==='mascota'?(C.gem.pets.includes(it.id)?1:0):C.gem[it.id];
 GE.tocar=function(x,y){const p={x,y};if(dentro(p,GE.bCerrar)||x<10||x>350||y<30||y>630){GE.cerrar();return;}
- GE.items.forEach((it,i)=>{if(!dentro(p,GE.btn(i)))return;if(C.gem.n<it.costo){aviso={txt:'Te faltan '+(it.costo-C.gem.n)+' gemas',t:1.8};return;}
-  if(it.tipo==='mascota'){if(C.gem.pets.includes(it.id)){aviso={txt:'Ya la tienes: equípala en MASCOTAS',t:2};return;}C.gem.n-=it.costo;C.gem.pets.push(it.id);C.guardarGem();S.pocion();aviso={txt:it.ok+' Equípalo en MASCOTAS',t:2.6};return;}
-  C.gem.n-=it.costo;C.gem[it.id]++;C.guardarGem();S.pocion();aviso={txt:it.ok+' Tienes '+C.gem[it.id],t:2.4};});};
-GE.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:584},'GEMAS ROJAS','Objetos para tu mazmorra');
- g.beginPath();g.roundRect(110,92,140,30,15);g.fillStyle='#2a1c2e';g.fill();g.strokeStyle='#d8243a';g.lineWidth=2;g.stroke();D.gema(g,134,107,1.2);g.fillStyle='#ffd8dc';g.font='17px '+FT;g.textAlign='left';g.fillText(C.gem.n,152,113);
- GE.items.forEach((it,i)=>{const c=GE.card(i),b=GE.btn(i),ok=C.gem.n>=it.costo;
-  g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,14);let gr=g.createLinearGradient(0,c.y,0,c.y+c.h);gr.addColorStop(0,'#f4ead0');gr.addColorStop(1,'#dccca2');g.fillStyle=gr;g.fill();g.strokeStyle='#7a5a34';g.lineWidth=2.4;g.stroke();
-  const gl=g.createRadialGradient(c.x+62,c.y+58,4,c.x+62,c.y+58,50);gl.addColorStop(0,it.tipo==='maldita'?'rgba(190,120,255,.45)':'rgba(120,255,140,.45)');gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(c.x+10,c.y+8,104,100);
-  if(it.tipo==='mascota'){g.save();g.translate(c.x+58,c.y+74);g.scale(1.75,1.75);D.perro(g,{x:0,y:0,face:1,t,mov:false,est:'idle',pa:0});g.restore();}else D.frasco(g,c.x+62,c.y+66+Math.sin(t*2+i)*2,2,it.tipo);
-  g.fillStyle='#4a2c14';g.textAlign='left';g.font='15px '+FT;g.fillText(it.nombre,c.x+112,c.y+28);g.font='11px '+FT;it.desc.forEach((d,k)=>g.fillText(d,c.x+112,c.y+48+k*14));g.fillStyle='#7a5a3a';g.font='10px '+FT;g.fillText(it.tipo==='mascota'?(C.gem.pets.includes(it.id)?'Comprado':'No la tienes'):'Tienes: '+C.gem[it.id],c.x+14,c.y+128);
-  g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,12);const g2=g.createLinearGradient(0,b.y,0,b.y+b.h);g2.addColorStop(0,ok?'#e0566a':'#b8b0a0');g2.addColorStop(1,ok?'#a8243a':'#9a9284');g.fillStyle=g2;g.fill();g.strokeStyle=ok?'#4a0a14':'#6a6258';g.lineWidth=3;g.stroke();
-  D.gema(g,b.x+b.w/2-22,b.y+b.h/2,1.4);g.fillStyle=ok?'#fff':'#6a2a20';g.font='22px '+FT;g.textAlign='left';g.fillText(it.costo,b.x+b.w/2-4,b.y+b.h/2+8);});
- botonX(g,GE.bCerrar);avisoPanel(g,556);};
+ GE.items.forEach((it,i)=>{if(!dentro(p,GE.btn(i)))return;if(it.tipo==='mascota'&&GE.tiene(it)){aviso={txt:'Ya lo tienes: equípalo en MASCOTAS',t:2};return;}
+  if(C.gem.n<it.costo){aviso={txt:'Te faltan '+(it.costo-C.gem.n)+' gemas · gánalas en la Conquista',t:2.2};return;}
+  if(!conf2('ge'+i,'Toca otra vez: '+it.costo+' gemas por '+it.nombre.toLowerCase()))return;
+  C.gem.n-=it.costo;if(it.tipo==='mascota'){C.gem.pets.push(it.id);C.guardarGem();S.pocion();aviso={txt:it.ok+' Equípalo en MASCOTAS',t:2.6};return;}
+  C.gem[it.id]++;C.guardarGem();S.pocion();aviso={txt:it.ok+' Tienes '+C.gem[it.id],t:2.4};});};
+// Panel de gemas: tarjeta por objeto (vista, para qué sirve, cuántos tienes) y botón de compra con doble toque.
+GE.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.84)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:578},'GEMAS ROJAS','Objetos especiales');
+ UI.caja(g,{x:24,y:86,w:120,h:30},'oscura',15);D.gema(g,46,101,1.2);fx(g,String(C.gem.n),62,107,'#ffd8dc',16,'left');
+ fx(g,'Se ganan en la CONQUISTA',336,105,'#6a4a2a',10,'right','rgba(0,0,0,0)');
+ GE.items.forEach((it,i)=>{const c=GE.card(i),b=GE.btn(i),k=GE.tiene(it),pet=it.tipo==='mascota',ok=C.gem.n>=it.costo&&!(pet&&k);
+  UI.caja(g,c,'clara',12);const P={x:c.x+8,y:c.y+8,w:92,h:c.h-16};piedra(g,P,9);
+  g.save();g.beginPath();g.roundRect(P.x,P.y,P.w,P.h,9);g.clip();const gl=g.createRadialGradient(P.x+46,P.y+56,4,P.x+46,P.y+56,56);gl.addColorStop(0,it.tipo==='maldita'?'rgba(190,120,255,.5)':it.tipo==='veneno'?'rgba(120,255,140,.45)':'rgba(255,230,190,.35)');gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(P.x,P.y,P.w,P.h);
+  if(pet){g.translate(P.x+42,P.y+74);g.scale(1.5,1.5);D.perro(g,{x:0,y:0,face:1,t,mov:false,est:'idle',pa:0});}else D.frasco(g,P.x+46,P.y+58+Math.sin(t*2+i)*2,1.7,it.tipo);g.restore();
+  fx(g,it.nombre,c.x+110,c.y+24,'#4a2c14',12,'left','rgba(0,0,0,0)',FT2);
+  it.desc.slice(0,2).forEach((d,j)=>fx(g,d,c.x+110,c.y+42+j*13,'#6a4a2a',10,'left','rgba(0,0,0,0)'));
+  fx(g,it.desc[2]||'',c.x+110,c.y+68,'#8a6a3a',9,'left','rgba(0,0,0,0)');
+  g.beginPath();g.roundRect(c.x+110,c.y+80,80,22,11);g.fillStyle=k?'#4f8a3a':'rgba(60,45,30,.15)';g.fill();fx(g,pet?(k?'¡Es tuyo!':'No lo tienes'):'Tienes '+k,c.x+150,c.y+95,k?'#fff':'#6a4a2a',9,'center','rgba(0,0,0,0)');
+  0;btn(g,b,{txt:pet&&k?'COMPRADO':'COMPRAR',sub:' ',on:ok,conf:confOn('ge'+i),col:['#e0566a','#a8243a','#4a0a14'],subf:(g,x,y,w,h)=>{if(pet&&k)return;D.gema(g,x+w/2-10,y+h/2+8,.7);fx(g,String(it.costo),x+w/2-2,y+h/2+12,'#fff6c8',10,'left');}});});
+ UI.ayuda(g,502,[['ESBIRRO','luchan por ti en las oleadas'],['PRESO','encerrado, da bonos a la mazmorra']],'ESBIRRO O PRESO',100);
+ botonX(g,GE.bCerrar);avisoPanel(g);};
 
 // ===== MASCOTAS =====
 // Mascotas = compañeros del dragón que se compran con gemas rojas (tienda de gemas) y se equipan desde su panel (MA). Solo una equipada a la vez.

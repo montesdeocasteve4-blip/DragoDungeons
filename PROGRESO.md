@@ -562,3 +562,11 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 
 ## Aviso del paso 1 sin pausa
 - Al caer el soldado el aviso es solo informativo: el juego sigue normal (sin pausa, sin tocar nada) y se quita solo a los 9 s. Las pausas empiezan en el paso 3 (reclutar).
+
+## Paneles viejos rehechos (uno por uno)
+- Ayudas comunes en paneles.js (UI.caja/titulo/ayuda/barra/vacio) y avisos como pastilla arriba (ya no tapan botones).
+- Esbirros, Salas, Presos, Almacén, Mochila, Mascotas: rehechos antes en esta tarea (fichas, cajas de ayuda, botones grandes).
+- Datos: 4 fichas (vida, daño, oro, oleada), pestañas TÚ/MAZMORRA/GEMAS, filas a rayas y un consejo por pestaña.
+- Tienda: cuadrícula 3x3, tocar = ficha abajo con COMPRAR/VENDER grandes; vender pide doble toque; barra de espacio de decoración (x/40); objetos de pared bien centrados.
+- Conquista (Modos): pestañas NIVEL 1/2, ficha del jefe (héroes, vida de puertas, tus esbirros, premio), 3 pasos, marcador, aviso si no tienes esbirros; entrar/salir con doble toque.
+- Gemas rojas: tarjetas con "tienes N", compra con doble toque, textos corregidos (se usan en SALAS > ESBIRROS / PRESOS), caja que explica esbirro vs preso.
