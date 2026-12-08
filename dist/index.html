@@ -1923,37 +1923,40 @@ EQ.dibujar=function(g,t){const E=C.estado,P=EQ.puestos(),sel=EQ.sel;
 const MO={abierto:false,tab:0,bCerrar:{x:110,y:578,w:140,h:34},tabs:[{x:24,y:90,w:150,h:30},{x:186,y:90,w:150,h:30}]};
 MO.abrir=()=>{MO.abierto=true;MO.tab=0;};MO.cerrar=()=>{MO.abierto=false;};
 MO.lista=function(){const E=C.estado,src=MO.tab===0?E.deco.map(d=>d.t):E.inv,m={};for(const id of src)m[id]=(m[id]||0)+1;return Object.keys(m).map(id=>({id,n:m[id]}));};
-MO.card=i=>({x:24+(i%3)*104,y:132+Math.floor(i/3)*130,w:98,h:122});
+MO.pg=0;MO.VIS=9;
+MO.card=i=>({x:24+(i%3)*104,y:148+Math.floor(i/3)*116,w:98,h:110});
+MO.bAcc=c=>({x:c.x+6,y:c.y+c.h-30,w:c.w-12,h:24});
+MO.pgB=d=>({x:d<0?24:288,y:500,w:48,h:28});
 MO.tocar=function(x,y){const p={x,y},E=C.estado;
  if(dentro(p,MO.bCerrar)||x<10||x>350||y<30||y>630){MO.cerrar();return;}
- MO.tabs.forEach((b,i)=>{if(dentro(p,b))MO.tab=i;});
- MO.lista().forEach((it,i)=>{const c=MO.card(i);if(!dentro(p,{x:c.x+6,y:c.y+c.h-34,w:c.w-12,h:28}))return;
-  if(MO.tab===0){let k=-1;for(let j=E.deco.length-1;j>=0;j--)if(E.deco[j].t===it.id){k=j;break;}
-   if(k>=0){E.deco.splice(k,1);E.inv.push(it.id);MAPA=D.mapa(Q);C.guardar();aviso={txt:T.item(it.id).n+' guardado en la mochila',t:1.6};}}
-  else{if(E.deco.length>=40){aviso={txt:'Mazmorra llena de decoración',t:1.8};return;}MO.cerrar();T.empezar(it.id,true);}});};
+ for(let i=0;i<2;i++)if(dentro(p,MO.tabs[i])){if(MO.tab!==i){MO.tab=i;MO.pg=0;}return;}
+ const L=MO.lista();if(L.length>MO.VIS){if(dentro(p,MO.pgB(-1))&&MO.pg>0){MO.pg--;return;}if(dentro(p,MO.pgB(1))&&(MO.pg+1)*MO.VIS<L.length){MO.pg++;return;}}
+ for(let k=0;k<MO.VIS;k++){const it=L[MO.pg*MO.VIS+k];if(!it)break;const c=MO.card(k);if(!dentro(p,MO.bAcc(c)))continue;
+  if(MO.tab===0){let j=-1;for(let q=E.deco.length-1;q>=0;q--)if(E.deco[q].t===it.id){j=q;break;}
+   if(j>=0){E.deco.splice(j,1);E.inv.push(it.id);MAPA=D.mapa(Q);C.guardar();S.click&&S.click();aviso={txt:T.item(it.id).n+' guardado en la mochila',t:1.6};}}
+  else{if(E.deco.length>=40){aviso={txt:'Mazmorra llena de decoración',t:1.8};return;}MO.cerrar();T.empezar(it.id,true);}
+  return;}};
 MO.dibujar=function(g,t){const E=C.estado;g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);
- marco(g,{x:12,y:46,w:336,h:584},'MOCHILA','Guarda y vuelve a colocar tus objetos');
- MO.tabs.forEach((b,i)=>{const on=MO.tab===i,n=i===0?E.deco.length:E.inv.length;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.fillStyle=on?'#d9a21b':'#b8a97e';g.fill();g.strokeStyle=on?'#8f640c':'#7a5a34';g.lineWidth=2;g.stroke();
-  g.fillStyle=on?'#2a1a05':'#6a5a40';g.font='11px '+FT;g.textAlign='center';g.fillText(i===0?'EN LA MAZMORRA':'GUARDADO',b.x+b.w/2-8,b.y+19);
-  g.beginPath();g.arc(b.x+b.w-18,b.y+15,9,0,7);g.fillStyle=on?'#8f640c':'#7a6a50';g.fill();g.fillStyle='#fff';g.font='10px '+FT;g.fillText(n,b.x+b.w-18,b.y+18.5);});
+ marco(g,{x:12,y:46,w:336,h:584},'MOCHILA','Guarda y vuelve a colocar tu decoración');
+ // pestañas grandes con contador
+ MO.tabs.forEach((b,i)=>{const on=MO.tab===i,n=i===0?E.deco.length:E.inv.length;UI.caja(g,{x:b.x,y:b.y+6,w:b.w,h:34},on?'oro':'clara',9);if(!on){g.fillStyle='rgba(60,45,30,.15)';g.beginPath();g.roundRect(b.x,b.y+6,b.w,34,9);g.fill();}
+  fx(g,i===0?'EN LA MAZMORRA':'EN LA MOCHILA',b.x+12,b.y+28,on?'#4a2c14':'#8a7a5a',10,'left','rgba(255,240,200,0)',FT2);
+  g.beginPath();g.arc(b.x+b.w-17,b.y+23,10,0,7);g.fillStyle=on?'#8f640c':'#a8987a';g.fill();fx(g,String(n),b.x+b.w-17,b.y+27,'#fff',10,'center','rgba(0,0,0,0)',FT2);});
+ fx(g,MO.tab===0?'Lo que ya decora tu mazmorra':'Guardado: colócalo gratis donde quieras',180,142,'#6a4a2a',9,'center','rgba(255,240,200,0)');
  const L=MO.lista();
- if(!L.length){g.fillStyle='#7a5a3a';g.font='12px '+FT;g.textAlign='center';g.fillText(MO.tab===0?'Aún no colocaste objetos':'La mochila está vacía',180,300);
-  g.save();g.translate(180,230);g.scale(2.2,2.2);HUDIC.mo(g,0,0);g.restore();}
- L.forEach((it,i)=>{const d=T.item(it.id),c=MO.card(i);
-  g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,10);let gr=g.createLinearGradient(0,c.y,0,c.y+c.h);gr.addColorStop(0,'#f8eed0');gr.addColorStop(1,'#eadbb0');g.fillStyle=gr;g.fill();g.strokeStyle='#7a5a34';g.lineWidth=2;g.stroke();
-  g.save();g.beginPath();g.roundRect(c.x+7,c.y+7,c.w-14,58,8);g.fillStyle='#3a3441';g.fill();g.clip();
-  const lg=g.createRadialGradient(c.x+c.w/2,c.y+40,2,c.x+c.w/2,c.y+40,44);lg.addColorStop(0,'rgba(120,150,110,.35)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(c.x+7,c.y+7,c.w-14,58);
-  const s=(d.s||1.6)*.9;g.translate(c.x+c.w/2,c.y+42+(d.oy||0)*.9);g.scale(s,s);d.dib(g);if(D.LUZ[it.id])D.llama(g,0,D.LUZ[it.id].dy+4,D.LUZ[it.id].k,t);g.restore();
-  g.beginPath();g.roundRect(c.x+7,c.y+7,c.w-14,58,8);g.strokeStyle='#241309';g.lineWidth=2;g.stroke();
-  g.textAlign='left';g.fillStyle='#4a2c14';g.font='11px '+FT;g.fillText(d.n,c.x+9,c.y+79);
-  g.beginPath();g.roundRect(c.x+c.w-34,c.y+68,26,14,7);g.fillStyle='#5a7a3a';g.fill();g.fillStyle='#fff';g.font='9px '+FT;g.textAlign='center';g.fillText('x'+it.n,c.x+c.w-21,c.y+78);
-  // botón con flecha dibujada: baja a la mochila / sale a la mazmorra
-  const b={x:c.x+6,y:c.y+c.h-34,w:c.w-12,h:28},col=MO.tab===0?'#e6b04a':'#7acb5a';g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle=col;g.fill();g.strokeStyle=MO.tab===0?'#8f640c':'#2f6a1e';g.lineWidth=2;g.stroke();
-  g.strokeStyle='#2a1a05';g.lineWidth=2.6;g.lineCap='round';g.lineJoin='round';const cx=b.x+b.w/2,cy=b.y+b.h/2,u=MO.tab===0?1:-1;
-  g.beginPath();g.moveTo(cx,cy-7*u);g.lineTo(cx,cy+6*u);g.moveTo(cx-6,cy+u*0);g.lineTo(cx,cy+7*u);g.lineTo(cx+6,cy+u*0);g.stroke();
-  g.beginPath();g.moveTo(cx-10,cy+10*u);g.lineTo(cx+10,cy+10*u);g.stroke();});
- g.textAlign='center';g.fillStyle='#6a4a2a';g.font='11px '+FT;g.fillText(MO.tab===0?'Toca la flecha para guardar un objeto':'Toca la flecha para colocarlo gratis',180,568);
- botonX(g,MO.bCerrar);avisoPanel(g,556);};
+ if(!L.length){UI.vacio(g,{x:24,y:156,w:312,h:70},MO.tab===0?'Aún no colocaste decoración':'La mochila está vacía',MO.tab===0?'Compra objetos en la TIENDA':'Guarda objetos desde EN LA MAZMORRA');}
+ for(let k=0;k<MO.VIS;k++){const it=L[MO.pg*MO.VIS+k];if(!it)break;const d=T.item(it.id),c=MO.card(k);
+  UI.caja(g,c,'clara');
+  g.save();g.beginPath();g.roundRect(c.x+6,c.y+6,c.w-12,52,8);g.fillStyle='#3a3441';g.fill();g.clip();
+  const lg=g.createRadialGradient(c.x+c.w/2,c.y+36,2,c.x+c.w/2,c.y+36,44);lg.addColorStop(0,'rgba(120,150,110,.35)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(c.x+6,c.y+6,c.w-12,52);
+  const sc=(d.s||1.6)*.8;g.translate(c.x+c.w/2,c.y+40+(d.oy||0)*.8);g.scale(sc,sc);d.dib(g);if(D.LUZ[it.id])D.llama(g,0,D.LUZ[it.id].dy+4,D.LUZ[it.id].k,t);g.restore();
+  g.beginPath();g.roundRect(c.x+6,c.y+6,c.w-12,52,8);g.strokeStyle='#241309';g.lineWidth=1.8;g.stroke();
+  if(it.n>1){g.beginPath();g.roundRect(c.x+c.w-34,c.y+9,24,14,7);g.fillStyle='#5a7a3a';g.fill();fx(g,'x'+it.n,c.x+c.w-22,c.y+20,'#fff',9,'center','rgba(0,0,0,0)',FT2);}
+  fx(g,d.n,c.x+c.w/2,c.y+72,'#4a2c14',10,'center','rgba(255,240,200,0)',FT2);
+  btn(g,MO.bAcc(c),{txt:MO.tab===0?'GUARDAR':'COLOCAR',col:MO.tab===0?['#e6b04a','#a8740d','#4a2c08']:['#7acb5a','#3f8a24','#1a4a10']});}
+ if(L.length>MO.VIS){const np=Math.ceil(L.length/MO.VIS);btn(g,MO.pgB(-1),{txt:'◀',on:MO.pg>0});btn(g,MO.pgB(1),{txt:'▶',on:MO.pg<np-1});fx(g,'Página '+(MO.pg+1)+' de '+np,180,519,'#4a2c14',10,'center','rgba(255,240,200,0)',FT2);}
+ else if(L.length<=6)UI.ayuda(g,L.length<=3?270:386,[['Guardar','lo quita de la mazmorra sin perderlo'],['Colocar','gratis: tú eliges el lugar'],['Vender','en la TIENDA (recibes su valor)']],null,100);
+ botonX(g,MO.bCerrar);avisoPanel(g);};
 
 // ===== SALAS: panel con SECCIONES (pestañas). Cada sección es un objeto {n,dibujar,tocar}; para añadir más, agrega una a CA.secs. =====
 //  SALAS    → acomodar/mover/construir salas extra (registro C.salasExtra)
