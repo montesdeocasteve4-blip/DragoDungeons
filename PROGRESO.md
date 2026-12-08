@@ -573,3 +573,6 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 
 ## The player desde la oleada 25
 - El evento "The player" (eventos.js, desde) ahora solo puede salir a partir de la oleada 25 (antes 5).
+
+## Letrero de vida
+- El "+N vida" al superar una oleada ahora lleva corazón rojo y texto verde (antes usaba la moneda del oro).
