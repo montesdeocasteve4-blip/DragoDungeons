@@ -13,8 +13,8 @@ const EV={
      for(let j=0;j<2;j++){const h=Heroe(C.estado.oleada,hs.length,'soldado');h.emb=true;h.x=s.x+60+Math.random()*(s.w-120);h.y=y0+30+Math.random()*Math.max(10,y1-y0-80);EV.cola.push({t:.3+Math.random()*3.4,h});n++;}
     }
     S.alarma&&S.alarma();}},
-  {id:'jugador',nombre:'¡El jugador!',desde:3,prob:.12,ok:()=>true, // un solo héroe-jugador: esquiva, hace dash y se cura (inventario limitado)
-   inicia:()=>{hs.push(Heroe(C.estado.oleada,hs.length,'jugador'));aviso={txt:'¡Un JUGADOR entra a tu mazmorra!',t:3};S.alarma&&S.alarma();}}
+  {id:'jugador',nombre:'¡El jugador!',desde:5,prob:.12,ok:()=>true, // un solo héroe-jugador: esquiva, hace dash y se cura (inventario limitado)
+   inicia:()=>{hs.push(Heroe(C.estado.oleada,hs.length,'jugador'));S.alarma&&S.alarma();}}
  ],
  quedan:()=>hs.filter(h=>h.emb&&!h.muerto).length+EV.cola.length, // emboscadores vivos: mientras haya, se muestra el aviso
  cola:[], // emboscadores que aún no han llegado: entran uno a uno con tiempos desiguales
@@ -26,56 +26,79 @@ const EV={
 };
 
 // ===== EL JUGADOR (héroe-evento) =====
-// Se envuelve actualizar/dano/dibujar del Heroe normal: ataca y avanza como un soldado, pero además:
-//  - esquiva flechas (pasos laterales o dash) y golpes cuerpo a cuerpo (dash/retroceso) con un pequeño tiempo de reacción (C.jugador.reac);
-//  - dash propio (dashVel/dashDur, recarga dashCd) con invulnerabilidad breve; no puede esquivar si ya está golpeando (tajo);
-//  - inventario limitado: 1 cura total, 2 pociones de +30 vida, 1 poción de velocidad temporal. Bebe cuando no hay enemigos cerca (o si está muy mal).
+// Se envuelve actualizar/dibujar del Heroe normal: ataca y avanza como un soldado (vida y daño suben con la oleada igual que los demás héroes), pero además:
+//  - esquiva flechas (pasos laterales o dash) y golpes cuerpo a cuerpo (dash/retroceso); solo tiene un tiempo de reacción humano (C.jugador.reac);
+//  - dash propio (dashVel/dashDur, recarga dashCd), sin invulnerabilidad ni debilidades añadidas;
+//  - inventario limitado: 1 cura total, 2 pociones de +30 vida, 1 poción de velocidad temporal. Bebe andando (sin pararse); se ve la botella y los efectos.
 const JU={
- ajusta:function(h){const E=C.jugador;h.pot={full:1,p30:2,vel:1};h.dCd=1;h.dashT=0;h.dashV=null;h.velT=0;h.beb=0;h.potCd=0;h.rt=0;h.ev=null;h.inv0=0;h.gh=[];h.lado=1;
-  const org=h.actualizar,dano0=h.dano,dib0=h.dibujar;
-  h.dano=function(d,cont){if(h.inv0>0)return;dano0(d,cont);}; // invulnerable durante el dash
+ ajusta:function(h){const E=C.jugador;h.pot={full:1,p30:2,vel:1};h.dCd=1;h.dashT=0;h.dashV=null;h.velT=0;h.beb=0;h.bebT=.9;h.bebK=null;h.potCd=0;h.rt=0;h.gh=[];h.lado=1;h.ft=null;
+  const org=h.actualizar,dib0=h.dibujar;
   h.dibujar=function(g){if(h.muerto)return;
    for(const q of h.gh){const c=Object.create(h);c.x=q.x;c.y=q.y;c.flash=0;g.save();g.globalAlpha=Math.max(0,.4*(1-q.t/.28));D.heroe(g,c);g.restore();}
+   if(h.velT>0){g.save();g.strokeStyle='rgba(255,224,90,.7)';g.lineWidth=2;g.lineCap='round';for(let i=0;i<3;i++){const u=(h.t*3+i*.33)%1,yy=h.y-10-i*10;g.globalAlpha=1-u;g.beginPath();g.moveTo(h.x-h.face*(12+u*14),yy);g.lineTo(h.x-h.face*(24+u*20),yy);g.stroke();}g.restore();}
+   if(h.beb>0)JU.dibBebe(g,h,0); // aura y anillo detrás
    dib0(g);
+   if(h.beb>0)JU.dibBebe(g,h,1); // botella, burbujas y chispas delante
    g.fillStyle='#8fe3ff';g.strokeStyle='rgba(0,0,0,.75)';g.lineWidth=3;g.font='10px '+FT;g.textAlign='center';g.strokeText('JUGADOR',h.x,h.y-78);g.fillText('JUGADOR',h.x,h.y-78);
    const it=[];for(let i=0;i<h.pot.full;i++)it.push('#e0504a');for(let i=0;i<h.pot.p30;i++)it.push('#5ad06a');for(let i=0;i<h.pot.vel;i++)it.push('#ffd23c');
    it.forEach((c,i)=>{const x=h.x+(i-(it.length-1)/2)*9,y=h.y-67;g.fillStyle=c;g.strokeStyle='#000';g.lineWidth=1.3;g.beginPath();g.arc(x,y,3.6,0,7);g.fill();g.stroke();});
-   if(h.beb>0){g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2;g.beginPath();g.arc(h.x,h.y-14,18-h.beb*14,0,7);g.stroke();}
-   if(h.dCd<=0){g.fillStyle='#8fe3ff';g.beginPath();g.arc(h.x+17,h.y-67,2.4,0,7);g.fill();}}; // punto celeste = dash listo
+   if(h.dCd<=0){g.fillStyle='#8fe3ff';g.beginPath();g.arc(h.x+17,h.y-67,2.4,0,7);g.fill();}
+   if(h.ft&&h.ft.t<1.3){const f=h.ft;g.save();g.globalAlpha=Math.min(1,(1.3-f.t)*1.6);g.fillStyle=f.col;g.strokeStyle='rgba(0,0,0,.85)';g.lineWidth=3.5;g.font='13px '+FT;g.textAlign='center';g.strokeText(f.txt,h.x,h.y-92-f.t*22);g.fillText(f.txt,h.x,h.y-92-f.t*22);g.restore();}};
   h.actualizar=function(dt,dr,fx,es){
-   h.dCd=Math.max(0,h.dCd-dt);h.potCd=Math.max(0,h.potCd-dt);h.inv0=Math.max(0,h.inv0-dt);h.velT=Math.max(0,h.velT-dt);h.beb=Math.max(0,h.beb-dt);
+   h.dCd=Math.max(0,h.dCd-dt);h.potCd=Math.max(0,h.potCd-dt);h.velT=Math.max(0,h.velT-dt);h.beb=Math.max(0,h.beb-dt);if(h.ft)h.ft.t+=dt;
    for(const q of h.gh)q.t+=dt;h.gh=h.gh.filter(q=>q.t<.28);
    const sh=C.salaDe(h.y),s=C.sala,yA=h.y;
-   const arr=[];for(const e of es)if(!e.muerto&&!e.ctl&&!(e.desp>0))arr.push(e);if(!arr.includes(dr)&&!dr.espec)arr.push(dr);
-   let cerca=1e9,cx=0,cy=0;for(const e of arr){const d=Math.hypot(e.x-h.x,e.y-h.y);if(C.salaDe(e.y)===sh&&d<cerca){cerca=d;cx=e.x;cy=e.y;}}
+   let cerca=1e9,cx=0,cy=0;for(const e of es){if(e.muerto||e.ctl||e.desp>0)continue;const d=Math.hypot(e.x-h.x,e.y-h.y);if(C.salaDe(e.y)===sh&&d<cerca){cerca=d;cx=e.x;cy=e.y;}}
+   if(!dr.espec){const d=Math.hypot(dr.x-h.x,dr.y-h.y);if(C.salaDe(dr.y)===sh&&d<cerca){cerca=d;cx=dr.x;cy=dr.y;}}
    if(h.dashT>0){ // en pleno dash: solo se mueve él
     h.dashT-=dt;h.x+=h.dashV.x*E.dashVel*dt;h.y+=h.dashV.y*E.dashVel*.8*dt;h.mov=true;if(h.dashV.x)h.face=h.dashV.x>0?1:-1;
-    if(Math.random()<.9)h.gh.push({x:h.x,y:h.y,t:0});
+    h.gh.push({x:h.x,y:h.y,t:0});
     h.kx=h.ky=0;h.x=Math.max(s.x+E.r,Math.min(s.x+s.w-E.r,h.x));h.y=Math.max(s.y+E.r+10,Math.min(s.y+s.h-E.r,h.y));C.chocar(h,yA);Pos.piso(h,yA);return;}
-   if(h.beb>0){h.mov=false;h.flash=Math.max(0,h.flash-dt);h.x+=h.kx*dt;h.y+=h.ky*dt;const f=Math.pow(.01,dt);h.kx*=f;h.ky*=f;return;} // bebiendo: quieto un instante (vulnerable)
-   // --- pociones ---
-   const pct=h.vida/h.vidaMax,peligro=cerca<90,mal=pct<.3;
-   if(h.potCd<=0&&(!peligro||pct<.22)){
-    if(h.pot.full>0&&pct<.28){h.pot.full--;h.vida=h.vidaMax;JU.bebe(h,'¡CURA TOTAL!','#e0504a');}
-    else if(h.pot.p30>0&&h.vida<=h.vidaMax-E.curaP&&pct<.6){h.pot.p30--;h.vida=Math.min(h.vidaMax,h.vida+E.curaP);JU.bebe(h,'+'+E.curaP,'#5ad06a');}
-    else if(h.pot.vel>0&&h.velT<=0&&(pct<.5||(cerca<200&&dr.vida>0&&C.salaDe(dr.y)===sh&&Math.random()<dt*.5))){h.pot.vel--;h.velT=E.velDur;JU.bebe(h,'¡VELOCIDAD!','#ffd23c');}
-    if(h.beb>0)return;}
+   // --- pociones (bebe andando, sin pararse) ---
+   const pct=h.vida/h.vidaMax,mal=pct<.3;
+   if(h.potCd<=0){
+    if(h.pot.full>0&&pct<.28){h.pot.full--;h.vida=h.vidaMax;JU.bebe(h,'¡CURA TOTAL!','#ff6a60','full');}
+    else if(h.pot.p30>0&&h.vida<=h.vidaMax-E.curaP&&pct<.6){h.pot.p30--;h.vida=Math.min(h.vidaMax,h.vida+E.curaP);JU.bebe(h,'+'+E.curaP,'#6fe07e','p30');}
+    else if(h.pot.vel>0&&h.velT<=0&&(pct<.5||(cerca<200&&Math.random()<dt*.5))){h.pot.vel--;h.velT=E.velDur;JU.bebe(h,'¡VELOCIDAD!','#ffd23c','vel');}}
    // --- amenazas ---
-   let amen=null,tt=9,ur=false;
+   let amen=null,tt=9;
    for(const f of flechas){if(!f.ally||f.dead||f.sa!==sh)continue;const rx=f.x-h.x,ry=f.y-h.y,v2=f.vx*f.vx+f.vy*f.vy||1,t0=-(rx*f.vx+ry*f.vy)/v2;if(t0<0||t0>.55)continue;const mx=rx+f.vx*t0,my=ry+f.vy*t0;if(Math.hypot(mx,my)<24&&t0<tt){tt=t0;amen={k:'f',f,mx,my};}}
-   if(!amen)for(const e of es){if(e.muerto||e.ctl||C.salaDe(e.y)!==sh)continue;if(e.est==='alza'&&Math.hypot(e.x-h.x,e.y-h.y)<(e.arq?0:92)){const d=Math.hypot(e.x-h.x,e.y-h.y);amen={k:'m',e,d};tt=.2;break;}}
-   if(amen&&h.est!=='tajo'){h.rt+=dt;if(h.rt>=E.reac){ // reaccionó
+   if(!amen)for(const e of es){if(e.muerto||e.ctl||C.salaDe(e.y)!==sh)continue;if(e.est==='alza'&&!e.arq&&Math.hypot(e.x-h.x,e.y-h.y)<92){amen={k:'m',e};tt=.2;break;}}
+   if(amen){h.rt+=dt;if(h.rt>=E.reac){ // reaccionó
      let ex,ey;
-     if(amen.k==='f'){const f=amen.f,l=Math.hypot(f.vx,f.vy)||1,px=-f.vy/l,py=f.vx/l,sg=(amen.mx*px+amen.my*py)>=0?-1:1;ex=px*sg;ey=py*sg;} // perpendicular a la flecha, hacia el lado donde ya iba a pasar de largo
+     if(amen.k==='f'){const f=amen.f,l=Math.hypot(f.vx,f.vy)||1,px=-f.vy/l,py=f.vx/l,sg=(amen.mx*px+amen.my*py)>=0?-1:1;ex=px*sg;ey=py*sg;} // perpendicular a la flecha, hacia el lado por donde ya iba a pasar de largo
      else{const dx=h.x-amen.e.x,dy=h.y-amen.e.y,l=Math.hypot(dx,dy)||1;ex=dx/l+(-dy/l)*h.lado*.6;ey=dy/l+(dx/l)*h.lado*.6;const m=Math.hypot(ex,ey)||1;ex/=m;ey/=m;} // golpe cuerpo a cuerpo: se echa atrás en diagonal
      const urgente=tt<.3||amen.k==='m';
-     if(h.dCd<=0&&urgente&&(amen.k==='f'||Math.random()<.75)){h.dashT=E.dashDur;h.dashV={x:ex,y:ey};h.dCd=E.dashCd;h.inv0=E.dashDur+.08;h.est='persigue';h.t=0;h.pu=null;h.lado=-h.lado;S.dash&&S.dash();h.rt=0;return;}
-     h.x+=ex*E.vel*(h.velT>0?E.velMult:1)*1.5*dt;h.y+=ey*E.vel*1.5*dt;h.mov=true; // sin dash: paso lateral (si la flecha está muy cerca ya no llega)
-     }}else if(!amen)h.rt=0;
+     if(h.dCd<=0&&urgente){h.dashT=E.dashDur;h.dashV={x:ex,y:ey};h.dCd=E.dashCd;h.est='persigue';h.t=0;h.pu=null;h.lado=-h.lado;S.dash&&S.dash();h.rt=0;return;}
+     h.x+=ex*E.vel*(h.velT>0?E.velMult:1)*1.5*dt;h.y+=ey*E.vel*1.5*dt;h.mov=true; // sin dash: paso lateral
+     }}else h.rt=0;
    // --- movimiento normal (soldado) + velocidad extra ---
-   if(mal&&h.pot.p30+h.pot.full>0&&peligro&&cerca<1e9){const dx=h.x-cx,dy=h.y-cy,l=Math.hypot(dx,dy)||1;h.x+=dx/l*E.vel*1.2*dt;h.y+=dy/l*E.vel*.9*dt;} // herido con pociones: se aleja para poder beber
+   if(mal&&h.pot.p30+h.pot.full>0&&cerca<90){const dx=h.x-cx,dy=h.y-cy,l=Math.hypot(dx,dy)||1;h.x+=dx/l*E.vel*1.2*dt;h.y+=dy/l*E.vel*.9*dt;} // herido con pociones: se aleja para beber con calma
    const x0=h.x,y0=h.y;org(dt,dr,fx,es);
    if(h.velT>0){h.x+=(h.x-x0)*(E.velMult-1);h.y+=(h.y-y0)*(E.velMult-1);}
   };},
- bebe:function(h,txt,col){h.beb=.5;h.potCd=1.4;h.est='persigue';h.t=0;h.pu=null;h.mov=false;txs.push({x:h.x,y:h.y-82,t:0,txt});}
+ bebe:function(h,txt,col,k){h.beb=h.bebT;h.bebK=k;h.potCd=1.4;h.ft={txt,col,t:0};S.moneda&&S.moneda();},
+ // Animación de beber: sube la botella a la boca, la inclina y el líquido baja; burbujas y chispas del color de la poción, anillo de luz en los pies.
+ dibBebe:function(g,h,capa){const k=h.bebK,col=k==='full'?'#e0504a':k==='vel'?'#ffd23c':'#5ad06a',luz=k==='full'?'255,110,100':k==='vel'?'255,226,90':'110,235,130',p=1-h.beb/h.bebT,f=h.face;
+  const e=u=>u*u*(3-2*u),sube=e(Math.min(1,p/.25)),baja=e(Math.max(0,Math.min(1,(p-.78)/.22))),al=sube-baja,incl=al*(p>.25&&p<.78?1:Math.min(1,al));
+  g.save();
+  if(capa===0){ // detrás: halo y anillo en el suelo
+   const a=Math.sin(Math.min(1,p)*Math.PI);const gr=g.createRadialGradient(h.x,h.y-24,4,h.x,h.y-24,44);gr.addColorStop(0,'rgba('+luz+','+(.5*a)+')');gr.addColorStop(1,'rgba('+luz+',0)');g.fillStyle=gr;g.beginPath();g.arc(h.x,h.y-24,44,0,7);g.fill();
+   g.strokeStyle='rgba('+luz+','+(.8*(1-p))+')';g.lineWidth=2.5;g.beginPath();g.ellipse(h.x,h.y+2,10+p*30,4+p*11,0,0,7);g.stroke();
+  }else{ // delante: botella + burbujas + chispas
+   const bx=h.x+f*(11-3*al),by=h.y-14-al*21,ang=f*(-incl*2.1); // tumba hacia la boca
+   g.save();g.translate(bx,by);g.rotate(ang);
+   const lv=p<.25?1:p>.78?.12:1-(p-.25)/.53*.88; // nivel del líquido
+   g.fillStyle='rgba(215,240,255,.55)';g.strokeStyle='#0d0a12';g.lineWidth=1.5;
+   g.beginPath();g.moveTo(-2,-9);g.lineTo(2,-9);g.lineTo(2,-5);g.quadraticCurveTo(6.5,-3,6.5,2);g.lineTo(6.5,5);g.quadraticCurveTo(6.5,8,3.5,8);g.lineTo(-3.5,8);g.quadraticCurveTo(-6.5,8,-6.5,5);g.lineTo(-6.5,2);g.quadraticCurveTo(-6.5,-3,-2,-5);g.closePath();g.fill();
+   g.save();g.clip();g.fillStyle=col;g.fillRect(-8,8-14*lv,16,16);g.fillStyle='rgba(255,255,255,.45)';g.fillRect(-8,8-14*lv,16,1.6);g.restore();
+   g.stroke();g.fillStyle='#8a5a2a';g.fillRect(-2.6,-12,5.2,3.6);g.strokeRect(-2.6,-12,5.2,3.6);g.fillStyle='rgba(255,255,255,.8)';g.fillRect(-4.6,0,1.8,5);
+   g.restore();
+   // burbujas que suben desde la botella y chispas alrededor
+   const nb=k==='full'?9:6;for(let i=0;i<nb;i++){const u=(p*1.6+i/nb)%1,a=Math.sin(u*Math.PI),x=h.x+Math.sin(i*2.3+p*6)*(14+i%3*4),y=h.y-10-u*46;g.globalAlpha=a;
+    if(k==='vel'){g.strokeStyle='rgba('+luz+',.9)';g.lineWidth=1.6;g.beginPath();g.moveTo(x,y);g.lineTo(x-f*7,y+3);g.stroke();}
+    else if(i%2){g.fillStyle='rgba('+luz+',.95)';const r=2.2+a*1.6;g.fillRect(x-r/3,y-r,r*.66,r*2);g.fillRect(x-r,y-r/3,r*2,r*.66);} // crucecitas de curación
+    else{g.strokeStyle='rgba('+luz+',.9)';g.lineWidth=1.3;g.beginPath();g.arc(x,y,1.8+a*1.8,0,7);g.stroke();}}
+  }
+  g.restore();}
 };

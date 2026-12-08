@@ -461,3 +461,9 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Inventario (bolitas sobre la barra): 1 cura total, 2 pociones +30, 1 poción de velocidad (x1.7, 4 s). Bebe cuando no hay enemigos cerca o está muy mal; al beber queda quieto .5 s (vulnerable).
 - Al morir no deja cuerpo (no se puede reclutar) y no da recompensa extra: SUGERENCIA pendiente, el usuario decide.
 - Probado con Playwright (4 esbirros, soldados+arqueros): esquiva, dashea, usa poción de velocidad, sin errores.
+
+## El jugador: ajustes (hecho)
+- Aparece desde la oleada 5. Vida y daño suben con la oleada como los demás héroes (+10% por oleada, C.jugador.subeVida).
+- Sin invulnerabilidad ni debilidades añadidas: el dash ya no hace invulnerable, bebe andando (no se queda quieto) y puede esquivar aunque esté atacando. Solo conserva su inventario limitado y la recarga del dash.
+- Beber se ve: botella que sube a la boca y se inclina (el líquido baja), halo y anillo en los pies, burbujas/crucecitas (curas) o rayitas (velocidad), texto de color. Rastro amarillo mientras dura la velocidad (JU.dibBebe en eventos.js).
+- Aviso fijo "The player ha llegado" bajo la puerta hasta que cae (juego.js, junto al de emboscada).

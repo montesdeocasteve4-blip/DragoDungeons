@@ -145,6 +145,7 @@ function hud(){if(DG.activo()){hudDib(g);return;}
  const now=performance.now();if(!HC.cv||HC.q!==Q||now-HC.ms>100){if(!HC.cv||HC.q!==Q){HC.cv=document.createElement('canvas');HC.cv.width=Math.ceil(C.W*Q);HC.cv.height=Math.ceil(80*Q);HC.g=HC.cv.getContext('2d');HC.q=Q;}HC.g.setTransform(1,0,0,1,0,0);HC.g.clearRect(0,0,HC.cv.width,HC.cv.height);HC.g.setTransform(Q,0,0,Q,0,0);hudDib(HC.g);HC.ms=now;}
  g.drawImage(HC.cv,0,0,C.W,80);
  {const q=EV.quedan();if(q>0){g.fillStyle='#ff6a5a';g.font='14px '+FT;g.textAlign='center';g.strokeStyle='rgba(0,0,0,.75)';g.lineWidth=3.5;const tx='¡EMBOSCADA! Quedan '+q;g.strokeText(tx,C.W/2,146);g.fillText(tx,C.W/2,146);}} // aviso fijo mientras dure la emboscada
+ {if(hs.some(h=>h.tipo==='jugador'&&!h.muerto)){g.fillStyle='#8fe3ff';g.font='13px '+FT;g.textAlign='center';g.strokeStyle='rgba(0,0,0,.75)';g.lineWidth=3.5;const y=EV.quedan()>0?164:146,tx='The player ha llegado';g.strokeText(tx,C.W/2,y);g.fillText(tx,C.W/2,y);}} // aviso fijo hasta que el jugador cae
  if(aviso.t>0){g.globalAlpha=Math.min(1,aviso.t*2);g.fillStyle='#fff';g.font='17px '+FT;g.textAlign='center';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=4;g.strokeText(aviso.txt,C.W/2,124);g.fillText(aviso.txt,C.W/2,124);g.globalAlpha=1;}
 }
 function dibujar(){
