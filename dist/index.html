@@ -2116,8 +2116,8 @@ CA.dibujarPicker=function(g,t){const E=C.estado,pk=CA.picker,L=C.salasExtra;g.fi
 
 // ===== ESTADÍSTICAS: todo lo que influye en ti (multiplicadores, daño final, oro, esbirros, presos, gemas). =====
 const ST={abierto:false,bCerrar:{x:110,y:582,w:140,h:32}};
-ST.abrir=()=>{ST.abierto=true;};ST.cerrar=()=>{ST.abierto=false;};
-ST.tocar=function(x,y){if(dentro({x,y},ST.bCerrar)||x<10||x>350||y<30||y>630)ST.cerrar();};
+ST.tab=0;ST.abrir=()=>{ST.abierto=true;};ST.cerrar=()=>{ST.abierto=false;};
+ST.tocar=function(x,y){if(dentro({x,y},ST.bCerrar)||x<10||x>350||y<30||y>630){ST.cerrar();return;}pestanasR(3,214).forEach((b,i)=>{if(dentro({x,y},b))ST.tab=i;});};
 ST.filas=function(){const E=C.estado,m=dr.mult||1,B=C.prisBono(),f=n=>(Math.round(n*10)/10).toString(),pv=C.prisBono().vel,sala=C.salaDe(dr.y);
  let enSala=0;for(const e of es)if(!e.muerto&&!e.ctl&&C.salaDe(e.y)===sala)enSala++;
  const cnt=t=>E.tip.filter(q=>q===t).length,cap=E.cal.length*3,esb=dr.esb;
@@ -2153,11 +2153,27 @@ ST.filas=function(){const E=C.estado,m=dr.mult||1,B=C.prisBono(),f=n=>(Math.roun
   ['Héroe jefe',C.gem.jefe?'conseguido':'pendiente'],['Jefe escudero',C.gem.jefeE?'conseguido':'pendiente']];
  if(DG.activo())r.splice(13,0,['CONQUISTA'],['Héroes vivos',hs.filter(h=>!h.muerto).length+cola],['Puertas rotas',C.puertas.filter(p=>p.hp<=0).length+' / '+C.puertas.length]);
  return r;};
-ST.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.84)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:578},'ESTADÍSTICAS','Todo lo que influye en ti');
- let y=106;for(const f of ST.filas()){
-  if(f.length===1){y+=3;g.fillStyle='#6a4a2a';g.beginPath();g.roundRect(24,y-11,312,15,7);g.fill();g.fillStyle='#f4ead0';g.font='10px '+FT;g.textAlign='left';g.fillText(f[0],32,y);y+=16;continue;}
-  g.textAlign='left';g.fillStyle='#4a2c14';g.font='11px '+FT;g.fillText(f[0],30,y);g.textAlign='right';g.fillStyle=f[2]?'#2a1a05':'#2a1a05';g.font='11px '+FT;g.fillText(f[1],332,y);y+=14;}
+// pestañas: TÚ (tú + daño) · MAZMORRA (oro, mazmorra, conquista) · GEMAS. Arriba, 4 fichas con lo más importante.
+ST.grupos=[['TÚ','DAÑO'],['ORO','MAZMORRA','CONQUISTA'],['GEMAS ROJAS']];
+ST.dibujar=function(g,t){const E=C.estado;g.fillStyle='rgba(10,8,14,.84)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:578},'DATOS','Todo lo que influye en tu partida');
+ const ficha=(x,y,tit,val,sub,col,fn)=>{const b={x,y,w:152,h:54};UI.caja(g,b,'oscura');fx(g,tit,x+10,y+16,'#bfb6cc',9,'left',null,FT2);fx(g,val,x+10,y+38,col,16,'left',null,FT2);if(sub)fx(g,sub,x+b.w-8,y+38,'#d8d0e4',8.5,'right');if(fn)fn(b);};
+ ficha(24,92,'VIDA',Math.max(0,Math.round(dr.vida))+'/'+Math.round(dr.vidaMax),'',' #7dff8a'.trim(),b=>UI.barra(g,b.x+10,b.y+44,b.w-20,5,dr.vida/dr.vidaMax));
+ ficha(184,92,'DAÑO','x'+(dr.mult||1).toFixed(2),'multiplicador','#ffd35c');
+ ficha(24,152,'ORO',String(E.oro),'+'+C.premioOro()+' por héroe','#ffe27a');
+ ficha(184,152,'OLEADA',String(E.oleada),'récord '+Math.max(E.oleada,C.gem.maxOla||0),'#8fd0ff');
+ pestanas(g,['TÚ','MAZMORRA','GEMAS'],ST.tab,214);
+ const quiero=ST.grupos[ST.tab];let y=262,sec=null,k=0;
+ for(const f of ST.filas()){if(f.length===1){sec=f[0];if(!quiero.includes(sec))continue;
+   fx(g,sec,30,y,'#8a6a3a',10,'left','rgba(255,240,200,0)',FT2);g.strokeStyle='rgba(90,60,30,.35)';g.lineWidth=1;g.beginPath();g.moveTo(30+g.measureText(sec).width+8,y-4);g.lineTo(330,y-4);g.stroke();y+=14;k=0;continue;}
+  if(!quiero.includes(sec)||y>560)continue;
+  if(k%2===0){g.fillStyle='rgba(60,45,30,.08)';g.fillRect(24,y-11,312,15);}k++;
+  const sub=f[0].startsWith('  ');fx(g,f[0].trim(),sub?42:30,y,sub?'#8a7a5a':'#4a2c14',sub?9:10,'left','rgba(255,240,200,0)');
+  fx(g,String(f[1]),330,y,f[2]&&f[2]!=='#c9d4c0'?ST.oscuro(f[2]):'#2a1a05',10,'right','rgba(255,240,200,0)');y+=15;}
+ const tips=[[['Más daño','esbirros en tu sala (+10% cada uno)'],['','y presos lanceros o jefes']],[['Más oro','presos soldado y más salas'],['Cuidado','desde la oleada '+(C.eco.sinRobo+1)+' roban tu oro']],[['Gemas','se ganan en la CONQUISTA'],['Sirven para','pociones, mascotas y ascender']]][ST.tab];
+ if(y<500)UI.ayuda(g,Math.max(y+6,440),tips,'CONSEJO',110);
  botonX(g,ST.bCerrar);};
+// los colores claros de las filas (pensados para fondo oscuro) se oscurecen para leerse sobre el pergamino
+ST.oscuro=c=>({'#7dff8a':'#2f8a3a','#ffd35c':'#a8740d','#ff9a7a':'#b0442c','#8fd0ff':'#2f6a8a','#ffe27a':'#8a6a10','#7fd8c8':'#2a7a6a','#ff8a7a':'#a0352c','#ff8a9a':'#b02a44'})[c]||'#2a1a05';
 
 // ===== RITUAL DE ALMAS: oficiantes, producción de almas y OPCIONES/MEJORAS del ritual (la sala se coloca desde el panel SALAS). =====
 const RI={abierto:false,pag:0,_g:0,bCerrar:{x:110,y:582,w:140,h:32},bSalas:{x:60,y:330,w:240,h:44}};
