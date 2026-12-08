@@ -103,7 +103,7 @@ function actualizar(dt){TS.tick(dt,dr);if(!DG.activo()&&(CU.ajT=(CU.ajT||0)+dt)>
  if(limpia){espera-=dt;if(espera<=0)oleadaNueva();}
  fxs.forEach(f=>f.t+=dt);fxs=fxs.filter(f=>f.t<.6);txs.forEach(x=>{x.t+=dt;x.y-=22*dt;});txs=txs.filter(x=>x.t<1.4);
  if(dr.ce)dr.vida=dr.ce.vida;
- if(dr.vida<=0&&!dr.ce&&!dr.espec){est='derrota';tFin=t;perdida=C.estado.oleada;const o=C.estado.oleada;if(o>1&&!DG.activo()){const d=Math.min(2,o-1);for(const c of C.estado.cuerpos)c.o-=d;C.estado.oleada=o-d;} // al perder retrocedes solo 2 oleadas (mínimo la 1): conservas oro, salas, objetos, esqueletos y cuerpos (con su edad)
+ if(dr.vida<=0&&!dr.ce&&!dr.espec){est='derrota';tFin=t;if(DG.activo())MN.cq().d++;perdida=C.estado.oleada;const o=C.estado.oleada;if(o>1&&!DG.activo()){const d=Math.min(2,o-1);for(const c of C.estado.cuerpos)c.o-=d;C.estado.oleada=o-d;} // al perder retrocedes solo 2 oleadas (mínimo la 1): conservas oro, salas, objetos, esqueletos y cuerpos (con su edad)
   C.guardar();}
 }
 // Repulsión entre unidades: corrección suave por cuadro (tope) para que no vibren; en la zona de puertas se limita el empuje lateral (cuello de botella del arco).

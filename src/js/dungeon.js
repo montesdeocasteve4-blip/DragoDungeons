@@ -29,7 +29,7 @@ DG.ctrl=function(){DG.fh=null;let mx=-1;for(const h of hs)if(!h.muerto){const r=
 // Cuerpo del héroe jefe: se queda como los demás; la primera vez se guarda también en tu mazmorra real.
 DG.cuerpoJefe=function(x,y,tp){tp=tp||'jefe';const s=C.sala,c={x:Math.round(Math.max(s.x+34,Math.min(s.x+s.w-34,x))),y:Math.round(y),o:C.estado.oleada,f:-1,t:tp};CU.ajusta(c);C.estado.cuerpos.push(c);
  if(!C.gem[tp]){C.gem[tp]=true;DG.jefeNuevo=tp;C.guardarGem();try{const r=JSON.parse(localStorage.getItem(KS(SLOT))||'{}');if(!Array.isArray(r.cuerpos))r.cuerpos=[];r.cuerpos.push(c);localStorage.setItem(KS(SLOT),JSON.stringify(r));}catch(e){}}};
-DG.victoria=function(){est='victoria';tFin=t;DG.nuevaTienda=!C.gem.desbl;C.gem.n+=DG.gemas;C.gem.desbl=true;DG.total=DG.gemas;C.guardarGem();};
+DG.victoria=function(){est='victoria';{const q=MN.cq();q.v++;q.g+=DG.gemas;} tFin=t;DG.nuevaTienda=!C.gem.desbl;C.gem.n+=DG.gemas;C.gem.desbl=true;DG.total=DG.gemas;C.guardarGem();};
 // Cuerpo a cuerpo del esbirro jugador: alza .12 s, tajo .1 s, recupera .2 s; el golpe cae al empezar el tajo.
 DG.melee=function(dt){const E=dr.ce?dr.ce.E:C.esbirro,v=C.prisBono().vel;dr.at=(dr.at||0)+dt;dr.ast=dr.ast||'idle';
  if(dr.ast==='idle'){if(IN.fire&&dr.at>=.1){dr.ast='alza';dr.at=0;}}
@@ -195,13 +195,12 @@ DM.dibujarPg=function(g,t){
   btn(g,DM.bSlot(j,1),{txt:'BORRAR',on:!!r,conf:confOn('slb'+i),col:['#e0705a','#a8362a','#4a110e']});}};
 DM.bNiv=i=>({x:36+i*148,y:104,w:140,h:40});
 DM.tocar=function(x,y){const p={x,y};if(dentro(p,DM.bCerrar)||x<10||x>350||y<30||y>630){if(DM.pg&&dentro(p,DM.bCerrar)){DM.pg=false;return;}DM.cerrar();return;}
- if(dentro(p,DM.bPart)){DM.pg=!DM.pg;return;}
- if(!DM.pg&&!DG.activo()&&dentro(p,DM.bTest)){TS.entrar();return;}
+ if(DM.pg&&dentro(p,DM.bPart)){DM.pg=false;return;}
  if(DM.pg){DM.tocarPg(p);return;}
  if(!DG.activo())for(let i=0;i<DG.niveles.length;i++)if(dentro(p,DM.bNiv(i))){DG.mapa=i;return;}
  if(dentro(p,DM.bAccion)){if(DG.activo())DG.salir();else DG.entrar();}};
 DM.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:584},'MODOS',DG.activo()?'Estás en la Conquista':'Estás en tu mazmorra');
- g.beginPath();g.roundRect(28,98,304,360,12);g.fillStyle='#2a1c2e';g.fill();g.strokeStyle='#d8243a';g.lineWidth=2.4;g.stroke();
+ g.beginPath();g.roundRect(28,98,304,382,12);g.fillStyle='#2a1c2e';g.fill();g.strokeStyle='#d8243a';g.lineWidth=2.4;g.stroke();
  if(DM.pg){DM.dibujarPg(g,t);btn(g,DM.bPart,{txt:'VOLVER',col:['#9a8ab0','#6a5a88','#2a1f44']});botonX(g,DM.bCerrar);avisoPanel(g,556);return;}
  for(let i=0;i<DG.niveles.length;i++){const q=DG.niveles[i],b=DM.bNiv(i),on=DG.mapa===i;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,10);g.fillStyle=on?'#d8243a':'#3a2a40';g.fill();g.strokeStyle=on?'#ffd8dc':'#6a5a70';g.lineWidth=on?2.6:1.6;g.stroke();
   fx(g,q.n,b.x+b.w/2,b.y+17,on?'#fff':'#bfb0c8',12,'center');fx(g,q.t,b.x+b.w/2,b.y+32,on?'#ffe9b8':'#9a8aa4',9,'center');}
@@ -213,10 +212,11 @@ DM.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H)
   g.fillStyle='rgba(255,255,255,.08)';g.beginPath();g.roundRect(40,y-14,280,28,8);g.fill();
   if(ic===0)D.puertaIco(g,58,y,.7);else if(ic===1)D.craneo(g,58,y,6);else if(ic===2){g.strokeStyle='#7dff8a';g.lineWidth=2.4;g.beginPath();g.moveTo(52,y);g.lineTo(57,y+5);g.lineTo(65,y-5);g.stroke();}else D.gema(g,58,y,.8);
   g.fillStyle='#f4e6e8';g.font='10px '+FT;g.textAlign='left';g.fillText(tx,76,y+4);y+=34;}
- D.gema(g,70,438,1.1);g.fillStyle='#ffd8dc';g.font='13px '+FT;g.fillText('Gemas: '+C.gem.n+(got?'   ·   '+(n2?'Jefe escudero':'Jefe')+' conseguido':''),86,443);
+ D.gema(g,70,438,1.1);g.fillStyle='#ffd8dc';g.font='13px '+FT;g.fillText('Gemas: '+C.gem.n+(got?'   ·   '+(n2?'Jefe escudero':'Jefe')+' conseguido':''),86,436);
+ {const q=MN.cq();g.font='10px '+FT;g.textAlign='center';g.fillStyle='#e8c8d0';g.fillText('Victorias '+q.v+'  ·  Derrotas '+q.d+(q.g?'  ·  Gemas ganadas '+q.g:''),180,454);if(!got){g.fillStyle='#ffe27a';g.fillText('Vence al jefe: su cuerpo será tuyo',180,470);}g.textAlign='left';}
  const b=DM.bAccion,dun=DG.activo();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,12);const gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,dun?'#e6c878':'#e0566a');gr.addColorStop(1,dun?'#caa650':'#a8243a');g.fillStyle=gr;g.fill();g.strokeStyle=dun?'#8f640c':'#4a0a14';g.lineWidth=3;g.stroke();
  g.fillStyle=dun?'#4a2c14':'#fff';g.font='15px '+FT;g.textAlign='center';g.fillText(dun?'VOLVER A MI MAZMORRA':'ENTRAR A LA CONQUISTA',b.x+b.w/2+10,b.y+b.h/2+5);D.puertaIco(g,b.x+30,b.y+b.h/2,1);
- btn(g,DM.bPart,{txt:'PARTIDAS',sub:'guardado '+SLOT+'/3',col:['#9a8ab0','#6a5a88','#2a1f44']});if(!DG.activo())btn(g,DM.bTest,{txt:'TEST',sub:'habilidades',col:['#7ad04a','#3f8a24','#1a4a10']});botonX(g,DM.bCerrar);avisoPanel(g,556);};
+ botonX(g,DM.bCerrar);avisoPanel(g,556);};
 // ===== Tienda de gemas rojas: objetos para tu mazmorra =====
 const GE={abierto:false,bCerrar:{x:110,y:578,w:140,h:34}};
 GE.items=[{id:'pm',tipo:'maldita',nombre:'POCIÓN MALDITA',costo:2,desc:['Devuelve a la vida a un esbirro','para usarlo de preso','(panel de esqueletos)'],ok:'¡Poción maldita!'},

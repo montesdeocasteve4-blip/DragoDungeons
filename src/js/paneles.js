@@ -91,13 +91,13 @@ EQ.dibujar=function(g,t){const E=C.estado,P=EQ.puestos();
   g.save();g.clip();const lg=g.createRadialGradient(s.x+s.w/2,s.y+s.h/2,2,s.x+s.w/2,s.y+s.h/2,50);lg.addColorStop(0,'rgba(125,255,138,.28)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(s.x,s.y,s.w,s.h);
   g.translate(s.x+s.w/2-(s.w>90?8:0),s.y+s.h/2+(sel?Math.sin(t*8)*-1.5:0)+6);g.scale(1.3,1.3);D.esqHuesos(g,{vivo:true,a:-.35,lanza:E.tip[s.idx]==='lanza',jefe:C.esJ(E.tip[s.idx]),arq:E.tip[s.idx]==='arquero',esc:E.tip[s.idx]==='escudo'||E.tip[s.idx]==='jefeE'});g.restore();
   g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,8);g.strokeStyle=sel?'#ffd35c':'#241309';g.lineWidth=sel?3.4:2;g.stroke();
-  fx(g,'Nv '+(E.niv[s.idx]||1),s.x+s.w-4,s.y+12,'#fff',9,'right');
+  fx(g,'Nv '+(E.niv[s.idx]||1),s.x+s.w-4,s.y+12,'#fff',9,'right');fx(g,({lanza:'Lancero',arquero:'Arquero',escudo:'Escudo',jefe:'Jefe',jefeE:'Jefe'})[E.tip[s.idx]]||'Soldado',s.x+5,s.y+12,'#ffe9b8',8,'left');
   const e=es[s.idx];if(e){g.fillStyle='#1d1a22';g.beginPath();g.roundRect(s.x+4,s.y+s.h-8,s.w-8,5,2.5);g.fill();g.fillStyle='#7dff8a';g.beginPath();g.roundRect(s.x+5,s.y+s.h-7,(s.w-10)*Math.max(0,e.vida/e.vidaMax),3,1.5);g.fill();}}
  if(EQ.sel!==null){const a=EQ.bA(),b=EQ.bG(),ok=C.gem.pm>0&&CU.celdaLibre();
   btn(g,a,{txt:'A UNA CELDA',sub:'maldita x'+C.gem.pm+' → preso',on:ok,conf:confOn('mal'),col:['#b04ad0','#6a1a88','#34084a']});
   btn(g,b,{txt:'AL ALMACÉN',sub:'deja de pelear',col:['#7ab0d8','#3f6f98','#1a3550']});}
  else{fx(g,'Toca un esbirro y luego otro puesto para moverlo o cambiarlos',180,498,'#6a4a2a',10,'center','rgba(255,240,200,0)');
- fx(g,'Esbirros '+E.esb+'/'+CU.cupo()+'  ·  máx. 2 por sala, 1 te sigue',180,516,'#4a2c14',11,'center','rgba(255,240,200,0)');}};
+ fx(g,'Esbirros '+E.esb+'/'+CU.cupo()+'  ·  máx. 2 por sala, 1 te sigue',180,516,'#4a2c14',11,'center','rgba(255,240,200,0)');if(E.esb<CU.cupo())fx(g,'Te caben '+(CU.cupo()-E.esb)+' más: recluta héroes caídos',180,534,'#2f7a2a',10,'center','rgba(255,240,200,0)');else if(E.esb===0)fx(g,'Aún no tienes esbirros: derrota héroes y recluta sus cuerpos',180,534,'#8a4a2a',10,'center','rgba(255,240,200,0)');}};
 
 // ===== MOCHILA: guarda lo que ya tienes en la mazmorra y vuelve a colocarlo. =====
 const MO={abierto:false,tab:0,bCerrar:{x:110,y:578,w:140,h:34},tabs:[{x:24,y:90,w:150,h:30},{x:186,y:90,w:150,h:30}]};
@@ -334,7 +334,7 @@ RI.tick=function(dt){const E=C.estado,q=E.rit;dt=Math.min(Math.max(dt,0),5);if(R
 RI.opciones=function(){const q=C.estado.rit,M=C.alma.ritual.mejora,V=C.alma.ritual.vel,SU=C.alma.sup,EX=C.alma.ex;if(!q)return[];const su=q.sup|0,ex=q.ex|0;
  return[
  {id:'vel',key:'vel'+q.n,n:'Velocidad de almas',d:'Sin límite: +5% por nivel',nivel:q.n,max:0,efecto:'x'+C.alma.velM(q.n).toFixed(2)+' → x'+C.alma.velM(q.n+1).toFixed(2),costo:{oro:C.alma.ritual.velOro(q.n),alm:C.alma.ritual.velAlm(q.n)},compra:()=>RI.mejorar()},
- {id:'sup',key:'sup'+su,n:'Super ritual',d:su?'Chance de dar x2 almas (invocación roja)':'Desbloquea: a veces da x2 almas',rojo:1,nivel:su,max:SU.max,efecto:su>=SU.max?(C.supProb(q)*100).toFixed(1)+'% (máximo)':su?(C.supProb(q)*100).toFixed(1)+'% → '+((C.supProb(q)+SU.paso)*100).toFixed(1)+'%':'bloqueado → 1.0%',costo:su>=SU.max?null:SU.costo(su),compra:()=>RI.comprar('sup')},
+ {id:'sup',key:'sup'+su,n:'Super ritual',d:su?'Chance de dar x2 almas (invocación roja)':'Desbloquea: a veces da x2 almas',rojo:1,nivel:su,max:SU.max,efecto:su>=SU.max?(C.supProb(q)*100).toFixed(1)+'% (máximo)':su?(C.supProb(q)*100).toFixed(1)+'% → '+((C.supProb(q)+SU.paso)*100).toFixed(1)+'%':'abre con 1.0%',costo:su>=SU.max?null:SU.costo(su),compra:()=>RI.comprar('sup')},
  {id:'ex',key:'ex'+ex,n:'Alma extra',d:'+1 alma cada vez que el ritual produce',nivel:ex,max:EX.length,efecto:ex>=EX.length?'+'+ex+' (máximo)':'+'+ex+' → +'+(ex+1),costo:ex>=EX.length?null:EX[ex],compra:()=>RI.comprar('ex')}];};
 RI.VIS=4;RI.card=i=>({x:24,y:340+i*60,w:312,h:56});RI.bBuy=i=>{const c=RI.card(i);return{x:c.x+c.w-104,y:c.y+10,w:96,h:38};};
 RI.paga=function(c,k){const E=C.estado;if(E.oro<c.oro){aviso={txt:'Te falta oro: '+(c.oro-E.oro),t:1.8};return false;}if(E.alm<c.alm){aviso={txt:'Te faltan almas: '+(c.alm-E.alm),t:1.8};return false;}
@@ -513,7 +513,7 @@ SK.dibujar=function(g,t){const E=C.estado,L=SK.items(),T0=SK.todos(),cn=f=>T0.fi
   for(let a=0;a<r.as;a++){g.fillStyle='#ffd35c';g.beginPath();g.arc(c.x+8+a*7,c.y+8,2.8,0,7);g.fill();g.strokeStyle='#8f640c';g.lineWidth=1;g.stroke();}
   if(it.loc!=='sk'){g.beginPath();g.roundRect(c.x+3,c.y+c.h-16,15,13,5);g.fillStyle=it.loc==='ri'?'#7a4ac0':'#2f9a3a';g.fill();fx(g,it.loc==='ri'?'R':'P',c.x+10.5,c.y+c.h-6,'#fff',9,'center','rgba(0,0,0,0)');}}
  if(L.length>SK.VIS){const pg=Math.ceil(L.length/SK.VIS);fx(g,'Pág. '+(SK.pg+1)+'/'+pg,246,317,'#4a2c14',10,'right','rgba(255,240,200,0)');for(const[d,ch,on]of[[-1,'▲',SK.pg>0],[1,'▼',(SK.pg+1)*SK.VIS<L.length]]){const q=SK.pgB(d);g.beginPath();g.roundRect(q.x,q.y,q.w,q.h,6);g.fillStyle=on?'#d9a21b':'#b4ac98';g.fill();fx(g,ch,q.x+20,q.y+15,'#2a1a05',10,'center','rgba(255,240,200,0)');}}
- fx(g,'P = pelea · R = ritual · ● = ascensión',24,316,'#6a4a2a',9,'left','rgba(255,240,200,0)');
+ fx(g,'P = pelea · R = ritual · candado = protegido (no se sacrifica)',24,316,'#6a4a2a',9,'left','rgba(255,240,200,0)');
  // ficha del esqueleto elegido
  const it=SK.sel,r=it&&SK.rec(it);
  g.beginPath();g.roundRect(20,330,320,246,12);g.fillStyle='rgba(60,45,30,.22)';g.fill();g.strokeStyle='rgba(90,60,30,.5)';g.lineWidth=1.6;g.stroke();

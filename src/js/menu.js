@@ -6,6 +6,7 @@
 const MN={v:null,desde:null,tab:0,pg:0,bCerrar:{x:110,y:578,w:140,h:34},bVolver:{x:14,y:38,w:34,h:30}};
 IN.bTienda={x:8,y:42,w:92,h:28};IN.bMenu={x:106,y:42,w:196,h:28};IN.bAj={x:308,y:42,w:44,h:28};IN.bCompra={x:-99,y:-99,w:0,h:0};
 const mOla=()=>Math.max(C.gem.maxOla||0,C.estado.oleada);
+MN.cq=()=>{const m=MN.d();m.cq=m.cq||{v:0,d:0,g:0};return m.cq;}; // marcador del modo Conquista
 MN.d=()=>{const m=C.gem.mn=C.gem.mn||{};m.v=m.v||{};m.b=m.b||{};return m;}; // v = lo que ya viste de cada sección, b = veces que te encontraste con cada héroe/esbirro/evento
 
 // ---------- Descubrimientos (bestiario y eventos) ----------
@@ -38,6 +39,7 @@ MN.secs=[
  {id:'bestiario',g:2,n:'Bestiario',ic:'be',des:()=>MN.cuenta('h')+MN.cuenta('e')>0,est:()=>(MN.cuenta('h')+MN.cuenta('e'))+' de '+(MN.total('h')+MN.total('e')),nv:()=>MN.cuenta('h')+MN.cuenta('e'),abre:()=>{MN.v='bes';MN.tab=0;MN.pg=0;}},
  {id:'eventos',g:2,n:'Eventos',ic:'ev',des:()=>mOla()>=2||MN.cuenta('v')>0,est:()=>MN.cuenta('v')+' de '+MN.total('v'),nv:()=>MN.cuenta('v'),abre:()=>{MN.v='evs';MN.pg=0;}},
  {id:'mascotas',g:2,n:'Mascotas',ic:'pe',des:()=>C.gem.pets.length>0||!!C.gem.desbl,est:()=>C.gem.petOn?'Equipada':C.gem.pets.length+' tuyas',nv:()=>C.gem.pets.length,cond:()=>C.gem.petOn==='',abre:()=>MA.abrir()},
+ {id:'conquista',g:3,n:'Conquista',ic:'sa',des:()=>mOla()>=5||!!C.gem.desbl||MN.cq().v+MN.cq().d>0,est:()=>MN.cq().v+' victorias',abre:()=>DM.abrir()},
  {id:'stats',g:3,n:'Datos',ic:'st',des:()=>mOla()>=2,est:()=>'Daño x'+(Math.round((dr.mult||1)*10)/10).toFixed(1),abre:()=>ST.abrir()}
 ];
 MN.sec=id=>MN.secs.find(s=>s.id===id);
@@ -46,8 +48,8 @@ MN.hayAlerta=()=>MN.secs.some(MN.alerta);
 MN.abre=id=>{const s=MN.sec(id);if(!s||!s.des()){aviso={txt:'Aún no lo has desbloqueado',t:1.8};return;}
  MN.v=null;MN.desde=id;if(s.nv)MN.d().v[id]=s.nv();s.abre();};
 MN.cerrar=()=>{MN.v=null;MN.desde=null;};
-MN.volv=()=>MN.desde!==null&&(MN.v==='bes'||MN.v==='evs'||CA.abierto||SK.abierto||RI.abierto||MO.abierto||MA.abierto||ST.abierto);
-MN.volver=()=>{if(CA.abierto)CA.cerrar();if(SK.abierto)SK.cerrar();if(RI.abierto)RI.cerrar();if(MO.abierto)MO.cerrar();if(MA.abierto)MA.cerrar();if(ST.abierto)ST.cerrar();MN.v='hub';MN.desde=null;};
+MN.volv=()=>MN.desde!==null&&(MN.v==='bes'||MN.v==='evs'||DM.abierto||CA.abierto||SK.abierto||RI.abierto||MO.abierto||MA.abierto||ST.abierto);
+MN.volver=()=>{if(DM.abierto)DM.cerrar();if(CA.abierto)CA.cerrar();if(SK.abierto)SK.cerrar();if(RI.abierto)RI.cerrar();if(MO.abierto)MO.cerrar();if(MA.abierto)MA.cerrar();if(ST.abierto)ST.cerrar();MN.v='hub';MN.desde=null;};
 
 // ---------- Utilidades de dibujo ----------
 MN.wrap=(g,txt,w)=>{const ws=txt.split(' '),L=[];let c='';for(const q of ws){const t=c?c+' '+q:q;if(g.measureText(t).width>w&&c){L.push(c);c=q;}else c=t;}if(c)L.push(c);return L;};

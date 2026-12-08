@@ -521,3 +521,9 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Quitado el botón COMPRAR SALA. Ahora hay una PUERTA SELLADA en el muro de arriba de la mazmorra (D.sello / D.selloToca en menu.js, C.selloRect en config.js): con cartel de precio, el candado brilla dorado cuando te alcanza el oro; se toca para abrir la sala. Desaparece al llegar al máximo.
 - Precios de sala (C.eco.sala.precios): 80, 220, 520, 1150 (antes 80, 136, 231, 393).
 - Sugerencia de Claude: aviso con flecha cuando te alcanza el oro y la puerta no se ve en pantalla.
+
+## Pulido de paneles + Conquista
+- Esbirros: cada puesto muestra el tipo (Soldado/Lancero/...) y avisa cuántos más te caben.
+- Almacén: leyenda clara (P, R, candado). Ritual: texto del Super ritual ya no se tapa con el botón.
+- Conquista ahora es una sección del MENÚ (PROGRESO; se desbloquea en la ola 5 o con gemas), con marcador de victorias/derrotas/gemas ganadas (C.gem.mn.cq, MN.cq()). Se quitaron PARTIDAS y TEST del panel de modos (viven en Ajustes).
+- Pendiente (sugerencia de Claude): reescribir por completo Salas/Presos/Almacén/Datos con el mismo diseño del menú; mejorar Conquista (más niveles, recompensas por racha).
