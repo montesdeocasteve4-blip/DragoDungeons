@@ -576,3 +576,7 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 
 ## Letrero de vida
 - El "+N vida" al superar una oleada ahora lleva corazón rojo y texto verde (antes usaba la moneda del oro).
+
+## Combo garras + bola
+- Tras las 3 garras hay 1.3 s de combo: un toque corto (sin mantener) del botón de bola de fuego lanza la MORDIDA (antes salía sola). Mantener sigue cargando la bola. Cooldown de mordida 10 s igual.
+- PENDIENTE (siguiente tarea): sala de entrenamiento (dummy de DPS, peluche móvil con ráfagas, multiplicador personal x1.1 con costo en gemas rojas).
