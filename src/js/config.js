@@ -33,7 +33,7 @@ C.estadoNuevo=()=>({salas:1,oro:0,oleada:1,deco:[],cuerpos:[],esb:0,ord:[],tip:[
 C.costo=()=>Math.round(C.eco.sala.base*Math.pow(C.eco.sala.mult,C.estado.salas-1)/5)*5;
 // Geometría: sala de abajo = 9 filas (tesoro); cada sala extra = 7 filas + un muro igual al de arriba (cara de piedra con arco abierto).
 C.puerta=38;C.pared=112; // medio ancho transitable del arco; alto del muro divisor (igual que el muro superior)
-C.recalc=function(){const n=C.estado.salas,T=C.T,cl=C.estado.cal;C.piso.filas=8+7*(n-1);
+C.recalc=function(){const n=C.estado.salas,T=C.T,cl=C.estado.cal;C.piso.filas=C.modo==='test'?17:8+7*(n-1);
  const h=C.piso.filas*T+(n-1)*C.pared,ri=C.estado.rit,eL=cl.some(c=>c.s===0)||(ri&&ri.s===0)?C.prision.lado:0,eR=cl.some(c=>c.s===1)||(ri&&ri.s===1)?C.prision.lado:0; // el mundo se ensancha solo del lado donde hay un calabozo
  C.mundo={w:C.piso.cols*T+2*C.muro.lado+eL+eR,h:h+C.muro.arriba+C.muro.abajo};
  C.sala={x:C.muro.lado+eL,y:C.muro.arriba,w:C.piso.cols*T,h:h};

@@ -4,20 +4,22 @@
 // Para añadir un evento: una entrada más en EV.lista.
 const EV={
  lista:[
-  {id:'emboscada',nombre:'¡Emboscada!',desde:2,prob:.2,
-   ok:()=>C.estado.salas>1, // necesita al menos una sala además de la de entrada (la del Héroe)
+  {id:'emboscada',nombre:'¡Emboscada!',desde:2,prob:.2,desc:'Soldados salen por sorpresa',
+   ok:()=>C.estado.salas>1||TS.activo(), // necesita al menos una sala además de la de entrada (la del Héroe)
    inicia:()=>{ // 2 soldados en cada sala menos la de la entrada (sala 0)
     const s=C.sala;let n=0;
-    for(let k=1;k<C.estado.salas;k++){
+    if(C.estado.salas<=1){for(let j=0;j<4;j++){const h=Heroe(C.estado.oleada,hs.length,'soldado');h.emb=true;h.x=s.x+60+Math.random()*(s.w-120);h.y=s.y+50+Math.random()*(s.h-200);EV.cola.push({t:.3+Math.random()*2.4,h});}} // sala única (modo test): 4 soldados repartidos
+    else for(let k=1;k<C.estado.salas;k++){
      const y0=C.divs[k-1],y1=k<C.divs.length?C.divs[k]-C.pared:s.y+s.h;
      for(let j=0;j<2;j++){const h=Heroe(C.estado.oleada,hs.length,'soldado');h.emb=true;h.x=s.x+60+Math.random()*(s.w-120);h.y=y0+30+Math.random()*Math.max(10,y1-y0-80);EV.cola.push({t:.3+Math.random()*3.4,h});n++;}
     }
     S.alarma&&S.alarma();}},
-  {id:'jugador',nombre:'¡El jugador!',desde:5,prob:.12,ok:()=>true, // un solo héroe-jugador: esquiva, hace dash y se cura (inventario limitado)
+  {id:'jugador',nombre:'The player',desde:5,prob:.12,desc:'Esquiva, dash y pociones',ok:()=>true, // un solo héroe-jugador: esquiva, hace dash y se cura (inventario limitado)
    inicia:()=>{hs.push(Heroe(C.estado.oleada,hs.length,'jugador'));S.alarma&&S.alarma();}}
  ],
  quedan:()=>hs.filter(h=>h.emb&&!h.muerto).length+EV.cola.length, // emboscadores vivos: mientras haya, se muestra el aviso
  cola:[], // emboscadores que aún no han llegado: entran uno a uno con tiempos desiguales
+ forzar:function(id){const e=EV.lista.find(q=>q.id===id);if(!e||!TS.activo()||!e.ok())return false;EV.pend={e,t:.4};return true;}, // solo en modo test
  pend:null, // evento ya elegido que espera su retraso (2 s tras terminar la oleada anterior)
  sortea:function(forzar){if(DG.activo())return false;const o=C.estado.oleada;
   for(const e of EV.lista){if(forzar&&forzar!==e.id)continue;if(!forzar&&(o<e.desde||Math.random()>=e.prob))continue;if(!e.ok())continue;EV.pend={e,t:2};return e.id;}
@@ -102,3 +104,27 @@ const JU={
   }
   g.restore();}
 };
+
+// ===== Panel EVENTOS (EVT): entrar/salir del modo TEST y forzar eventos para probarlos (solo con el modo TEST activo) =====
+const EVT={abierto:false,bBtn:{x:112,y:84,w:74,h:28},bCerrar:{x:110,y:578,w:140,h:34},bTest:{x:40,y:176,w:280,h:40}};
+EVT.bFor=i=>({x:226,y:288+i*82+30,w:84,h:32});
+EVT.tocar=function(x,y){const p={x,y};
+ if(dentro(p,EVT.bCerrar)||x<10||x>350||y<30||y>630){EVT.abierto=false;return;}
+ if(dentro(p,EVT.bTest)){EVT.abierto=false;if(TS.activo())TS.salir();else TS.entrar();return;}
+ EV.lista.forEach((e,i)=>{if(dentro(p,EVT.bFor(i))){if(!TS.activo()){aviso={txt:'Entra al modo TEST para forzar eventos',t:2};return;}if(EV.forzar(e.id)){EVT.abierto=false;aviso={txt:'Evento: '+e.nombre,t:2};}}});};
+EVT.boton=function(g){if(DG.activo())return;const b=EVT.bBtn,on=TS.activo();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle=on?'#2f6a3a':'#2a2530';g.fill();g.strokeStyle=on?'#7dff8a':'#ffb84a';g.lineWidth=1.8;g.stroke();
+ g.fillStyle='#ffb84a';g.beginPath();g.moveTo(b.x+13,b.y+6);g.lineTo(b.x+8,b.y+16);g.lineTo(b.x+13,b.y+16);g.lineTo(b.x+11,b.y+23);g.lineTo(b.x+19,b.y+12);g.lineTo(b.x+14,b.y+12);g.lineTo(b.x+17,b.y+6);g.closePath();g.fill(); // rayo
+ g.fillStyle='#fff3d8';g.font='11px '+FT;g.textAlign='left';g.fillText('EVENTOS',b.x+23,b.y+18);};
+EVT.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:584},'EVENTOS',TS.activo()?'Modo TEST activo':'Modo test y eventos de oleada');
+ const on=TS.activo();
+ g.beginPath();g.roundRect(28,98,304,128,12);g.fillStyle='#2a1c2e';g.fill();g.strokeStyle=on?'#7dff8a':'#ffb84a';g.lineWidth=2.2;g.stroke();
+ fx(g,'MODO TEST',44,124,on?'#7dff8a':'#ffe9b8',16);
+ fx(g,'Una sola sala grande; los héroes van directo',44,146,'#cfc0d8',10);fx(g,'a atacarte (sin robar). No guarda tu partida.',44,160,'#cfc0d8',10);
+ btn(g,EVT.bTest,{txt:on?'SALIR DEL TEST':'ENTRAR AL TEST',col:on?['#e0705a','#a8362a','#4a110e']:['#7ad04a','#3f8a24','#1a4a10']});
+ fx(g,'EVENTOS DE OLEADA',44,262,'#ffe9b8',13);
+ EV.lista.forEach((e,i)=>{const y=288+i*82;g.beginPath();g.roundRect(28,y,304,74,12);g.fillStyle='#2f2236';g.fill();g.strokeStyle='#6a5a70';g.lineWidth=1.6;g.stroke();
+  fx(g,e.nombre.replace('¡','').replace('!',''),44,y+24,'#fff',15);fx(g,e.desc||'',44,y+44,'#cfc0d8',10);fx(g,'desde la oleada '+e.desde+' · '+Math.round(e.prob*100)+'%',44,y+62,'#9a8aa4',9);
+  btn(g,EVT.bFor(i),{txt:'FORZAR',on,col:['#f2c230','#c4860f','#6a440a']});});
+ if(!on)fx(g,'Para forzar un evento entra primero al TEST',C.W/2,552,'#ffb84a',10,'center');
+ botonX(g,EVT.bCerrar);avisoPanel(g,566);};
+{const b0=DG.botones;DG.botones=function(g){b0(g);EVT.boton(g);};}

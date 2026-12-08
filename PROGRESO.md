@@ -467,3 +467,10 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Sin invulnerabilidad ni debilidades añadidas: el dash ya no hace invulnerable, bebe andando (no se queda quieto) y puede esquivar aunque esté atacando. Solo conserva su inventario limitado y la recarga del dash.
 - Beber se ve: botella que sube a la boca y se inclina (el líquido baja), halo y anillo en los pies, burbujas/crucecitas (curas) o rayitas (velocidad), texto de color. Rastro amarillo mientras dura la velocidad (JU.dibBebe en eventos.js).
 - Aviso fijo "The player ha llegado" bajo la puerta hasta que cae (juego.js, junto al de emboscada).
+
+## Panel EVENTOS, modo test y skin de The player (hecho)
+- Nuevo panel EVENTOS (EVT en eventos.js; botón con rayo en el HUD, a la derecha de la puerta, no sale en la Conquista): entrar/salir del MODO TEST y botón FORZAR por cada evento de EV.lista (solo con el test activo; EV.forzar). El botón de test de MODOS sigue existiendo. Cada evento tiene `desc`.
+- Modo test: UNA sola sala grande (17 filas, sin divisores; C.recalc) y los héroes no asignan roles (Rol.asigna sale en test): van directo a atacarte. Emboscada funciona en sala única (4 soldados).
+- Arreglo: el HUD del test (TS.hud) usaba IN.base con la firma vieja y daba error cada cuadro; ahora usa IN.boton.
+- Skin nueva de The player (drawJugador en dibujo.js, sin tocar drawSoldier): pelo azul, auriculares con micro, sudadera turquesa con logo ▶, mochila, bufanda roja al viento, espada de luz celeste y pociones colgadas del cinturón que van desapareciendo (la caché de sprites incluye h.pot).
+- Aviso "The player ha llegado" baja a y=190 en el test para no tapar los rótulos.
