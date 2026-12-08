@@ -551,3 +551,7 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 
 ## Héroes nerfeados (daño base x0.64)
 - Soldado 14→9, Lancero 19→12, Arquero 11→7, Escudero 9→6, Jefe 15→10, Jefe escudero 11→7, The player 10→6 (su daga = daño x1.8). Todo en config.js; el bestiario lo lee de ahí. Siguen escalando +10% de daño por oleada.
+
+## Anti-toque accidental (3 s)
+- Cartel del tutorial (paso 1): ignora toques los primeros 3 s ("Espera 3 s..." → "Toca para seguir").
+- Mismo criterio en pantallas de DERROTA/VICTORIA/FIN DEL DUNGEON (3 s antes de poder tocar y el texto aparece al llegar) y en la intro de la Conquista (saltar solo tras 3 s).

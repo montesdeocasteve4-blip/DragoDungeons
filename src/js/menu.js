@@ -217,7 +217,8 @@ MN.tutTick=()=>{const t=MN.tut(),E=C.estado;if(t.hecho||t.p===0)return;let c=t.p
  if(t.p!==c)C.guardarGem();};
 MN.tutFlecha=function(g,t){const T=MN.tut();if(T.p!==1&&T.p!==3)return;for(const c of C.estado.cuerpos){if(T.p===3&&!CU.listo(c))continue;const y=c.y-34+Math.sin(t*5)*4;g.save();g.translate(c.x,y);g.beginPath();g.moveTo(0,10);g.lineTo(-10,-4);g.lineTo(-4,-4);g.lineTo(-4,-14);g.lineTo(4,-14);g.lineTo(4,-4);g.lineTo(10,-4);g.closePath();g.fillStyle='#ffd24a';g.fill();g.strokeStyle='#6a440a';g.lineWidth=2;g.stroke();g.restore();}};
 // Cualquier toque cierra el aviso del paso 1 (el toque se consume para no mover al dragón).
-MN.tutToca=function(p){const T=MN.tut();if(T.p!==1)return false;T.p=2;C.guardarGem();return true;};
+MN.tutToca=function(p){const T=MN.tut();if(T.p!==1)return false;if(!MN.tutT0||performance.now()/1000-MN.tutT0<3)return true; // los primeros 3 s el toque se ignora (no cerrarlo por accidente)
+ T.p=2;MN.tutT0=0;C.guardarGem();return true;};
 // GUÍA: señala con un aro dorado EL botón exacto que toca pulsar (menú → panel → botón) y escribe una frase corta en una barrita abajo a la izquierda (no tapa nada).
 MN.tutObjetivo=function(){const TU=MN.tut(),E=C.estado;if(TU.hecho||TU.p<3)return null;
  const abierto=CA.abierto||SK.abierto||RI.abierto||MO.abierto||MA.abierto||ST.abierto||DM.abierto||T.abierta||GE.abierto;
@@ -234,9 +235,9 @@ MN.tutObjetivo=function(){const TU=MN.tut(),E=C.estado;if(TU.hecho||TU.p<3)retur
  if(MN.volv())return{r:MN.bVolver,txt:'Vuelve atrás'};
  if(abierto||MN.v)return null;
  return{r:IN.bMenu,txt:'Abre el MENÚ'};};
-MN.tutCartel=function(g,t){const T=MN.tut();if(T.hecho||!T.p||T.p===2||DG.activo())return;
+MN.tutCartel=function(g,t){const T=MN.tut();if(T.p!==1)MN.tutT0=0;if(T.hecho||!T.p||T.p===2||DG.activo())return;
  let L=null,ob=null;
- if(T.p===1){const c0=C.estado.cuerpos[0],n=c0?Math.max(1,C.cuerpo.listo-CU.edad(c0)):C.cuerpo.listo;L=['Cayó un soldado','Será esqueleto en '+n+' oleadas','Toca para seguir'];}
+ if(T.p===1){const c0=C.estado.cuerpos[0],n=c0?Math.max(1,C.cuerpo.listo-CU.edad(c0)):C.cuerpo.listo;L=['Cayó un soldado','Será esqueleto en '+n+' oleadas',(()=>{const now=performance.now()/1000;if(!MN.tutT0)MN.tutT0=now;const w=Math.ceil(3-(now-MN.tutT0));return w>0?'Espera '+w+' s...':'Toca para seguir';})()];}
  else if(T.p===3)L=['Su cuerpo ya es esqueleto','Acércate a él (flecha)','para reclutarlo'];
  else{ob=MN.tutObjetivo();if(ob)L=[ob.txt];}
  if(!L)return;

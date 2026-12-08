@@ -139,7 +139,7 @@ DG.introDibujar=function(g,tt){if(DG.mapa===1)return DG.intro2(g,tt);const W=C.W
  const bar=Math.min(1,tt/.6)*46;g.fillStyle='#000';g.fillRect(0,0,W,bar);g.fillRect(0,H-bar,W,bar);
  g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.8)';g.lineWidth=4;g.font='17px '+FT;
  const tx=tt<2.6?'Los héroes se reúnen en el bosque…':tt<5.2?'…y encuentran la mazmorra del dragón':'¡Al ataque!';g.strokeText(tx,W/2,H-62);g.fillText(tx,W/2,H-62);
- g.font='11px '+FT;g.fillStyle='#cfc7b4';if(tt>1)g.fillText('Toca para saltar',W/2,H-18);
+ g.font='11px '+FT;g.fillStyle='#cfc7b4';if(tt>3)g.fillText('Toca para saltar',W/2,H-18);
  if(tt>DG.tiMax-.7){g.fillStyle='rgba(0,0,0,'+Math.min(1,(tt-(DG.tiMax-.7))/.7)+')';g.fillRect(0,0,W,H);}};
 // Intro del nivel 2: anochecer rojizo, páramo de rocas. El jefe escudero llega primero y se planta; sus arqueros se quedan detrás. Solo la mazmorra (DG.entrada) es igual.
 DG.roca=function(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,2,24,6,0,0,7);g.fill();g.beginPath();g.moveTo(-22,0);g.lineTo(-15,-18);g.lineTo(-3,-26);g.lineTo(11,-20);g.lineTo(22,-4);g.lineTo(19,0);g.closePath();g.fillStyle='#4a3a40';g.fill();g.strokeStyle='#1f1519';g.lineWidth=1.8;g.stroke();g.fillStyle='rgba(255,170,120,.18)';g.beginPath();g.moveTo(-15,-18);g.lineTo(-3,-26);g.lineTo(-6,-10);g.closePath();g.fill();g.restore();};
@@ -175,7 +175,7 @@ DG.finDibujar=function(g){const v=est==='victoria';g.fillStyle='rgba(20,16,28,.7
  g.font='30px '+FT;g.fillText(v?'¡MAZMORRA DEFENDIDA!':'EL DRAGÓN HA CAÍDO',C.W/2,270);g.font='16px '+FT;g.fillStyle='#fff';
  if(v){g.fillStyle='#ffd8dc';D.gema(g,C.W/2-48,314,1.3);g.fillText('+'+DG.total+' gemas rojas',C.W/2+8,320);if(DG.jefeNuevo){g.fillStyle='#ffe27a';g.fillText(DG.jefeNuevo==='jefeE'?'¡Cayó el jefe escudero! Su cuerpo te espera':'¡Cayó el héroe jefe! Su cuerpo te espera',C.W/2,358);g.fillText('en tu mazmorra',C.W/2,380);}if(DG.nuevaTienda){g.fillStyle='#ffd8dc';g.fillText('¡Tienda de gemas desbloqueada!',C.W/2,DG.jefeNuevo?412:358);}}
  else{g.fillText('Los héroes saquearon tu tesoro',C.W/2,320);}
- g.fillStyle='#fff';g.fillText('Toca para volver a tu mazmorra',C.W/2,450);};
+ g.fillStyle='#fff';if(t-tFin>3)g.fillText('Toca para volver a tu mazmorra',C.W/2,450);};
 // ===== Panel de modos =====
 const DM={abierto:false,pg:false,bCerrar:{x:110,y:578,w:140,h:34},bAccion:{x:36,y:500,w:288,h:56},bPart:{x:28,y:578,w:76,h:34},bTest:{x:256,y:578,w:76,h:34}};
 DM.abrir=()=>{DM.abierto=true;DM.pg=false;};DM.cerrar=()=>{DM.abierto=false;DM.pg=false;};
