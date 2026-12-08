@@ -405,9 +405,9 @@ function drawSoldier(ctx, h) {
     }
     ctx.restore();
 }
-// Skin de "The player" (héroe-evento): mismas proporciones y animación del soldado (drawSoldier no se toca), pero con su propio look:
-// sudadera turquesa con logo ▶, mochila, bufanda roja al viento, pelo azul con auriculares y micrófono, espada de luz celeste y
-// pociones colgadas del cinturón (se ven las que le quedan: h.pot).
+// Skin de "The player" (héroe-evento): semi medieval, como un soldado que se fue personalizando el equipo a su gusto (drawSoldier no se toca):
+// gorra de cuero con pluma, túnica teñida de verde-azulado bajo un chaleco de cuero, UNA sola hombrera de acero, rodela pintada, capa corta roja,
+// bolsa al cinto, espada de acero con empuñadura forrada y pociones colgadas del cinturón (se ven las que le quedan: h.pot).
 function drawJugador(ctx, h) {
     const P = h.pot || {full:0,p30:0,vel:0};
     ctx.save();
@@ -420,58 +420,69 @@ function drawJugador(ctx, h) {
     const step = moving ? Math.sin(h.t * 10) * 2 : 0;
     ctx.translate(0, -bob);
     const fl = Math.sin(h.t * (moving ? 10 : 3)) * 1.6;
-    // bufanda (cola al viento, detrás)
-    ctx.fillStyle = '#ff5a3c';
-    ctx.beginPath(); ctx.moveTo(-4, -6); ctx.quadraticCurveTo(-9, -9 + fl, -15, -5 + fl * 1.5); ctx.quadraticCurveTo(-10, -4, -4, -3); ctx.fill();
-    ctx.strokeStyle = '#a3321c'; ctx.lineWidth = .8; ctx.stroke();
-    // mochila
-    ctx.fillStyle = '#c9792b'; ctx.beginPath(); ctx.roundRect(-11, -4, 6.5, 11, 2); ctx.fill();
-    ctx.strokeStyle = '#7a431a'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.fillStyle = '#e8a04a'; ctx.beginPath(); ctx.roundRect(-11, -4, 6.5, 4.5, 2); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(-9.8, -3, 1.6, 3);
-    // piernas y botas
-    ctx.fillStyle = '#24324a';
+    // capa corta roja (detrás)
+    ctx.fillStyle = '#c0392b';
+    ctx.beginPath(); ctx.moveTo(-4, -5); ctx.quadraticCurveTo(-11 + fl * .4, -3, -11 + fl, 8 + fl * .5); ctx.lineTo(-3, 7); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#7a1f16'; ctx.lineWidth = .9; ctx.stroke();
+    // piernas: calzas pardas y botas de cuero con vuelta
+    ctx.fillStyle = '#5a3f2a';
     ctx.fillRect(-4 + step, 6, 3, 6); ctx.fillRect(1 - step, 6, 3, 6);
-    ctx.fillStyle = '#e8a04a'; ctx.fillRect(-4.3 + step, 9.8, 3.6, 2.4); ctx.fillRect(.7 - step, 9.8, 3.6, 2.4);
-    ctx.strokeStyle = '#141e30'; ctx.lineWidth = .8; ctx.strokeRect(-4 + step, 6, 3, 6); ctx.strokeRect(1 - step, 6, 3, 6);
-    // sudadera
-    ctx.fillStyle = '#1fb5a8';
+    ctx.fillStyle = '#2f2018'; ctx.fillRect(-4.3 + step, 8.8, 3.6, 3.4); ctx.fillRect(.7 - step, 8.8, 3.6, 3.4);
+    ctx.fillStyle = '#8a6a3a'; ctx.fillRect(-4.3 + step, 8.8, 3.6, 1); ctx.fillRect(.7 - step, 8.8, 3.6, 1);
+    ctx.strokeStyle = '#1f1611'; ctx.lineWidth = .8; ctx.strokeRect(-4 + step, 6, 3, 6); ctx.strokeRect(1 - step, 6, 3, 6);
+    // túnica teñida
+    ctx.fillStyle = '#2f8f7a';
     ctx.beginPath(); ctx.roundRect(-6, -5, 12, 13, 3); ctx.fill();
-    ctx.strokeStyle = '#0e6e66'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(-4.5, -4, 2, 6);
-    ctx.fillStyle = '#ffd23c'; ctx.beginPath(); ctx.moveTo(-.5, -2.4); ctx.lineTo(3.4, .2); ctx.lineTo(-.5, 2.8); ctx.closePath(); ctx.fill(); // logo ▶
-    ctx.strokeStyle = '#a8801a'; ctx.lineWidth = .6; ctx.stroke();
+    ctx.strokeStyle = '#1a5547'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(-4.5, -4, 2, 6);
+    // chaleco de cuero con cordones
+    ctx.fillStyle = '#8a5a2a';
+    ctx.beginPath(); ctx.roundRect(-5.2, -4.6, 4, 9, 1.4); ctx.fill(); ctx.beginPath(); ctx.roundRect(1.2, -4.6, 4, 9, 1.4); ctx.fill();
+    ctx.strokeStyle = '#4a2f18'; ctx.lineWidth = .7; ctx.beginPath(); ctx.roundRect(-5.2, -4.6, 4, 9, 1.4); ctx.stroke(); ctx.beginPath(); ctx.roundRect(1.2, -4.6, 4, 9, 1.4); ctx.stroke();
+    ctx.strokeStyle = '#e8d6a0'; ctx.lineWidth = .6; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-1.2, -3 + i * 2.6); ctx.lineTo(1.2, -2 + i * 2.6); ctx.moveTo(1.2, -3 + i * 2.6); ctx.lineTo(-1.2, -2 + i * 2.6); ctx.stroke(); }
+    ctx.fillStyle = '#f0c040'; ctx.fillRect(-2.4, -5.4, 4.8, 1.2); // cuello dorado
     // cinturón + hebilla
-    ctx.fillStyle = '#2b2540'; ctx.fillRect(-6, 3.4, 12, 2);
-    ctx.fillStyle = '#8fe3ff'; ctx.fillRect(-1.2, 3.2, 2.4, 2.4);
+    ctx.fillStyle = '#4a2f18'; ctx.fillRect(-6, 3.4, 12, 2);
+    ctx.fillStyle = '#f0c040'; ctx.fillRect(-1.3, 3.1, 2.6, 2.6);
+    // bolsa al cinto (derecha) y correa
+    ctx.fillStyle = '#a8742f'; ctx.beginPath(); ctx.roundRect(4, 4.4, 4, 4.2, 1); ctx.fill();
+    ctx.strokeStyle = '#4a2f18'; ctx.lineWidth = .7; ctx.stroke();
     // pociones colgadas
     const pc = []; for (let i = 0; i < P.full; i++) pc.push('#e0504a'); for (let i = 0; i < P.p30; i++) pc.push('#5ad06a'); for (let i = 0; i < P.vel; i++) pc.push('#ffd23c');
     pc.forEach((c, i) => {
         const x = -5.4 + i * 3.1;
         ctx.fillStyle = c; ctx.fillRect(x, 6, 2.4, 3.2);
-        ctx.fillStyle = '#e8eef4'; ctx.fillRect(x + .5, 5.2, 1.4, 1);
+        ctx.fillStyle = '#c9a56a'; ctx.fillRect(x + .5, 5.2, 1.4, 1);
         ctx.strokeStyle = '#141018'; ctx.lineWidth = .6; ctx.strokeRect(x, 6, 2.4, 3.2);
         ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(x + .4, 6.4, .6, 1.6);
     });
+    // rodela de madera pintada (brazo de atrás)
+    ctx.fillStyle = '#a8742f'; ctx.beginPath(); ctx.arc(-6.4, 1.2, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#d9d2c0'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = '#2f8f7a'; ctx.beginPath(); ctx.moveTo(-9.6, -1.6); ctx.lineTo(-6.8, -3.6); ctx.lineTo(-3.4, 3.2); ctx.lineTo(-6, 4.8); ctx.closePath(); ctx.fill(); // franja pintada
+    ctx.fillStyle = '#d4a020'; ctx.beginPath(); ctx.arc(-6.4, 1.2, 1.3, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#5b3a14'; ctx.lineWidth = .6; ctx.stroke();
+    // hombrera de acero (solo una)
+    ctx.fillStyle = '#b8c0c8'; ctx.beginPath(); ctx.arc(3.4, -4.4, 3.3, Math.PI, 0); ctx.lineTo(6.7, -3); ctx.lineTo(.1, -3); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#69737d'; ctx.lineWidth = .9; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(2.4, -6.2, 1.2, .6, -.4, 0, Math.PI * 2); ctx.fill();
     // cabeza
     ctx.fillStyle = '#f2c8a0';
     ctx.beginPath(); ctx.arc(0, -10, 5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#a86f48'; ctx.lineWidth = .9; ctx.stroke();
     ctx.fillStyle = 'rgba(255,120,120,.4)'; ctx.beginPath(); ctx.ellipse(3, -8, 1.6, 1, 0, 0, Math.PI * 2); ctx.fill();
-    // pelo azul con mechones
-    ctx.fillStyle = '#3b46a8';
-    ctx.beginPath(); ctx.arc(0, -11.6, 5.6, Math.PI, 0); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-5, -14); ctx.lineTo(-3.6, -19.6); ctx.lineTo(-1.2, -15.6); ctx.lineTo(1, -20.8); ctx.lineTo(3, -15.6); ctx.lineTo(5.4, -18.6); ctx.lineTo(5.4, -13); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#1d2468'; ctx.lineWidth = .8; ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.beginPath(); ctx.ellipse(-2, -15.4, 1.6, .8, -.4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#3b46a8'; ctx.fillRect(2.2, -12.4, 3.2, 1.8); // flequillo sobre la frente (deja libre el ojo)
-    // auriculares + micrófono
-    ctx.strokeStyle = '#e8eef4'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(-.4, -10.6, 6.2, Math.PI * 1.05, Math.PI * 1.85); ctx.stroke();
-    ctx.fillStyle = '#8fe3ff'; ctx.beginPath(); ctx.ellipse(-2.4, -9, 2, 2.8, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#2a7a99'; ctx.lineWidth = .9; ctx.stroke();
-    ctx.fillStyle = '#16384a'; ctx.beginPath(); ctx.ellipse(-2.4, -9, .9, 1.4, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-2.8, -7); ctx.quadraticCurveTo(0, -4.4, 3.4, -5.4); ctx.stroke();
-    ctx.fillStyle = '#8fe3ff'; ctx.beginPath(); ctx.arc(3.6, -5.4, 1, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#b5543c'; ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(3.6, -7.6); ctx.lineTo(4.6, -6); ctx.stroke(); // cicatriz
+    ctx.fillStyle = '#6b3f1f'; ctx.fillRect(-5, -11, 2.2, 5); // patilla / pelo de atrás
+    // gorra de cuero con pluma
+    ctx.fillStyle = '#7a4a24';
+    ctx.beginPath(); ctx.arc(0, -12.4, 5.5, Math.PI, 0); ctx.fill();
+    ctx.fillRect(-5.5, -12.4, 11, 1.6);
+    ctx.strokeStyle = '#3f2410'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, -12.4, 5.5, Math.PI, 0); ctx.stroke(); ctx.strokeRect(-5.5, -12.4, 11, 1.6);
+    ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.ellipse(-2, -15.8, 1.8, .9, -.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f0c040'; ctx.beginPath(); ctx.arc(2.6, -13.4, .9, 0, Math.PI * 2); ctx.fill(); // broche
+    ctx.fillStyle = '#e8f6f0'; // pluma (se mece)
+    ctx.beginPath(); ctx.moveTo(-1.5, -15.6); ctx.quadraticCurveTo(-8, -21 + fl * .5, -12 + fl * .6, -16 + fl); ctx.quadraticCurveTo(-7, -17.6, -1.5, -15.6); ctx.fill();
+    ctx.strokeStyle = '#2f8f7a'; ctx.lineWidth = .8; ctx.stroke();
     // ojo
     ctx.fillStyle = '#1b1b1b'; ctx.fillRect(2, -10, 1.6, 2);
     ctx.fillStyle = '#fff'; ctx.fillRect(2.9, -10, .6, .8);
@@ -484,22 +495,22 @@ function drawJugador(ctx, h) {
     ctx.save();
     ctx.translate(4, 0);
     ctx.rotate(ang);
-    ctx.fillStyle = '#1fb5a8'; ctx.fillRect(-2.6, -1.8, 3.6, 3.6); // manga
+    ctx.fillStyle = '#2f8f7a'; ctx.fillRect(-2.6, -1.8, 3.6, 3.6); // manga teñida
     ctx.fillStyle = '#f2c8a0'; ctx.fillRect(-.5, -1.5, 3, 3);
-    ctx.fillStyle = '#2b2540'; ctx.fillRect(2, -1, 4, 2);
-    ctx.fillStyle = '#e8a04a'; ctx.fillRect(5, -3.5, 2, 7);
-    ctx.fillStyle = '#bff3ff'; ctx.fillRect(7, -1.2, 14, 2.4);
+    ctx.fillStyle = '#2f8f7a'; ctx.fillRect(2, -1, 4, 2); // empuñadura forrada
+    ctx.fillStyle = '#d4a020'; ctx.fillRect(5, -3.5, 2, 7);
+    ctx.fillStyle = '#e8eef4'; ctx.fillRect(7, -1.2, 14, 2.4);
     ctx.beginPath(); ctx.moveTo(21, -1.2); ctx.lineTo(24, 0); ctx.lineTo(21, 1.2); ctx.fill();
-    ctx.strokeStyle = '#2a9ac0'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(7, -1.2); ctx.lineTo(21, -1.2); ctx.lineTo(24, 0); ctx.lineTo(21, 1.2); ctx.lineTo(7, 1.2); ctx.stroke();
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(7, -.4, 14, .8);
+    ctx.strokeStyle = '#6f7a86'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(7, -1.2); ctx.lineTo(21, -1.2); ctx.lineTo(24, 0); ctx.lineTo(21, 1.2); ctx.lineTo(7, 1.2); ctx.stroke();
+    ctx.fillStyle = '#9aa6b2'; ctx.fillRect(7, 0, 14, 1.2);
+    ctx.fillStyle = '#e0504a'; ctx.beginPath(); ctx.arc(1.4, 0, .9, 0, Math.PI * 2); ctx.fill(); // gema en el pomo
     ctx.restore();
     if (h.state === 'swing') {
-        ctx.strokeStyle = 'rgba(160,235,255,.65)'; ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(4, 0, 22, -1.6, 1.2); ctx.stroke();
     }
     ctx.restore();
 }
-
 function drawLancero(ctx, h) {
     ctx.save();
     ctx.translate(h.x, h.y);

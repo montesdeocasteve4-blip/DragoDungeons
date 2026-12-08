@@ -33,7 +33,7 @@ const EV={
 //  - dash propio (dashVel/dashDur, recarga dashCd), sin invulnerabilidad ni debilidades añadidas;
 //  - inventario limitado: 1 cura total, 2 pociones de +30 vida, 1 poción de velocidad temporal. Bebe andando (sin pararse); se ve la botella y los efectos.
 const JU={
- ajusta:function(h){const E=C.jugador;h.pot={full:1,p30:2,vel:1};h.dCd=1;h.dashT=0;h.dashV=null;h.velT=0;h.beb=0;h.bebT=.9;h.bebK=null;h.potCd=0;h.rt=0;h.gh=[];h.lado=1;h.ft=null;
+ ajusta:function(h){const E=C.jugador;h.pot={full:1,p30:2,vel:1};h.dCd=1;h.dashT=0;h.dashV=null;h.velT=0;h.beb=0;h.bebT=.9;h.bebK=null;h.potCd=0;h.rt=0;h.gh=[];h.lado=1;h.ft=null;h.rtN=E.reac;h.say=null;h.sayCd=0;h.mira=.9;h.vPrev=h.vida;h.fase=Math.random()*6;
   const org=h.actualizar,dib0=h.dibujar;
   h.dibujar=function(g){if(h.muerto)return;
    for(const q of h.gh){const c=Object.create(h);c.x=q.x;c.y=q.y;c.flash=0;g.save();g.globalAlpha=Math.max(0,.4*(1-q.t/.28));D.heroe(g,c);g.restore();}
@@ -45,13 +45,17 @@ const JU={
    const it=[];for(let i=0;i<h.pot.full;i++)it.push('#e0504a');for(let i=0;i<h.pot.p30;i++)it.push('#5ad06a');for(let i=0;i<h.pot.vel;i++)it.push('#ffd23c');
    it.forEach((c,i)=>{const x=h.x+(i-(it.length-1)/2)*9,y=h.y-67;g.fillStyle=c;g.strokeStyle='#000';g.lineWidth=1.3;g.beginPath();g.arc(x,y,3.6,0,7);g.fill();g.stroke();});
    if(h.dCd<=0){g.fillStyle='#8fe3ff';g.beginPath();g.arc(h.x+17,h.y-67,2.4,0,7);g.fill();}
+   if(h.say&&h.say.t<h.say.d){const tx=h.say.txt;g.save();g.font='10px '+FT;const w=g.measureText(tx).width+14,x=h.x-w/2+6,y=h.y-126;g.globalAlpha=Math.min(1,(h.say.d-h.say.t)*3,h.say.t*8+.2);
+    g.fillStyle='#fffdf4';g.strokeStyle='#2a2330';g.lineWidth=1.4;g.beginPath();g.roundRect(x,y,w,17,7);g.fill();g.stroke();g.beginPath();g.moveTo(h.x+1,y+16);g.lineTo(h.x-4,y+22);g.lineTo(h.x+7,y+16);g.fill();g.fillStyle='#2a2330';g.textAlign='center';g.fillText(tx,x+w/2,y+12);g.restore();} // globo de chat
    if(h.ft&&h.ft.t<1.3){const f=h.ft;g.save();g.globalAlpha=Math.min(1,(1.3-f.t)*1.6);g.fillStyle=f.col;g.strokeStyle='rgba(0,0,0,.85)';g.lineWidth=3.5;g.font='13px '+FT;g.textAlign='center';g.strokeText(f.txt,h.x,h.y-92-f.t*22);g.fillText(f.txt,h.x,h.y-92-f.t*22);g.restore();}};
   h.actualizar=function(dt,dr,fx,es){
-   h.dCd=Math.max(0,h.dCd-dt);h.potCd=Math.max(0,h.potCd-dt);h.velT=Math.max(0,h.velT-dt);h.beb=Math.max(0,h.beb-dt);if(h.ft)h.ft.t+=dt;
+   h.dCd=Math.max(0,h.dCd-dt);h.potCd=Math.max(0,h.potCd-dt);h.velT=Math.max(0,h.velT-dt);h.beb=Math.max(0,h.beb-dt);if(h.ft)h.ft.t+=dt;h.sayCd=Math.max(0,h.sayCd-dt);if(h.say)h.say.t+=dt;
    for(const q of h.gh)q.t+=dt;h.gh=h.gh.filter(q=>q.t<.28);
    const sh=C.salaDe(h.y),s=C.sala,yA=h.y;
    let cerca=1e9,cx=0,cy=0;for(const e of es){if(e.muerto||e.ctl||e.desp>0)continue;const d=Math.hypot(e.x-h.x,e.y-h.y);if(C.salaDe(e.y)===sh&&d<cerca){cerca=d;cx=e.x;cy=e.y;}}
    if(!dr.espec){const d=Math.hypot(dr.x-h.x,dr.y-h.y);if(C.salaDe(dr.y)===sh&&d<cerca){cerca=d;cx=dr.x;cy=dr.y;}}
+   if(h.vida<h.vPrev-1)JU.dice(h,['¡Ay!','Auch','Eso duele','¡Hey!','Uf'],.35);h.vPrev=h.vida;
+   if(h.mira>0){h.mira-=dt;if(cerca<200)h.mira=0;else{if(!h.dijo){h.dijo=1;JU.dice(h,['¿Dónde está ese dragón?','Vaya mazmorra...','Veamos qué hay por aquí'],1);}h.mov=false;return;}} // al entrar mira un instante a su alrededor
    if(h.dashT>0){ // en pleno dash: solo se mueve él
     h.dashT-=dt;h.x+=h.dashV.x*E.dashVel*dt;h.y+=h.dashV.y*E.dashVel*.8*dt;h.mov=true;if(h.dashV.x)h.face=h.dashV.x>0?1:-1;
     h.gh.push({x:h.x,y:h.y,t:0});
@@ -62,24 +66,34 @@ const JU={
     if(h.pot.full>0&&pct<.28){h.pot.full--;h.vida=h.vidaMax;JU.bebe(h,'¡CURA TOTAL!','#ff6a60','full');}
     else if(h.pot.p30>0&&h.vida<=h.vidaMax-E.curaP&&pct<.6){h.pot.p30--;h.vida=Math.min(h.vidaMax,h.vida+E.curaP);JU.bebe(h,'+'+E.curaP,'#6fe07e','p30');}
     else if(h.pot.vel>0&&h.velT<=0&&(pct<.5||(cerca<200&&Math.random()<dt*.5))){h.pot.vel--;h.velT=E.velDur;JU.bebe(h,'¡VELOCIDAD!','#ffd23c','vel');}}
-   // --- amenazas ---
-   let amen=null,tt=9;
-   for(const f of flechas){if(!f.ally||f.dead||f.sa!==sh)continue;const rx=f.x-h.x,ry=f.y-h.y,v2=f.vx*f.vx+f.vy*f.vy||1,t0=-(rx*f.vx+ry*f.vy)/v2;if(t0<0||t0>.55)continue;const mx=rx+f.vx*t0,my=ry+f.vy*t0;if(Math.hypot(mx,my)<24&&t0<tt){tt=t0;amen={k:'f',f,mx,my};}}
-   if(!amen)for(const e of es){if(e.muerto||e.ctl||C.salaDe(e.y)!==sh)continue;if(e.est==='alza'&&!e.arq&&Math.hypot(e.x-h.x,e.y-h.y)<92){amen={k:'m',e};tt=.2;break;}}
-   if(amen){h.rt+=dt;if(h.rt>=E.reac){ // reaccionó
-     let ex,ey;
-     if(amen.k==='f'){const f=amen.f,l=Math.hypot(f.vx,f.vy)||1,px=-f.vy/l,py=f.vx/l,sg=(amen.mx*px+amen.my*py)>=0?-1:1;ex=px*sg;ey=py*sg;} // perpendicular a la flecha, hacia el lado por donde ya iba a pasar de largo
-     else{const dx=h.x-amen.e.x,dy=h.y-amen.e.y,l=Math.hypot(dx,dy)||1;ex=dx/l+(-dy/l)*h.lado*.6;ey=dy/l+(dx/l)*h.lado*.6;const m=Math.hypot(ex,ey)||1;ex/=m;ey/=m;} // golpe cuerpo a cuerpo: se echa atrás en diagonal
-     const urgente=tt<.3||amen.k==='m';
-     if(h.dCd<=0&&urgente){h.dashT=E.dashDur;h.dashV={x:ex,y:ey};h.dCd=E.dashCd;h.est='persigue';h.t=0;h.pu=null;h.lado=-h.lado;S.dash&&S.dash();h.rt=0;return;}
+   if(pct<.3&&h.pot.full+h.pot.p30===0)JU.dice(h,['Uf... sin pociones','Esto se pone feo'],.01);
+   // --- amenazas: flechas, golpes de esbirros Y ataques del dragón (fuego, cañón, aleteo, dash) ---
+   const ray=(ox,oy,ux,uy)=>{const cr=ux*(h.y-oy)-uy*(h.x-ox),sg=cr===0?h.lado:cr>0?1:-1;return{ex:-uy*sg,ey:ux*sg};}; // dirección perpendicular hacia el lado donde ya está
+   let amen=null,tt=9;const pon=(a,t)=>{if(t<tt){tt=t;amen=a;}};
+   for(const f of flechas){if(!f.ally||f.dead||f.sa!==sh)continue;const rx=f.x-h.x,ry=f.y-h.y,v2=f.vx*f.vx+f.vy*f.vy||1,t0=-(rx*f.vx+ry*f.vy)/v2;if(t0<0||t0>.55)continue;const mx=rx+f.vx*t0,my=ry+f.vy*t0;if(Math.hypot(mx,my)<24){const l=Math.hypot(f.vx,f.vy)||1;pon({k:'f',...ray(f.x,f.y,f.vx/l,f.vy/l)},t0);}}
+   for(const e of es){if(e.muerto||e.ctl||C.salaDe(e.y)!==sh)continue;if(e.est==='alza'&&!e.arq&&Math.hypot(e.x-h.x,e.y-h.y)<92){const dx=h.x-e.x,dy=h.y-e.y,l=Math.hypot(dx,dy)||1,ex=dx/l+(-dy/l)*h.lado*.6,ey=dy/l+(dx/l)*h.lado*.6,m=Math.hypot(ex,ey)||1;pon({k:'m',ex:ex/m,ey:ey/m},.2);}}
+   if(!dr.espec&&C.salaDe(dr.y)===sh){const ul=Math.hypot(dr.dirX,dr.dirY)||1,ux=dr.dirX/ul,uy=dr.dirY/ul,ox=dr.x,oy=dr.y-17*C.dragon.k,dx=h.x-ox,dy=(h.y-22)-oy,dist=Math.hypot(dx,dy)||1;
+    let da=Math.abs(Math.atan2(dy,dx)-Math.atan2(uy,ux));if(da>Math.PI)da=2*Math.PI-da;
+    if(dr.firing&&dist<C.lanza.alcance+25&&da<C.lanza.cono+.3)pon({k:'fuego',...ray(ox,oy,ux,uy),dist},dist<85?.25:.5); // lanzallamas: sale del cono
+    if(K.cargando&&K.t>.3&&dist<C.canon.alcance+40&&da<.28)pon({k:'cañon',...ray(ox,oy,ux,uy)},.55); // ve cómo cargas el cañón apuntándole y se quita de la línea
+    if(A.t>0&&dist<A.alcance+20&&da<A.cono+.3)pon({k:'aleteo',...ray(ox,oy,ux,uy)},.2); // aleteo: sale del cono de viento
+    if(dr.dashT>0&&dr.dashV&&dist<150&&dx*dr.dashV.x+dy*dr.dashV.y>0&&Math.abs(dx*dr.dashV.y-dy*dr.dashV.x)<40)pon({k:'dash',...ray(dr.x,dr.y,dr.dashV.x,dr.dashV.y)},.25);}
+   {const b=K.bola;if(b&&K.sala===sh){const l=Math.hypot(b.dx,b.dy*.8)||1,vx=b.dx/l*C.canon.vel,vy=b.dy*.8/l*C.canon.vel,rx=b.x-h.x,ry=b.y-h.y,v2=vx*vx+vy*vy||1,t0=-(rx*vx+ry*vy)/v2;
+    if(t0>0&&t0<.8&&Math.hypot(rx+vx*t0,ry+vy*t0)<44+16*b.f)pon({k:'bola',...ray(b.x,b.y,vx/Math.sqrt(v2),vy/Math.sqrt(v2))},t0);}} // bola del cañón: se aparta de su trayectoria (explota al tocarlo)
+   if(amen){if(h.rt===0)h.rtN=E.reac*(.7+Math.random()*.9);h.rt+=dt;if(h.rt>=h.rtN){ // reaccionó (tiempo de reacción distinto cada vez, como una persona)
+     const ex=amen.ex,ey=amen.ey,urgente=tt<.3||amen.k==='m'||amen.k==='aleteo'||amen.k==='dash'||(amen.k==='fuego'&&(h.flash>0||amen.dist<85));
+     if(h.dCd<=0&&urgente){h.dashT=E.dashDur;h.dashV={x:ex,y:ey};h.dCd=E.dashCd;h.est='persigue';h.t=0;h.pu=null;h.lado=-h.lado;S.dash&&S.dash();h.rt=0;JU.dice(h,['¡Casi!','¡Jaja!','¿Eso es todo?','Muy lento','¡Uy!'],.45);return;}
      h.x+=ex*E.vel*(h.velT>0?E.velMult:1)*1.5*dt;h.y+=ey*E.vel*1.5*dt;h.mov=true; // sin dash: paso lateral
      }}else h.rt=0;
    // --- movimiento normal (soldado) + velocidad extra ---
    if(mal&&h.pot.p30+h.pot.full>0&&cerca<90){const dx=h.x-cx,dy=h.y-cy,l=Math.hypot(dx,dy)||1;h.x+=dx/l*E.vel*1.2*dt;h.y+=dy/l*E.vel*.9*dt;} // herido con pociones: se aleja para beber con calma
+   if(h.est==='recupera'&&cerca<120){const dx=h.x-cx,dy=h.y-cy,l=Math.hypot(dx,dy)||1;h.x+=dx/l*E.vel*.7*dt;h.y+=dy/l*E.vel*.5*dt;h.mov=true;} // golpea y da un paso atrás (no se queda pegado)
    const x0=h.x,y0=h.y;org(dt,dr,fx,es);
+   {const mx=h.x-x0,my=h.y-y0;if(h.est==='persigue'&&Math.hypot(mx,my)>.01){const sw=Math.sin(h.t*2.2+h.fase)*.32;h.x+=-my*sw;h.y+=mx*sw;}} // no camina recto: serpentea un poco
    if(h.velT>0){h.x+=(h.x-x0)*(E.velMult-1);h.y+=(h.y-y0)*(E.velMult-1);}
   };},
- bebe:function(h,txt,col,k){h.beb=h.bebT;h.bebK=k;h.potCd=1.4;h.ft={txt,col,t:0};S.moneda&&S.moneda();},
+ dice:function(h,lista,prob){if(h.sayCd>0||Math.random()>=prob)return;h.say={txt:lista[Math.floor(Math.random()*lista.length)],t:0,d:2.1};h.sayCd=3;}, // globo de chat (con enfriamiento)
+ bebe:function(h,txt,col,k){h.beb=h.bebT;h.bebK=k;h.potCd=1.4;h.ft={txt,col,t:0};S.moneda&&S.moneda();JU.dice(h,k==='full'?['¡Cura total!','Menos mal...']:k==='vel'?['¡A correr!','¡Turbo!']:['Glup glup','Un traguito'],.5);},
  // Animación de beber: sube la botella a la boca, la inclina y el líquido baja; burbujas y chispas del color de la poción, anillo de luz en los pies.
  dibBebe:function(g,h,capa){const k=h.bebK,col=k==='full'?'#e0504a':k==='vel'?'#ffd23c':'#5ad06a',luz=k==='full'?'255,110,100':k==='vel'?'255,226,90':'110,235,130',p=1-h.beb/h.bebT,f=h.face;
   const e=u=>u*u*(3-2*u),sube=e(Math.min(1,p/.25)),baja=e(Math.max(0,Math.min(1,(p-.78)/.22))),al=sube-baja,incl=al*(p>.25&&p<.78?1:Math.min(1,al));

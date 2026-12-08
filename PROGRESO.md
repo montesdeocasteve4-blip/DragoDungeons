@@ -474,3 +474,9 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Arreglo: el HUD del test (TS.hud) usaba IN.base con la firma vieja y daba error cada cuadro; ahora usa IN.boton.
 - Skin nueva de The player (drawJugador en dibujo.js, sin tocar drawSoldier): pelo azul, auriculares con micro, sudadera turquesa con logo ▶, mochila, bufanda roja al viento, espada de luz celeste y pociones colgadas del cinturón que van desapareciendo (la caché de sprites incluye h.pot).
 - Aviso "The player ha llegado" baja a y=190 en el test para no tapar los rótulos.
+
+## The player: skin medieval y más humano (hecho)
+- Skin (drawJugador): semi medieval, como un soldado que personalizó su equipo: gorra de cuero con pluma, túnica teñida verde-azulado bajo chaleco de cuero, UNA hombrera de acero, rodela pintada, capa corta roja, bolsa, cicatriz, espada de acero con empuñadura forrada y gema, pociones en el cinto. Quitado lo moderno (auriculares, logo).
+- Esquiva TUS ataques: sale del cono del lanzallamas, de la línea del cañón al verlo cargar y de la bola, del cono del aleteo y de tu dash (paso lateral o dash propio si es urgente).
+- Más humano (eventos.js, JU): tiempo de reacción distinto cada vez, globos de chat ("¡Casi!", "Auch", "Glup glup", "¿Dónde está ese dragón?"...), mira a su alrededor al entrar, camina serpenteando y da un paso atrás tras cada golpe.
+- SUGERENCIAS (no hechas, ideas de Claude): se vuelve avaro (va a por monedas/gemas sueltas); "se desconecta" con poca vida (desaparece con efecto); aprende (tras esquivar el mismo ataque 3 veces lo anticipa); emotes (saltito, baile al matar un esbirro); falla alguna vez y se frustra; recompensa especial al vencerlo; amigo/duo (segundo jugador).
