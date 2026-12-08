@@ -555,3 +555,7 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 ## Anti-toque accidental (3 s)
 - Cartel del tutorial (paso 1): ignora toques los primeros 3 s ("Espera 3 s..." → "Toca para seguir").
 - Mismo criterio en pantallas de DERROTA/VICTORIA/FIN DEL DUNGEON (3 s antes de poder tocar y el texto aparece al llegar) y en la intro de la Conquista (saltar solo tras 3 s).
+
+## Arreglos del tutorial
+- Bug: el aviso salía con un héroe vivo y se tragaba los toques. Ahora el paso 1 espera a que no quede ningún héroe vivo y solo cuenta tocar la barrita (después de 3 s); el resto de toques juegan normal.
+- Flecha corregida (encima del botón apunta hacia abajo; debajo, hacia arriba), foco oscuro alrededor del botón a pulsar y "Paso N de 8" en la barrita.

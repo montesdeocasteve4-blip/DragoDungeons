@@ -215,35 +215,45 @@ MN.tutTick=()=>{const t=MN.tut(),E=C.estado;if(t.hecho||t.p===0)return;let c=t.p
  if(t.p===4&&E.esb>0)t.p=5;
  if(t.p===5&&E.ord.some(v=>v>=0)){t.p=0;t.hecho=true;aviso={txt:'¡Listo! Tu esbirro defiende esa sala',t:3};}
  if(t.p!==c)C.guardarGem();};
-MN.tutFlecha=function(g,t){const T=MN.tut();if(T.p!==1&&T.p!==3)return;for(const c of C.estado.cuerpos){if(T.p===3&&!CU.listo(c))continue;const y=c.y-34+Math.sin(t*5)*4;g.save();g.translate(c.x,y);g.beginPath();g.moveTo(0,10);g.lineTo(-10,-4);g.lineTo(-4,-4);g.lineTo(-4,-14);g.lineTo(4,-14);g.lineTo(4,-4);g.lineTo(10,-4);g.closePath();g.fillStyle='#ffd24a';g.fill();g.strokeStyle='#6a440a';g.lineWidth=2;g.stroke();g.restore();}};
+MN.tutFlecha=function(g,t){const T=MN.tut();if(T.p!==1&&T.p!==3)return;if(!hs.every(h=>h.muerto))return;for(const c of C.estado.cuerpos){if(T.p===3&&!CU.listo(c))continue;const y=c.y-34+Math.sin(t*5)*4;g.save();g.translate(c.x,y);g.beginPath();g.moveTo(0,10);g.lineTo(-10,-4);g.lineTo(-4,-4);g.lineTo(-4,-14);g.lineTo(4,-14);g.lineTo(4,-4);g.lineTo(10,-4);g.closePath();g.fillStyle='#ffd24a';g.fill();g.strokeStyle='#6a440a';g.lineWidth=2;g.stroke();g.restore();}};
 // Cualquier toque cierra el aviso del paso 1 (el toque se consume para no mover al dragón).
-MN.tutToca=function(p){const T=MN.tut();if(T.p!==1)return false;if(!MN.tutT0||performance.now()/1000-MN.tutT0<3)return true; // los primeros 3 s el toque se ignora (no cerrarlo por accidente)
+MN.tutToca=function(p){const T=MN.tut();if(T.p!==1||!MN.tutR||!dentro(p,MN.tutR))return false; // solo cuenta tocar la barrita; el resto del toque juega normal
+ if(!MN.tutT0||performance.now()/1000-MN.tutT0<3)return true; // los primeros 3 s el toque se ignora (no cerrarlo por accidente)
  T.p=2;MN.tutT0=0;C.guardarGem();return true;};
 // GUÍA: señala con un aro dorado EL botón exacto que toca pulsar (menú → panel → botón) y escribe una frase corta en una barrita abajo a la izquierda (no tapa nada).
 MN.tutObjetivo=function(){const TU=MN.tut(),E=C.estado;if(TU.hecho||TU.p<3)return null;
  const abierto=CA.abierto||SK.abierto||RI.abierto||MO.abierto||MA.abierto||ST.abierto||DM.abierto||T.abierta||GE.abierto;
  if(TU.p===3)return null; // reclutar: flecha sobre el cuerpo
+ const b0=TU.p===4?0:4; // pasos 1-4 (Almacén) y 5-8 (Esbirros)
  const hub=MN.v==='hub',card=id=>{const k=MN.layout().K.find(q=>q.s.id===id);return k&&k.b;};
  const quiere=TU.p===4?'almacen':'esbirros';
  if(TU.p===4&&SK.abierto){const it=SK.items(),i=it.findIndex(q=>q.loc==='sk');
-  if(SK.sel&&SK.sel.loc==='sk')return{r:SK.bUso,txt:'Pulsa ACTIVAR'};
-  if(i>=0)return{r:SK.card(i%SK.VIS),txt:'Toca tu esqueleto'};}
+  if(SK.sel&&SK.sel.loc==='sk')return{r:SK.bUso,txt:'Pulsa ACTIVAR',n:4};
+  if(i>=0)return{r:SK.card(i%SK.VIS),txt:'Toca tu esqueleto',n:3};}
  if(TU.p===5&&CA.abierto&&CA.tab===1){const P=EQ.puestos().slots;
-  if(EQ.sel===null){const q=P.find(z=>z.idx>=0&&z.sala<0);if(q)return{r:q,txt:'Toca tu esbirro'};}
-  else{const q=P.find(z=>z.idx<0&&z.sala>=0&&z.fila.length<z.cap);if(q)return{r:q,txt:'Ponlo en una sala'};}}
- if(hub){const b=card(quiere);if(b)return{r:b,txt:'Elige '+(quiere==='almacen'?'ALMACÉN':'ESBIRROS')};}
+  if(EQ.sel===null){const q=P.find(z=>z.idx>=0&&z.sala<0);if(q)return{r:q,txt:'Toca tu esbirro',n:7};}
+  else{const q=P.find(z=>z.idx<0&&z.sala>=0&&z.fila.length<z.cap);if(q)return{r:q,txt:'Ponlo en una sala',n:8};}}
+ if(hub){const b=card(quiere);if(b)return{r:b,txt:'Elige '+(quiere==='almacen'?'ALMACÉN':'ESBIRROS'),n:b0+2};}
  if(MN.volv())return{r:MN.bVolver,txt:'Vuelve atrás'};
  if(abierto||MN.v)return null;
- return{r:IN.bMenu,txt:'Abre el MENÚ'};};
-MN.tutCartel=function(g,t){const T=MN.tut();if(T.p!==1)MN.tutT0=0;if(T.hecho||!T.p||T.p===2||DG.activo())return;
+ return{r:IN.bMenu,txt:'Abre el MENÚ',n:b0+1};};
+MN.tutCartel=function(g,t){const T=MN.tut();MN.tutR=null;if(T.p!==1)MN.tutT0=0;if(T.hecho||!T.p||T.p===2||DG.activo())return;
  let L=null,ob=null;
- if(T.p===1){const c0=C.estado.cuerpos[0],n=c0?Math.max(1,C.cuerpo.listo-CU.edad(c0)):C.cuerpo.listo;L=['Cayó un soldado','Será esqueleto en '+n+' oleadas',(()=>{const now=performance.now()/1000;if(!MN.tutT0)MN.tutT0=now;const w=Math.ceil(3-(now-MN.tutT0));return w>0?'Espera '+w+' s...':'Toca para seguir';})()];}
+ if(T.p===1){if(!hs.every(h=>h.muerto)){MN.tutT0=0;return;} // espera a que no quede ningún héroe vivo
+  const c0=C.estado.cuerpos[0],n=c0?Math.max(1,C.cuerpo.listo-CU.edad(c0)):C.cuerpo.listo;L=['Cayó un soldado','Será esqueleto en '+n+' oleadas',(()=>{const now=performance.now()/1000;if(!MN.tutT0)MN.tutT0=now;const w=Math.ceil(3-(now-MN.tutT0));return w>0?'Espera '+w+' s...':'Toca esta barra para seguir';})()];}
  else if(T.p===3)L=['Su cuerpo ya es esqueleto','Acércate a él (flecha)','para reclutarlo'];
- else{ob=MN.tutObjetivo();if(ob)L=[ob.txt];}
+ else{ob=MN.tutObjetivo();if(ob)L=ob.n?[ob.txt,'Paso '+ob.n+' de 8']:[ob.txt];}
  if(!L)return;
  g.save();
- if(ob){const r=ob.r,pul=.5+.5*Math.sin(t*6),i=4+pul*2;g.beginPath();g.roundRect(r.x-i,r.y-i,r.w+2*i,r.h+2*i,12);g.strokeStyle='rgba(255,226,122,'+(.5+.4*pul)+')';g.lineWidth=5;g.stroke();g.strokeStyle='#fff3b0';g.lineWidth=2;g.stroke();
-  const abajo=r.y<150,ax=r.x+r.w/2,ay=abajo?r.y+r.h+i+8+pul*4:r.y-i-8-pul*4,d=abajo?-1:1;g.beginPath();g.moveTo(ax,ay);g.lineTo(ax-9,ay+d*14);g.lineTo(ax+9,ay+d*14);g.closePath();g.fillStyle='#ffd24a';g.fill();g.strokeStyle='#6a440a';g.lineWidth=2;g.stroke();}
- const h=L.length>1?14+L.length*12:28,w=ob?150:172,x=8,y=632-h;g.beginPath();g.roundRect(x,y,w,h,9);g.fillStyle='rgba(30,22,40,.94)';g.fill();g.strokeStyle='#ffd24a';g.lineWidth=2;g.stroke();
+ if(ob){const r=ob.r,pul=.5+.5*Math.sin(t*6),i=4+pul*2;
+  // foco: oscurece todo menos el botón que toca pulsar (los toques siguen pasando)
+  g.beginPath();g.rect(0,0,C.W,C.H);g.roundRect(r.x-i-2,r.y-i-2,r.w+2*i+4,r.h+2*i+4,13);g.fillStyle='rgba(8,6,14,.55)';g.fill('evenodd');
+  g.beginPath();g.roundRect(r.x-i,r.y-i,r.w+2*i,r.h+2*i,12);g.strokeStyle='rgba(255,226,122,'+(.5+.4*pul)+')';g.lineWidth=5;g.stroke();g.strokeStyle='#fff3b0';g.lineWidth=2;g.stroke();
+  // flecha: encima del botón apunta HACIA ABAJO; si no cabe arriba, debajo y apunta hacia ARRIBA
+  const arriba=r.y>=70,ax=r.x+r.w/2,off=i+6+pul*5,ty=arriba?r.y-off:r.y+r.h+off,dir=arriba?-1:1; // dir: de dónde viene la flecha
+  g.beginPath();g.moveTo(ax,ty);g.lineTo(ax-12,ty+dir*16);g.lineTo(ax-5,ty+dir*16);g.lineTo(ax-5,ty+dir*30);g.lineTo(ax+5,ty+dir*30);g.lineTo(ax+5,ty+dir*16);g.lineTo(ax+12,ty+dir*16);g.closePath();
+  g.fillStyle='#ffd24a';g.fill();g.strokeStyle='#6a440a';g.lineWidth=2.4;g.stroke();}
+ const h=L.length>1?14+L.length*12:28,w=ob?150:178,x=8,y=632-h;if(T.p===1)MN.tutR={x,y,w,h};
+ g.beginPath();g.roundRect(x,y,w,h,9);g.fillStyle='rgba(30,22,40,.95)';g.fill();g.strokeStyle='#ffd24a';g.lineWidth=2;g.stroke();
  L.forEach((q,k)=>fx(g,q,x+10,y+16+k*12,k?'#f4ead0':'#ffe9b8',k?8.5:ob?11:10,'left','rgba(0,0,0,.8)',k?FT:FT2));
  g.restore();};
