@@ -8,7 +8,9 @@ IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:
  const en=(p,b)=>Math.hypot(p.x-b.x,p.y-b.y)<b.r+10;
  cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=pos(e);IN.tap=true;S.init();
   if(dentro(p,S.bMute)){S.silencio();return;}
-  if(T.abierta||EQ.abierto||MO.abierto||CA.abierto||DM.abierto||EVT.abierto||GE.abierto||ST.abierto||RI.abierto||SK.abierto||MA.abierto||CU.abierto!==null)S.click();
+  if(T.abierta||EQ.abierto||MO.abierto||CA.abierto||DM.abierto||MN.v||GE.abierto||ST.abierto||RI.abierto||SK.abierto||MA.abierto||CU.abierto!==null)S.click();
+  if(MN.volv()&&dentro(p,MN.bVolver)){MN.volver();return;}
+  if(MN.v){MN.tocar(p.x,p.y);return;}
   if(ST.abierto){ST.tocar(p.x,p.y);return;}
   if(MA.abierto){MA.tocar(p.x,p.y);return;}
   if(RI.abierto){RI.tocar(p.x,p.y);return;}
@@ -17,25 +19,18 @@ IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:
   if(EQ.abierto){EQ.tocar(p.x,p.y);return;}
   if(MO.abierto){MO.tocar(p.x,p.y);return;}
   if(CA.abierto){CA.tocar(p.x,p.y);return;}
-  if(EVT.abierto){EVT.tocar(p.x,p.y);return;}
   if(DM.abierto){DM.tocar(p.x,p.y);return;}
   if(GE.abierto){GE.tocar(p.x,p.y);return;}
   if(CU.abierto!==null){CU.tocar(p.x,p.y);return;}
   if(CU.cerca!==null||CU.carcel!==null){const b=CU.bAbrir;if(p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h){if(CU.cerca!==null)CU.abrir();else CU.encarcelar();return;}}
   if(T.col){IN._cid=e.pointerId;cv.setPointerCapture(e.pointerId);T.toqueCol(p,true);return;}
-  if(!DG.activo()&&dentro(p,EVT.bBtn)){EVT.abierto=true;return;}
+  if(MN.toqueHud(p))return;
   if(TS.toque(p))return;
   if(dentro(p,IN.bModo)){DM.abrir();return;}
   if(C.gem.desbl&&dentro(p,IN.bGem)){GE.abrir();return;}
   {const esb=DG.esbJ(),c=[];{if(C.hab('dash'))c.push(['dash',IN.bDash]);if(!esb){if(C.hab('canon'))c.push(['canon',IN.bCanon]);for(const n of IN.nuevas)if(C.hab(n.k))c.push([n.id,n.b]);}}
    let best=null,bd=1e9;for(const[k,b]of c){const d=Math.hypot(p.x-b.x,p.y-b.y)-b.r;if(d<12&&d<bd){bd=d;best=k;}}
    if(best){if(best==='dash')IN.dash=true;else if(best==='aleteo')IN.aleteo=true;else if(best==='canon'){IN.canon=true;IN._kid=e.pointerId;cv.setPointerCapture(e.pointerId);}else IN.nu=best;return;}}
-  if(dentro(p,IN.bMo)){IN.mo=true;return;}
-  if(dentro(p,IN.bCal)){IN.cal=true;return;}
-  if(dentro(p,IN.bStats)){IN.stats=true;return;}
-  if(dentro(p,IN.bSk)){IN.sk=true;return;}
-  if(dentro(p,IN.bRi)){IN.ri=true;return;}
-  if(dentro(p,IN.bMa)){IN.ma=true;return;}
   const tb=IN.bTienda;if(p.x>tb.x&&p.x<tb.x+tb.w&&p.y>tb.y&&p.y<tb.y+tb.h){IN.tienda=true;return;}
   const c=IN.bCompra;if(p.x>c.x&&p.x<c.x+c.w&&p.y>c.y&&p.y<c.y+c.h){IN.compra=true;return;}
   if(en(p,IN.bFuego)){IN.fire=true;IN._fid=e.pointerId;cv.setPointerCapture(e.pointerId);return;}
@@ -44,7 +39,7 @@ IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:
   IN.dx=l>6?dx/l*m/40:0;IN.dy=l>6?dy/l*m/40:0;});
  const fin=e=>{if(e.pointerId===IN._id){IN._id=null;IN._o=null;IN.dx=IN.dy=0;}if(e.pointerId===IN._fid){IN._fid=null;IN.fire=false;}if(e.pointerId===IN._kid){IN._kid=null;IN.canonSuelta=true;}};
  cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
- addEventListener('keydown',e=>{const k=e.key.toLowerCase();S.init();if(k==='m')S.silencio();IN._k[k]=1;if(k===' '){IN.fire=true;e.preventDefault();}if(k==='b')IN.compra=true;if(k==='t')IN.tienda=true;if(k==='e'&&C.hab('aleteo'))IN.aleteo=true;if((k==='shift'||k==='x')&&!e.repeat&&C.hab('dash'))IN.dash=true;if(k==='r'&&!e.repeat&&C.hab('canon'))IN.canon=true;if(k==='q')IN.eq=true;if(k==='i')IN.mo=true;if(k==='c')IN.cal=true;if(k==='escape'){if(T.abierta)T.cerrar();EQ.abierto=false;MO.abierto=false;CA.abierto=false;DM.abierto=false;EVT.abierto=false;GE.abierto=false;ST.abierto=false;}if(k==='p')IN.stats=true;IN.tap=true;});
+ addEventListener('keydown',e=>{const k=e.key.toLowerCase();S.init();if(k==='m')S.silencio();IN._k[k]=1;if(k===' '){IN.fire=true;e.preventDefault();}if(k==='b')IN.compra=true;if(k==='t')IN.tienda=true;if(k==='e'&&C.hab('aleteo'))IN.aleteo=true;if((k==='shift'||k==='x')&&!e.repeat&&C.hab('dash'))IN.dash=true;if(k==='r'&&!e.repeat&&C.hab('canon'))IN.canon=true;if(k==='q')IN.eq=true;if(k==='i')IN.mo=true;if(k==='c')IN.cal=true;if(k==='escape'){if(T.abierta)T.cerrar();EQ.abierto=false;MO.abierto=false;CA.abierto=false;DM.abierto=false;MN.cerrar();GE.abierto=false;ST.abierto=false;}if(k==='p')IN.stats=true;IN.tap=true;});
  addEventListener('keyup',e=>{const k=e.key.toLowerCase();IN._k[k]=0;if(k===' ')IN.fire=false;if(k==='r')IN.canonSuelta=true;});
 })();
 IN.leer=function(){

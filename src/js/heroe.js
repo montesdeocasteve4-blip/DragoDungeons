@@ -69,6 +69,6 @@ function Heroe(oleada,i,tipo){
  h.dibujar=function(g){if(h.muerto)return;if(h.alz>.5){g.save();g.translate(0,-h.alz);D.heroe(g,h);g.restore();}else D.heroe(g,h);
   if(h.carga){g.save();g.translate(h.x+(h.face>0?-13:13),h.y-20);g.fillStyle='#8a5a2a';g.beginPath();g.arc(0,0,7.5,0,7);g.fill();g.strokeStyle='#4a2f18';g.lineWidth=1.5;g.stroke();D.moneda(g,0,-1,1.2);g.restore();}
   const jf=C.esJ(h.tipo),w=jf?46:28,y0=jf?h.y-84:h.y-60;rr(g,h.x-w/2,y0,w,jf?7:5,2.5,'#1d1a22','#000',.8);rr(g,h.x-w/2+1,y0+1,(w-2)*Math.max(0,h.vida/h.vidaMax),jf?5:3,1.5,jf?'#e0a824':C.col.heroe);}; // mini barra sobre la cabeza
- if(tipo==='jugador')JU.ajusta(h);
+ MN.visto('h',h.tipo);if(tipo==='jugador')JU.ajusta(h);
  return h;
 }

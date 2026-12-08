@@ -141,7 +141,7 @@ MO.dibujar=function(g,t){const E=C.estado;g.fillStyle='rgba(10,8,14,.82)';g.fill
 //  PRESOS   → celdas, veneno y bonos
 const CA={abierto:false,tab:0,bCerrar:{x:110,y:580,w:140,h:32}};
 CA.mover=null;CA.picker=null;CA.pg=0;CA.VIS=5;
-CA.abrir=sec=>{CA.abierto=true;CA.mover=null;CA.picker=null;CA.pg=0;CA.tab=sec||0;EQ.abrir();};CA.cerrar=()=>{CA.abierto=false;CA.mover=null;CA.picker=null;};
+CA.abrir=sec=>{CA.abierto=true;CA.mover=null;CA.picker=null;CA.pg=0;CA.tab=sec||0;EQ.abrir();};CA.cerrar=()=>{CA.abierto=false;CA.solo=false;CA.mover=null;CA.picker=null;};
 CA.opt=k=>({x:24,y:112+k*78,w:312,h:70});CA.pgB=d=>({x:d<0?252:296,y:508,w:40,h:22}); // opciones del selector de sala
 CA.fila=v=>({x:28,y:132+v*48,w:304,h:44});
 CA.btn=(v,sd)=>{const f=CA.fila(v);return sd===0?{x:f.x,y:f.y,w:108,h:f.h}:{x:f.x+f.w-108,y:f.y,w:108,h:f.h};};
@@ -250,11 +250,11 @@ CA.tocar=function(x,y){const p={x,y},E=C.estado;
   if(L.length>CA.VIS){if(dentro(p,CA.pgB(-1))&&CA.pg>0){CA.pg--;return;}if(dentro(p,CA.pgB(1))&&(CA.pg+1)*CA.VIS<L.length){CA.pg++;return;}}
   for(let k=0;k<CA.VIS;k++){const o=L[CA.pg*CA.VIS+k];if(o&&dentro(p,CA.opt(k))){if(o.costo()===null){aviso={txt:o.n+': máximo alcanzado',t:1.6};return;}CA.picker=null;o.comprar(pk.r,pk.s);return;}}return;}
  if(dentro(p,CA.bCerrar)||x<10||x>350||y<30||y>630){CA.cerrar();return;}
- const tb=pestanasR(CA.secs.length,82);for(let i=0;i<tb.length;i++)if(dentro(p,tb[i])){if(CA.tab!==i){CA.tab=i;CA.mover=null;PR.sel=null;if(i===0)EQ.sel=null;}return;}
+ if(!CA.solo){const tb=pestanasR(CA.secs.length,82);for(let i=0;i<tb.length;i++)if(dentro(p,tb[i])){if(CA.tab!==i){CA.tab=i;CA.mover=null;PR.sel=null;if(i===0)EQ.sel=null;}return;}}
  CA.secs[CA.tab].tocar(p);};
 CA.dibujar=function(g,t){const E=C.estado;g.fillStyle='rgba(10,8,14,.84)';g.fillRect(0,0,C.W,C.H);
- marco(g,{x:12,y:46,w:336,h:584},'SALAS',['Acomoda tus salas','Dónde pelea cada esbirro · a celda o almacén','Esbirros ⇄ presos (celdas y bonos)'][CA.tab]||'');
- pestanas(g,CA.secs.map(s=>s.n),CA.tab,82);
+ marco(g,{x:12,y:46,w:336,h:584},CA.solo?['SALAS','ESBIRROS','PRESOS'][CA.tab]:'SALAS',['Acomoda tus salas','Dónde pelea cada esbirro · a celda o almacén','Esbirros ⇄ presos (celdas y bonos)'][CA.tab]||'');
+ if(CA.solo)MN.cabecera(g,CA.tab);else pestanas(g,CA.secs.map(s=>s.n),CA.tab,82);
  CA.secs[CA.tab].dibujar(g,t);
  if(CA.picker)CA.dibujarPicker(g,t);
  else{botonX(g,CA.bCerrar);avisoPanel(g,566);}};

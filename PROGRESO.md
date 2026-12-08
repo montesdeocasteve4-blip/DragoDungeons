@@ -508,3 +508,11 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 
 ## Sorteo de eventos sin prioridad (hecho)
 - EV.sortea usa un solo dado: Emboscada 20% (desde ola 2, >1 sala), The player 15% (desde ola 5), ninguno 65% (desde la 5). Antes el orden de la lista daba prioridad.
+
+## Paneles rehechos (menú)
+- Nuevo `src/js/menu.js`: HUD nuevo (vida con corazón/número, multiplicador de DAÑO visible, oro, OLA, botones TIENDA / MENÚ / ajustes / COMPRAR SALA) y MENÚ con secciones: MAZMORRA (Salas, Mochila, Ritual), EJÉRCITO (Esbirros, Presos, Almacén), COLECCIÓN (Bestiario, Eventos, Mascotas), PROGRESO (Datos).
+- Cada sección aparece solo al desbloquearse en el juego real (reglas en `MN.secs[].des`).
+- El "!" aparece solo si hay algo nuevo que hacer (`MN.alerta`); se apaga al abrir.
+- Bestiario y Eventos se llenan solos al encontrarlos (`MN.visto`). Añadir héroe/esbirro nuevo = una entrada en `MN.tipos`; eventos salen de `EV.lista`.
+- Ajustes (engranaje): sonido, partidas, MODO TEST y forzar eventos (ya no hay panel Eventos aparte).
+- Sugerencia de Claude: Salas/Esbirros/Presos/Almacén/Ritual/Mochila/Mascotas/Datos siguen usando la lógica vieja (envueltos con botón ◀ y ayuda), no reescritos del todo, para no romper el juego.
