@@ -29,7 +29,10 @@ function botonHud(g,b,ic,badge,on){g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);
  g.fillStyle='rgba(255,255,255,.15)';g.beginPath();g.roundRect(b.x+3,b.y+3,b.w-6,7,4);g.fill();HUDIC[ic](g,b.x+b.w/2,b.y+b.h/2+1);
  if(badge){g.beginPath();g.arc(b.x+b.w-4,b.y+4,7,0,7);g.fillStyle='#c4453a';g.fill();g.strokeStyle='#fff';g.lineWidth=1.2;g.stroke();g.fillStyle='#fff';g.font='9px '+FT;g.textAlign='center';g.fillText(badge,b.x+b.w-4,b.y+7.2);}}
 // Cartel de aviso dentro de los paneles.
-function avisoPanel(g,y){if(aviso.t>0){g.globalAlpha=Math.min(1,aviso.t*2);g.fillStyle='#fff';g.font='13px '+FT;const w0=g.measureText(aviso.txt).width;if(w0>330)g.font=Math.max(8,Math.floor(13*330/w0))+'px '+FT;g.textAlign='center';g.strokeStyle='rgba(0,0,0,.8)';g.lineWidth=4;g.strokeText(aviso.txt,180,y);g.fillText(aviso.txt,180,y);g.globalAlpha=1;}}
+function avisoPanel(g,y){if(aviso.t<=0)return; // aviso de los paneles: pastilla arriba (sobre la barra del juego), nunca tapa botones del panel
+ g.save();g.globalAlpha=Math.min(1,aviso.t*2);g.font='12px '+FT;let w0=g.measureText(aviso.txt).width;if(w0>232){g.font=Math.max(8,Math.floor(12*232/w0))+'px '+FT;w0=232;}
+ const w=w0+28,x=180-w/2;g.beginPath();g.roundRect(x,5,w,26,13);g.fillStyle='rgba(30,22,40,.96)';g.fill();g.strokeStyle='#ffd24a';g.lineWidth=2;g.stroke();
+ g.fillStyle='#fff';g.textAlign='center';g.fillText(aviso.txt,180,22);g.restore();}
 
 // ---- Ayudas de interfaz (estilo videojuego): texto con contorno, botones con brillo, pestañas y confirmación con doble toque ----
 const CONF={k:null,t:0};
@@ -545,7 +548,7 @@ SK.lugar=function(it){const E=C.estado;if(it.loc==='ri')return['EN EL RITUAL','#
 SK.dibujar=function(g,t){const E=C.estado,L=SK.items(),T0=SK.todos(),cn=f=>T0.filter(it=>it.loc===f).length;g.fillStyle='rgba(10,8,14,.86)';g.fillRect(0,0,C.W,C.H);
  marco(g,{x:12,y:46,w:336,h:584},'ALMACÉN','Esqueletos '+T0.length+' · guardados '+E.sk.length+'/'+C.alma.almacen+' · almas '+E.alm);
  pestanas(g,['TODOS '+T0.length,'PELEAN '+cn('es'),'RITUAL '+cn('ri'),'GUARD. '+cn('sk')],SK.fil,82);
- if(!L.length){fx(g,'No hay esqueletos aquí',180,170,'#8a7a5a',12,'center','rgba(255,240,200,0)');fx(g,'Abre un cuerpo viejo (oleada 5+) y elige ESQUELETO',180,192,'#8a7a5a',10,'center','rgba(255,240,200,0)');}
+ if(!L.length)UI.vacio(g,{x:24,y:150,w:312,h:60},SK.fil?'No hay esqueletos en esta pestaña':'Aún no tienes esqueletos','Los cuerpos de héroes se vuelven esqueletos tras 5 oleadas: recógelos');
  for(let k=0;k<SK.VIS;k++){const it=L[SK.pg*SK.VIS+k],c=SK.card(k);if(!it){g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.fillStyle='rgba(60,45,30,.10)';g.fill();continue;}
   const r=SK.rec(it),sel=SK.igual(SK.sel,it);
   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.fillStyle=it.loc==='ri'?'#2b2438':'#3a3441';g.fill();
@@ -554,13 +557,16 @@ SK.dibujar=function(g,t){const E=C.estado,L=SK.items(),T0=SK.todos(),cn=f=>T0.fi
   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.strokeStyle=sel?'#ffd35c':'#241309';g.lineWidth=sel?3.4:1.8;g.stroke();
   fx(g,'Nv'+r.nv,c.x+c.w-4,c.y+c.h-5,'#fff',10,'right');if(r.lk)candado(g,c.x+c.w-11,c.y+11,.8,'#ffd35c');
   for(let a=0;a<r.as;a++){g.fillStyle='#ffd35c';g.beginPath();g.arc(c.x+8+a*7,c.y+8,2.8,0,7);g.fill();g.strokeStyle='#8f640c';g.lineWidth=1;g.stroke();}
-  if(it.loc!=='sk'){g.beginPath();g.roundRect(c.x+3,c.y+c.h-16,15,13,5);g.fillStyle=it.loc==='ri'?'#7a4ac0':'#2f9a3a';g.fill();fx(g,it.loc==='ri'?'R':'P',c.x+10.5,c.y+c.h-6,'#fff',9,'center','rgba(0,0,0,0)');}}
+  if(it.loc!=='sk'){g.beginPath();g.roundRect(c.x+2,c.y+c.h-15,32,12,5);g.fillStyle=it.loc==='ri'?'#7a4ac0':'#2f9a3a';g.fill();fx(g,it.loc==='ri'?'RITUAL':'PELEA',c.x+18,c.y+c.h-6,'#fff',7,'center','rgba(0,0,0,.4)',FT2);}}
  if(L.length>SK.VIS){const pg=Math.ceil(L.length/SK.VIS);fx(g,'Pág. '+(SK.pg+1)+'/'+pg,246,317,'#4a2c14',10,'right','rgba(255,240,200,0)');for(const[d,ch,on]of[[-1,'▲',SK.pg>0],[1,'▼',(SK.pg+1)*SK.VIS<L.length]]){const q=SK.pgB(d);g.beginPath();g.roundRect(q.x,q.y,q.w,q.h,6);g.fillStyle=on?'#d9a21b':'#b4ac98';g.fill();fx(g,ch,q.x+20,q.y+15,'#2a1a05',10,'center','rgba(255,240,200,0)');}}
- fx(g,'P = pelea · R = ritual · candado = protegido (no se sacrifica)',24,316,'#6a4a2a',9,'left','rgba(255,240,200,0)');
+ {const ch=(x,txt,col)=>{g.beginPath();g.roundRect(x,306,38,13,5);g.fillStyle=col;g.fill();fx(g,txt,x+19,316,'#fff',7,'center','rgba(0,0,0,.4)',FT2);};ch(24,'PELEA','#2f9a3a');fx(g,'en la mazmorra',66,316,'#6a4a2a',8,'left','rgba(255,240,200,0)');ch(134,'RITUAL','#7a4ac0');fx(g,'da almas',176,316,'#6a4a2a',8,'left','rgba(255,240,200,0)');
+  candado(g,232,312,.7,'#8f640c');fx(g,'protegido',240,316,'#6a4a2a',8,'left','rgba(255,240,200,0)');fx(g,E.sk.length+'/'+C.alma.almacen,336,316,E.sk.length>=C.alma.almacen?'#b03a2a':'#4a2c14',9,'right','rgba(255,240,200,0)',FT2);}
  // ficha del esqueleto elegido
  const it=SK.sel,r=it&&SK.rec(it);
  g.beginPath();g.roundRect(20,330,320,246,12);g.fillStyle='rgba(60,45,30,.22)';g.fill();g.strokeStyle='rgba(90,60,30,.5)';g.lineWidth=1.6;g.stroke();
- if(!r){fx(g,'Toca un esqueleto para ver sus stats',180,470,'#8a7a5a',12,'center','rgba(255,240,200,0)');fx(g,'y subirlo de nivel, ascenderlo o usar pociones',180,490,'#8a7a5a',10,'center','rgba(255,240,200,0)');botonX(g,SK.bCerrar);avisoPanel(g,566);return;}
+ if(!r){fx(g,'Toca un esqueleto para ver su ficha',180,354,'#4a2c14',12,'center','rgba(255,240,200,0)',FT2);
+  UI.ayuda(g,368,[['Activar','lo manda a pelear (Esbirros)'],['Subir nivel','gasta almas: más vida y daño'],['Ascender','al tope: almas + gemas rojas'],['Al ritual','produce almas para ti'],['Sacrificar','lo cambias por almas'],['Candado','lo protege de sacrificios']],null,120);
+  fx(g,'Almas: '+E.alm+'   ·   Gemas rojas: '+C.gem.n,180,486+40,'#6a4a2a',10,'center','rgba(255,240,200,0)');botonX(g,SK.bCerrar);avisoPanel(g,566);return;}
  const tope=C.tope(r.as),lleno=r.nv>=tope,asc=lleno?C.alma.ascenso(r.as):null,cn2=lleno?0:C.alma.costoNivel(r.nv),B=SK.base(r.t),m=C.lvMult(r.nv,r.as);
  // retrato
  const pb={x:28,y:338,w:92,h:92};piedra(g,pb,10);g.save();g.beginPath();g.roundRect(pb.x,pb.y,pb.w,pb.h,10);g.clip();const lg=g.createRadialGradient(pb.x+46,pb.y+50,2,pb.x+46,pb.y+50,60);lg.addColorStop(0,it.loc==='ri'?'rgba(120,240,220,.4)':'rgba(125,255,138,.3)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(pb.x,pb.y,pb.w,pb.h);
