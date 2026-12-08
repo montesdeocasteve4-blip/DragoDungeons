@@ -3,7 +3,7 @@
 const TS={fx:[],sel:0,slot:[0,1,2],asig:0,cd:{},sac:0,t:0,met:[]};
 TS.activo=()=>C.modo==='test';
 const TD=()=>C.lanza.dano*(dr.mult||1); // daño base por segundo del lanzallamas
-TS.vivos=(d,r,x,y)=>hs.filter(h=>!h.muerto&&h.vida>0&&C.salaDe(h.y)===C.salaDe(d.y)&&(r===undefined||Math.hypot(h.x-x,h.y-12-y)<=r));
+TS.vivos=(d,r,x,y)=>ENT.lista(hs).filter(h=>!h.muerto&&h.vida>0&&C.salaDe(h.y)===C.salaDe(d.y)&&(r===undefined||Math.hypot(h.x-x,h.y-12-y)<=r));
 TS.apunta=d=>{let b=null,bd=1e9;for(const h of TS.vivos(d)){const l=Math.hypot(h.x-d.x,h.y-d.y);if(l<bd){bd=l;b=h;}}return b?{x:(b.x-d.x)/(bd||1),y:(b.y-d.y)/(bd||1)}:TS.dir(d);}; // apunta solo al enemigo más cercano (si no hay, usa hacia donde miras)
 TS.dir=d=>{const l=Math.hypot(d.dirX,d.dirY);return l>.01?{x:d.dirX/l,y:d.dirY/l}:{x:d.face||1,y:0};};
 TS.golpe=(h,dm,o)=>{o=o||{};if(dm)h.dano(dm,!!o.cont);if(o.ard)h.ard=Math.max(h.ard||0,o.ard);if(o.lento)h.lento=Math.max(h.lento||0,o.lento);if(o.stun){h.stun=Math.max(h.stun||0,o.stun);h.est='persigue';h.t=0;}if(o.miedo)h.miedo=Math.max(h.miedo||0,o.miedo);

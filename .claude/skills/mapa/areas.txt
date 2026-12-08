@@ -7,6 +7,6 @@ Modo Dungeon (Conquista) | conquista | Super oleada contra tu mazmorra y gemas r
 Dragón y habilidades | dragon, habilidades, controles | Dragón, lanzallamas, aleteo, cañón, controles
 Héroes y oleadas | heroe, soldado, juego | Héroes enemigos, oleadas, oro, bucle del juego
 Mazmorra y salas | salas, mapa, tienda, mochila | Salas, dibujo de la mazmorra, tienda y mochila
-Ritual de almas | ritual, ritual-dib | Oficiantes, almas y mejoras
+Ritual de almas | ritual, ritual-dib, entreno | Oficiantes, almas y mejoras
 Mascotas | mascota | Mascotas
 Estadísticas | stats | Multiplicadores, daño, oro, gemas

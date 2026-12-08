@@ -26,6 +26,7 @@ IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:
   if(T.col){IN._cid=e.pointerId;cv.setPointerCapture(e.pointerId);T.toqueCol(p,true);return;}
   if(MN.tutToca(p))return;
   if(MN.toqueHud(p))return;
+  if(ENT.toque(p))return;
   if(TS.toque(p))return;
   if(dentro(p,IN.bModo)){DM.abrir();return;}
   if(C.gem.desbl&&dentro(p,IN.bGem)){GE.abrir();return;}

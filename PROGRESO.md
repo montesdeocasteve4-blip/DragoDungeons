@@ -579,4 +579,10 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 
 ## Combo garras + bola
 - Tras las 3 garras hay 1.3 s de combo: un toque corto (sin mantener) del botón de bola de fuego lanza la MORDIDA (antes salía sola). Mantener sigue cargando la bola. Cooldown de mordida 10 s igual.
-- PENDIENTE (siguiente tarea): sala de entrenamiento (dummy de DPS, peluche móvil con ráfagas, multiplicador personal x1.1 con costo en gemas rojas).
+
+## Sala de entrenamiento (entreno.js)
+- Nueva sala lateral (máx 1, 5000 oro, se compra/mueve en SALAS como el ritual). Dummy: mide DPS (2 s) y mejor DPS; recibe lanzallamas, aleteo, bola y garras.
+- Peluche de héroe que corre: botón ENTRENAR (14 s, quemarlo con ráfagas). 1er intento gratis. Cada logro: multiplicador +0.1 (x1.1, x1.2, x1.3...) hasta x2.0 (10 logros, sugerencia de Claude).
+- Costo en gemas rojas por logros hechos: 0,2,3,5,7,10,13,17,22,28 (solo sube si logras; fallar no lo encarece). Salir del cuarto cancela el intento.
+- El multiplicador lo llevas tú: afecta al dragón y esbirros de la sala donde estás; cambiar a otra sala tarda 1 s (ENT.cd). No aplica en Conquista ni modo test.
+- Guarda en estado.ent {r,s,n,mx}. Stats muestra multiplicador y mejor DPS.

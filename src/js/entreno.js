@@ -1,0 +1,91 @@
+// SALA DE ENTRENAMIENTO del dragón (cuarto lateral como el ritual, máx 1; se compra/mueve en el panel SALAS).
+// 1) Dummy: pégale con cualquier habilidad y mide el daño por segundo (DPS).
+// 2) Peluche de héroe que corre por la sala: dale con ráfagas cortas de fuego antes de que acabe el tiempo. El 1er intento es gratis;
+//    cada intento LOGRADO sube el multiplicador personal (+0.1: x1.1, x1.2, x1.3...) y el siguiente intento cuesta más gemas rojas.
+// El multiplicador lo LLEVAS TÚ: vale para el dragón y los esbirros de la sala donde estás. Cambiarlo a otra sala tarda 1 s (ENT.cd).
+const ENT={cd:0,sal:-1,objs:[],reg:[],dps:0,mx:0,dummy:null,pl:null,btn:{x:8,y:186,w:112,h:44},_g:0};
+ENT.q=()=>C.modo==='normal'&&!DG.activo()?C.estado.ent:null;
+ENT.m=q=>1+C.ent.paso*(q?q.n:0); // multiplicador personal
+ENT.mult=y=>{const q=ENT.q();return q&&q.n>0&&ENT.sal>=0&&C.salaDe(y)===ENT.sal?ENT.m(q):1;}; // lo usa C.bonoEsb (dragón y esbirros de tu sala)
+ENT.costo=q=>C.ent.gemas[Math.min(q.n,C.ent.gemas.length-1)];
+ENT.lista=h=>ENT.objs.length?h.concat(ENT.objs):h; // héroes + dummy/peluche cuando estás dentro del cuarto
+ENT.dentro=()=>{const q=ENT.q();if(!q||!dr)return false;const g=C.calGeo(q);return dr.x>g.x0&&dr.x<g.x1&&dr.y>g.y0&&dr.y<g.y1;};
+ENT.dummyPos=g=>({x:g.L?g.x0+62:g.x1-62,y:(g.y0+g.y1)/2-70});
+ENT.nuevoDummy=g=>{const{x,y}=ENT.dummyPos(g);
+ return{x,y,vida:1e9,vidaMax:1e9,muerto:false,kx:0,ky:0,est:'',t:0,flash:0,tipo:'dummy',
+  dano(d){this.vida=1e9;ENT.reg.push({t:performance.now(),d});this.flash=.12;}};};
+ENT.nuevoPeluche=(g,q)=>{const h=Heroe(1,0,'soldado');h.vida=h.vidaMax=1e9;h.x=(g.x0+g.x1)/2;h.y=g.y1-90;h.face=1;h.est='persigue';h.mov=true;h.tipo='soldado';
+ h.ac=0;h.meta=C.ent.meta+C.ent.metaSube*q.n;h.rest=C.ent.dur;h.fase='run';h.dirT=0;h.vx=h.vy=0;h.fin=0;
+ h.dano=function(d){if(h.fase!=='run')return;h.ac+=d/((C.lanza.dano*(dr.mult||1))||1);h.flash=.1;};return h;};
+ENT.empezar=function(){const q=ENT.q();if(!q||!ENT.dentro()||(ENT.pl&&ENT.pl.fase==='run'))return;
+ if(q.n>=C.ent.max){aviso={txt:'Entrenamiento al máximo (x'+ENT.m(q).toFixed(1)+')',t:2};return;}
+ const c=ENT.costo(q);if(C.gem.n<c){aviso={txt:'Te faltan '+(c-C.gem.n)+' gemas rojas',t:2};return;}
+ if(c){C.gem.n-=c;C.guardarGem();}
+ ENT.pl=ENT.nuevoPeluche(C.calGeo(q),q);aviso={txt:'¡Quema al peluche con ráfagas cortas!',t:2};S.sala&&S.sala();};
+ENT.toque=p=>{if(est!=='jugando'||!ENT.dentro())return false;if(dentro(p,ENT.btn)){ENT.empezar();return true;}return false;};
+ENT.tick=function(dt){const q=ENT.q();ENT.cd=Math.max(0,ENT.cd-dt);
+ if(!q){ENT.sal=-1;ENT.objs.length=0;ENT.pl=null;return;}
+ const sd=C.salaDe(dr.y);if(ENT.sal<0)ENT.sal=sd;else if(sd!==ENT.sal&&ENT.cd<=0){ENT.sal=sd;ENT.cd=1;} // el multiplicador cambia de sala con 1 s de espera
+ const g=C.calGeo(q),en=ENT.dentro();
+ if(!en){if(ENT.objs.length){ENT.objs.length=0;ENT.reg.length=0;ENT.dps=0;if(ENT.pl&&ENT.pl.fase==='run'){aviso={txt:'Entrenamiento cancelado',t:2};}ENT.pl=null;if(q.mx<ENT.mx){q.mx=ENT.mx;C.guardar();}}return;}
+ if(!ENT.dummy)ENT.dummy=ENT.nuevoDummy(g);Object.assign(ENT.dummy,ENT.dummyPos(g));
+ const d=ENT.dummy;d.flash=Math.max(0,d.flash-dt);d.vida=1e9;
+ const now=performance.now();while(ENT.reg.length&&now-ENT.reg[0].t>2000)ENT.reg.shift();
+ let s=0;for(const r of ENT.reg)s+=r.d;ENT.dps=s/2;if(ENT.dps>ENT.mx)ENT.mx=ENT.dps;
+ const pl=ENT.pl;ENT.objs.length=0;ENT.objs.push(d);
+ if(pl){
+  pl.flash=Math.max(0,pl.flash-dt);pl.t+=dt;pl.fc=Math.max(0,(pl.fc||0)-dt);
+  if(pl.fase==='run'){ENT.objs.push(pl);pl.rest-=dt;pl.dirT-=dt;
+   const sp=Math.min(C.ent.velMax,C.ent.vel+C.ent.velSube*q.n);
+   if(pl.dirT<=0){const a=Math.random()*6.283;pl.vx=Math.cos(a)*sp;pl.vy=Math.sin(a)*sp*.8;pl.dirT=.7+Math.random()*.9;}
+   const x0=g.x0+34,x1=g.x1-34,y0=g.y0+130,y1=g.y1-40;let nx=pl.x+pl.vx*dt,ny=pl.y+pl.vy*dt;
+   if(nx<x0||nx>x1){pl.vx=-pl.vx;nx=Math.max(x0,Math.min(x1,nx));}if(ny<y0||ny>y1){pl.vy=-pl.vy;ny=Math.max(y0,Math.min(y1,ny));}
+   pl.x=nx;pl.y=ny;if(Math.abs(pl.vx)>8)pl.face=pl.vx>0?1:-1;
+   if(pl.ac>=pl.meta){pl.fase='ok';pl.fin=1.4;q.n=Math.min(C.ent.max,q.n+1);C.guardar();S.sala&&S.sala();S.moneda&&S.moneda();aviso={txt:'¡LOGRADO! Multiplicador x'+ENT.m(q).toFixed(1),t:2.6};}
+   else if(pl.rest<=0){pl.fase='mal';pl.fin=1.4;aviso={txt:'Se acabó el tiempo. Inténtalo de nuevo',t:2.2};}}
+  else{pl.fin-=dt;if(pl.fin<=0)ENT.pl=null;}}
+ ENT._g+=dt;if(ENT._g>6&&ENT.mx>q.mx){ENT._g=0;q.mx=ENT.mx;C.guardar();}};
+
+// ===== dibujo (mundo) =====
+ENT.ico=(g,x,y,k,col)=>{g.save();g.translate(x,y);g.scale(k,k);g.strokeStyle=col||'#ffe9b8';g.lineWidth=2.2;for(const r of[11,6.5]){g.beginPath();g.arc(0,0,r,0,7);g.stroke();}g.fillStyle=g.strokeStyle;g.beginPath();g.arc(0,0,2,0,7);g.fill();g.restore();};
+ENT.dibDummy=function(g,d,t){const x=d.x,y=d.y,sh=d.flash>0?Math.sin(t*90)*2:0;
+ g.save();g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(x,y+26,26,8,0,0,7);g.fill();
+ g.fillStyle='#6b6f66';g.strokeStyle='#1c2019';g.lineWidth=2;g.beginPath();g.ellipse(x,y+22,22,9,0,0,7);g.fill();g.stroke(); // base de piedra
+ g.translate(x+sh,0);g.fillStyle='#8a6a3c';g.strokeStyle='#3a2810';g.lineWidth=2;g.beginPath();g.roundRect(-5,y-18,10,42,3);g.fill();g.stroke(); // poste
+ g.beginPath();g.roundRect(-24,y-8,48,9,4);g.fill();g.stroke(); // brazos
+ g.fillStyle='#d9bb6a';g.strokeStyle='#6a5320';g.beginPath();g.ellipse(0,y-6,15,19,0,0,7);g.fill();g.stroke(); // cuerpo de paja
+ for(const[r,c]of[[12,'#f4ead0'],[8.5,'#d5453a'],[5,'#f4ead0'],[2.4,'#d5453a']]){g.fillStyle=c;g.beginPath();g.arc(0,y-6,r,0,7);g.fill();}
+ g.strokeStyle='#6a5320';g.lineWidth=1.2;g.beginPath();g.arc(0,y-6,12,0,7);g.stroke();
+ g.fillStyle='#e6c778';g.strokeStyle='#6a5320';g.lineWidth=2;g.beginPath();g.arc(0,y-34,10,0,7);g.fill();g.stroke(); // cabeza
+ g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(-3,y-38,4,2.4,-.5,0,7);g.fill();
+ if(d.flash>0){g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.ellipse(0,y-6,15,19,0,0,7);g.fill();}
+ g.restore();
+ fx(g,'DPS '+Math.round(ENT.dps),x,y-58,'#ffe27a',13,'center');
+ fx(g,'máx '+Math.round(Math.max(ENT.mx,C.estado.ent.mx||0)),x,y-44,'#bfb6cc',9,'center');};
+ENT.dibujar=function(g,t){const q=ENT.q();if(!q)return;const o=C.calGeo(q),vw=C.W/C.zoom,vh=C.H/C.zoom;
+ if(o.x1+30<cam.x||o.x0-30>cam.x+vw||o.y1+30<cam.y||o.y0-30>cam.y+vh)return;
+ if(!ENT.dummy)ENT.dummy=ENT.nuevoDummy(o);const d=ENT.dummy;Object.assign(d,ENT.dummyPos(o));
+ ENT.dibDummy(g,d,t);
+ fx(g,'ENTRENAMIENTO',(o.x0+o.x1)/2,o.y0+34,'#ffe9b8',14,'center',null,FT2);
+ const pl=ENT.pl;if(pl){D.heroe(g,pl);
+  g.save();g.translate(pl.x,pl.y);g.strokeStyle='#e8364f';g.lineWidth=1.6;g.lineCap='round';g.beginPath();g.moveTo(-3,-22);g.lineTo(3,-16);g.moveTo(3,-22);g.lineTo(-3,-16);g.stroke();g.restore(); // puntada de peluche
+  if(pl.fase==='run'){const w=44,p=Math.min(1,pl.ac/pl.meta),bx=pl.x-w/2,by=pl.y-52;g.fillStyle='rgba(20,14,10,.7)';g.beginPath();g.roundRect(bx-2,by-2,w+4,9,4);g.fill();g.fillStyle='#ff7a3a';g.beginPath();g.roundRect(bx,by,Math.max(2,w*p),5,3);g.fill();}
+  else fx(g,pl.fase==='ok'?'¡LOGRADO!':'¡Fallaste!',pl.x,pl.y-50,pl.fase==='ok'?'#8be04a':'#ff8a7a',13,'center');}};
+
+// ===== HUD (pantalla): botón ENTRENAR, tiempo y multiplicador, solo dentro del cuarto =====
+ENT.hud=function(g){const q=ENT.q();if(!q||!ENT.dentro())return;const pl=ENT.pl,run=pl&&pl.fase==='run',max=q.n>=C.ent.max,c=ENT.costo(q);
+ btn(g,ENT.btn,{txt:run?'EN CURSO':max?'MÁXIMO':'ENTRENAR',sub:run?Math.ceil(pl.rest)+' s':max?'x'+ENT.m(q).toFixed(1):c?c+' gemas':'GRATIS',on:!run&&!max&&C.gem.n>=c,col:['#f08a3a','#b04a14','#5a2008']});
+ fx(g,'Multiplicador x'+ENT.m(q).toFixed(1)+'  ('+q.n+'/'+C.ent.max+')',8,248,'#ffb35a',11,'left');
+ if(ENT.cd>0&&ENT.sal>=0)fx(g,'cambiando de sala '+ENT.cd.toFixed(1)+' s',8,264,'#bfb6cc',9,'left');
+ if(!max&&q.n>0)fx(g,'Siguiente intento: '+c+' gemas rojas',8,ENT.cd>0?280:264,'#ffd8dc',9,'left');};
+
+// ===== comprar / mover (igual que el ritual) =====
+function comprarEnt(r,sd){const E=C.estado,c=C.ent.costoOro;if(E.ent)return;
+ if(C.salaEn(r,sd)){aviso={txt:'Ese lado ya está ocupado',t:1.8};return;}
+ if(E.oro<c){aviso={txt:'Te falta oro: '+(c-E.oro),t:1.6};return;}
+ const antes=C.sala.x;E.oro-=c;E.ent={r,s:sd,n:0,mx:0};C.recalc();desplazar(0,C.sala.x-antes);
+ S.sala();S.reja();MAPA=D.mapa(Q);C.guardar();aviso={txt:'¡Sala de entrenamiento construida!',t:2.2};}
+function moverEnt(r,sd){const E=C.estado,q=E.ent;if(!q||(q.r===r&&q.s===sd))return;
+ if(C.salaEn(r,sd)){aviso={txt:'Ese lado ya está ocupado',t:1.8};return;}
+ const antes=C.sala.x;q.r=r;q.s=sd;C.recalc();desplazar(0,C.sala.x-antes);const s=C.sala;if(dr.x<s.x||dr.x>s.x+s.w){dr.x=s.x+s.w/2;}
+ S.reja();MAPA=D.mapa(Q);C.guardar();aviso={txt:'Entrenamiento movido a la sala '+(E.salas-r),t:2};}

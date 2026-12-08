@@ -33,3 +33,4 @@ mapa | dibujo.js | ^D\.mapa= | ^D\.LUZ= | D.mapa: dibujo de la mazmorra
 vivos | dibujo.js | ^D\.vivos= | ^function drawSoldier | D.vivos: entidades vivas
 soldado | dibujo.js | ^function drawSoldier | ^// ===== RITUAL | drawSoldier (copiado, NO redibujar)
 ritual-dib | dibujo.js | ^// ===== RITUAL | | D.ritual: sala del ritual
+entreno | entreno.js | - | | Sala de entrenamiento ENT: dummy de DPS, peluche, multiplicador personal x1.1+
