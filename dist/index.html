@@ -2701,7 +2701,7 @@ PET.dibujar=function(g){const p=PET.p;if(!p)return;const k=1.02;
  if(p.est==='dig'&&p.c){const w=34,x=p.x-w/2,y=p.y-30;rr(g,x,y,w,5,2.5,'#1d1a22','#000',.8);rr(g,x+1,y+1,(w-2)*Math.min(1,p.tim/C.pet.recoge),3,1.5,'#7dff8a');}}; // barra: progreso al recoger
 
 // ----- Panel de mascotas -----
-const MA={abierto:false,bCerrar:{x:110,y:580,w:140,h:32},bEq:{x:194,y:162,w:132,h:42},bPri:{x:196,y:379,w:126,h:18}};
+const MA={abierto:false,bCerrar:{x:110,y:580,w:140,h:32},bEq:{x:194,y:162,w:132,h:42},bPri:{x:36,y:366,w:288,h:30}};
 MA.lista=[{id:'perro',nombre:'Perro esqueleto',costo:()=>C.pet.costo,
  desc:['Recoge cadáveres y los lleva al ALMACÉN','Los enemigos lo ignoran','Equipado: x1.5 vida a los aliados de su sala','Sin cadáveres: combo de mordidas y zarpazo,','y salta sobre enemigos a media distancia'],
  dib:(g,t)=>D.perro(g,{x:0,y:0,face:1,t,mov:false,est:'idle',pa:0})}];
@@ -2709,7 +2709,7 @@ MA.pri=()=>C.gem.petPri==='defender'?'defender':'recoger';
 MA.tiene=id=>C.gem.pets.includes(id);
 MA.abrir=()=>{MA.abierto=true;};MA.cerrar=()=>{MA.abierto=false;C.guardarGem();};
 MA.tocar=function(x,y){const p={x,y};if(dentro(p,MA.bCerrar)||x<10||x>350||y<30||y>630){MA.cerrar();return;}
- const m=MA.lista[0];if(dentro(p,MA.bPri)){C.gem.petPri=MA.pri()==='recoger'?'defender':'recoger';C.guardarGem();aviso={txt:C.gem.petPri==='defender'?'DEFENDER primero (recoge si no hay enemigos). Termina lo que empezó':'RECOGER primero (defiende si no hay cadáveres). Termina lo que empezó',t:2.4};return;}if(dentro(p,MA.bEq)){if(!MA.tiene(m.id)){aviso={txt:'Se compra con gemas rojas en la tienda de gemas',t:2.2};return;}C.gem.petOn=C.gem.petOn===m.id?'':m.id;C.guardarGem();PET.p=null;aviso={txt:C.gem.petOn?'Perro equipado':'Perro guardado',t:1.6};}};
+ const m=MA.lista[0];if(dentro(p,MA.bPri)){const nu=p.x<MA.bPri.x+MA.bPri.w/2?'recoger':'defender';if(nu===MA.pri())return;C.gem.petPri=nu;C.guardarGem();aviso={txt:C.gem.petPri==='defender'?'DEFENDER primero (recoge si no hay enemigos). Termina lo que empezó':'RECOGER primero (defiende si no hay cadáveres). Termina lo que empezó',t:2.4};return;}if(dentro(p,MA.bEq)){if(!MA.tiene(m.id)){const c=m.costo();if(C.gem.n<c){aviso={txt:'Te faltan '+(c-C.gem.n)+' gemas rojas (Conquista)',t:2.2};return;}if(!conf2('pet','Toca otra vez para comprar ('+c+' gemas)'))return;C.gem.n-=c;C.gem.pets.push(m.id);C.guardarGem();S.pocion&&S.pocion();aviso={txt:'¡Perro esqueleto! Ahora EQUÍPALO',t:2.2};return;}C.gem.petOn=C.gem.petOn===m.id?'':m.id;C.guardarGem();PET.p=null;aviso={txt:C.gem.petOn?'Perro equipado':'Perro guardado',t:1.6};}};
 MA.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.86)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:584},'MASCOTAS','Compañeros del dragón');
  const m=MA.lista[0],tiene=MA.tiene(m.id),on=C.gem.petOn===m.id,c={x:24,y:92,w:312,h:232};
  g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,14);const gr=g.createLinearGradient(0,c.y,0,c.y+c.h);gr.addColorStop(0,'#f4ead0');gr.addColorStop(1,'#dccca2');g.fillStyle=gr;g.fill();g.strokeStyle=on?'#4aa84a':'#7a5a34';g.lineWidth=on?3:2.4;g.stroke();
@@ -2722,22 +2722,23 @@ MA.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.86)';g.fillRect(0,0,C.W,C.H)
  g.restore();g.beginPath();g.roundRect(pb.x,pb.y,pb.w,pb.h,12);g.strokeStyle='#241309';g.lineWidth=2.2;g.stroke();
  fx(g,m.nombre,c.x+170,c.y+30,'#4a2c14',15,'left','rgba(255,240,200,0)',FT2);
  fx(g,tiene?(on?'EQUIPADO':'En tu colección'):'No la tienes',c.x+170,c.y+50,on?'#2f8a3a':tiene?'#6a4a2a':'#a0452c',11,'left','rgba(255,240,200,0)');
- btn(g,MA.bEq,{txt:tiene?(on?'GUARDAR':'EQUIPAR'):'COMPRAR',sub:tiene?(on?'quitar mascota':'sale a pelear'):C.pet.costo+' gemas rojas',on:tiene,col:on?['#d05a4a','#8a2a20','#4a0e0a']:['#5fd070','#2a7a36','#12401a']});
+ btn(g,MA.bEq,{txt:tiene?(on?'GUARDAR':'EQUIPAR'):'COMPRAR',sub:tiene?(on?'quitar mascota':'sale a pelear'):C.pet.costo+' gemas rojas',on:tiene||C.gem.n>=m.costo(),conf:!tiene&&confOn('pet'),col:on?['#d05a4a','#8a2a20','#4a0e0a']:tiene?['#5fd070','#2a7a36','#12401a']:['#ff6a78','#c0243a','#4a0a14']});
+ if(!tiene){D.gema(g,c.x+178,c.y+222,.8);fx(g,'Tienes '+C.gem.n+' gemas rojas',c.x+190,c.y+226,'#a0452c',9,'left','rgba(255,240,200,0)');}
  m.desc.forEach((d,k)=>fx(g,(k<5?'• ':'  ')+d,c.x+12,c.y+146+k*15,'#4a2c14',10,'left','rgba(255,240,200,0)'));
  // ficha de estadísticas
  const q={x:24,y:334,w:312,h:232};g.beginPath();g.roundRect(q.x,q.y,q.w,q.h,14);const g2=g.createLinearGradient(0,q.y,0,q.y+q.h);g2.addColorStop(0,'#efe3c2');g2.addColorStop(1,'#d9c9a0');g.fillStyle=g2;g.fill();g.strokeStyle='#7a5a34';g.lineWidth=2.4;g.stroke();
- fx(g,'ESTADÍSTICAS',q.x+14,q.y+24,'#4a2c14',13,'left','rgba(255,240,200,0)',FT2);
  const sala=PET.p?C.salaDe(PET.p.y):C.salaDe(dr.y),d=PET.dano(sala),f1=n=>(Math.round(n*10)/10).toString(),K=C.pet,S=PET.st();
- fx(g,'Daño base: '+f1(d)+' (el del esbirro más fuerte de su sala)',q.x+14,q.y+38,'#8a6a3a',9,'left','rgba(255,240,200,0)');
  const fila=(i,lab,val,col)=>{const y=q.y+58+i*16;fx(g,lab,q.x+14,y,'#6a4a2a',10,'left','rgba(255,240,200,0)');fx(g,val,q.x+q.w-14,y,col||'#2a1a05',11,'right','rgba(255,240,200,0)');g.strokeStyle='rgba(90,60,30,.18)';g.lineWidth=1;g.beginPath();g.moveTo(q.x+12,y+5);g.lineTo(q.x+q.w-12,y+5);g.stroke();};
- fila(0,'Prioridad','','#2a1a05');{const b=MA.bPri,def=MA.pri()==='defender';g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.fillStyle=def?'#c0453a':'#2f8a3a';g.fill();g.strokeStyle=def?'#6a1a14':'#14501c';g.lineWidth=1.6;g.stroke();fx(g,(def?'DEFENDER':'RECOGER')+' (cambiar)',b.x+b.w/2,b.y+13,'#fff',10,'center','rgba(0,0,0,.5)');}
- fila(1,'Mordida (x'+K.mult.bite+', combo x2)',f1(d*K.mult.bite),'#b0442c');
- fila(2,'Zarpazo (x'+K.mult.claw+', empuja)',f1(d*K.mult.claw),'#b0442c');
- fila(3,'Salto: daño en área (x'+K.mult.salto+')',f1(d*K.mult.salto)+'  ·  radio '+K.saltoRad,'#b0442c');
- fila(4,'Salto: alcance / enfriamiento',K.saltoMin+'–'+K.saltoMax+' px  ·  '+K.saltoCd+' s','#4a2c14');
- fila(5,'Velocidad (trote / galope)',K.vel+' / '+Math.round(K.vel*1.1)+' px/s','#2f6a8a');
- fila(6,'Recolección',K.recoge+' s por cadáver','#2f7a3a');
- fila(7,'Bono de vida (en su sala)','x'+K.vida,'#2f7a3a');
+ // prioridad: dos opciones grandes
+ fx(g,'¿QUÉ HACE PRIMERO?',q.x+14,q.y+24,'#6a4a2a',9,'left','rgba(255,240,200,0)',FT2);
+ {const b=MA.bPri,def=MA.pri()==='defender',h2=b.w/2;[[0,'RECOGER','#2f8a3a'],[1,'DEFENDER','#c0453a']].forEach(([i,tx,col])=>{const on=(i===1)===def,bb={x:b.x+i*h2+(i?3:0),y:b.y,w:h2-3,h:b.h};
+   g.beginPath();g.roundRect(bb.x,bb.y,bb.w,bb.h,9);g.fillStyle=on?col:'rgba(60,45,30,.15)';g.fill();g.strokeStyle=on?'#241309':'#a8987a';g.lineWidth=on?2:1.4;g.stroke();fx(g,tx,bb.x+bb.w/2,bb.y+20,on?'#fff':'#8a7a5a',11,'center',on?'rgba(0,0,0,.5)':'rgba(255,240,200,0)',FT2);});
+  fx(g,def?'Ataca enemigos; si no hay, recoge cadáveres':'Recoge cadáveres; si no hay, ataca enemigos',180,b.y+b.h+14,'#6a4a2a',9,'center','rgba(255,240,200,0)');}
+  fx(g,'ATAQUES (daño '+f1(d)+', el del mejor esbirro de su sala)',q.x+14,q.y+106,'#8a6a3a',8.5,'left','rgba(255,240,200,0)');
+ fila(4,'Mordida (combo x2)',f1(d*K.mult.bite),'#b0442c');
+ fila(5,'Zarpazo (empuja)',f1(d*K.mult.claw),'#b0442c');
+ fila(6,'Salto en área',f1(d*K.mult.salto)+' · radio '+K.saltoRad,'#b0442c');
+ fila(7,'Vida extra a su sala','x'+K.vida+'  ·  recoge en '+K.recoge+' s','#2f7a3a');
  // récords de por vida
  fx(g,'DE POR VIDA',q.x+14,q.y+190,'#8a6a3a',9,'left','rgba(255,240,200,0)');
  [['Cadáveres',S.rec],['Daño total',Math.round(S.dano)],['Saltos',S.saltos]].forEach(([l,v],i)=>{const b={x:q.x+12+i*100,y:q.y+195,w:92,h:30};g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle='rgba(60,45,30,.16)';g.fill();fx(g,v,b.x+b.w/2,b.y+14,'#2a1a05',13,'center','rgba(255,240,200,0)');fx(g,l,b.x+b.w/2,b.y+26,'#6a4a2a',8,'center','rgba(255,240,200,0)');});
