@@ -88,7 +88,7 @@ function actualizar(dt){TS.tick(dt,dr);if(!DG.activo()&&(CU.ajT=(CU.ajT||0)+dt)>
  PET.tick(dt);
  Rol.asigna();
  for(const he of hs){if(he.muerto)continue;he.actualizar(dt*(he.stun>0?0:he.lento>0?.45:1),dr,chispa,es);
-  if(he.vida<=0){he.muerto=true;if(C.esJ(he.tipo))DG.cuerpoJefe(he.x,he.y,he.tipo);else if(!DG.activo()&&he.tipo!=='jugador')CU.nuevo(he.x,he.y,he.tipo);const E=C.estado;if(he.carga&&!DG.activo()){E.oro+=he.carga.oro;if(he.carga.gem){C.gem.n+=he.carga.gem;C.guardarGem();}txs.push({x:he.x,y:he.y-80,t:0,txt:'+'+he.carga.oro+' recuperado'});he.carga=null;}const p=DG.activo()?0:C.premioOro();E.oro+=p;S.muere();S.moneda();if(Math.random()<.1)pots.push({x:he.x,y:he.y}); // 10%: suelta una poción que cura 50%
+  if(he.vida<=0){he.muerto=true;if(C.esJ(he.tipo))DG.cuerpoJefe(he.x,he.y,he.tipo);else if(!DG.activo()&&he.tipo!=='jugador')CU.nuevo(he.x,he.y,he.tipo);const E=C.estado;if(he.carga&&!DG.activo()){E.oro+=he.carga.oro;if(he.carga.gem){C.gem.n+=he.carga.gem;C.guardarGem();}txs.push({x:he.x,y:he.y-80,t:0,txt:'+'+he.carga.oro+' recuperado'});he.carga=null;}const p=DG.activo()?0:Math.round((C.eco.premio+C.eco.sube*(E.oleada-1))*C.prisBono().oro);E.oro+=p;S.muere();S.moneda();if(Math.random()<.1)pots.push({x:he.x,y:he.y}); // 10%: suelta una poción que cura 50%
 
    if(p>0)txs.push({x:he.x,y:he.y-60,t:0,txt:'+'+p});chispa(he.x,he.y-16,'humo');C.guardar();}}
  separa(dt); // separación firme entre héroes, esbirros y tú (sin amontonarse ni atravesar puertas)

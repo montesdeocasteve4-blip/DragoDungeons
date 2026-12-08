@@ -296,7 +296,7 @@ ST.filas=function(){const E=C.estado,m=dr.mult||1,B=C.prisBono(),f=n=>(Math.roun
   ['Cadencia de ataque','x'+pv.toFixed(2),'#8fd0ff'],
   ['ORO'],
   ['Oro actual',E.oro,'#ffe27a'],
-  ['Por héroe vencido',C.premioOro()+'  (presos x'+B.oro.toFixed(2)+' · salas x'+C.bonoSala().toFixed(2)+')'],
+  ['Por héroe vencido',Math.round((C.eco.premio+C.eco.sube*(E.oleada-1))*B.oro)+'  (x'+B.oro.toFixed(2)+')'],
   ['Siguiente sala',E.salas>=C.eco.max?'al máximo':C.costo()],
   ['MAZMORRA'],
   ['Salas / calabozos',E.salas+' / '+E.cal.length],

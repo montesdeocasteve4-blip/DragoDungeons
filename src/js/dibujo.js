@@ -233,7 +233,6 @@ D.calabozo=function(g,t){const P=C.estado.pris,dt=Math.min(.1,Math.max(0,t-D._ct
    if(a.bub>0){const bx=a.u+6,by=fy-12*k-26*k-4,al=Math.min(1,a.bub*2);g.globalAlpha=al;g.beginPath();g.roundRect(bx-10,by-8,20,13,6);g.fillStyle='#fff';g.fill();g.strokeStyle='#3a2a18';g.lineWidth=1;g.stroke();g.fillStyle='#3a2a18';g.font='10px '+FT;g.textAlign='center';g.fillText(a.bt,bx,by+2);g.globalAlpha=1;}}
   if(a&&a.st==='shake')D._celdaReja(g,w,h,Math.sin(t*55)*1.2);else g.drawImage(K.reja,-8,-2,w+12,h+4);
   g.restore();
-  if(!p){const cx=(c.x0+c.x1)/2,py=y0-2;g.beginPath();g.roundRect(cx-22,py-1,44,12,6);g.fillStyle='rgba(30,26,36,.85)';g.fill();g.strokeStyle='#8a8498';g.lineWidth=1.2;g.stroke();g.fillStyle='#d8d0e4';g.font='8.5px '+FT;g.textAlign='center';g.fillText('CELDA LIBRE',cx,py+8.5);}
   if(p){const pt=C.prisTxt(p.t),o=pt[1]===3,tx=pt[0].replace(/^\S+ /,''),cx=(c.x0+c.x1)/2,py=y0-2;g.beginPath();g.roundRect(cx-17,py-1,34,12,6);g.fillStyle=o?'#4a3a10':'#4a1a14';g.fill();g.strokeStyle=o?'#f2c230':'#ff8a6a';g.lineWidth=1.2;g.stroke();
    if(o)D.moneda(g,cx-9,py+5,.9);else{g.fillStyle='#ff8a6a';g.beginPath();g.moveTo(cx-9,py);g.lineTo(cx-6,py+9);g.lineTo(cx-12,py+9);g.closePath();g.fill();}
    g.fillStyle='#fff';g.font='8.5px '+FT;g.textAlign='left';g.fillText(tx,cx-3,py+8.5);}}};
@@ -258,7 +257,6 @@ D.salaLateral=function(g,c,rit){const q=C.calGeo(c),s=C.sala,W=rng(55+c.r*2+c.s)
   g.fillStyle='#4a1f22';g.fillRect(rx,q.y0+20,44,h-40);g.strokeStyle='#2a1012';g.lineWidth=2;g.strokeRect(rx,q.y0+20,44,h-40);g.strokeStyle='#b08a3a';g.lineWidth=1.6;g.strokeRect(rx+5,q.y0+25,34,h-50);
   g.fillStyle='rgba(0,0,0,.18)';for(let y=q.y0+30;y<q.y1-30;y+=14)g.fillRect(rx+8,y,28,2);
   const hx=q.L?rx:wx,hw=q.L?(wx+72)-rx:(rx+44)-wx;g.fillStyle='#4a1f22';g.fillRect(hx,yc-20,hw,40);g.strokeStyle='#2a1012';g.lineWidth=2;g.strokeRect(hx,yc-20,hw,40);g.strokeStyle='#b08a3a';g.lineWidth=1.6;g.strokeRect(hx+4,yc-15,hw-8,30);}
- if(!rit)D.cartelCalabozo(g,q);
  // entrada: umbral de piedra, jambas con bloques y antorchas con brillo
  g.save();g.beginPath();g.rect(wx-2,gy-30,76,gh+60);g.clip();
  for(const ex of[wx,wx+72-10]){g.fillStyle='rgba(150,160,140,.55)';g.fillRect(ex,gy+8,10,gh-16);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1.5;g.strokeRect(ex,gy+8,10,gh-16);}
@@ -312,7 +310,6 @@ D.mapa=function(q){
   D.telarana(g,L,B,1,-1,46);D.telarana(g,Rr,B,-1,-1,46);
   for(let k=0;k<=C.divs.length;k++){const bot=k===C.divs.length?B:C.divs[k]-C.pared;D.telarana(g,Rr,bot,-1,-1,36);D.telarana(g,L,bot,1,-1,30);}}
  // objetos del piso
- D.temasSalas(g);
 
 
 
