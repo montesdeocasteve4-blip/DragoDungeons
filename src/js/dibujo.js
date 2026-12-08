@@ -448,9 +448,9 @@ function drawJugador(ctx, h) {
     ctx.fillStyle = '#a8742f'; ctx.beginPath(); ctx.roundRect(4, 4.4, 4, 4.2, 1); ctx.fill();
     ctx.strokeStyle = '#4a2f18'; ctx.lineWidth = .7; ctx.stroke();
     // pociones colgadas
-    const pc = []; for (let i = 0; i < P.full; i++) pc.push('#e0504a'); for (let i = 0; i < P.p30; i++) pc.push('#5ad06a'); for (let i = 0; i < P.vel; i++) pc.push('#ffd23c');
+    const pc = []; for (let i = 0; i < P.full; i++) pc.push('#e0504a'); for (let i = 0; i < P.p30; i++) pc.push('#5ad06a'); for (let i = 0; i < P.vel; i++) pc.push('#ffd23c'); for (let i = 0; i < (P.rev||0); i++) pc.push('#d9a8ff');
     pc.forEach((c, i) => {
-        const x = -5.4 + i * 3.1;
+        const x = -5.4 + i * 2.7;
         ctx.fillStyle = c; ctx.fillRect(x, 6, 2.4, 3.2);
         ctx.fillStyle = '#c9a56a'; ctx.fillRect(x + .5, 5.2, 1.4, 1);
         ctx.strokeStyle = '#141018'; ctx.lineWidth = .6; ctx.strokeRect(x, 6, 2.4, 3.2);
@@ -692,7 +692,7 @@ D.heroe=function(g,h){ // h.est del juego → fase del soldado; los pies quedan 
  if(h.flash>0)D.destello(g,h.x+(Math.random()-.5)*3,h.y-12*k,k,jf?150:100,jf?110:70,c=>dib(c,p),h.t);
  else{ // sprite en caché por pose (tipo, estado, fase de la animación, aim): se dibuja una vez y luego solo drawImage
   const Z=Math.max(1,Math.min(3,Math.round(g.getTransform().a*k*2)/2)),N=h.tipo==='jefe'||h.tipo==='jefeE'?32:16,P=N===32?Math.PI:Math.PI/5,mov=!!h.mov,w=p.state==='walk';
-  const b=w?(mov?Math.floor((((h.t%P)+P)%P)/P*N):0):Math.max(-13,Math.min(40,Math.floor(h.t*25))),aim=h.aim==null?'n':Math.round(h.aim*8),key=h.tipo+'|'+p.state+'|'+mov+'|'+b+'|'+aim+'|'+Z+(h.pot?'|'+h.pot.full+h.pot.p30+h.pot.vel:''),M=D._hs=D._hs||{};let c=M[key];
+  const b=w?(mov?Math.floor((((h.t%P)+P)%P)/P*N):0):Math.max(-13,Math.min(40,Math.floor(h.t*25))),aim=h.aim==null?'n':Math.round(h.aim*8),key=h.tipo+'|'+p.state+'|'+mov+'|'+b+'|'+aim+'|'+Z+(h.pot?'|'+h.pot.full+h.pot.p30+h.pot.vel+(h.pot.rev||0):''),M=D._hs=D._hs||{};let c=M[key];
   if(!c){const W=78,H=64,tt=w?(b+.5)*P/N:(b+.5)/25;c=document.createElement('canvas');c.width=Math.ceil(W*Z);c.height=Math.ceil(H*Z);const q=c.getContext('2d');q.scale(Z,Z);q.translate(20,32);
    const pp=Object.create(h);pp.x=0;pp.y=0;pp.face=1;pp.vx=mov?20:0;pp.vy=0;pp.state=p.state;pp.t=tt;pp.st=tt;pp.aim=h.aim==null?null:aim/8;dib(q,pp);M[key]=c;}
   g.save();g.translate(h.x,h.y-12*k);g.scale(h.face*k,k);g.drawImage(c,-20,-32,78,64);g.restore();}
