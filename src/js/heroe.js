@@ -19,7 +19,7 @@ const Rol={R:380,
 // Micro-retroceso seco al recibir un golpe (velocidad px/s, se amortigua rápido en cada unidad; máx 200).
 function empuja(u,sx,sy,m){if(!u||u.espec||u.inv>0)return;const dx=u.x-sx,dy=u.y-sy,l=Math.hypot(dx,dy)||1;u.kx=(u.kx||0)+dx/l*m;u.ky=(u.ky||0)+dy/l*m*.8;const v=Math.hypot(u.kx,u.ky);if(v>200){u.kx*=200/v;u.ky*=200/v;}}
 function Heroe(oleada,i,tipo){
- const E=tipo==='escudo'?C.escudero:tipo==='jefeE'?C.jefeE:tipo==='jefe'?C.jefe:tipo==='lanza'?C.lancero:tipo==='arquero'?C.arquero:C.heroe,s=C.sala,vida=Math.round(E.vida*(1+E.subeVida*((oleada||1)-1))),dm=1+(E.subeDano===undefined?E.subeVida:E.subeDano)*((oleada||1)-1); // cada oleada: +10% de vida Y de daño
+ const E=tipo==='jugador'?C.jugador:tipo==='escudo'?C.escudero:tipo==='jefeE'?C.jefeE:tipo==='jefe'?C.jefe:tipo==='lanza'?C.lancero:tipo==='arquero'?C.arquero:C.heroe,s=C.sala,vida=Math.round(E.vida*(1+E.subeVida*((oleada||1)-1))),dm=1+(E.subeDano===undefined?E.subeVida:E.subeDano)*((oleada||1)-1); // cada oleada: +10% de vida Y de daño
  const h={dm,tipo:tipo||'soldado',x:s.x+s.w/2+((i||0)%3-1)*36,y:s.y+40,vida,vidaMax:vida,est:'persigue',t:0,flash:0,mov:false,face:-1,kx:0,ky:0,muerto:false,pu:null,huT:0,stT:0,slot:((i||0)%3-1)*14};
  h.fc=0;h.dano=(d,cont)=>{h.vida-=d;if(!cont){h.flash=.15;S.golpe();}else if(h.fc<=0){h.flash=.1;h.fc=.4;}}; // fuego continuo: parpadeo espaciado (si no, redibujaba el soldado cada cuadro = lag)
  h.actualizar=function(dt,dr0,fx,es){
@@ -69,5 +69,6 @@ function Heroe(oleada,i,tipo){
  h.dibujar=function(g){if(h.muerto)return;if(h.alz>.5){g.save();g.translate(0,-h.alz);D.heroe(g,h);g.restore();}else D.heroe(g,h);
   if(h.carga){g.save();g.translate(h.x+(h.face>0?-13:13),h.y-20);g.fillStyle='#8a5a2a';g.beginPath();g.arc(0,0,7.5,0,7);g.fill();g.strokeStyle='#4a2f18';g.lineWidth=1.5;g.stroke();D.moneda(g,0,-1,1.2);g.restore();}
   const jf=C.esJ(h.tipo),w=jf?46:28,y0=jf?h.y-84:h.y-60;rr(g,h.x-w/2,y0,w,jf?7:5,2.5,'#1d1a22','#000',.8);rr(g,h.x-w/2+1,y0+1,(w-2)*Math.max(0,h.vida/h.vidaMax),jf?5:3,1.5,jf?'#e0a824':C.col.heroe);}; // mini barra sobre la cabeza
+ if(tipo==='jugador')JU.ajusta(h);
  return h;
 }

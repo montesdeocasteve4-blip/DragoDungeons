@@ -85,6 +85,7 @@ C.esJ=t=>t==='jefe'||t==='jefeE'; // tipos de jefe (grandes, inamovibles)
 C.jefeE={vida:1450,subeVida:0,subeDano:0,vel:56,r:16,dano:11,alcance:66,alza:.35,tajo:.12,recupera:.6,pausa:.6,k:2.1,guardia:70}; // JEFE ESCUDERO (nivel 2): muchísima vida, golpea menos que el jefe; se planta delante de sus arqueros
 C.esbirroJE={vida:420,vel:52,dano:9,alcance:56,alza:.4,tajo:.12,recupera:.7,pausa:.7}; // el jefe escudero ya esqueleto: mucha vida, poco daño
 C.jefe={vida:600,subeVida:.1,vel:88,r:16,dano:15,alcance:74,alza:.3,tajo:.1,recupera:.5,pausa:.55,k:2.1}; // héroe jefe: más lento, grande y fuerte
+C.jugador={vida:150,subeVida:.1,vel:72,r:12,dano:10,alcance:62,alza:.3,tajo:.12,recupera:.35,pausa:.5,k:1.7,dashVel:560,dashDur:.17,dashCd:2.4,reac:.14,curaP:30,velMult:1.7,velDur:4}; // héroe-evento 'El jugador': esquiva (dash/pasos laterales), bebe pociones; poco daño, mucha habilidad
 C.arquero={vida:70,subeVida:.1,vel:56,r:12,dano:11,alcance:230,huye:140,alza:.55,tajo:.1,recupera:.6,pausa:1,k:1.7,flecha:300}; // arquero: dispara desde lejos y se aleja si te acercas
 C.escudero={vida:170,subeVida:.1,vel:50,r:13,dano:9,alcance:56,alza:.3,tajo:.12,recupera:.6,pausa:.55,k:1.7,guardia:62}; // Escudero: más vida y menos daño; se planta entre el enemigo y los arqueros
 C.esbirroE={vida:78,vel:58,dano:7,alcance:46,alza:.35,tajo:.12,recupera:.6,pausa:.6}; // el Escudero ya esqueleto
@@ -1391,7 +1392,7 @@ const Rol={R:380,
 // Micro-retroceso seco al recibir un golpe (velocidad px/s, se amortigua rápido en cada unidad; máx 200).
 function empuja(u,sx,sy,m){if(!u||u.espec||u.inv>0)return;const dx=u.x-sx,dy=u.y-sy,l=Math.hypot(dx,dy)||1;u.kx=(u.kx||0)+dx/l*m;u.ky=(u.ky||0)+dy/l*m*.8;const v=Math.hypot(u.kx,u.ky);if(v>200){u.kx*=200/v;u.ky*=200/v;}}
 function Heroe(oleada,i,tipo){
- const E=tipo==='escudo'?C.escudero:tipo==='jefeE'?C.jefeE:tipo==='jefe'?C.jefe:tipo==='lanza'?C.lancero:tipo==='arquero'?C.arquero:C.heroe,s=C.sala,vida=Math.round(E.vida*(1+E.subeVida*((oleada||1)-1))),dm=1+(E.subeDano===undefined?E.subeVida:E.subeDano)*((oleada||1)-1); // cada oleada: +10% de vida Y de daño
+ const E=tipo==='jugador'?C.jugador:tipo==='escudo'?C.escudero:tipo==='jefeE'?C.jefeE:tipo==='jefe'?C.jefe:tipo==='lanza'?C.lancero:tipo==='arquero'?C.arquero:C.heroe,s=C.sala,vida=Math.round(E.vida*(1+E.subeVida*((oleada||1)-1))),dm=1+(E.subeDano===undefined?E.subeVida:E.subeDano)*((oleada||1)-1); // cada oleada: +10% de vida Y de daño
  const h={dm,tipo:tipo||'soldado',x:s.x+s.w/2+((i||0)%3-1)*36,y:s.y+40,vida,vidaMax:vida,est:'persigue',t:0,flash:0,mov:false,face:-1,kx:0,ky:0,muerto:false,pu:null,huT:0,stT:0,slot:((i||0)%3-1)*14};
  h.fc=0;h.dano=(d,cont)=>{h.vida-=d;if(!cont){h.flash=.15;S.golpe();}else if(h.fc<=0){h.flash=.1;h.fc=.4;}}; // fuego continuo: parpadeo espaciado (si no, redibujaba el soldado cada cuadro = lag)
  h.actualizar=function(dt,dr0,fx,es){
@@ -1441,6 +1442,7 @@ function Heroe(oleada,i,tipo){
  h.dibujar=function(g){if(h.muerto)return;if(h.alz>.5){g.save();g.translate(0,-h.alz);D.heroe(g,h);g.restore();}else D.heroe(g,h);
   if(h.carga){g.save();g.translate(h.x+(h.face>0?-13:13),h.y-20);g.fillStyle='#8a5a2a';g.beginPath();g.arc(0,0,7.5,0,7);g.fill();g.strokeStyle='#4a2f18';g.lineWidth=1.5;g.stroke();D.moneda(g,0,-1,1.2);g.restore();}
   const jf=C.esJ(h.tipo),w=jf?46:28,y0=jf?h.y-84:h.y-60;rr(g,h.x-w/2,y0,w,jf?7:5,2.5,'#1d1a22','#000',.8);rr(g,h.x-w/2+1,y0+1,(w-2)*Math.max(0,h.vida/h.vidaMax),jf?5:3,1.5,jf?'#e0a824':C.col.heroe);}; // mini barra sobre la cabeza
+ if(tipo==='jugador')JU.ajusta(h);
  return h;
 }
 
@@ -2812,7 +2814,9 @@ const EV={
      const y0=C.divs[k-1],y1=k<C.divs.length?C.divs[k]-C.pared:s.y+s.h;
      for(let j=0;j<2;j++){const h=Heroe(C.estado.oleada,hs.length,'soldado');h.emb=true;h.x=s.x+60+Math.random()*(s.w-120);h.y=y0+30+Math.random()*Math.max(10,y1-y0-80);EV.cola.push({t:.3+Math.random()*3.4,h});n++;}
     }
-    S.alarma&&S.alarma();}}
+    S.alarma&&S.alarma();}},
+  {id:'jugador',nombre:'¡El jugador!',desde:3,prob:.12,ok:()=>true, // un solo héroe-jugador: esquiva, hace dash y se cura (inventario limitado)
+   inicia:()=>{hs.push(Heroe(C.estado.oleada,hs.length,'jugador'));aviso={txt:'¡Un JUGADOR entra a tu mazmorra!',t:3};S.alarma&&S.alarma();}}
  ],
  quedan:()=>hs.filter(h=>h.emb&&!h.muerto).length+EV.cola.length, // emboscadores vivos: mientras haya, se muestra el aviso
  cola:[], // emboscadores que aún no han llegado: entran uno a uno con tiempos desiguales
@@ -2821,6 +2825,61 @@ const EV={
   for(const e of EV.lista){if(forzar&&forzar!==e.id)continue;if(!forzar&&(o<e.desde||Math.random()>=e.prob))continue;if(!e.ok())continue;EV.pend={e,t:2};return e.id;}
   return false;},
  tick:function(dt){for(const c of EV.cola)c.t-=dt;if(EV.cola.some(c=>c.t<=0)){for(const c of EV.cola)if(c.t<=0)hs.push(c.h);EV.cola=EV.cola.filter(c=>c.t>0);}const q=EV.pend;if(!q)return;q.t-=dt;if(q.t<=0){EV.pend=null;q.e.inicia();}} // se llama cada cuadro de juego
+};
+
+// ===== EL JUGADOR (héroe-evento) =====
+// Se envuelve actualizar/dano/dibujar del Heroe normal: ataca y avanza como un soldado, pero además:
+//  - esquiva flechas (pasos laterales o dash) y golpes cuerpo a cuerpo (dash/retroceso) con un pequeño tiempo de reacción (C.jugador.reac);
+//  - dash propio (dashVel/dashDur, recarga dashCd) con invulnerabilidad breve; no puede esquivar si ya está golpeando (tajo);
+//  - inventario limitado: 1 cura total, 2 pociones de +30 vida, 1 poción de velocidad temporal. Bebe cuando no hay enemigos cerca (o si está muy mal).
+const JU={
+ ajusta:function(h){const E=C.jugador;h.pot={full:1,p30:2,vel:1};h.dCd=1;h.dashT=0;h.dashV=null;h.velT=0;h.beb=0;h.potCd=0;h.rt=0;h.ev=null;h.inv0=0;h.gh=[];h.lado=1;
+  const org=h.actualizar,dano0=h.dano,dib0=h.dibujar;
+  h.dano=function(d,cont){if(h.inv0>0)return;dano0(d,cont);}; // invulnerable durante el dash
+  h.dibujar=function(g){if(h.muerto)return;
+   for(const q of h.gh){const c=Object.create(h);c.x=q.x;c.y=q.y;c.flash=0;g.save();g.globalAlpha=Math.max(0,.4*(1-q.t/.28));D.heroe(g,c);g.restore();}
+   dib0(g);
+   g.fillStyle='#8fe3ff';g.strokeStyle='rgba(0,0,0,.75)';g.lineWidth=3;g.font='10px '+FT;g.textAlign='center';g.strokeText('JUGADOR',h.x,h.y-78);g.fillText('JUGADOR',h.x,h.y-78);
+   const it=[];for(let i=0;i<h.pot.full;i++)it.push('#e0504a');for(let i=0;i<h.pot.p30;i++)it.push('#5ad06a');for(let i=0;i<h.pot.vel;i++)it.push('#ffd23c');
+   it.forEach((c,i)=>{const x=h.x+(i-(it.length-1)/2)*9,y=h.y-67;g.fillStyle=c;g.strokeStyle='#000';g.lineWidth=1.3;g.beginPath();g.arc(x,y,3.6,0,7);g.fill();g.stroke();});
+   if(h.beb>0){g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2;g.beginPath();g.arc(h.x,h.y-14,18-h.beb*14,0,7);g.stroke();}
+   if(h.dCd<=0){g.fillStyle='#8fe3ff';g.beginPath();g.arc(h.x+17,h.y-67,2.4,0,7);g.fill();}}; // punto celeste = dash listo
+  h.actualizar=function(dt,dr,fx,es){
+   h.dCd=Math.max(0,h.dCd-dt);h.potCd=Math.max(0,h.potCd-dt);h.inv0=Math.max(0,h.inv0-dt);h.velT=Math.max(0,h.velT-dt);h.beb=Math.max(0,h.beb-dt);
+   for(const q of h.gh)q.t+=dt;h.gh=h.gh.filter(q=>q.t<.28);
+   const sh=C.salaDe(h.y),s=C.sala,yA=h.y;
+   const arr=[];for(const e of es)if(!e.muerto&&!e.ctl&&!(e.desp>0))arr.push(e);if(!arr.includes(dr)&&!dr.espec)arr.push(dr);
+   let cerca=1e9,cx=0,cy=0;for(const e of arr){const d=Math.hypot(e.x-h.x,e.y-h.y);if(C.salaDe(e.y)===sh&&d<cerca){cerca=d;cx=e.x;cy=e.y;}}
+   if(h.dashT>0){ // en pleno dash: solo se mueve él
+    h.dashT-=dt;h.x+=h.dashV.x*E.dashVel*dt;h.y+=h.dashV.y*E.dashVel*.8*dt;h.mov=true;if(h.dashV.x)h.face=h.dashV.x>0?1:-1;
+    if(Math.random()<.9)h.gh.push({x:h.x,y:h.y,t:0});
+    h.kx=h.ky=0;h.x=Math.max(s.x+E.r,Math.min(s.x+s.w-E.r,h.x));h.y=Math.max(s.y+E.r+10,Math.min(s.y+s.h-E.r,h.y));C.chocar(h,yA);Pos.piso(h,yA);return;}
+   if(h.beb>0){h.mov=false;h.flash=Math.max(0,h.flash-dt);h.x+=h.kx*dt;h.y+=h.ky*dt;const f=Math.pow(.01,dt);h.kx*=f;h.ky*=f;return;} // bebiendo: quieto un instante (vulnerable)
+   // --- pociones ---
+   const pct=h.vida/h.vidaMax,peligro=cerca<90,mal=pct<.3;
+   if(h.potCd<=0&&(!peligro||pct<.22)){
+    if(h.pot.full>0&&pct<.28){h.pot.full--;h.vida=h.vidaMax;JU.bebe(h,'¡CURA TOTAL!','#e0504a');}
+    else if(h.pot.p30>0&&h.vida<=h.vidaMax-E.curaP&&pct<.6){h.pot.p30--;h.vida=Math.min(h.vidaMax,h.vida+E.curaP);JU.bebe(h,'+'+E.curaP,'#5ad06a');}
+    else if(h.pot.vel>0&&h.velT<=0&&(pct<.5||(cerca<200&&dr.vida>0&&C.salaDe(dr.y)===sh&&Math.random()<dt*.5))){h.pot.vel--;h.velT=E.velDur;JU.bebe(h,'¡VELOCIDAD!','#ffd23c');}
+    if(h.beb>0)return;}
+   // --- amenazas ---
+   let amen=null,tt=9,ur=false;
+   for(const f of flechas){if(!f.ally||f.dead||f.sa!==sh)continue;const rx=f.x-h.x,ry=f.y-h.y,v2=f.vx*f.vx+f.vy*f.vy||1,t0=-(rx*f.vx+ry*f.vy)/v2;if(t0<0||t0>.55)continue;const mx=rx+f.vx*t0,my=ry+f.vy*t0;if(Math.hypot(mx,my)<24&&t0<tt){tt=t0;amen={k:'f',f,mx,my};}}
+   if(!amen)for(const e of es){if(e.muerto||e.ctl||C.salaDe(e.y)!==sh)continue;if(e.est==='alza'&&Math.hypot(e.x-h.x,e.y-h.y)<(e.arq?0:92)){const d=Math.hypot(e.x-h.x,e.y-h.y);amen={k:'m',e,d};tt=.2;break;}}
+   if(amen&&h.est!=='tajo'){h.rt+=dt;if(h.rt>=E.reac){ // reaccionó
+     let ex,ey;
+     if(amen.k==='f'){const f=amen.f,l=Math.hypot(f.vx,f.vy)||1,px=-f.vy/l,py=f.vx/l,sg=(amen.mx*px+amen.my*py)>=0?-1:1;ex=px*sg;ey=py*sg;} // perpendicular a la flecha, hacia el lado donde ya iba a pasar de largo
+     else{const dx=h.x-amen.e.x,dy=h.y-amen.e.y,l=Math.hypot(dx,dy)||1;ex=dx/l+(-dy/l)*h.lado*.6;ey=dy/l+(dx/l)*h.lado*.6;const m=Math.hypot(ex,ey)||1;ex/=m;ey/=m;} // golpe cuerpo a cuerpo: se echa atrás en diagonal
+     const urgente=tt<.3||amen.k==='m';
+     if(h.dCd<=0&&urgente&&(amen.k==='f'||Math.random()<.75)){h.dashT=E.dashDur;h.dashV={x:ex,y:ey};h.dCd=E.dashCd;h.inv0=E.dashDur+.08;h.est='persigue';h.t=0;h.pu=null;h.lado=-h.lado;S.dash&&S.dash();h.rt=0;return;}
+     h.x+=ex*E.vel*(h.velT>0?E.velMult:1)*1.5*dt;h.y+=ey*E.vel*1.5*dt;h.mov=true; // sin dash: paso lateral (si la flecha está muy cerca ya no llega)
+     }}else if(!amen)h.rt=0;
+   // --- movimiento normal (soldado) + velocidad extra ---
+   if(mal&&h.pot.p30+h.pot.full>0&&peligro&&cerca<1e9){const dx=h.x-cx,dy=h.y-cy,l=Math.hypot(dx,dy)||1;h.x+=dx/l*E.vel*1.2*dt;h.y+=dy/l*E.vel*.9*dt;} // herido con pociones: se aleja para poder beber
+   const x0=h.x,y0=h.y;org(dt,dr,fx,es);
+   if(h.velT>0){h.x+=(h.x-x0)*(E.velMult-1);h.y+=(h.y-y0)*(E.velMult-1);}
+  };},
+ bebe:function(h,txt,col){h.beb=.5;h.potCd=1.4;h.est='persigue';h.t=0;h.pu=null;h.mov=false;txs.push({x:h.x,y:h.y-82,t:0,txt});}
 };
 
 // Sonido sintetizado (WebAudio, sin archivos): música de mazmorra en bucle + efectos básicos. Empieza tras el primer toque. Botón/tecla M = silencio.
@@ -2948,7 +3007,7 @@ function actualizar(dt){TS.tick(dt,dr);if(!DG.activo()&&(CU.ajT=(CU.ajT||0)+dt)>
  const dMax=dr.esb||!C.hab('aleteo')?1:2;if(dr.dashC===undefined||dr.dashC>dMax)dr.dashC=dMax;dr.dMax=dMax;
  if(dr.dashC<dMax){dr.dashCd=Math.max(0,dr.dashCd-dt);if(dr.dashCd<=0){dr.dashC++;dr.dashCd=dr.dashC<dMax?(dr.esb?C.dashE:C.dash).cd:0;}}
  dr.inv=Math.max(0,dr.inv-dt);
- if(IN.dash){IN.dash=false;if(dr.dashC>=1){const D0=dr.esb?C.dashE:C.dash,ax=dr.dirX,ay=dr.dirY,mini=dMax===2&&dr.dashC<2;if(dr.dashC===dMax)dr.dashCd=D0.cd;dr.dashC--;dr.dashMini=mini;dr.dashV={x:ax,y:ay};dr.dashT=mini?.12:D0.dur;if(mini){A.t=0;A.cd=0;A.usar();}dr.inv=.5;dr.dashHit=new Set();dr.fxd={gh:[],ln:[],ring:{x:dr.x,y:dr.y-10,t:0,a:Math.atan2(ay,ax)},gt:0};S.dash();}} // el dash va hacia donde miras (dirección de disparo)
+ if(IN.dash){IN.dash=false;if(dr.dashC>=1){const D0=dr.esb?C.dashE:C.dash,ax=dr.dirX,ay=dr.dirY,mini=dMax===2&&dr.dashC>=2;if(dr.dashC===dMax)dr.dashCd=D0.cd;dr.dashC--;dr.dashMini=mini;dr.dashV={x:ax,y:ay};dr.dashT=mini?.12:D0.dur;if(mini){A.t=0;A.cd=0;A.usar();}dr.inv=.5;dr.dashHit=new Set();dr.fxd={gh:[],ln:[],ring:{x:dr.x,y:dr.y-10,t:0,a:Math.atan2(ay,ax)},gt:0};S.dash();}} // el dash va hacia donde miras (dirección de disparo)
  if(dr.dashT>0){dr.dashT-=dt;const D0=dr.esb?C.dashE:C.dash,F=dr.fxd;const vm=dr.dashMini?.55:1;dr.vx=dr.dashV.x*D0.vel*vm;dr.vy=dr.dashV.y*D0.vel*.8*vm;if(dr.dashV.x)dr.face=dr.dashV.x>0?1:-1;
   F.gt-=dt;if(F.gt<=0){F.gt=.025;F.gh.push({x:dr.x,y:dr.y,face:dr.face,t:0});}
   for(let i=0;i<2;i++){const o=(Math.random()-.5)*46;F.ln.push({x:dr.x-dr.dashV.x*(10+Math.random()*24)-dr.dashV.y*o,y:dr.y-12-dr.dashV.y*10+dr.dashV.x*o*.6,l:34+Math.random()*50,t:0});}
@@ -2973,7 +3032,7 @@ function actualizar(dt){TS.tick(dt,dr);if(!DG.activo()&&(CU.ajT=(CU.ajT||0)+dt)>
  PET.tick(dt);
  Rol.asigna();
  for(const he of hs){if(he.muerto)continue;he.actualizar(dt*(he.stun>0?0:he.lento>0?.45:1),dr,chispa,es);
-  if(he.vida<=0){he.muerto=true;if(C.esJ(he.tipo))DG.cuerpoJefe(he.x,he.y,he.tipo);else if(!DG.activo())CU.nuevo(he.x,he.y,he.tipo);const E=C.estado;if(he.carga&&!DG.activo()){E.oro+=he.carga.oro;if(he.carga.gem){C.gem.n+=he.carga.gem;C.guardarGem();}txs.push({x:he.x,y:he.y-80,t:0,txt:'+'+he.carga.oro+' recuperado'});he.carga=null;}const p=DG.activo()?0:Math.round((C.eco.premio+C.eco.sube*(E.oleada-1))*C.prisBono().oro);E.oro+=p;S.muere();S.moneda();if(Math.random()<.1)pots.push({x:he.x,y:he.y}); // 10%: suelta una poción que cura 50%
+  if(he.vida<=0){he.muerto=true;if(C.esJ(he.tipo))DG.cuerpoJefe(he.x,he.y,he.tipo);else if(!DG.activo()&&he.tipo!=='jugador')CU.nuevo(he.x,he.y,he.tipo);const E=C.estado;if(he.carga&&!DG.activo()){E.oro+=he.carga.oro;if(he.carga.gem){C.gem.n+=he.carga.gem;C.guardarGem();}txs.push({x:he.x,y:he.y-80,t:0,txt:'+'+he.carga.oro+' recuperado'});he.carga=null;}const p=DG.activo()?0:Math.round((C.eco.premio+C.eco.sube*(E.oleada-1))*C.prisBono().oro);E.oro+=p;S.muere();S.moneda();if(Math.random()<.1)pots.push({x:he.x,y:he.y}); // 10%: suelta una poción que cura 50%
 
    if(p>0)txs.push({x:he.x,y:he.y-60,t:0,txt:'+'+p});chispa(he.x,he.y-16,'humo');C.guardar();}}
  separa(dt); // separación firme entre héroes, esbirros y tú (sin amontonarse ni atravesar puertas)

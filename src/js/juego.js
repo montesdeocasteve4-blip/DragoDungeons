@@ -63,7 +63,7 @@ function actualizar(dt){TS.tick(dt,dr);if(!DG.activo()&&(CU.ajT=(CU.ajT||0)+dt)>
  const dMax=dr.esb||!C.hab('aleteo')?1:2;if(dr.dashC===undefined||dr.dashC>dMax)dr.dashC=dMax;dr.dMax=dMax;
  if(dr.dashC<dMax){dr.dashCd=Math.max(0,dr.dashCd-dt);if(dr.dashCd<=0){dr.dashC++;dr.dashCd=dr.dashC<dMax?(dr.esb?C.dashE:C.dash).cd:0;}}
  dr.inv=Math.max(0,dr.inv-dt);
- if(IN.dash){IN.dash=false;if(dr.dashC>=1){const D0=dr.esb?C.dashE:C.dash,ax=dr.dirX,ay=dr.dirY,mini=dMax===2&&dr.dashC<2;if(dr.dashC===dMax)dr.dashCd=D0.cd;dr.dashC--;dr.dashMini=mini;dr.dashV={x:ax,y:ay};dr.dashT=mini?.12:D0.dur;if(mini){A.t=0;A.cd=0;A.usar();}dr.inv=.5;dr.dashHit=new Set();dr.fxd={gh:[],ln:[],ring:{x:dr.x,y:dr.y-10,t:0,a:Math.atan2(ay,ax)},gt:0};S.dash();}} // el dash va hacia donde miras (dirección de disparo)
+ if(IN.dash){IN.dash=false;if(dr.dashC>=1){const D0=dr.esb?C.dashE:C.dash,ax=dr.dirX,ay=dr.dirY,mini=dMax===2&&dr.dashC>=2;if(dr.dashC===dMax)dr.dashCd=D0.cd;dr.dashC--;dr.dashMini=mini;dr.dashV={x:ax,y:ay};dr.dashT=mini?.12:D0.dur;if(mini){A.t=0;A.cd=0;A.usar();}dr.inv=.5;dr.dashHit=new Set();dr.fxd={gh:[],ln:[],ring:{x:dr.x,y:dr.y-10,t:0,a:Math.atan2(ay,ax)},gt:0};S.dash();}} // el dash va hacia donde miras (dirección de disparo)
  if(dr.dashT>0){dr.dashT-=dt;const D0=dr.esb?C.dashE:C.dash,F=dr.fxd;const vm=dr.dashMini?.55:1;dr.vx=dr.dashV.x*D0.vel*vm;dr.vy=dr.dashV.y*D0.vel*.8*vm;if(dr.dashV.x)dr.face=dr.dashV.x>0?1:-1;
   F.gt-=dt;if(F.gt<=0){F.gt=.025;F.gh.push({x:dr.x,y:dr.y,face:dr.face,t:0});}
   for(let i=0;i<2;i++){const o=(Math.random()-.5)*46;F.ln.push({x:dr.x-dr.dashV.x*(10+Math.random()*24)-dr.dashV.y*o,y:dr.y-12-dr.dashV.y*10+dr.dashV.x*o*.6,l:34+Math.random()*50,t:0});}
@@ -88,7 +88,7 @@ function actualizar(dt){TS.tick(dt,dr);if(!DG.activo()&&(CU.ajT=(CU.ajT||0)+dt)>
  PET.tick(dt);
  Rol.asigna();
  for(const he of hs){if(he.muerto)continue;he.actualizar(dt*(he.stun>0?0:he.lento>0?.45:1),dr,chispa,es);
-  if(he.vida<=0){he.muerto=true;if(C.esJ(he.tipo))DG.cuerpoJefe(he.x,he.y,he.tipo);else if(!DG.activo())CU.nuevo(he.x,he.y,he.tipo);const E=C.estado;if(he.carga&&!DG.activo()){E.oro+=he.carga.oro;if(he.carga.gem){C.gem.n+=he.carga.gem;C.guardarGem();}txs.push({x:he.x,y:he.y-80,t:0,txt:'+'+he.carga.oro+' recuperado'});he.carga=null;}const p=DG.activo()?0:Math.round((C.eco.premio+C.eco.sube*(E.oleada-1))*C.prisBono().oro);E.oro+=p;S.muere();S.moneda();if(Math.random()<.1)pots.push({x:he.x,y:he.y}); // 10%: suelta una poción que cura 50%
+  if(he.vida<=0){he.muerto=true;if(C.esJ(he.tipo))DG.cuerpoJefe(he.x,he.y,he.tipo);else if(!DG.activo()&&he.tipo!=='jugador')CU.nuevo(he.x,he.y,he.tipo);const E=C.estado;if(he.carga&&!DG.activo()){E.oro+=he.carga.oro;if(he.carga.gem){C.gem.n+=he.carga.gem;C.guardarGem();}txs.push({x:he.x,y:he.y-80,t:0,txt:'+'+he.carga.oro+' recuperado'});he.carga=null;}const p=DG.activo()?0:Math.round((C.eco.premio+C.eco.sube*(E.oleada-1))*C.prisBono().oro);E.oro+=p;S.muere();S.moneda();if(Math.random()<.1)pots.push({x:he.x,y:he.y}); // 10%: suelta una poción que cura 50%
 
    if(p>0)txs.push({x:he.x,y:he.y-60,t:0,txt:'+'+p});chispa(he.x,he.y-16,'humo');C.guardar();}}
  separa(dt); // separación firme entre héroes, esbirros y tú (sin amontonarse ni atravesar puertas)

@@ -451,3 +451,13 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Arreglo: al cargar la partida el ritual perdía 'ex' (alma extra) y 'sup' (super ritual); ahora se conservan (config.js, carga de E.rit).
 - Ritual: el texto de arriba ahora dice '2 cada X' (almas por ciclo = 1 + alma extra); antes decía siempre '1 cada'.
 - Ritual: las bolitas de nivel (alma extra, super ritual) tenían un punto de más (nivel 0 mostraba 1 llena). Ahora hay tantas como niveles máximos y se llenan tantas como el nivel.
+
+## Dash: primera carga = dash completo (hecho)
+- Con DASH x2, la carga que se gasta primero es la extra (mini dash + aleteo); con una sola carga se usa siempre el dash completo (juego.js, `mini=dMax===2&&dr.dashC>=2`).
+
+## Evento "El jugador" (hecho)
+- Evento 'jugador' en EV.lista (eventos.js; desde oleada 3, prob 12%): entra UN héroe-jugador (C.jugador en config.js, tipo 'jugador', dibujo de soldado). Lógica en `JU` (eventos.js, al final) envolviendo el Heroe normal.
+- Habilidad: esquiva flechas (paso lateral o dash) y golpes cuerpo a cuerpo (dash/retroceso) con reacción .14 s; no esquiva mientras golpea (tajo). Dash propio (recarga 2.4 s, invulnerable breve, rastro celeste).
+- Inventario (bolitas sobre la barra): 1 cura total, 2 pociones +30, 1 poción de velocidad (x1.7, 4 s). Bebe cuando no hay enemigos cerca o está muy mal; al beber queda quieto .5 s (vulnerable).
+- Al morir no deja cuerpo (no se puede reclutar) y no da recompensa extra: SUGERENCIA pendiente, el usuario decide.
+- Probado con Playwright (4 esbirros, soldados+arqueros): esquiva, dashea, usa poción de velocidad, sin errores.
