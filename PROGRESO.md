@@ -570,3 +570,6 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Tienda: cuadrícula 3x3, tocar = ficha abajo con COMPRAR/VENDER grandes; vender pide doble toque; barra de espacio de decoración (x/40); objetos de pared bien centrados.
 - Conquista (Modos): pestañas NIVEL 1/2, ficha del jefe (héroes, vida de puertas, tus esbirros, premio), 3 pasos, marcador, aviso si no tienes esbirros; entrar/salir con doble toque.
 - Gemas rojas: tarjetas con "tienes N", compra con doble toque, textos corregidos (se usan en SALAS > ESBIRROS / PRESOS), caja que explica esbirro vs preso.
+
+## The player desde la oleada 25
+- El evento "The player" (eventos.js, desde) ahora solo puede salir a partir de la oleada 25 (antes 5).
