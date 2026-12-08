@@ -516,3 +516,8 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Bestiario y Eventos se llenan solos al encontrarlos (`MN.visto`). Añadir héroe/esbirro nuevo = una entrada en `MN.tipos`; eventos salen de `EV.lista`.
 - Ajustes (engranaje): sonido, partidas, MODO TEST y forzar eventos (ya no hay panel Eventos aparte).
 - Sugerencia de Claude: Salas/Esbirros/Presos/Almacén/Ritual/Mochila/Mascotas/Datos siguen usando la lógica vieja (envueltos con botón ◀ y ayuda), no reescritos del todo, para no romper el juego.
+
+## Compra de salas natural
+- Quitado el botón COMPRAR SALA. Ahora hay una PUERTA SELLADA en el muro de arriba de la mazmorra (D.sello / D.selloToca en menu.js, C.selloRect en config.js): con cartel de precio, el candado brilla dorado cuando te alcanza el oro; se toca para abrir la sala. Desaparece al llegar al máximo.
+- Precios de sala (C.eco.sala.precios): 80, 220, 520, 1150 (antes 80, 136, 231, 393).
+- Sugerencia de Claude: aviso con flecha cuando te alcanza el oro y la puerta no se ve en pantalla.

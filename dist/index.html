@@ -39,7 +39,9 @@ C.alma={velM:n=>1+C.alma.ritual.velPaso*n,almacen:16,max:3,base:600, // almacén
 C.supProb=q=>q&&q.sup>0?C.alma.sup.base+C.alma.sup.paso*(q.sup-1):0;C.lvMult=(nv,as)=>(1+C.alma.stat*(Math.max(1,nv)-1))*(1+C.alma.ascBono*(as|0));C.tope=a=>C.alma.nivBase+C.alma.nivSube*a;
 C.eco={premio:25,sube:8,sala:{base:80,mult:1.7},max:5};
 C.estadoNuevo=()=>({salas:1,oro:0,oleada:1,deco:[],cuerpos:[],esb:0,ord:[],tip:[],inv:[],cal:[],pris:[],sk:[],rit:null,alm:0,niv:[],asc:[],lk:[],v:4});C.estado=C.estadoNuevo();C.modo='normal'; // tip = tipo de cada esbirro (soldado|lanza); cal = salas-calabozo [{r,s}] (r = sala contando desde la de abajo, s = 0 izquierda | 1 derecha); pris = presos [{t}] (celda i = i-ésima celda de los calabozos); v = versión de guardado // deco = objetos comprados en la tienda [{t,x,y}]
-C.costo=()=>Math.round(C.eco.sala.base*Math.pow(C.eco.sala.mult,C.estado.salas-1)/5)*5;
+C.eco.sala.precios=[80,220,520,1150]; // 2.ª sala barata; desde la 3.ª sube fuerte
+C.costo=()=>C.eco.sala.precios[Math.min(C.estado.salas-1,C.eco.sala.precios.length-1)];
+C.selloRect=()=>{const s=C.sala;return{x:s.x+s.w/2-38,y:s.y-58,w:76,h:58};}; // puerta sellada en el muro de arriba: ahí se compra la siguiente sala
 // Geometría: sala de abajo = 9 filas (tesoro); cada sala extra = 7 filas + un muro igual al de arriba (cara de piedra con arco abierto).
 C.puerta=38;C.pared=112; // medio ancho transitable del arco; alto del muro divisor (igual que el muro superior)
 C.recalc=function(){const n=C.estado.salas,T=C.T,cl=C.estado.cal;C.piso.filas=C.modo==='test'?17:8+7*(n-1);
@@ -1264,7 +1266,7 @@ IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:
    let best=null,bd=1e9;for(const[k,b]of c){const d=Math.hypot(p.x-b.x,p.y-b.y)-b.r;if(d<12&&d<bd){bd=d;best=k;}}
    if(best){if(best==='dash')IN.dash=true;else if(best==='aleteo')IN.aleteo=true;else if(best==='canon'){IN.canon=true;IN._kid=e.pointerId;cv.setPointerCapture(e.pointerId);}else IN.nu=best;return;}}
   const tb=IN.bTienda;if(p.x>tb.x&&p.x<tb.x+tb.w&&p.y>tb.y&&p.y<tb.y+tb.h){IN.tienda=true;return;}
-  const c=IN.bCompra;if(p.x>c.x&&p.x<c.x+c.w&&p.y>c.y&&p.y<c.y+c.h){IN.compra=true;return;}
+  if(D.selloToca(p)){IN.compra=true;return;}
   if(en(p,IN.bFuego)){IN.fire=true;IN._fid=e.pointerId;cv.setPointerCapture(e.pointerId);return;}
   if(p.x<C.W*.62&&IN._id===null){IN._id=e.pointerId;IN._o=p;cv.setPointerCapture(e.pointerId);}});
  cv.addEventListener('pointermove',e=>{if(T.col&&e.pointerId===IN._cid){T.toqueCol(pos(e),false);return;}if(e.pointerId!==IN._id)return;const p=pos(e),dx=p.x-IN._o.x,dy=p.y-IN._o.y,l=Math.hypot(dx,dy),m=Math.min(l,40);
@@ -3053,7 +3055,7 @@ const JU={
 // - AJUSTES (engranaje): cosas que no son del juego (sonido, partidas, modo TEST y forzar eventos).
 // - Añadir una sección = una entrada en MN.secs. Añadir un héroe/esbirro al bestiario = una entrada en MN.tipos (las estadísticas salen solas de config.js). Añadir un evento = ya sale solo de EV.lista.
 const MN={v:null,desde:null,tab:0,pg:0,bCerrar:{x:110,y:578,w:140,h:34},bVolver:{x:14,y:38,w:34,h:30}};
-IN.bTienda={x:8,y:42,w:68,h:28};IN.bMenu={x:82,y:42,w:100,h:28};IN.bAj={x:188,y:42,w:30,h:28};IN.bCompra={x:224,y:42,w:128,h:28};
+IN.bTienda={x:8,y:42,w:92,h:28};IN.bMenu={x:106,y:42,w:196,h:28};IN.bAj={x:308,y:42,w:44,h:28};IN.bCompra={x:-99,y:-99,w:0,h:0};
 const mOla=()=>Math.max(C.gem.maxOla||0,C.estado.oleada);
 MN.d=()=>{const m=C.gem.mn=C.gem.mn||{};m.v=m.v||{};m.b=m.b||{};return m;}; // v = lo que ya viste de cada sección, b = veces que te encontraste con cada héroe/esbirro/evento
 
@@ -3130,14 +3132,11 @@ MN.hud=function(g){
  // ORO y OLA
  {const tx=MN.num(C.estado.oro);g.font='12px '+FT;const w=Math.max(46,g.measureText(tx).width+32);g.beginPath();g.roundRect(226,8,w,24,12);g.fillStyle='#3a2c10';g.fill();g.strokeStyle='#f2c230';g.lineWidth=1.8;g.stroke();D.moneda(g,240,20,1.4);fx(g,tx,251,25,'#ffe27a',12,'left','rgba(40,24,0,.85)');}
  fx(g,'OLA',326,17,'#cfc6e0',8,'right','rgba(0,0,0,.8)',FT2);fx(g,String(C.estado.oleada),326,34,'#fff',15,'right','rgba(0,0,0,.85)',FT2);
- // fila de botones: TIENDA · MENÚ · ajustes · COMPRAR SALA
+ // fila de botones: TIENDA · MENÚ · ajustes (las salas se compran en la puerta sellada)
  const lab=(b,txt,col,tc,px)=>{sombra(g,b,9);g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);const gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,col[0]);gr.addColorStop(1,col[1]);g.fillStyle=gr;g.fill();g.strokeStyle=col[2];g.lineWidth=2;g.stroke();g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.roundRect(b.x+3,b.y+3,b.w-6,7,4);g.fill();};
  {const b=IN.bTienda;lab(b,'',['#a8672f','#6e3f18','#f2c230']);fx(g,'TIENDA',b.x+b.w/2,b.y+19,'#fff3d0',12,'center','rgba(40,18,4,.9)',FT2);}
  {const b=IN.bMenu;lab(b,'',['#f6cf3a','#c88a10','#fff0a0']);HUDIC.mn(g,b.x+17,b.y+14);fx(g,'MENÚ',b.x+b.w/2+10,b.y+20,'#fff',14,'center','rgba(90,50,4,.95)',FT2);if(MN.hayAlerta())MN.punto(g,b.x+b.w-3,b.y+3,8);}
  {const b=IN.bAj;lab(b,'',['#6a6478','#3e3a4a','#bdb6cc']);HUDIC.aj(g,b.x+b.w/2,b.y+b.h/2+1);}
- {const b=IN.bCompra,max=C.estado.salas>=C.eco.max,ok=!max&&C.estado.oro>=C.costo();lab(b,'',ok?['#8be04a','#3f9a1e','#d8ffb0']:['#4a4458','#2e2a38','#6a6478']);
-  if(max)fx(g,'SALAS AL MÁXIMO',b.x+b.w/2,b.y+18,'#b8b0c8',10,'center','rgba(0,0,0,.8)',FT2);
-  else{fx(g,'COMPRAR SALA',b.x+b.w/2,b.y+12,ok?'#fff':'#b8b0c8',9,'center','rgba(0,40,0,.8)',FT2);D.moneda(g,b.x+b.w/2-18,b.y+20,.9);fx(g,String(C.costo()),b.x+b.w/2-8,b.y+25,ok?'#fff6b0':'#a59cb0',11,'left','rgba(0,0,0,.8)');}}
 };
 // Toques en la barra de arriba (MENÚ y ajustes). TIENDA y COMPRAR siguen en controles.js
 MN.toqueHud=p=>{if(DG.activo())return false;if(dentro(p,IN.bMenu)){MN.v='hub';MN.desde=null;return true;}if(dentro(p,IN.bAj)){MN.v='aj';MN.desde=null;MN.tab=0;return true;}return false;};
@@ -3226,6 +3225,30 @@ MN.tocar=function(x,y){const p={x,y};if(MN.v==='hub')MN.tocarHub(p);else if(MN.v
 // Botón ◀ para volver al menú desde una sección (se dibuja encima de todo)
 MN.sobre=function(g){if(MN.desde!==null&&!MN.volv()){MN.desde=null;return;}if(!MN.volv())return;const b=MN.bVolver;sombra(g,b,9);g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);const gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,'#f6cf3a');gr.addColorStop(1,'#c88a10');g.fillStyle=gr;g.fill();g.strokeStyle='#6a440a';g.lineWidth=2;g.stroke();
  g.strokeStyle='#4a2c06';g.lineWidth=3.4;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(b.x+21,b.y+8);g.lineTo(b.x+11,b.y+15);g.lineTo(b.x+21,b.y+22);g.stroke();};
+
+// PUERTA SELLADA: así se compra la siguiente sala. Está en el muro de arriba de la mazmorra; toca la puerta (el candado brilla si ya te alcanza).
+D.sello=function(g,t){
+ if(C.modo!=='normal'||DG.activo()||C.estado.salas>=C.eco.max)return;
+ const r=C.selloRect(),c=C.costo(),ok=C.estado.oro>=c,cx=r.x+r.w/2,b=r.y+r.h,pul=ok?.5+.5*Math.sin(t*4):0;
+ g.save();g.lineJoin='round';
+ // arco de piedra
+ g.beginPath();g.moveTo(r.x+4,b);g.lineTo(r.x+4,r.y+34);g.arc(cx,r.y+34,r.w/2-4,Math.PI,0);g.lineTo(r.x+r.w-4,b);g.closePath();
+ g.fillStyle='#4a4f46';g.fill();g.strokeStyle='#1c2019';g.lineWidth=3;g.stroke();
+ g.beginPath();g.moveTo(r.x+14,b);g.lineTo(r.x+14,r.y+36);g.arc(cx,r.y+36,r.w/2-14,Math.PI,0);g.lineTo(r.x+r.w-14,b);g.closePath();
+ g.fillStyle=ok?'#6b4a1e':'#2b2a2e';g.fill();g.strokeStyle='#1c2019';g.lineWidth=2;g.stroke();
+ g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=2;for(let i=1;i<4;i++){const x=r.x+14+i*(r.w-28)/4;g.beginPath();g.moveTo(x,b-2);g.lineTo(x,r.y+30+(i===2?-8:0));g.stroke();}
+ // candado
+ const ly=b-17;g.strokeStyle='#bfc5cc';g.lineWidth=4;g.beginPath();g.arc(cx,ly-7,7,Math.PI,0);g.stroke();
+ g.beginPath();g.roundRect(cx-11,ly-6,22,17,4);g.fillStyle=ok?'#ffd24a':'#8a8f98';g.fill();g.strokeStyle='#1c2019';g.lineWidth=2;g.stroke();
+ g.fillStyle='#1c2019';g.beginPath();g.arc(cx,ly+2,2.4,0,7);g.fill();
+ if(ok){g.globalAlpha=.25+.3*pul;g.fillStyle='#ffe27a';g.beginPath();g.arc(cx,ly+2,22,0,7);g.fill();g.globalAlpha=1;}
+ // cartel con el precio
+ const w=84,h=22,x=cx-w/2,y=b+6;g.beginPath();g.roundRect(x,y,w,h,8);g.fillStyle=ok?'#3f9a1e':'#3a3646';g.fill();g.strokeStyle=ok?'#d8ffb0':'#8a8498';g.lineWidth=2;g.stroke();
+ D.moneda(g,x+16,y+11,1);fx(g,String(c),x+26,y+16,ok?'#fff6b0':'#c9c1d6',13,'left','rgba(0,0,0,.85)');
+ fx(g,ok?'¡TOCA PARA ABRIR!':'SALA SELLADA',cx,y+h+14,ok?'#d8ffb0':'#e8e2f0',10,'center','rgba(0,0,0,.9)',FT2);
+ g.restore();};
+D.selloToca=function(p){if(C.modo!=='normal'||DG.activo()||C.estado.salas>=C.eco.max)return false;
+ const r=C.selloRect(),x=p.x/C.zoom+cam.x,y=p.y/C.zoom+cam.y;return x>r.x-10&&x<r.x+r.w+10&&y>r.y-6&&y<r.y+r.h+50;};
 
 // Sonido sintetizado (WebAudio, sin archivos): música de mazmorra en bucle + efectos básicos. Empieza tras el primer toque. Botón/tecla M = silencio.
 const S={ctx:null,mute:false,mus:null,fx:null,fuego:null,paso:0,prox:0};
@@ -3428,7 +3451,7 @@ function dibujar(){
  if(est==='intro'){g.setTransform(Q,0,0,Q,0,0);DG.introDibujar(g,DG.ti);return;}
  const fz=dr.firing;if(K.cargando)dr.firing=true; // boca abierta mientras carga el cañón
  g.setTransform(Q,0,0,Q,0,0);g.fillStyle=C.col.oscuro;g.fillRect(0,0,C.W,C.H);camara();
- g.save();if(est==='jefe'){const z=1+.55*Math.min(1,DG.tj/1.2),px=(DG.home.x-cam.x)*C.zoom,py=(DG.home.y-16-cam.y)*C.zoom;g.translate(px,py);g.scale(z,z);g.translate(-px,-py);}g.scale(C.zoom,C.zoom);g.translate(-cam.x+DG.sacude(),-cam.y+DG.sacude());g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);if(DG.activo())DG.puertasDibujar(g,t);for(const c of C.estado.cuerpos)D.cadaver(g,c,CU.etapa(c));for(const q of pots)D.pocion(g,q.x,q.y,t);if(C.estado.cal.length)D.calabozo(g,t);if(C.estado.rit)D.ritual(g,t);D.vivos(g,t);if(dr.fxd)D.dashBajo(g,dr);
+ g.save();if(est==='jefe'){const z=1+.55*Math.min(1,DG.tj/1.2),px=(DG.home.x-cam.x)*C.zoom,py=(DG.home.y-16-cam.y)*C.zoom;g.translate(px,py);g.scale(z,z);g.translate(-px,-py);}g.scale(C.zoom,C.zoom);g.translate(-cam.x+DG.sacude(),-cam.y+DG.sacude());g.drawImage(MAPA,0,0,C.mundo.w,C.mundo.h);D.sello(g,t);if(DG.activo())DG.puertasDibujar(g,t);for(const c of C.estado.cuerpos)D.cadaver(g,c,CU.etapa(c));for(const q of pots)D.pocion(g,q.x,q.y,t);if(C.estado.cal.length)D.calabozo(g,t);if(C.estado.rit)D.ritual(g,t);D.vivos(g,t);if(dr.fxd)D.dashBajo(g,dr);
  [...hs.map(h=>({y:h.tipo==='jefeE'?h.y+500:h.y,f:()=>h.dibujar(g)})),...es.map(e=>({y:e.y,f:()=>e.dibujar(g)})),...(PET.p?[{y:PET.p.y,f:()=>PET.dibujar(g)}]:[]),...flechas.map(f=>({y:f.y,f:()=>D.flecha(g,f)})),...(DG.activo()&&dr.espec?[{y:DG.home.y,f:()=>D.dragon(g,{x:DG.home.x,y:DG.home.y,vx:0,vy:0,t:t,face:1,dirX:1,dirY:0,firing:false,flash:0})}]:[]),{y:dr.y,f:()=>{if(dr.espec)return;if(dr.esb)DG.dibujarJugador(g);else if(dr.flash>0)D.destello(g,dr.x,dr.y-10,C.dragon.k,90,80,c=>drawDragon(c,Object.assign(Object.create(dr),{x:0,y:-3})),t);else D.dragon(g,dr);}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
  if(dr.fxd)D.dashAlto(g,dr);L.dibujar(g);A.dibujar(g);K.dibujar(g,dr,t);TS.dibujar(g,dr,t);dr.firing=fz;T.fantasma(g,t);D.mira(g,dr);fxs.forEach(f=>D.humo(g,f.x,f.y,f.t/.6));if(DG.activo())DG.niebla(g);
  for(const x of txs){g.globalAlpha=Math.min(1,(1.4-x.t)*2);D.moneda(g,x.x-16,x.y-5,1.6);g.fillStyle='#ffe27a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=3;g.font='20px '+FT;g.textAlign='left';g.strokeText(x.txt,x.x-6,x.y);g.fillText(x.txt,x.x-6,x.y);g.globalAlpha=1;}

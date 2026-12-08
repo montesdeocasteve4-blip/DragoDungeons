@@ -4,7 +4,7 @@
 // - AJUSTES (engranaje): cosas que no son del juego (sonido, partidas, modo TEST y forzar eventos).
 // - Añadir una sección = una entrada en MN.secs. Añadir un héroe/esbirro al bestiario = una entrada en MN.tipos (las estadísticas salen solas de config.js). Añadir un evento = ya sale solo de EV.lista.
 const MN={v:null,desde:null,tab:0,pg:0,bCerrar:{x:110,y:578,w:140,h:34},bVolver:{x:14,y:38,w:34,h:30}};
-IN.bTienda={x:8,y:42,w:68,h:28};IN.bMenu={x:82,y:42,w:100,h:28};IN.bAj={x:188,y:42,w:30,h:28};IN.bCompra={x:224,y:42,w:128,h:28};
+IN.bTienda={x:8,y:42,w:92,h:28};IN.bMenu={x:106,y:42,w:196,h:28};IN.bAj={x:308,y:42,w:44,h:28};IN.bCompra={x:-99,y:-99,w:0,h:0};
 const mOla=()=>Math.max(C.gem.maxOla||0,C.estado.oleada);
 MN.d=()=>{const m=C.gem.mn=C.gem.mn||{};m.v=m.v||{};m.b=m.b||{};return m;}; // v = lo que ya viste de cada sección, b = veces que te encontraste con cada héroe/esbirro/evento
 
@@ -81,14 +81,11 @@ MN.hud=function(g){
  // ORO y OLA
  {const tx=MN.num(C.estado.oro);g.font='12px '+FT;const w=Math.max(46,g.measureText(tx).width+32);g.beginPath();g.roundRect(226,8,w,24,12);g.fillStyle='#3a2c10';g.fill();g.strokeStyle='#f2c230';g.lineWidth=1.8;g.stroke();D.moneda(g,240,20,1.4);fx(g,tx,251,25,'#ffe27a',12,'left','rgba(40,24,0,.85)');}
  fx(g,'OLA',326,17,'#cfc6e0',8,'right','rgba(0,0,0,.8)',FT2);fx(g,String(C.estado.oleada),326,34,'#fff',15,'right','rgba(0,0,0,.85)',FT2);
- // fila de botones: TIENDA · MENÚ · ajustes · COMPRAR SALA
+ // fila de botones: TIENDA · MENÚ · ajustes (las salas se compran en la puerta sellada)
  const lab=(b,txt,col,tc,px)=>{sombra(g,b,9);g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);const gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,col[0]);gr.addColorStop(1,col[1]);g.fillStyle=gr;g.fill();g.strokeStyle=col[2];g.lineWidth=2;g.stroke();g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.roundRect(b.x+3,b.y+3,b.w-6,7,4);g.fill();};
  {const b=IN.bTienda;lab(b,'',['#a8672f','#6e3f18','#f2c230']);fx(g,'TIENDA',b.x+b.w/2,b.y+19,'#fff3d0',12,'center','rgba(40,18,4,.9)',FT2);}
  {const b=IN.bMenu;lab(b,'',['#f6cf3a','#c88a10','#fff0a0']);HUDIC.mn(g,b.x+17,b.y+14);fx(g,'MENÚ',b.x+b.w/2+10,b.y+20,'#fff',14,'center','rgba(90,50,4,.95)',FT2);if(MN.hayAlerta())MN.punto(g,b.x+b.w-3,b.y+3,8);}
  {const b=IN.bAj;lab(b,'',['#6a6478','#3e3a4a','#bdb6cc']);HUDIC.aj(g,b.x+b.w/2,b.y+b.h/2+1);}
- {const b=IN.bCompra,max=C.estado.salas>=C.eco.max,ok=!max&&C.estado.oro>=C.costo();lab(b,'',ok?['#8be04a','#3f9a1e','#d8ffb0']:['#4a4458','#2e2a38','#6a6478']);
-  if(max)fx(g,'SALAS AL MÁXIMO',b.x+b.w/2,b.y+18,'#b8b0c8',10,'center','rgba(0,0,0,.8)',FT2);
-  else{fx(g,'COMPRAR SALA',b.x+b.w/2,b.y+12,ok?'#fff':'#b8b0c8',9,'center','rgba(0,40,0,.8)',FT2);D.moneda(g,b.x+b.w/2-18,b.y+20,.9);fx(g,String(C.costo()),b.x+b.w/2-8,b.y+25,ok?'#fff6b0':'#a59cb0',11,'left','rgba(0,0,0,.8)');}}
 };
 // Toques en la barra de arriba (MENÚ y ajustes). TIENDA y COMPRAR siguen en controles.js
 MN.toqueHud=p=>{if(DG.activo())return false;if(dentro(p,IN.bMenu)){MN.v='hub';MN.desde=null;return true;}if(dentro(p,IN.bAj)){MN.v='aj';MN.desde=null;MN.tab=0;return true;}return false;};
@@ -177,3 +174,27 @@ MN.tocar=function(x,y){const p={x,y};if(MN.v==='hub')MN.tocarHub(p);else if(MN.v
 // Botón ◀ para volver al menú desde una sección (se dibuja encima de todo)
 MN.sobre=function(g){if(MN.desde!==null&&!MN.volv()){MN.desde=null;return;}if(!MN.volv())return;const b=MN.bVolver;sombra(g,b,9);g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);const gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,'#f6cf3a');gr.addColorStop(1,'#c88a10');g.fillStyle=gr;g.fill();g.strokeStyle='#6a440a';g.lineWidth=2;g.stroke();
  g.strokeStyle='#4a2c06';g.lineWidth=3.4;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(b.x+21,b.y+8);g.lineTo(b.x+11,b.y+15);g.lineTo(b.x+21,b.y+22);g.stroke();};
+
+// PUERTA SELLADA: así se compra la siguiente sala. Está en el muro de arriba de la mazmorra; toca la puerta (el candado brilla si ya te alcanza).
+D.sello=function(g,t){
+ if(C.modo!=='normal'||DG.activo()||C.estado.salas>=C.eco.max)return;
+ const r=C.selloRect(),c=C.costo(),ok=C.estado.oro>=c,cx=r.x+r.w/2,b=r.y+r.h,pul=ok?.5+.5*Math.sin(t*4):0;
+ g.save();g.lineJoin='round';
+ // arco de piedra
+ g.beginPath();g.moveTo(r.x+4,b);g.lineTo(r.x+4,r.y+34);g.arc(cx,r.y+34,r.w/2-4,Math.PI,0);g.lineTo(r.x+r.w-4,b);g.closePath();
+ g.fillStyle='#4a4f46';g.fill();g.strokeStyle='#1c2019';g.lineWidth=3;g.stroke();
+ g.beginPath();g.moveTo(r.x+14,b);g.lineTo(r.x+14,r.y+36);g.arc(cx,r.y+36,r.w/2-14,Math.PI,0);g.lineTo(r.x+r.w-14,b);g.closePath();
+ g.fillStyle=ok?'#6b4a1e':'#2b2a2e';g.fill();g.strokeStyle='#1c2019';g.lineWidth=2;g.stroke();
+ g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=2;for(let i=1;i<4;i++){const x=r.x+14+i*(r.w-28)/4;g.beginPath();g.moveTo(x,b-2);g.lineTo(x,r.y+30+(i===2?-8:0));g.stroke();}
+ // candado
+ const ly=b-17;g.strokeStyle='#bfc5cc';g.lineWidth=4;g.beginPath();g.arc(cx,ly-7,7,Math.PI,0);g.stroke();
+ g.beginPath();g.roundRect(cx-11,ly-6,22,17,4);g.fillStyle=ok?'#ffd24a':'#8a8f98';g.fill();g.strokeStyle='#1c2019';g.lineWidth=2;g.stroke();
+ g.fillStyle='#1c2019';g.beginPath();g.arc(cx,ly+2,2.4,0,7);g.fill();
+ if(ok){g.globalAlpha=.25+.3*pul;g.fillStyle='#ffe27a';g.beginPath();g.arc(cx,ly+2,22,0,7);g.fill();g.globalAlpha=1;}
+ // cartel con el precio
+ const w=84,h=22,x=cx-w/2,y=b+6;g.beginPath();g.roundRect(x,y,w,h,8);g.fillStyle=ok?'#3f9a1e':'#3a3646';g.fill();g.strokeStyle=ok?'#d8ffb0':'#8a8498';g.lineWidth=2;g.stroke();
+ D.moneda(g,x+16,y+11,1);fx(g,String(c),x+26,y+16,ok?'#fff6b0':'#c9c1d6',13,'left','rgba(0,0,0,.85)');
+ fx(g,ok?'¡TOCA PARA ABRIR!':'SALA SELLADA',cx,y+h+14,ok?'#d8ffb0':'#e8e2f0',10,'center','rgba(0,0,0,.9)',FT2);
+ g.restore();};
+D.selloToca=function(p){if(C.modo!=='normal'||DG.activo()||C.estado.salas>=C.eco.max)return false;
+ const r=C.selloRect(),x=p.x/C.zoom+cam.x,y=p.y/C.zoom+cam.y;return x>r.x-10&&x<r.x+r.w+10&&y>r.y-6&&y<r.y+r.h+50;};
