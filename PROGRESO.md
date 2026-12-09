@@ -600,3 +600,8 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Nueva secuencia (1.85 s): se agacha → ABSORBE (0.3-1.05 s) a todo héroe en 230 px: remolino de energía en el piso y rayas en espiral, los apila frente a la boca (quedan aturdidos y reciben algo de daño) → se lanza → CIERRA la mandíbula (1.25 s) con golpe final x6.5 del lanzallamas (antes x4.2), más empuje y sacudida. No arrastra al dummy ni al peluche del entrenamiento, pero sí los daña.
 - Cabeza menos transparente (se ve sólida) y cuello más marcado.
 - La bolita de la mordida en el botón de garra se ve GRIS mientras está en cooldown.
+
+## Mordida: aspiración real
+- Ahora la boca sigue al enemigo más cercano mientras aspira. Todo héroe en el cono frente a ella (270 px) o pegado a ti queda ATRAPADO (lista f.cap): no ataca, es arrastrado a la boca (cada vez más rápido) y recibe algo de daño. La mordida final golpea a todos los atrapados sin importar cómo se muevan (más a cualquiera a 115 px del punto).
+- Visual: embudo en cono (arcos que se cierran hacia la boca y rayas de viento), hilos y chispas que van de cada atrapado a la boca, aro y estelas en cada uno, resplandor en la boca. Ya no se mueve el dragón al lanzarse (el punto de mordida es fijo).
+- Probado con héroes caminando de verdad: los 6 recibieron el golpe.
