@@ -727,3 +727,8 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Usuario: intro para partidas nuevas, no tanto tutorial (un poquito sí), una presentación para que el héroe no llegue de la nada; detalles visuales, fácil de entender, sin estorbar ni lag.
 - Hecho por Claude (presenta.js, PRE): 5 escenas con fundidos, franjas de cine, subtítulos y puntos de progreso. 1) montaña de noche: el dragoncito busca hogar y entra a una cueva; 2) mazmorra: se sienta sobre su montaña de oro (caen monedas, brillos, antorchas); 3) el reino al atardecer: el brillo del oro atrae a los héroes, que marchan hacia la mazmorra; 4) "DEFIENDE TU MAZMORRA": 3 tarjetas animadas (moverse, fuego, reclutar caídos); 5) título DRAGO DUNGEONS con rugido y "Toca para jugar".
 - Toque = siguiente escena; botón SALTAR arriba a la derecha. Solo una vez por partida (C.gem.pre, guardado por slot); se repite en AJUSTES › Presentación › VER. Solo dibuja durante la presentación (no corre el juego). El aro del dragón se oculta en estas escenas (d.sinAro).
+
+## Reclutar se vende como la mejor opción (hecho)
+- Usuario: que al tocar un cuerpo el juego venda reclutar al esbirro como lo mejor, no como simple decoración.
+- Panel del cuerpo nuevo (Claude): "NUEVO ESBIRRO"; tarjeta grande verde con borde dorado que brilla, cinta ★ MEJOR OPCIÓN, retrato animado del esqueleto con aro verde, VIDA y DAÑO reales y 3 ventajas (pelea o guarda una sala, sube de nivel, oficia el ritual); botón grande RECLUTAR. La decoración queda como fila pequeña y apagada ("no pelea") y pide doble toque.
+- El botón que aparece junto al cuerpo dice RECLUTAR; al reclutar: "¡Esbirro reclutado! Ponlo a pelear desde el ALMACÉN".
