@@ -31,6 +31,9 @@ ARB.tick=function(dt){ARB.descubre(dt);const q=ARB.q();ARB.fx.forEach(f=>f.t+=dt
  for(const e of es)if(!e.muerto&&!e.ctl&&e.vida>0&&e.vida<e.vidaMax){const c=ARB.cubre(q,e);e.vida=Math.min(e.vidaMax,e.vida+(c?hp:hg));if(c)curo=true;}
  if(curo&&ARB.cT>=1){ARB.cT=0;if(ARB.curando)txs.push({x:dr.x,y:dr.y-70,t:0,txt:'+'+ARB.cura(q),vida:1});}};
 ARB.rEat=100;ARB.al=1;
+ARB.comer=function(q){if(!dr||dr.esb||dr.espec){aviso={txt:'Solo el dragón puede comer la fruta',t:1.8};return;}const v=q.f;q.f=0;q.p=0;q.b+=v;q.n++;q.g=0;dr.vidaMax=ARB.vmax();dr.vida=Math.min(dr.vidaMax,dr.vida+v+dr.vidaMax*ARB.alien(q));
+ ARB.fx.push({t:0,x:dr.x,y:dr.y});txs.push({x:dr.x,y:dr.y-86,t:0,txt:'+'+v+' vida máx',vida:1});
+ aviso={txt:'¡Fruta divina! Vida máxima +'+v+' → '+Math.round(dr.vidaMax),t:3.4};S.pocion&&S.pocion();S.moneda&&S.moneda();C.guardar();};
 ARB.precio=q=>Math.round(C.arb.sup.base*Math.pow(C.arb.sup.sube,q.c)/100)*100; // super mejora: sube con cada rango
 ARB.olaSup=q=>C.arb.sup.cada*(q.c+1); // oleada desde la que se abre la siguiente
 ARB.mejorar=function(){const q=C.estado.arb;if(!q)return;if(q.c>=C.arb.sup.max){aviso={txt:'El árbol ya está al máximo',t:1.6};return;}
@@ -101,6 +104,8 @@ ARB.capas=function(Z){const M=ARB._cap=ARB._cap||{};if(M[Z])return M[Z];
  // flores que brillan (pétalos rosados) dentro de los macizos; se guardan sus posiciones para el brillo animado
  for(const[o,n]of[[L.medio,16],[L.frente,16]])for(let i=0;i<n;i++){const m=M6[Math.floor(R()*M6.length)],a=R()*6.283,d=Math.sqrt(R())*m[2]*.7,x=m[0]+Math.cos(a)*d,y=m[1]+Math.sin(a)*d*.7+(o===L.frente?m[2]*.25:0),s=2.4+R()*1.4,g=o.g;
   g.fillStyle='#ffe2f2';g.strokeStyle='#c07aa0';g.lineWidth=.8;for(let p=0;p<5;p++){const q=p*1.2566;g.beginPath();g.ellipse(x+Math.cos(q)*s,y+Math.sin(q)*s,s*.85,s*.55,q,0,7);g.fill();g.stroke();}g.fillStyle='#ffd35a';g.beginPath();g.arc(x,y,s*.5,0,7);g.fill();L.flores.push([x,y,o===L.frente?1:.6]);}
+ {const c=document.createElement('canvas');c.width=L.frente.c.width;c.height=L.frente.c.height;const g=c.getContext('2d');for(const o of[L.tronco,L.fondo,L.medio,L.frente])g.drawImage(o.c,0,0);L.todo={c};} // todo junto en UNA imagen (una sola copia por cuadro: menos lag)
+ for(const k of['tronco','fondo','medio','frente'])L[k]=null;
  M[Z]=L;return L;};
 ARB.fruta=function(g,x,y,s,t){const pul=.85+.15*Math.sin(t*2.6); // fruta divina: melocotón dorado con hoja (también en el panel)
  g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='round';g.lineCap='round';g.globalAlpha*=.8; // un poco transparente
@@ -119,20 +124,18 @@ ARB.arbol=function(g,x,y,k,t,fr,al){ // x,y = base del tronco; fr = valor de la 
  al=al===undefined?1:al;const sw=Math.sin(t*.8)*2.2,pul=.75+.25*Math.sin(t*2.2);
  g.save();g.translate(x,y);g.scale(k,k);
  const Z=Math.max(1,Math.min(4,Math.round(g.getTransform().a*2)/2)),L=ARB.capas(Z),dib=(o,dx)=>g.drawImage(o.c,-200+dx,-388,400,430);
- g.save();g.globalCompositeOperation='lighter';let gr=g.createRadialGradient(0,-230,20,0,-230,250);gr.addColorStop(0,'rgba(140,255,215,'+(.16+.05*pul)+')');gr.addColorStop(1,'rgba(140,255,215,0)');g.fillStyle=gr;g.beginPath();g.arc(0,-230,250,0,7);g.fill(); // halo
- for(let i=0;i<3;i++){const bx=-70+i*70+Math.sin(t*.4+i)*10,a=.05+.03*Math.sin(t*.9+i*2);g.fillStyle='rgba(200,255,230,'+a+')';g.beginPath();g.moveTo(bx-10,-150);g.lineTo(bx+10,-150);g.lineTo(bx+34,0);g.lineTo(bx-14,0);g.closePath();g.fill();}g.restore(); // rayos de luz
- g.globalAlpha=Math.max(al,.5);dib(L.tronco,0);g.globalAlpha=1;
- g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(110,255,215,'+(.3+.4*pul)+')';g.lineWidth=2.2;g.beginPath();g.moveTo(-8,-4);g.bezierCurveTo(-14,-40,-4,-60,-6,-66);g.moveTo(14,-6);g.bezierCurveTo(18,-50,10,-70,14,-104);g.moveTo(-6,-104);g.bezierCurveTo(-16,-140,-10,-160,-24,-190);g.moveTo(-60,-6);g.quadraticCurveTo(-90,-18,-120,2);g.moveTo(58,-6);g.quadraticCurveTo(90,-18,124,2);g.stroke(); // vetas de energía
+ let gr; // (sin halo ni rayos de luz: daban lag)
+ g.globalAlpha=Math.max(al,.45);dib(L.todo,0);g.globalAlpha=1; // tronco y copa ya unidos (sin balanceo)
+ g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(110,255,215,'+(.3+.4*pul)+')';g.lineWidth=2.2;g.beginPath();g.moveTo(-8,-4);g.bezierCurveTo(-14,-40,-4,-60,-6,-66);g.moveTo(14,-6);g.bezierCurveTo(18,-50,10,-70,14,-104);g.moveTo(-6,-104);g.bezierCurveTo(-16,-130,-10,-140,-18,-150);g.moveTo(-60,-6);g.quadraticCurveTo(-90,-18,-120,2);g.moveTo(58,-6);g.quadraticCurveTo(90,-18,124,2);g.stroke(); // vetas de energía
  gr=g.createRadialGradient(4,-84,1,4,-84,26);gr.addColorStop(0,'rgba(170,255,230,'+(.7*pul)+')');gr.addColorStop(1,'rgba(120,255,210,0)');g.fillStyle=gr;g.beginPath();g.arc(4,-84,26,0,7);g.fill();g.restore(); // luz del hueco
- g.globalAlpha=al;dib(L.fondo,sw*.5);dib(L.medio,sw);
+ g.globalAlpha=al;
  // lianas de luz colgando
  for(let i=0;i<17;i++){const x0=-150+i*18.7+((i*37)%11-5),y0=ARB.borde(x0)-6,l=40+((i*53)%70),s=Math.sin(t*1.2+i*.8)*7;
   g.strokeStyle='rgba(40,120,90,.8)';g.lineWidth=1.8;g.beginPath();g.moveTo(x0+sw*1.5,y0);g.quadraticCurveTo(x0+sw*1.5+s*.4,y0+l*.55,x0+sw*1.5+s,y0+l);g.stroke();
-  g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(140,255,215,.3)';g.lineWidth=3.6;g.stroke();
+  g.save();g.globalCompositeOperation='lighter';
   for(const u of[.35,.68]){g.fillStyle='rgba(180,255,230,.7)';g.beginPath();g.arc(x0+sw*1.5+s*u*u,y0+l*u,1.6,0,7);g.fill();}
-  const ox=x0+sw*1.5+s,oy=y0+l,pp=.6+.4*Math.sin(t*3+i);gr=g.createRadialGradient(ox,oy,0,ox,oy,9);gr.addColorStop(0,'rgba(230,255,245,'+pp+')');gr.addColorStop(1,'rgba(120,255,210,0)');g.fillStyle=gr;g.beginPath();g.arc(ox,oy,9,0,7);g.fill();g.restore();}
- dib(L.frente,sw*1.5);
- g.save();g.globalCompositeOperation='lighter';for(let i=0;i<L.flores.length;i++){const[fx0,fy0,d]=L.flores[i],a=(.25+.35*Math.sin(t*2+i*1.7))*d;g.fillStyle='rgba(255,210,240,'+a+')';g.beginPath();g.arc(fx0+sw*(d>.8?1.5:1),fy0,5,0,7);g.fill();}
+  const ox=x0+sw*1.5+s,oy=y0+l,pp=.6+.4*Math.sin(t*3+i);g.fillStyle='rgba(160,255,220,'+pp*.35+')';g.beginPath();g.arc(ox,oy,6,0,7);g.fill();g.fillStyle='rgba(235,255,245,'+pp+')';g.beginPath();g.arc(ox,oy,2.6,0,7);g.fill();g.restore();}
+ g.save();g.globalCompositeOperation='lighter';for(let i=0;i<L.flores.length;i+=2){const[fx0,fy0,d]=L.flores[i],a=(.25+.35*Math.sin(t*2+i*1.7))*d;g.fillStyle='rgba(255,210,240,'+a+')';g.beginPath();g.arc(fx0+sw*(d>.8?1.5:1),fy0,5,0,7);g.fill();}
  for(let i=0;i<10;i++){const a=i*2.1+t*.45,rr=40+(i*23%90),px=Math.cos(a)*rr*1.2,py=ARB.CY+Math.sin(a*1.3)*rr*.5;g.fillStyle='rgba(190,255,225,'+(.3+.3*Math.sin(t*3+i))+')';g.beginPath();g.arc(px,py,2.2,0,7);g.fill();}g.restore(); // luciérnagas
  g.globalAlpha=1;
  // fruta colgando (o brote si aún no hay)
@@ -140,7 +143,7 @@ ARB.arbol=function(g,x,y,k,t,fr,al){ // x,y = base del tronco; fr = valor de la 
  g.strokeStyle='#2e6a46';g.lineWidth=2;g.beginPath();g.moveTo(vx,vy);g.quadraticCurveTo(vx+4,(vy+fy)/2,vx,fy-(fr?16:6));g.stroke();
  if(fr)ARB.fruta(g,vx,fy,.85,t);else{g.fillStyle='#8ff0c8';g.strokeStyle='#0f4a34';g.lineWidth=1.6;g.beginPath();g.ellipse(vx,fy-2,4.6,6.4,0,0,7);g.fill();g.stroke();g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.ellipse(vx-1.4,fy-4,1.3,2,0,0,7);g.fill();}
  // espíritus que suben y pétalos que caen
- g.save();g.globalCompositeOperation='lighter';for(let i=0;i<11;i++){const ph=(t*.1+i*.091)%1,px=Math.sin(i*2.3+t*.6)*(50+i*11),py=-6-ph*320,a=Math.sin(ph*Math.PI)*.8;gr=g.createRadialGradient(px,py,0,px,py,8);gr.addColorStop(0,'rgba(220,255,240,'+a+')');gr.addColorStop(1,'rgba(120,255,210,0)');g.fillStyle=gr;g.beginPath();g.arc(px,py,8,0,7);g.fill();}g.restore();
+ g.save();g.globalCompositeOperation='lighter';for(let i=0;i<11;i++){const ph=(t*.1+i*.091)%1,px=Math.sin(i*2.3+t*.6)*(50+i*11),py=-6-ph*320,a=Math.sin(ph*Math.PI)*.8;g.fillStyle='rgba(200,255,235,'+a*.5+')';g.beginPath();g.arc(px,py,4,0,7);g.fill();}g.restore();
  for(let i=0;i<8;i++){const ph=(t*.07+i*.125)%1,px=-140+((i*67)%280)+Math.sin(t*1.4+i)*16,py=ARB.borde(0)-10+ph*150;g.save();g.translate(px,py);g.rotate(t*2+i);g.globalAlpha=(1-ph)*.9;g.fillStyle='#ffd0e8';g.beginPath();g.ellipse(0,0,3.4,1.8,0,0,7);g.fill();g.restore();}
  g.restore();};
 

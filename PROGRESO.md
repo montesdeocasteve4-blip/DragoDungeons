@@ -682,3 +682,7 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Super rayo (Aliento antiguo) cruza el arco abierto entre salas.
 - X de todos los paneles en la esquina superior derecha del marco (botonX lo coloca solo); con panel abierto esa esquina no silencia el sonido.
 - Presentación del dragón en Conquista: foco oscuro alrededor, brasas, rugido con ondas, cinta roja que entra en diagonal, letras de DRAGÓN que caen una a una y fichas de VIDA y DAÑO.
+
+## Arreglo: fruta del árbol y lag (hecho)
+- Bug (usuario): al acercarse al árbol el juego se rompía. Causa: al rehacer las super mejoras se borró ARB.comer sin querer. Restaurado.
+- Lag (usuario: quitar lo que dé lag): sin halo ni rayos de luz grandes, lianas y espíritus sin degradados, la mitad de brillos de flores, y tronco + copa unidos en una sola imagen (sin balanceo). Dibujo del árbol: 4 ms → 1,4 ms por cuadro.
