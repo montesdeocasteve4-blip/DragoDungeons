@@ -662,3 +662,13 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Intro nivel 3 (DG.intro3): amanecer frío en montañas nevadas, vista desde atrás; el super lancero y sus lanceros bajan por un sendero en zigzag hacia la mazmorra lejana (la misma entrada DG.entrada) y la cámara se acerca a la puerta.
 - Esbirro del Super lancero: ya existía (C.esbirroJL, esqueleto morado y oro con lanza de energía).
 - Sugerencias de Claude (no aprobadas): precios base*sube^nivel (Crecimiento máx 40, Jugosos y Savia sin fin, Aliento máx 20 = +5% de cura al comer por nivel); Savia +1 cura/s por nivel.
+
+## Árbol con super mejoras, emboscada, disparos por la puerta, cola en puertas (hecho)
+- Idea del usuario: quitar las mejoras del árbol y dejar pocas SUPER MEJORAS caras por rango de oleada, nada decisivo; cura 3/s en su sala y +1/s en todas las demás.
+- Super mejoras (C.arb.mej, una compra c/u). Sugerencia de Claude: Raíces profundas (oleada 15, 8k: fruta cada 25:00 → 21:15), Frutos dorados (25, 15k: +3 vida máx por fruta), Savia antigua (35, 25k: +1 cura/s en su sala), Aliento del árbol (45, 40k: comer cura 25%).
+- Emboscada (usuario): 2 soldados en cada sala menos la del fondo (la del dragón).
+- Disparos (usuario): flechas y bola de fuego atraviesan el arco abierto entre salas (C.enMuro); el muro y la puerta cerrada los paran.
+- Dash con esbirro (usuario): el botón muestra un esqueleto con estelas, no al dragón.
+- Puertas de Conquista (usuario): menos vida (400/600/800). Cola: 3 golpean la puerta y los demás esperan detrás en filas.
+- HUD: el botón ESQUELETO/ENCARCELAR baja bajo CONQUISTA para no chocar con la misión.
+- Super lancero preso: daño x1.5 (usuario aceptó reutilizar el daño).

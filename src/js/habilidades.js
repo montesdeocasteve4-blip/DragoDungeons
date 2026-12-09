@@ -67,7 +67,7 @@ K.actualizar=function(dt,d,hs,fx){const E=C.canon,s=C.sala;K.cd=Math.max(0,K.cd-
   K.pt-=dt;if(K.pt<=0){K.pt=.55-.3*p;K.pulsos.push({x:m.x,y:m.y,t:0,p});S.pulso(p);}} // pulsaciones suaves en la boca (más rápidas al cargar)
 
  const b=K.bola;if(b){const v=E.vel*dt;b.x+=b.dx*v;b.y+=b.dy*v*.8;b.rec+=v;b.estela.push({x:b.x,y:b.y});
-  let boom=b.rec>=E.alcance||b.x<s.x+10||b.x>s.x+s.w-10||b.y<s.y+24||b.y>s.y+s.h-8||C.salaDe(b.y)!==K.sala;
+  let boom=b.rec>=E.alcance||b.x<s.x+10||b.x>s.x+s.w-10||b.y<s.y+24||b.y>s.y+s.h-8||C.enMuro(b.x,b.y);K.sala=C.salaDe(b.y); // atraviesa el arco abierto
   if(!boom)for(const h of hs)if(!h.muerto&&h.vida>0&&C.salaDe(h.y)===K.sala&&Math.hypot(h.x-b.x,h.y-b.y)<30){boom=true;break;}
   if(boom){K.explotar(b,d,hs,fx);K.bola=null;}
   else if(Math.random()<.6)K.chispas.push({x:b.x,y:b.y-b.alt,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*50,life:0,max:.3,s:3});}

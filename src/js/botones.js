@@ -48,6 +48,9 @@ IN.ic={
  dash(g,t){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.lineCap='round';for(let i=0;i<5;i++){const y=-14+i*7,u=(t*3+i*.23)%1;g.beginPath();g.moveTo(-30+u*8,y);g.lineTo(-12-i%2*8+u*8,y);g.stroke();}
   const P=(x,a,sc)=>{g.save();g.globalAlpha=a;g.translate(x,10);g.scale(sc,sc);drawDragon(g,{x:0,y:0,vx:200,vy:0,t:t,face:1,dirX:1,dirY:0,firing:false,ale:0});g.restore();};
   P(-13,.18,1.3);P(-5,.35,1.3);P(5,1,1.3);},
+ dashE(g,t){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.lineCap='round';for(let i=0;i<5;i++){const y=-14+i*7,u=(t*3+i*.23)%1;g.beginPath();g.moveTo(-30+u*8,y);g.lineTo(-12-i%2*8+u*8,y);g.stroke();} // dash del esbirro: esqueleto con estelas
+  const P=(x,a)=>{g.save();g.globalAlpha=a;g.translate(x,6);g.scale(1.05,1.05);D.esqHuesos(g,{vivo:true,a:-.35});g.restore();};
+  P(-12,.18);P(-4,.35);P(6,1);},
  garra(g,t,o){const u=(t*1.5)%1,sl=Math.min(1,u*2.4);
   for(let j=-1;j<=1;j++){const x0=-6+j*11,y0=-24;g.fillStyle='#fffaf0';g.strokeStyle='#a8141a';g.lineWidth=1.2;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(x0+10,y0+22*sl,x0+14,y0+50*sl);g.lineTo(x0+19,y0+47*sl);g.quadraticCurveTo(x0+15,y0+22*sl,x0+5,y0-2);g.closePath();g.fill();g.stroke();}
   g.save();g.translate(-12+sl*10,-14+sl*8);g.rotate(.55);g.scale(1.35,1.35);g.fillStyle='#4fbf5a';g.strokeStyle='#2f8a3f';g.lineWidth=1.6;g.beginPath();g.ellipse(0,0,12,10,0,0,7);g.fill();g.stroke();
@@ -73,7 +76,7 @@ IN.ic={
 IN.dibBotones=function(g,combustible,sobrecalent,aleteo,dash){const esb=DG.esbJ(),list=[],tst=C.modo==='test';
  list.push({k:'fuego',b:IN.bFuego,ic:esb?IN.ic.espada:IN.ic.fuego,c:['#ff9a3a','#a8200c','#ffd98a'],lis:esb||!sobrecalent,pres:IN.fire,sobre:sobrecalent&&!esb,arco:esb?undefined:combustible,arcoC:sobrecalent?'#ff6a5a':'#fff'});
  const dcd=esb?C.dashE.cd:C.dash.cd,dn=dr.dashC===undefined?1:dr.dashC|0,dm=dr.dMax||1;
- if(C.hab('dash'))list.push({k:'dash',b:IN.bDash,ic:IN.ic.dash,c:['#6fd3ee','#1b6f96','#d6f1ff'],lis:dn>=1,frac:dash,seg:(1-dash)*dcd});
+ if(C.hab('dash'))list.push({k:esb?'dashE':'dash',b:IN.bDash,ic:esb?IN.ic.dashE:IN.ic.dash,c:['#6fd3ee','#1b6f96','#d6f1ff'],lis:dn>=1,frac:dash,seg:(1-dash)*dcd});
  if(!esb){
   if(C.hab('canon')){const lc=K.cd<=0&&!K.cargando&&!K.bola;list.push({k:'canon',b:IN.bCanon,ic:IN.ic.canon,c:['#ffa050','#8a1f12','#ffcf9a'],lis:lc,pres:K.cargando,carga:K.cargando?K.frac():0,arco:K.cargando?K.frac():undefined,arcoC:'#ffd35c',frac:K.cargando?undefined:1-K.cd/K.cdMax,seg:K.cargando?0:K.cd});}
   for(const n of IN.nuevas){if(!C.hab(n.k))continue;

@@ -1,5 +1,5 @@
 // Cuerpos de soldados caídos (oleada 3), su descomposición, el panel de esqueleto y los esbirros reclutados.
-const CU={abierto:null,cerca:null,bAbrir:{x:120,y:84,w:120,h:28}};
+const CU={abierto:null,cerca:null,bAbrir:{x:8,y:126,w:120,h:30}};
 CU.ord=i=>{const o=C.estado.ord[i];return o===undefined?-1:o;}; // orden de cada esbirro: -1 = sigue al dragón; n = vigila la sala n contando desde la de abajo (0 = sala del dragón)
 CU.salaOrden=i=>{const o=CU.ord(i);if(o<0)return DG.activo()?C.estado.salas-1:null;return o>=C.estado.salas?null:C.estado.salas-1-o;}; // en la Conquista el que 'sigue al dragón' guarda la sala del dragón
 CU.puesto=i=>{let n=0;const o=CU.ord(i);for(let j=0;j<i;j++)if(CU.ord(j)===o)n++;return n;}; // 0 o 1: a qué lado de la sala se queda

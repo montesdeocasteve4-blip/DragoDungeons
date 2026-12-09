@@ -30,7 +30,7 @@ MI.lista=[ // t = misión, a = pista corta, v() = valor actual, m = meta, p = pr
  {t:'Supera la oleada 20',a:'Mejora tu vida con el Árbol y tu daño con el entrenamiento',v:()=>mOla()-1,m:20,p:{gem:3,pt:1}},
  {t:'Ten 6 esbirros',a:'Cada esbirro de la sala sube el daño de los demás',v:()=>_mE().esb,m:6,p:{gem:3}},
  {t:'Gana 3 Conquistas',a:'Prueba los niveles más difíciles',v:()=>MN.cq().v,m:3,p:{pt:1}},
- {t:'Come 5 frutas divinas',a:'Mejora el CRECIMIENTO del árbol',v:()=>_mE().arb?_mE().arb.n:0,m:5,p:{gem:4}},
+ {t:'Come 5 frutas divinas',a:'Usa pociones del tiempo en el árbol',v:()=>_mE().arb?_mE().arb.n:0,m:5,p:{gem:4}},
  {t:'Supera la oleada 30',a:'Las oleadas altas pegan muy fuerte',v:()=>mOla()-1,m:30,p:{gem:5,pt:1}},
  {t:'Quema a 1000 héroes',a:'Leyenda de la mazmorra',v:()=>C.gem.mk|0,m:1000,p:{pt:1}},
  {t:'Ten 10 esbirros',a:'Un ejército de huesos',v:()=>_mE().esb,m:10,p:{gem:6}},

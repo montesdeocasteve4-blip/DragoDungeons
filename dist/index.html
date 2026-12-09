@@ -53,6 +53,7 @@ C.recalc=function(){const n=C.estado.salas,T=C.T,cl=C.estado.cal;C.piso.filas=C.
  C.sala={x:C.muro.lado+eL,y:C.muro.arriba,w:C.piso.cols*T,h:h};
  const B=C.sala.y+C.sala.h;C.divs=[];for(let i=n-1;i>=1;i--)C.divs.push(B-8*T-(i-1)*(7*T+C.pared));}; // y de la base de cada muro divisor, de arriba a abajo
 C.salaDe=y=>{let k=0;for(const d of C.divs)if(y>d)k++;return k;}; // 0 = sala de más arriba
+C.enMuro=(x,y)=>{const cx=C.sala.x+C.sala.w/2;for(let k=0;k<C.divs.length;k++){const d=C.divs[k];if(y>d-C.pared&&y<=d){const pu=C.puertas[k];return Math.abs(x-cx)>C.puerta-6||!!(pu&&pu.hp>0);}}return false;}; // ¿el punto choca con un muro divisor? (el arco abierto deja pasar disparos)
 // Muros divisores: ocupan [d-pared, d]; solo se cruzan por el arco (centro).
 C.chocar=function(e,yAntes){const cx=C.sala.x+C.sala.w/2;
  for(let k=0;k<C.divs.length;k++){const d=C.divs[k],a=d-C.pared-8,b=d+10,pu=C.puertas[k];
@@ -62,8 +63,8 @@ C.chocar=function(e,yAntes){const cx=C.sala.x+C.sala.w/2;
    else e.y=yAntes<=(a+b)/2?a:b;}
   if(pu&&pu.hp>0&&Math.abs(e.x-cx)<=C.puerta){if(yAntes<=d+1){if(e.y>d-8)e.y=d-8;}else if(e.y<b)e.y=b;}}}; // puerta cerrada: no se cruza ni con pasos grandes (fps bajos); sale por el lado de donde venía // puerta cerrada: no se cruza (se evalúa DESPUÉS de ajustar al arco; si ya estaba en la franja, sale por el lado más cercano)
 C.ent={sala:1.3,w:448,hMax:520,zd:150,costoOro:5000,max:10,paso:.1,dur:14,meta:1.2,metaSube:.1,vel:55,velSube:9,velMax:130,gemas:[0,2,3,5,7,10,13,17,22,28]}; // entrenamiento: 1er intento gratis; cada logro +0.1 al multiplicador (x1.1, x1.2...) y el siguiente cuesta más gemas rojas
-C.arb={w:420,hMax:560,costoOro:3000,interv:1500,crecF:.97,min:10,max:20,jugoSube:1,regen:3,saviaSube:1,alienSube:.05, // árbol divino: fruta cada 25 min (Crecimiento x0.97 por nivel, máx 40); fruta 10-20 vida máx (+1 por nivel de Frutos, sin fin); cura plana 3/s (+1 por nivel de Savia, sin fin); Aliento: comer cura +5% por nivel (máx 20 = 100%)
- mej:{crec:{n:'CRECIMIENTO',max:40,base:600,sube:1.14},jugo:{n:'FRUTOS JUGOSOS',max:Infinity,base:500,sube:1.13},savia:{n:'SAVIA CURATIVA',max:Infinity,base:400,sube:1.12},alien:{n:'ALIENTO DEL ÁRBOL',max:20,base:900,sube:1.2}}}; // precio = base x sube^nivel
+C.arb={w:420,hMax:560,costoOro:3000,interv:1500,crecF:.85,min:10,max:20,jugoSube:3,regen:3,glob:1,saviaSube:1,alienSube:.25, // árbol divino: fruta cada 25 min, 10-20 vida máx; cura 3/s en su sala y +1/s en las demás. SUPER MEJORAS: una compra cada una, caras y desde cierta oleada (efecto pequeño: nada decisivo)
+ mej:{crec:{n:'RAÍCES PROFUNDAS',max:1,costo:8000,ola:15},jugo:{n:'FRUTOS DORADOS',max:1,costo:15000,ola:25},savia:{n:'SAVIA ANTIGUA',max:1,costo:25000,ola:35},alien:{n:'ALIENTO DEL ÁRBOL',max:1,costo:40000,ola:45}}}; // precio = base x sube^nivel
 C.cargar=function(){C.estado=C.estadoNuevo();
 try{const g=JSON.parse(localStorage.getItem(KS(SLOT))||'{}');if(g.salas)C.estado.salas=Math.min(5,g.salas);C.estado.oro=g.oro||0;C.estado.ts=g.ts||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=Math.min(C.cuerpo.esbirros,g.esb||0);C.estado.ord=Array.isArray(g.ord)?g.ord.slice(0,C.estado.esb):[];while(C.estado.ord.length<C.estado.esb)C.estado.ord.push(-1);C.estado.inv=Array.isArray(g.inv)?g.inv:[];C.estado.tip=Array.isArray(g.tip)?g.tip.slice(0,C.estado.esb):[];while(C.estado.tip.length<C.estado.esb)C.estado.tip.push('soldado');{const v=g.v;C.estado.cal=v===4&&Array.isArray(g.cal)?g.cal.filter((c,i,a)=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<C.estado.salas&&(c.s===0||c.s===1)&&a.findIndex(d=>d&&d.r===c.r&&d.s===c.s)===i).slice(0,C.prision.max):[];
  if(v===3&&g.cal>0){C.estado.oro+=[0,120,360,760][Math.min(3,g.cal)];for(const o of C.estado.deco.concat(C.estado.cuerpos))o.y-=g.cal*352;}}
@@ -86,7 +87,7 @@ try{const q=JSON.parse(localStorage.getItem(KG(SLOT))||'{}');Object.assign(C.gem
   C.gem.n+=(q.orbe||q.orbeD?1:0)+(q.vidaN>0?sv(q.vidaN):(q.orbe||q.orbeV?20:0));for(const k of['orbe','orbeD','orbeV','vidaN','mejor'])delete C.gem[k];localStorage.setItem(KG(SLOT),JSON.stringify(C.gem));}}catch(e){}
 if(!Array.isArray(C.gem.pets))C.gem.pets=[];if(typeof C.gem.petOn!=='string')C.gem.petOn=''; // mascotas compradas / equipada
 C.guardarGem=()=>{try{localStorage.setItem(KG(SLOT),JSON.stringify(C.gem));}catch(e){}};
-C.conq={hp:600}; // Conquista: vida de cada puerta cerrada
+C.conq={hp:400}; // Conquista: vida de cada puerta cerrada
 C.puertas=[]; // puertas cerradas en los muros divisores (solo en la Conquista): [{hp,max,fl}] en el mismo orden que C.divs
 // Habilidades que se desbloquean por oleada (la más alta alcanzada, C.gem.maxOla). En la Conquista todas están disponibles.
 C.desbl={dash:3,aleteo:5,canon:10,garra:7,mordida:12,aliento:15};C.desblN={aleteo:'DASH x2',dash:'DASH',canon:'BOLA DE FUEGO',garra:'GARRAS',mordida:'MORDIDA',aliento:'ALIENTO ANTIGUO'};
@@ -101,7 +102,7 @@ C.jugador={vida:300,subeVida:.1,vel:72,r:12,dano:6,alcance:62,alza:.3,tajo:.12,r
 C.arquero={vida:70,subeVida:.1,vel:56,r:12,dano:7,alcance:230,huye:140,alza:.55,tajo:.1,recupera:.6,pausa:1,k:1.7,flecha:300}; // arquero: dispara desde lejos y se aleja si te acercas
 C.escudero={vida:170,subeVida:.1,vel:50,r:13,dano:6,alcance:56,alza:.3,tajo:.12,recupera:.6,pausa:.55,k:1.7,guardia:62}; // Escudero: más vida y menos daño; se planta entre el enemigo y los arqueros
 C.esbirroE={vida:78,vel:58,dano:7,alcance:46,alza:.35,tajo:.12,recupera:.6,pausa:.6}; // el Escudero ya esqueleto
-C.prisTxt=t=>t==='arquero'?['vel x'+C.prision.vel,0]:t==='jefe'?['daño x2',1]:t==='jefeE'?['vida x1.5',2]:t==='jefeL'?['vel x1.5',0]:t==='lanza'?['daño x'+C.prision.dano,1]:t==='escudo'?['vida x'+C.prision.vida,2]:['oro x'+C.prision.oro,3]; // texto y color de lo que da cada preso
+C.prisTxt=t=>t==='arquero'?['vel x'+C.prision.vel,0]:t==='jefe'?['daño x2',1]:t==='jefeE'?['vida x1.5',2]:t==='jefeL'?['daño x1.5',1]:t==='lanza'?['daño x'+C.prision.dano,1]:t==='escudo'?['vida x'+C.prision.vida,2]:['oro x'+C.prision.oro,3]; // texto y color de lo que da cada preso
 C.dashE={vel:520,dur:.11,cd:1.3,dano:16,empuje:380,alcance:30}; // dash del esbirro: más corto que el del dragón
 C.esbirroA={huye:130,vida:50,vel:70,dano:9,alcance:210,alza:.5,tajo:.1,recupera:.6,pausa:.9}; // el arquero ya esqueleto: dispara flechas a los héroes
 C.esbirroJ={vida:150,vel:70,dano:16,alcance:56,alza:.4,tajo:.12,recupera:.7,pausa:.7}; // el jefe ya esqueleto
@@ -130,7 +131,7 @@ C.limita=function(e,R,pa){const Z=C.zonas(R),dentro=(x,y)=>Z.some(z=>x>=z.xl&&x<
  let bx=e.x,by=e.y,bd=1e18; // si no hay posición válida anterior (p.ej. se movió el cuarto): al punto transitable más cercano
  for(const z of Z){const x=Math.max(z.xl,Math.min(z.xr,e.x)),y=Math.max(z.yt,Math.min(z.yb,e.y)),d=(x-e.x)*(x-e.x)+(y-e.y)*(y-e.y);if(d<bd){bd=d;bx=x;by=y;}}
  e.x=bx;e.y=by;};
-C.prisBono=()=>{let dano=1,oro=1,vel=1,vida=1;for(const p of C.estado.pris){if(p.t==='escudo')vida*=C.prision.vida;else if(p.t==='arquero')vel*=C.prision.vel;else if(p.t==='jefe')dano*=2;else if(p.t==='jefeE')vida*=1.5;else if(p.t==='jefeL')vel*=1.5;else if(p.t==='lanza')dano*=C.prision.dano;else oro*=C.prision.oro;}return{dano,oro,vel,vida};}; // bonos de presos (se multiplican)
+C.prisBono=()=>{let dano=1,oro=1,vel=1,vida=1;for(const p of C.estado.pris){if(p.t==='escudo')vida*=C.prision.vida;else if(p.t==='arquero')vel*=C.prision.vel;else if(p.t==='jefe')dano*=2;else if(p.t==='jefeE')vida*=1.5;else if(p.t==='jefeL')dano*=1.5;else if(p.t==='lanza')dano*=C.prision.dano;else oro*=C.prision.oro;}return{dano,oro,vel,vida};}; // bonos de presos (se multiplican)
 C.bonoEsb=u=>{let n=0;const sa=C.salaDe(u.y);for(const e of C.esbVivos)if(e!==u&&!e.muerto&&!e.ctl&&!(e.desp>0)&&C.salaDe(e.y)===sa)n++;return (1+C.bono*n)*C.prisBono().dano*(u.lv||(u.ce&&u.ce.lv)||1)*ENT.mult(u.y);};
 // Esbirros activos = arrays paralelos ord/tip/niv/asc. Estos dos ayudantes los mantienen sincronizados.
 C.esbQuita=i=>{const E=C.estado,r={t:E.tip[i]||'soldado',nv:E.niv[i]||1,as:E.asc[i]||0,lk:!!E.lk[i]};E.ord.splice(i,1);E.tip.splice(i,1);E.niv.splice(i,1);E.asc.splice(i,1);E.lk.splice(i,1);E.esb--;return r;};
@@ -144,7 +145,7 @@ C.salasExtra=[
   costo:()=>C.estado.rit?null:C.alma.ritual.costo,cont:()=>(C.estado.rit?1:0)+'/1',comprar:(r,s)=>comprarRit(r,s),mover:(i,r,s)=>moverRit(r,s)},
  {id:'ent',n:'ENTRENAMIENTO',d:'x1.3 de daño en su sala · dummy y multiplicador personal',col:['#6a3410','#f08a3a','#ffe0c0'],ocupa:(r,s)=>C.slotEnt(r,s)?0:null,
   costo:()=>C.estado.ent?null:C.ent.costoOro,cont:()=>(C.estado.ent?1:0)+'/1',comprar:(r,s)=>comprarEnt(r,s),mover:(i,r,s)=>moverEnt(r,s)},
- {id:'arb',n:'ÁRBOL DIVINO',corto:'ÁRBOL',d:'Fruta cada mucho tiempo: +vida máxima. Cura 3/s en su sala',col:['#0f4a3c','#5fe0b0','#d8fff0'],ocupa:(r,s)=>C.slotArb(r,s)?0:null,
+ {id:'arb',n:'ÁRBOL DIVINO',corto:'ÁRBOL',d:'Fruta cada mucho tiempo: +vida máxima. Cura 3/s en su sala y 1/s en las demás',col:['#0f4a3c','#5fe0b0','#d8fff0'],ocupa:(r,s)=>C.slotArb(r,s)?0:null,
   costo:()=>C.estado.arb?null:C.arb.costoOro,cont:()=>(C.estado.arb?1:0)+'/1',comprar:(r,s)=>comprarArb(r,s),mover:(i,r,s)=>moverArb(r,s)}];
 C.salaEn=(r,s)=>{for(const t of C.salasExtra){const i=t.ocupa(r,s);if(i!==null)return{t,i};}return null;}; // qué sala extra ocupa ese lado
 C.slotArb=(r,s)=>{const q=C.estado.arb;return !!q&&q.r===r&&q.s===s;};
@@ -1403,6 +1404,9 @@ IN.ic={
  dash(g,t){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.lineCap='round';for(let i=0;i<5;i++){const y=-14+i*7,u=(t*3+i*.23)%1;g.beginPath();g.moveTo(-30+u*8,y);g.lineTo(-12-i%2*8+u*8,y);g.stroke();}
   const P=(x,a,sc)=>{g.save();g.globalAlpha=a;g.translate(x,10);g.scale(sc,sc);drawDragon(g,{x:0,y:0,vx:200,vy:0,t:t,face:1,dirX:1,dirY:0,firing:false,ale:0});g.restore();};
   P(-13,.18,1.3);P(-5,.35,1.3);P(5,1,1.3);},
+ dashE(g,t){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.lineCap='round';for(let i=0;i<5;i++){const y=-14+i*7,u=(t*3+i*.23)%1;g.beginPath();g.moveTo(-30+u*8,y);g.lineTo(-12-i%2*8+u*8,y);g.stroke();} // dash del esbirro: esqueleto con estelas
+  const P=(x,a)=>{g.save();g.globalAlpha=a;g.translate(x,6);g.scale(1.05,1.05);D.esqHuesos(g,{vivo:true,a:-.35});g.restore();};
+  P(-12,.18);P(-4,.35);P(6,1);},
  garra(g,t,o){const u=(t*1.5)%1,sl=Math.min(1,u*2.4);
   for(let j=-1;j<=1;j++){const x0=-6+j*11,y0=-24;g.fillStyle='#fffaf0';g.strokeStyle='#a8141a';g.lineWidth=1.2;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(x0+10,y0+22*sl,x0+14,y0+50*sl);g.lineTo(x0+19,y0+47*sl);g.quadraticCurveTo(x0+15,y0+22*sl,x0+5,y0-2);g.closePath();g.fill();g.stroke();}
   g.save();g.translate(-12+sl*10,-14+sl*8);g.rotate(.55);g.scale(1.35,1.35);g.fillStyle='#4fbf5a';g.strokeStyle='#2f8a3f';g.lineWidth=1.6;g.beginPath();g.ellipse(0,0,12,10,0,0,7);g.fill();g.stroke();
@@ -1428,7 +1432,7 @@ IN.ic={
 IN.dibBotones=function(g,combustible,sobrecalent,aleteo,dash){const esb=DG.esbJ(),list=[],tst=C.modo==='test';
  list.push({k:'fuego',b:IN.bFuego,ic:esb?IN.ic.espada:IN.ic.fuego,c:['#ff9a3a','#a8200c','#ffd98a'],lis:esb||!sobrecalent,pres:IN.fire,sobre:sobrecalent&&!esb,arco:esb?undefined:combustible,arcoC:sobrecalent?'#ff6a5a':'#fff'});
  const dcd=esb?C.dashE.cd:C.dash.cd,dn=dr.dashC===undefined?1:dr.dashC|0,dm=dr.dMax||1;
- if(C.hab('dash'))list.push({k:'dash',b:IN.bDash,ic:IN.ic.dash,c:['#6fd3ee','#1b6f96','#d6f1ff'],lis:dn>=1,frac:dash,seg:(1-dash)*dcd});
+ if(C.hab('dash'))list.push({k:esb?'dashE':'dash',b:IN.bDash,ic:esb?IN.ic.dashE:IN.ic.dash,c:['#6fd3ee','#1b6f96','#d6f1ff'],lis:dn>=1,frac:dash,seg:(1-dash)*dcd});
  if(!esb){
   if(C.hab('canon')){const lc=K.cd<=0&&!K.cargando&&!K.bola;list.push({k:'canon',b:IN.bCanon,ic:IN.ic.canon,c:['#ffa050','#8a1f12','#ffcf9a'],lis:lc,pres:K.cargando,carga:K.cargando?K.frac():0,arco:K.cargando?K.frac():undefined,arcoC:'#ffd35c',frac:K.cargando?undefined:1-K.cd/K.cdMax,seg:K.cargando?0:K.cd});}
   for(const n of IN.nuevas){if(!C.hab(n.k))continue;
@@ -1507,7 +1511,7 @@ K.actualizar=function(dt,d,hs,fx){const E=C.canon,s=C.sala;K.cd=Math.max(0,K.cd-
   K.pt-=dt;if(K.pt<=0){K.pt=.55-.3*p;K.pulsos.push({x:m.x,y:m.y,t:0,p});S.pulso(p);}} // pulsaciones suaves en la boca (más rápidas al cargar)
 
  const b=K.bola;if(b){const v=E.vel*dt;b.x+=b.dx*v;b.y+=b.dy*v*.8;b.rec+=v;b.estela.push({x:b.x,y:b.y});
-  let boom=b.rec>=E.alcance||b.x<s.x+10||b.x>s.x+s.w-10||b.y<s.y+24||b.y>s.y+s.h-8||C.salaDe(b.y)!==K.sala;
+  let boom=b.rec>=E.alcance||b.x<s.x+10||b.x>s.x+s.w-10||b.y<s.y+24||b.y>s.y+s.h-8||C.enMuro(b.x,b.y);K.sala=C.salaDe(b.y); // atraviesa el arco abierto
   if(!boom)for(const h of hs)if(!h.muerto&&h.vida>0&&C.salaDe(h.y)===K.sala&&Math.hypot(h.x-b.x,h.y-b.y)<30){boom=true;break;}
   if(boom){K.explotar(b,d,hs,fx);K.bola=null;}
   else if(Math.random()<.6)K.chispas.push({x:b.x,y:b.y-b.alt,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*50,life:0,max:.3,s:3});}
@@ -1562,7 +1566,8 @@ function Heroe(oleada,i,tipo){
   if(es&&es.length){let best=Math.hypot(dr0.x-h.x,dr0.y-h.y)+(C.salaDe(dr0.y)===sh?0:999);for(const e of es){if(e.muerto||e.ctl||e.desp>0)continue;const q=Math.hypot(e.x-h.x,e.y-h.y)+(C.salaDe(e.y)===sh?0:999);if(q<best-20){best=q;dr=e;}}} // ataca al más cercano: dragón o esbirro
   h.flash=Math.max(0,h.flash-dt);h.t+=dt;h.mov=false;const yAntes=h.y;
   const cx=s.x+s.w/2,a=C.salaDe(h.y),b=C.salaDe(dr.y);let mx=dr.x,my=dr.y,cerrada=false;
-  if(a!==b){const k=b>a?a:a-1,dv=C.divs[k],pu=C.puertas[k];cerrada=!!(pu&&pu.hp>0);if(cerrada){mx=cx+h.slot;my=b>a?dv-12:dv+14;h.puK=pu;h.pk=k;}else{mx=cx+h.slot;my=b>a?dv+16:dv-C.pared-16;}} // primero a la puerta (si está cerrada, la golpea); cada uno por su carril del arco
+  if(a!==b){const k=b>a?a:a-1,dv=C.divs[k],pu=C.puertas[k];cerrada=!!(pu&&pu.hp>0);if(cerrada){mx=cx+h.slot;my=b>a?dv-12:dv+14;h.puK=pu;h.pk=k;let n=0;const dh=Math.abs(h.y-my);for(const q of hs)if(q!==h&&!q.muerto&&q.pk===k&&q.puK===pu&&C.salaDe(q.y)===a&&Math.abs(q.y-my)<dh)n++; // cola en la puerta: 3 la golpean, los demás esperan detrás en filas
+   if(n>=3){const f=Math.floor((n-3)/3)+1;mx=cx+((n%3)-1)*36;my+=(b>a?-1:1)*f*40;}}else{mx=cx+h.slot;my=b>a?dv+16:dv-C.pared-16;}} // primero a la puerta (si está cerrada, la golpea); cada uno por su carril del arco
   const dx=dr.x-h.x,dy=dr.y-h.y,d=Math.hypot(dx,dy)||1,mismo=a===b;
   if(E.front){const q=Math.atan2(dy,Math.max(4,Math.abs(dx)));h.aim=h.aim==null?q:h.aim+(q-h.aim)*Math.min(1,dt*12);} // lancero: la lanza apunta hacia donde está el enemigo
   if(h.rol==='roba'&&!DG.activo()&&h.est==='persigue'){h.atT=(h.atT||0)+dt; // el ladrón también se defiende: ataca si te acercas (el arquero dispara sin dejar de robar)
@@ -1730,7 +1735,7 @@ T.dibujar=function(g,t){const E=C.estado,L=T.lista(),n=E.deco.length;
  botonX(g,T.bCerrar);avisoPanel(g);};
 
 // Cuerpos de soldados caídos (oleada 3), su descomposición, el panel de esqueleto y los esbirros reclutados.
-const CU={abierto:null,cerca:null,bAbrir:{x:120,y:84,w:120,h:28}};
+const CU={abierto:null,cerca:null,bAbrir:{x:8,y:126,w:120,h:30}};
 CU.ord=i=>{const o=C.estado.ord[i];return o===undefined?-1:o;}; // orden de cada esbirro: -1 = sigue al dragón; n = vigila la sala n contando desde la de abajo (0 = sala del dragón)
 CU.salaOrden=i=>{const o=CU.ord(i);if(o<0)return DG.activo()?C.estado.salas-1:null;return o>=C.estado.salas?null:C.estado.salas-1-o;}; // en la Conquista el que 'sigue al dragón' guarda la sala del dragón
 CU.puesto=i=>{let n=0;const o=CU.ord(i);for(let j=0;j<i;j++)if(CU.ord(j)===o)n++;return n;}; // 0 o 1: a qué lado de la sala se queda
@@ -2501,7 +2506,7 @@ SK.dibujar=function(g,t){const E=C.estado,L=SK.items(),T0=SK.todos(),cn=f=>T0.fi
 // Los héroes avanzan sala por sala rompiendo puertas. Controlas a un esbirro de la sala donde pelean; en la última sala, al dragón (con mini intro de jefe).
 // No toca tu progreso real, salvo el cuerpo del héroe jefe (una sola vez). Gemas rojas al vencer; la tienda vende poción maldita y veneno.
 const DG={total:0,kd:1,home:{x:0,y:0},ti:0,tiMax:8.4,tj:0,tjMax:3.6,fh:null,jefeVisto:false,gemas:5,nivel:3,jefeNuevo:false};
-DG.niveles=[{n:'NIVEL 1',t:'HÉROE JEFE',jefe:'jefe',niv:3,hp:600,g:['soldado','escudo','lanza','arquero','soldado','lanza','arquero','soldado','lanza','arquero','jefe']},{n:'NIVEL 2',t:'JEFE ESCUDERO',jefe:'jefeE',niv:6,hp:900,g:['jefeE','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero']},{n:'NIVEL 3',t:'SUPER LANCERO',jefe:'jefeL',niv:9,hp:1200,gem:8,elite:true,g:['jefeL','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza']}]; // el jefe va delante y, detrás, los arqueros
+DG.niveles=[{n:'NIVEL 1',t:'HÉROE JEFE',jefe:'jefe',niv:3,hp:400,g:['soldado','escudo','lanza','arquero','soldado','lanza','arquero','soldado','lanza','arquero','jefe']},{n:'NIVEL 2',t:'JEFE ESCUDERO',jefe:'jefeE',niv:6,hp:600,g:['jefeE','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero']},{n:'NIVEL 3',t:'SUPER LANCERO',jefe:'jefeL',niv:9,hp:800,gem:8,elite:true,g:['jefeL','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza']}]; // el jefe va delante y, detrás, los arqueros
 DG.mapa=0;DG.grupo=DG.niveles[0].g;
 DG.activo=()=>C.modo==='conquista';
 DG.elite=h=>{const q=DG.niveles[DG.mapa];if(DG.activo()&&q.elite&&h.tipo==='lanza'){h.vida=h.vidaMax=Math.round(h.vidaMax*1.7);h.dm*=1.5;h.elite=1;}return h;}; // nivel 3: lanceros de élite (más vida y daño, aura dorada)
@@ -3071,7 +3076,7 @@ ENT.brillo=function(g,q,t){g.save();g.globalCompositeOperation='lighter';for(con
 // EL ÁRBOL DIVINO (cuarto lateral como el ritual, máx 1; se compra/mueve en el panel SALAS).
 // - Da UNA fruta cada mucho tiempo (C.arb.interv; no se acumulan: con una lista el reloj se detiene). Al acercarte la comes: +10-20 de VIDA MÁXIMA permanente (al azar).
 // - Cura una cantidad FIJA por segundo (C.arb.regen, plana, no %) a ti y a tus esbirros dentro de su sala: con más vida máxima se vuelve irrelevante.
-// - Mejorable con oro (C.arb.mej): crecimiento (fruta antes), frutos jugosos (más vida), savia curativa (más cura/s) y aliento (comer = curación total).
+// - SUPER MEJORAS con oro (C.arb.mej): una compra cada una, desde cierta oleada, efecto pequeño. Cura 3/s en su sala y +1/s en todas las demás.
 // - Al construirlo regala una fruta de prueba. Estado guardado en C.estado.arb {r,s,n comidas,c,j,h,a mejoras,p progreso s,f fruta lista (valor),b vida máx ganada,g regalo}.
 const ARB={abierto:false,fx:[],cT:0,dsT:3,btn:{x:8,y:186,w:112,h:44},k:1.1};
 ARB.q=()=>C.modo==='normal'&&!DG.activo()?C.estado.arb:null;
@@ -3097,18 +3102,20 @@ ARB.tick=function(dt){ARB.descubre(dt);const q=ARB.q();ARB.fx.forEach(f=>f.t+=dt
  ARB.al+=((den&&dr.y<P.y-6&&Math.abs(dr.x-P.x)<175*k?.42:1)-ARB.al)*Math.min(1,dt*8); // la copa se vuelve translúcida si pasas por detrás
  if(den&&q.f>0&&Math.hypot(dr.x-P.x,(dr.y-P.y)*1.4)<ARB.rEat*k)ARB.comer(q);
  const hp=ARB.cura(q)*dt;let curo=false;ARB.cT+=dt;
- if(tu&&dr.vida>0&&dr.vida<dr.vidaMax&&ARB.cubre(q,dr)){dr.vida=Math.min(dr.vidaMax,dr.vida+hp);curo=ARB.curando=true;}
- for(const e of es)if(!e.muerto&&!e.ctl&&e.vida>0&&e.vida<e.vidaMax&&ARB.cubre(q,e)){e.vida=Math.min(e.vidaMax,e.vida+hp);curo=true;}
+ const hg=C.arb.glob*dt; // +1/s en todas las demás salas
+ if(tu&&dr.vida>0&&dr.vida<dr.vidaMax){const c=ARB.cubre(q,dr);dr.vida=Math.min(dr.vidaMax,dr.vida+(c?hp:hg));if(c)curo=ARB.curando=true;}
+ for(const e of es)if(!e.muerto&&!e.ctl&&e.vida>0&&e.vida<e.vidaMax){const c=ARB.cubre(q,e);e.vida=Math.min(e.vidaMax,e.vida+(c?hp:hg));if(c)curo=true;}
  if(curo&&ARB.cT>=1){ARB.cT=0;if(ARB.curando)txs.push({x:dr.x,y:dr.y-70,t:0,txt:'+'+ARB.cura(q),vida:1});}};
 ARB.rEat=100;ARB.al=1;
-ARB.precio=(id,lv)=>{const M=C.arb.mej[id];return Math.round(M.base*Math.pow(M.sube,lv)/10)*10;}; // sube poco a poco (exponencial)
+ARB.precio=id=>C.arb.mej[id].costo; // super mejoras: precio fijo
 ARB.comer=function(q){if(!dr||dr.esb||dr.espec){aviso={txt:'Solo el dragón puede comer la fruta',t:1.8};return;}const v=q.f;q.f=0;q.p=0;q.b+=v;q.n++;q.g=0;dr.vidaMax=ARB.vmax();dr.vida=Math.min(dr.vidaMax,dr.vida+v+dr.vidaMax*Math.min(1,C.arb.alienSube*q.a));
  ARB.fx.push({t:0,x:dr.x,y:dr.y});txs.push({x:dr.x,y:dr.y-86,t:0,txt:'+'+v+' vida máx',vida:1});
  aviso={txt:'¡Fruta divina! Vida máxima +'+v+' → '+Math.round(dr.vidaMax),t:3.4};S.pocion&&S.pocion();S.moneda&&S.moneda();C.guardar();};
 ARB.mejorar=function(id){const q=C.estado.arb,M=C.arb.mej[id];if(!q)return;const lv=ARB.nv(q,id);
  if(lv>=M.max){aviso={txt:M.n+': ya está al máximo',t:1.6};return;}
+ if(C.estado.oleada<M.ola){aviso={txt:M.n+': disponible desde la oleada '+M.ola,t:1.8};return;}
  const c=ARB.precio(id,lv);if(C.estado.oro<c){aviso={txt:'Te falta oro: '+(c-C.estado.oro),t:1.6};return;}
- C.estado.oro-=c;ARB.setNv(q,id,lv+1);S.sala&&S.sala();C.guardar();aviso={txt:M.n+' nivel '+(lv+1),t:2};};
+ C.estado.oro-=c;ARB.setNv(q,id,lv+1);S.sala&&S.sala();C.guardar();aviso={txt:'¡'+M.n+' comprada!',t:2};};
 // Descubrimiento: avisa una sola vez cuando ya te alcanza para construir cada sala (y marca el Menú con !). "vs" = ya viste esa sala en el panel.
 ARB.nuevas=()=>C.salasExtra.some(o=>{const c=o.costo();return c!==null&&C.estado.oro>=c&&!((MN.d().vs||{})[o.id]);});
 ARB.descubre=function(dt){if(C.modo!=='normal'||DG.activo()||est!=='jugando')return;ARB.dsT-=dt;if(ARB.dsT>0)return;ARB.dsT=6;const E=C.estado,m=MN.d();m.a=m.a||{};
@@ -3260,11 +3267,7 @@ function moverArb(r,sd){const E=C.estado,q=E.arb;if(!q||(q.r===r&&q.s===sd))retu
 ARB.abrir=()=>{ARB.abierto=true;};ARB.cerrar=()=>{ARB.abierto=false;C.guardar();};
 ARB.ids=['crec','jugo','savia','alien'];
 ARB.row=i=>({x:i%2?184:24,y:398+Math.floor(i/2)*82,w:152,h:74});ARB.bBuy=i=>{const r=ARB.row(i);return{x:r.x+8,y:r.y+49,w:136,h:20};};
-ARB.desc=(q,id)=>{const lv=ARB.nv(q,id),M=C.arb.mej[id],mx=lv>=M.max;
- if(id==='crec')return'Fruta cada '+ARB.mmss(ARB.intervalo(q))+(mx?'':' → '+ARB.mmss(C.arb.interv*Math.pow(C.arb.crecF,q.c+1)));
- if(id==='jugo'){const r=ARB.rango(q),r2=ARB.rango(q,q.j+1);return'Fruta '+r[0]+'-'+r[1]+(mx?' vida máx':' → '+r2[0]+'-'+r2[1]);}
- if(id==='savia')return'Cura '+ARB.cura(q)+'/s'+(mx?'':' → '+ARB.cura(q,q.h+1)+'/s');
- return'Comer cura '+Math.round(Math.min(1,C.arb.alienSube*q.a)*100)+'%'+(mx?'':' → '+Math.round(Math.min(1,C.arb.alienSube*(q.a+1))*100)+'%');};
+ARB.desc=(q,id)=>({crec:'Fruta cada '+ARB.mmss(C.arb.interv)+' → '+ARB.mmss(C.arb.interv*C.arb.crecF),jugo:'Cada fruta da +'+C.arb.jugoSube+' vida máx',savia:'+'+C.arb.saviaSube+' cura/s en su sala',alien:'Comer la fruta cura '+Math.round(C.arb.alienSube*100)+'%'})[id];
 ARB.icono=(g,id,x,y)=>{({crec:()=>{g.strokeStyle='#d8fff0';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(x,y+7);g.lineTo(x,y-5);g.moveTo(x,y);g.lineTo(x-6,y-5);g.moveTo(x,y-3);g.lineTo(x+6,y-7);g.stroke();},
  jugo:()=>ARB.fruta(g,x,y+1,.42,performance.now()/1000),savia:()=>MN.corazon(g,x,y+1,1.4,'#7dff8a'),
  alien:()=>{g.strokeStyle='#d8fff0';g.lineWidth=2;g.lineCap='round';for(const a of[-.5,0,.5]){g.beginPath();g.moveTo(x-8,y+a*10);g.bezierCurveTo(x-3,y-4+a*10,x+2,y+4+a*10,x+8,y+a*10);g.stroke();}}})[id]();};
@@ -3303,13 +3306,13 @@ ARB.panel=function(g,t){const q=C.estado.arb;if(!q){ARB.abierto=false;return;}co
   {const b=ARB.bPt,n=C.gem.pt|0;btn(g,b,{txt:'',on:n>0});MI.pocion(g,b.x+16,b.y+b.h/2,.95);fx(g,'x'+n,b.x+30,b.y+19,n?'#fff':'#cfcad8',11,'left');fx(g,'+20 min',b.x+30,b.y+32,n?'#fff6c8':'#bdb8c8',8.5,'left');}
   const rg=ARB.rango(q);fx(g,'Dará '+rg[0]+'-'+rg[1]+' vida máx · 1 a la vez',104,fb.y+61,'#6a4a2a',8.5,'left','rgba(0,0,0,0)');}
  // mejoras en cuadrícula 2x2
- UI.titulo(g,24,390,'MEJORAS DEL ÁRBOL',null,true,'se pagan con oro');
- ARB.ids.forEach((id,i)=>{const r=ARB.row(i),M=C.arb.mej[id],lv=ARB.nv(q,id),mx=lv>=M.max,c=mx?0:ARB.precio(id,lv),ok=!mx&&C.estado.oro>=c;
-  UI.caja(g,r,mx?'verde':'clara');g.beginPath();g.arc(r.x+20,r.y+20,13,0,7);g.fillStyle='#1d4a3e';g.fill();g.strokeStyle='#5fe0b0';g.lineWidth=1.6;g.stroke();ARB.icono(g,id,r.x+20,r.y+20);
+ UI.titulo(g,24,390,'SUPER MEJORAS',null,true,'una vez cada una · por oleada');
+ ARB.ids.forEach((id,i)=>{const r=ARB.row(i),M=C.arb.mej[id],hecho=ARB.nv(q,id)>=1,lk=C.estado.oleada<M.ola,c=M.costo,ok=!hecho&&!lk&&C.estado.oro>=c;
+  UI.caja(g,r,hecho?'verde':'clara');g.save();if(lk)g.globalAlpha=.45;g.beginPath();g.arc(r.x+20,r.y+20,13,0,7);g.fillStyle='#1d4a3e';g.fill();g.strokeStyle='#5fe0b0';g.lineWidth=1.6;g.stroke();ARB.icono(g,id,r.x+20,r.y+20);g.restore();
   fx(g,M.n,r.x+38,r.y+17,'#4a2c14',M.n.length>14?8.5:9.5,'left','rgba(0,0,0,0)',FT2);
-  fx(g,'Nivel '+lv+(M.max<Infinity?' / '+M.max:''),r.x+38,r.y+31,'#8f640c',9,'left','rgba(0,0,0,0)',FT2);
-  fx(g,ARB.desc(q,id),r.x+10,r.y+43,mx?'#2f6a34':'#6a4a2a',8.5,'left','rgba(0,0,0,0)');
-  const b=ARB.bBuy(i);if(mx)btn(g,b,{txt:'MÁXIMO',on:false});else{btn(g,b,{txt:'',on:ok});fx(g,'MEJORAR',b.x+10,b.y+14,ok?'#fff':'#cfcad8',9.5,'left');D.moneda(g,b.x+b.w-46,b.y+10,.8);fx(g,c>=10000?Math.round(c/1000)+'k':String(c),b.x+b.w-38,b.y+14,ok?'#fff6c8':'#bdb8c8',10,'left');}});
+  fx(g,hecho?'¡Comprada!':'Desde la oleada '+M.ola,r.x+38,r.y+31,hecho?'#2f6a34':lk?'#a03a2a':'#8f640c',9,'left','rgba(0,0,0,0)',FT2);
+  fx(g,ARB.desc(q,id),r.x+10,r.y+43,hecho?'#2f6a34':'#6a4a2a',8.5,'left','rgba(0,0,0,0)');
+  const b=ARB.bBuy(i);if(hecho)btn(g,b,{txt:'ACTIVA',on:false});else if(lk){btn(g,b,{txt:'',on:false});candado(g,b.x+14,b.y+10,.75,'#cfcad8');fx(g,'OLEADA '+M.ola,b.x+b.w/2+8,b.y+14,'#cfcad8',9.5,'center');}else{btn(g,b,{txt:'',on:ok});fx(g,'COMPRAR',b.x+10,b.y+14,ok?'#fff':'#cfcad8',9.5,'left');D.moneda(g,b.x+b.w-46,b.y+10,.8);fx(g,Math.round(c/1000)+'k',b.x+b.w-38,b.y+14,ok?'#fff6c8':'#bdb8c8',10,'left');}});
  botonX(g,CA.bCerrar);avisoPanel(g,566);};
 HUDIC.ar=(g,x,y)=>ARB.ico(g,x,y+1,.85,'#d8fff0');
 
@@ -3345,7 +3348,7 @@ MI.lista=[ // t = misión, a = pista corta, v() = valor actual, m = meta, p = pr
  {t:'Supera la oleada 20',a:'Mejora tu vida con el Árbol y tu daño con el entrenamiento',v:()=>mOla()-1,m:20,p:{gem:3,pt:1}},
  {t:'Ten 6 esbirros',a:'Cada esbirro de la sala sube el daño de los demás',v:()=>_mE().esb,m:6,p:{gem:3}},
  {t:'Gana 3 Conquistas',a:'Prueba los niveles más difíciles',v:()=>MN.cq().v,m:3,p:{pt:1}},
- {t:'Come 5 frutas divinas',a:'Mejora el CRECIMIENTO del árbol',v:()=>_mE().arb?_mE().arb.n:0,m:5,p:{gem:4}},
+ {t:'Come 5 frutas divinas',a:'Usa pociones del tiempo en el árbol',v:()=>_mE().arb?_mE().arb.n:0,m:5,p:{gem:4}},
  {t:'Supera la oleada 30',a:'Las oleadas altas pegan muy fuerte',v:()=>mOla()-1,m:30,p:{gem:5,pt:1}},
  {t:'Quema a 1000 héroes',a:'Leyenda de la mazmorra',v:()=>C.gem.mk|0,m:1000,p:{pt:1}},
  {t:'Ten 10 esbirros',a:'Un ejército de huesos',v:()=>_mE().esb,m:10,p:{gem:6}},
@@ -3686,11 +3689,11 @@ const EV={
  lista:[
   {id:'emboscada',nombre:'¡Emboscada!',desde:2,prob:.2,desc:'Soldados salen por sorpresa',
    ok:()=>C.estado.salas>1||TS.activo(), // necesita al menos una sala además de la de entrada (la del Héroe)
-   inicia:()=>{ // 2 soldados en cada sala menos la de la entrada (sala 0)
+   inicia:()=>{ // 2 soldados en cada sala menos la del fondo (la del dragón/jefe)
     const s=C.sala;let n=0;
     if(C.estado.salas<=1){for(let j=0;j<4;j++){const h=Heroe(C.estado.oleada,hs.length,'soldado');h.emb=true;h.x=s.x+60+Math.random()*(s.w-120);h.y=s.y+50+Math.random()*(s.h-200);EV.cola.push({t:.3+Math.random()*2.4,h});}} // sala única (modo test): 4 soldados repartidos
-    else for(let k=1;k<C.estado.salas;k++){
-     const y0=C.divs[k-1],y1=k<C.divs.length?C.divs[k]-C.pared:s.y+s.h;
+    else for(let k=0;k<C.estado.salas-1;k++){
+     const y0=k?C.divs[k-1]:s.y,y1=k<C.divs.length?C.divs[k]-C.pared:s.y+s.h;
      for(let j=0;j<2;j++){const h=Heroe(C.estado.oleada,hs.length,'soldado');h.emb=true;h.x=s.x+60+Math.random()*(s.w-120);h.y=y0+30+Math.random()*Math.max(10,y1-y0-80);EV.cola.push({t:.3+Math.random()*3.4,h});n++;}
     }
     S.alarma&&S.alarma();}},
@@ -4248,7 +4251,7 @@ function actualizar(dt){TS.tick(dt,dr);if(!DG.activo()&&(CU.ajT=(CU.ajT||0)+dt)>
    if(p>0)txs.push({x:he.x,y:he.y-60,t:0,txt:'+'+p});chispa(he.x,he.y-16,'humo');C.guardar();}}
  separa(dt); // separación firme entre héroes, esbirros y tú (sin amontonarse ni atravesar puertas)
  if(!limpia&&cola===0&&hs.length&&!EV.cola.length&&hs.every(h=>h.muerto)){if(DG.activo()){DG.victoria();return;}limpia=true;espera=3;const E=C.estado;aviso={txt:'¡Oleada '+E.oleada+' superada!',t:2.4};E.oleada++;if(!DG.activo()&&C.modo==='normal'){const cu=dr.vidaMax*.1;if(dr.vida<dr.vidaMax){dr.vida=Math.min(dr.vidaMax,dr.vida+cu);txs.push({x:dr.x,y:dr.y-70,t:0,txt:'+'+Math.round(cu)+' vida',vida:1});}}if(C.modo==='normal'){const mo=C.gem.maxOla||0;if(E.oleada>mo){C.gem.maxOla=E.oleada;C.guardarGem();for(const k in C.desbl)if(C.desbl[k]===E.oleada&&E.oleada>mo){aviso={txt:'¡Nueva habilidad: '+C.desblN[k]+'!',t:3.2};S.despierta&&S.despierta();}if(E.oleada===C.cq.desde)aviso={txt:'¡CONQUISTA desbloqueada! Asalta tu mazmorra',t:3.4};}}if(DG.lista())espera=6;C.guardar();}
- for(const f of flechas){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(C.salaDe(f.y)!==f.sa||f.t>1.6||f.x<C.sala.x||f.x>C.sala.x+C.sala.w){f.dead=true;continue;}
+ for(const f of flechas){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(C.enMuro(f.x,f.y)||f.t>1.6||f.x<C.sala.x||f.x>C.sala.x+C.sala.w){f.dead=true;continue;}f.sa=C.salaDe(f.y); // pasa por el arco de la puerta a la otra sala
   if(f.ally){for(const h of hs){if(h.muerto||C.salaDe(h.y)!==f.sa)continue;if(Math.hypot(h.x-f.x,h.y-f.y)<(C.esJ(h.tipo)?22:16)){h.dano(f.d);empuja(h,h.x-f.vx,h.y-f.vy,60);f.dead=true;break;}}continue;} // flecha aliada: daña héroes
   for(const e of es){if(e.muerto||e.ctl||e.desp>0)continue;if(Math.hypot(e.x-f.x,e.y-f.y)<15){e.dano(f.d);empuja(e,e.x-f.vx,e.y-f.vy,70);f.dead=true;break;}}
   if(!f.dead&&!dr.espec&&Math.hypot(dr.x-f.x,dr.y-f.y)<17){dr.dano(f.d);empuja(dr,dr.x-f.vx,dr.y-f.vy,70);f.dead=true;}}
