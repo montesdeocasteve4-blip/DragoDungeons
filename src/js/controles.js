@@ -3,6 +3,7 @@
 const IN={dx:0,dy:0,fire:false,tap:false,_o:null,_id:null,_fid:null,_k:{}};
 IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:32,h:30};IN.bRi={x:170,y:38,w:32,h:30};IN.bStats={x:206,y:38,w:32,h:30};IN.bMa={x:242,y:38,w:32,h:30};IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:290,y:478,r:27};IN.nu=null;IN.nuevas=[{k:'garra',id:'gar',b:{x:232,y:500,r:25},c:['#e0605a','#5a1410','#ffd0c0']},{k:'aliento',id:'ant',b:{x:244,y:434,r:26},c:['#ffb25a','#c4300f','#ffe0a0']}];IN.bDash={x:208,y:556,r:26};IN.dash=false;IN.canon=false;IN.canonSuelta=false;IN._kid=null;IN.sk=false;IN.ri=false;IN.stats=false;IN.eq=false;IN.mo=false;IN.cal=false;IN.bCompra={x:278,y:38,w:72,h:30};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:606,r:25};IN.bTienda={x:6,y:38,w:52,h:30}; // botón de comprar sala (arriba, en el HUD)
 IN.tocaPanel=function(p){S.click();
+  if(UI.tocaAyuda(p))return;
   if(MN.volv()&&dentro(p,MN.bVolver)){MN.volver();return;}
   if(MN.v){MN.tocar(p.x,p.y);return;}
   if(ST.abierto){ST.tocar(p.x,p.y);return;}

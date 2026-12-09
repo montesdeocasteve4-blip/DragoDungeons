@@ -78,7 +78,7 @@ MA.tocar=function(x,y){const p={x,y};if(dentro(p,MA.bCerrar)||x<10||x>350||y<30|
  const m=MA.lista[0];if(dentro(p,MA.bPri)){const nu=p.x<MA.bPri.x+MA.bPri.w/2?'recoger':'defender';if(nu===MA.pri())return;C.gem.petPri=nu;C.guardarGem();aviso={txt:C.gem.petPri==='defender'?'DEFENDER primero (recoge si no hay enemigos). Termina lo que empezó':'RECOGER primero (defiende si no hay cadáveres). Termina lo que empezó',t:2.4};return;}if(dentro(p,MA.bEq)){if(!MA.tiene(m.id)){const c=m.costo();if(C.gem.n<c){aviso={txt:'Te faltan '+(c-C.gem.n)+' gemas rojas (Conquista)',t:2.2};return;}if(!conf2('pet','Toca otra vez para comprar ('+c+' gemas)'))return;C.gem.n-=c;C.gem.pets.push(m.id);C.guardarGem();S.pocion&&S.pocion();aviso={txt:'¡Perro esqueleto! Ahora EQUÍPALO',t:2.2};return;}C.gem.petOn=C.gem.petOn===m.id?'':m.id;C.guardarGem();PET.p=null;aviso={txt:C.gem.petOn?'Perro equipado':'Perro guardado',t:1.6};}};
 MA.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.86)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:584},'MASCOTAS','Compañeros del dragón');
  const m=MA.lista[0],tiene=MA.tiene(m.id),on=C.gem.petOn===m.id,c={x:24,y:92,w:312,h:232};
- g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,14);const gr=g.createLinearGradient(0,c.y,0,c.y+c.h);gr.addColorStop(0,'#f4ead0');gr.addColorStop(1,'#dccca2');g.fillStyle=gr;g.fill();g.strokeStyle=on?'#4aa84a':'#7a5a34';g.lineWidth=on?3:2.4;g.stroke();
+ MN.tarjeta(g,c,on?['#3f6a3a','#244a22','#7fe07a']:null);
  const pb={x:c.x+10,y:c.y+10,w:150,h:118};piedra(g,pb,12);g.save();g.beginPath();g.roundRect(pb.x,pb.y,pb.w,pb.h,12);g.clip();const lg=g.createRadialGradient(pb.x+75,pb.y+70,4,pb.x+75,pb.y+70,90);lg.addColorStop(0,'rgba(125,255,138,.35)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(pb.x,pb.y,pb.w,pb.h);
  // vista previa animada: trota, muerde, zarpea y salta en bucle
  {const T=t%7.2;let e={est:'idle',mov:false,run:false,pa:0,lt:0,z:0};
@@ -86,26 +86,27 @@ MA.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.86)';g.fillRect(0,0,C.W,C.H)
   else if(T<4.2)e={est:'crouch',mov:false,pa:0,lt:(T-3.9),z:0};else if(T<4.7)e={est:'leap',mov:false,pa:0,lt:T-4.2,z:Math.sin((T-4.2)/.5*Math.PI)*30};else if(T<5)e={est:'land',mov:false,pa:0,lt:T-4.7,z:0};else e={est:'idle',mov:true,run:true,pa:0,lt:0,z:0};
   g.translate(pb.x+66,pb.y+100);g.scale(1.75,1.75);if(!tiene)g.globalAlpha=.55;D.perro(g,{x:0,y:0,face:1,t,...e});}
  g.restore();g.beginPath();g.roundRect(pb.x,pb.y,pb.w,pb.h,12);g.strokeStyle='#241309';g.lineWidth=2.2;g.stroke();
- fx(g,m.nombre,c.x+170,c.y+30,'#4a2c14',15,'left','rgba(255,240,200,0)',FT2);
- fx(g,tiene?(on?'EQUIPADO':'En tu colección'):'No la tienes',c.x+170,c.y+50,on?'#2f8a3a':tiene?'#6a4a2a':'#a0452c',11,'left','rgba(255,240,200,0)');
+ fx(g,m.nombre,c.x+170,c.y+30,'#fff',15,'left','rgba(20,8,2,.9)',FT2);
+ fx(g,tiene?(on?'EQUIPADO':'En tu colección'):'No la tienes',c.x+170,c.y+50,on?'#9fe09a':tiene?'#ffe9b8':'#ff9a8a',11,'left','rgba(20,8,2,.8)');
  btn(g,MA.bEq,{txt:tiene?(on?'GUARDAR':'EQUIPAR'):'COMPRAR',sub:tiene?(on?'quitar mascota':'sale a pelear'):C.pet.costo+' gemas rojas',on:tiene||C.gem.n>=m.costo(),conf:!tiene&&confOn('pet'),col:on?['#d05a4a','#8a2a20','#4a0e0a']:tiene?['#5fd070','#2a7a36','#12401a']:['#ff6a78','#c0243a','#4a0a14']});
- if(!tiene){D.gema(g,c.x+178,c.y+222,.8);fx(g,'Tienes '+C.gem.n+' gemas rojas',c.x+190,c.y+226,'#a0452c',9,'left','rgba(255,240,200,0)');}
- m.desc.forEach((d,k)=>fx(g,(k<5?'• ':'  ')+d,c.x+12,c.y+146+k*15,'#4a2c14',10,'left','rgba(255,240,200,0)'));
+ if(!tiene){D.gema(g,c.x+178,c.y+222,.8);fx(g,'Tienes '+C.gem.n+' gemas rojas',c.x+190,c.y+226,'#ffb0b8',9,'left','rgba(20,8,2,.8)');}
+ m.desc.forEach((d,k)=>fx(g,(k<5?'• ':'  ')+d,c.x+12,c.y+146+k*15,'#f0dfb8',9.5,'left','rgba(20,8,2,.75)'));
  // ficha de estadísticas
- const q={x:24,y:334,w:312,h:232};g.beginPath();g.roundRect(q.x,q.y,q.w,q.h,14);const g2=g.createLinearGradient(0,q.y,0,q.y+q.h);g2.addColorStop(0,'#efe3c2');g2.addColorStop(1,'#d9c9a0');g.fillStyle=g2;g.fill();g.strokeStyle='#7a5a34';g.lineWidth=2.4;g.stroke();
+ const q={x:24,y:334,w:312,h:232};MN.tarjeta(g,q);
  const sala=PET.p?C.salaDe(PET.p.y):C.salaDe(dr.y),d=PET.dano(sala),f1=n=>(Math.round(n*10)/10).toString(),K=C.pet,S=PET.st();
- const fila=(i,lab,val,col)=>{const y=q.y+58+i*16;fx(g,lab,q.x+14,y,'#6a4a2a',10,'left','rgba(255,240,200,0)');fx(g,val,q.x+q.w-14,y,col||'#2a1a05',11,'right','rgba(255,240,200,0)');g.strokeStyle='rgba(90,60,30,.18)';g.lineWidth=1;g.beginPath();g.moveTo(q.x+12,y+5);g.lineTo(q.x+q.w-12,y+5);g.stroke();};
+ const fila=(i,lab,val,col)=>{const y=q.y+58+i*16;fx(g,lab,q.x+14,y,'#f0dfb8',9.5,'left','rgba(20,8,2,.8)');fx(g,val,q.x+q.w-14,y,col||'#fff',10.5,'right','rgba(20,8,2,.9)');g.strokeStyle='rgba(255,230,180,.12)';g.lineWidth=1;g.beginPath();g.moveTo(q.x+12,y+5);g.lineTo(q.x+q.w-12,y+5);g.stroke();};
  // prioridad: dos opciones grandes
- fx(g,'¿QUÉ HACE PRIMERO?',q.x+14,q.y+24,'#6a4a2a',9,'left','rgba(255,240,200,0)',FT2);
+ fx(g,'¿QUÉ HACE PRIMERO?',q.x+14,q.y+24,'#ffe27a',9.5,'left','rgba(20,8,2,.9)',FT2);
  {const b=MA.bPri,def=MA.pri()==='defender',h2=b.w/2;[[0,'RECOGER','#2f8a3a'],[1,'DEFENDER','#c0453a']].forEach(([i,tx,col])=>{const on=(i===1)===def,bb={x:b.x+i*h2+(i?3:0),y:b.y,w:h2-3,h:b.h};
-   g.beginPath();g.roundRect(bb.x,bb.y,bb.w,bb.h,9);g.fillStyle=on?col:'rgba(60,45,30,.15)';g.fill();g.strokeStyle=on?'#241309':'#a8987a';g.lineWidth=on?2:1.4;g.stroke();fx(g,tx,bb.x+bb.w/2,bb.y+20,on?'#fff':'#8a7a5a',11,'center',on?'rgba(0,0,0,.5)':'rgba(255,240,200,0)',FT2);});
-  fx(g,def?'Ataca enemigos; si no hay, recoge cadáveres':'Recoge cadáveres; si no hay, ataca enemigos',180,b.y+b.h+14,'#6a4a2a',9,'center','rgba(255,240,200,0)');}
-  fx(g,'ATAQUES (daño '+f1(d)+', el del mejor esbirro de su sala)',q.x+14,q.y+106,'#8a6a3a',8.5,'left','rgba(255,240,200,0)');
- fila(4,'Mordida (combo x2)',f1(d*K.mult.bite),'#b0442c');
- fila(5,'Zarpazo (empuja)',f1(d*K.mult.claw),'#b0442c');
- fila(6,'Salto en área',f1(d*K.mult.salto)+' · radio '+K.saltoRad,'#b0442c');
- fila(7,'Vida extra a su sala','x'+K.vida+'  ·  recoge en '+K.recoge+' s','#2f7a3a');
+   g.beginPath();g.roundRect(bb.x,bb.y,bb.w,bb.h,9);g.fillStyle=on?col:'rgba(0,0,0,.3)';g.fill();g.strokeStyle=on?'#fff3b0':'#8a6a4a';g.lineWidth=on?2:1.4;g.stroke();fx(g,tx,bb.x+bb.w/2,bb.y+20,on?'#fff':'#bfae8c',11,'center','rgba(20,8,2,.7)',FT2);});
+  fx(g,def?'Ataca enemigos; si no hay, recoge cadáveres':'Recoge cadáveres; si no hay, ataca enemigos',180,b.y+b.h+14,'#ffe9b8',9,'center','rgba(20,8,2,.8)');}
+  fx(g,'ATAQUES (daño '+f1(d)+', el del mejor esbirro de su sala)',q.x+14,q.y+106,'#d8c9a8',8.5,'left','rgba(20,8,2,.8)');
+ fila(4,'Mordida (combo x2)',f1(d*K.mult.bite),'#ffb09a');
+ fila(5,'Zarpazo (empuja)',f1(d*K.mult.claw),'#ffb09a');
+ fila(6,'Salto en área',f1(d*K.mult.salto)+' · radio '+K.saltoRad,'#ffb09a');
+ fila(7,'Vida extra a su sala','x'+K.vida+'  ·  recoge en '+K.recoge+' s','#9fe09a');
  // récords de por vida
- fx(g,'DE POR VIDA',q.x+14,q.y+190,'#8a6a3a',9,'left','rgba(255,240,200,0)');
- [['Cadáveres',S.rec],['Daño total',Math.round(S.dano)],['Saltos',S.saltos]].forEach(([l,v],i)=>{const b={x:q.x+12+i*100,y:q.y+195,w:92,h:30};g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle='rgba(60,45,30,.16)';g.fill();fx(g,v,b.x+b.w/2,b.y+14,'#2a1a05',13,'center','rgba(255,240,200,0)');fx(g,l,b.x+b.w/2,b.y+26,'#6a4a2a',8,'center','rgba(255,240,200,0)');});
+ fx(g,'DE POR VIDA',q.x+14,q.y+190,'#ffe27a',9,'left','rgba(20,8,2,.9)',FT2);
+ [['Cadáveres',S.rec],['Daño total',Math.round(S.dano)],['Saltos',S.saltos]].forEach(([l,v],i)=>{const b={x:q.x+12+i*100,y:q.y+195,w:92,h:30};g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle='rgba(0,0,0,.3)';g.fill();fx(g,v,b.x+b.w/2,b.y+14,'#fff',13,'center','rgba(20,8,2,.9)',FT2);fx(g,l,b.x+b.w/2,b.y+26,'#d8c9a8',8,'center','rgba(20,8,2,.8)');});
+ UI.ayuda(g,0,[['Comprar','con gemas rojas (se ganan en la CONQUISTA).'],['Equipar','sale a pelear contigo en la mazmorra.'],['Recoger','lleva cadáveres al ALMACÉN como esqueletos.'],['Defender','ataca primero a los héroes.']]);
  botonX(g,MA.bCerrar);avisoPanel(g,566);};

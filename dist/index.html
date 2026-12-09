@@ -140,13 +140,13 @@ C.esbAnade=(r,o)=>{const E=C.estado;E.ord.push(o);E.tip.push(r.t||'soldado');E.n
 // Salas extra (cuartos laterales): TODAS se compran y colocan desde el mismo panel SALAS. Para añadir otra sala nueva solo se agrega un registro aquí
 // ({id,n,d,col:[fondo,borde,texto],ocupa(r,s)->índice|null,costo()->oro|null(máximo),cont(),comprar(r,s),mover(i,r,s)}) y su geometría usa C.calGeo / C.zonas.
 C.salasExtra=[
- {id:'cal',n:'CALABOZO',d:'3 celdas para presos (bonos de oro, daño y cadencia)',col:['#4a3a10','#f2c230','#ffe9b8'],ocupa:(r,s)=>{const i=C.estado.cal.findIndex(q=>q.r===r&&q.s===s);return i<0?null:i;},
+ {id:'cal',n:'CALABOZO',dc:'Encierra presos: dan oro, daño o cadencia',d:'3 celdas para presos (bonos de oro, daño y cadencia)',col:['#4a3a10','#f2c230','#ffe9b8'],ocupa:(r,s)=>{const i=C.estado.cal.findIndex(q=>q.r===r&&q.s===s);return i<0?null:i;},
   costo:()=>C.estado.cal.length>=C.prision.max?null:C.prision.costo[C.estado.cal.length],cont:()=>C.estado.cal.length+'/'+C.prision.max,comprar:(r,s)=>comprarCal(r,s),mover:(i,r,s)=>moverCal(i,r,s)},
- {id:'rit',n:'RITUAL',d:'Almas para subir de nivel y ascender esqueletos',col:['#3b2a66','#b58aff','#e2d0ff'],ocupa:(r,s)=>C.slotRit(r,s)?0:null,
+ {id:'rit',n:'RITUAL',dc:'Almas para subir de nivel tus esqueletos',d:'Almas para subir de nivel y ascender esqueletos',col:['#3b2a66','#b58aff','#e2d0ff'],ocupa:(r,s)=>C.slotRit(r,s)?0:null,
   costo:()=>C.estado.rit?null:C.alma.ritual.costo,cont:()=>(C.estado.rit?1:0)+'/1',comprar:(r,s)=>comprarRit(r,s),mover:(i,r,s)=>moverRit(r,s)},
- {id:'ent',n:'ENTRENAMIENTO',d:'x1.3 de daño en su sala · dummy y multiplicador personal',col:['#6a3410','#f08a3a','#ffe0c0'],ocupa:(r,s)=>C.slotEnt(r,s)?0:null,
+ {id:'ent',n:'ENTRENAMIENTO',dc:'x1.3 de daño en su sala · dummy de prueba',d:'x1.3 de daño en su sala · dummy y multiplicador personal',col:['#6a3410','#f08a3a','#ffe0c0'],ocupa:(r,s)=>C.slotEnt(r,s)?0:null,
   costo:()=>C.estado.ent?null:C.ent.costoOro,cont:()=>(C.estado.ent?1:0)+'/1',comprar:(r,s)=>comprarEnt(r,s),mover:(i,r,s)=>moverEnt(r,s)},
- {id:'arb',n:'ÁRBOL DIVINO',corto:'ÁRBOL',d:'Fruta cada mucho tiempo: +vida máxima. Cura 3/s en su sala y 1/s en las demás',col:['#0f4a3c','#5fe0b0','#d8fff0'],ocupa:(r,s)=>C.slotArb(r,s)?0:null,
+ {id:'arb',n:'ÁRBOL DIVINO',dc:'Fruta de vida máxima y curación constante',corto:'ÁRBOL',d:'Fruta cada mucho tiempo: +vida máxima. Cura 3/s en su sala y 1/s en las demás',col:['#0f4a3c','#5fe0b0','#d8fff0'],ocupa:(r,s)=>C.slotArb(r,s)?0:null,
   costo:()=>C.estado.arb?null:C.arb.costoOro,cont:()=>(C.estado.arb?1:0)+'/1',comprar:(r,s)=>comprarArb(r,s),mover:(i,r,s)=>moverArb(r,s)}];
 C.salaEn=(r,s)=>{for(const t of C.salasExtra){const i=t.ocupa(r,s);if(i!==null)return{t,i};}return null;}; // qué sala extra ocupa ese lado
 C.slotArb=(r,s)=>{const q=C.estado.arb;return !!q&&q.r===r&&q.s===s;};
@@ -1291,6 +1291,7 @@ D.dragon = function (g, d) { // el aro queda en (d.x,d.y)
 const IN={dx:0,dy:0,fire:false,tap:false,_o:null,_id:null,_fid:null,_k:{}};
 IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:32,h:30};IN.bRi={x:170,y:38,w:32,h:30};IN.bStats={x:206,y:38,w:32,h:30};IN.bMa={x:242,y:38,w:32,h:30};IN.bFuego={x:292,y:556,r:42};IN.bCanon={x:290,y:478,r:27};IN.nu=null;IN.nuevas=[{k:'garra',id:'gar',b:{x:232,y:500,r:25},c:['#e0605a','#5a1410','#ffd0c0']},{k:'aliento',id:'ant',b:{x:244,y:434,r:26},c:['#ffb25a','#c4300f','#ffe0a0']}];IN.bDash={x:208,y:556,r:26};IN.dash=false;IN.canon=false;IN.canonSuelta=false;IN._kid=null;IN.sk=false;IN.ri=false;IN.stats=false;IN.eq=false;IN.mo=false;IN.cal=false;IN.bCompra={x:278,y:38,w:72,h:30};IN.compra=false;IN.tienda=false;IN.aleteo=false;IN.bAleteo={x:222,y:606,r:25};IN.bTienda={x:6,y:38,w:52,h:30}; // botón de comprar sala (arriba, en el HUD)
 IN.tocaPanel=function(p){S.click();
+  if(UI.tocaAyuda(p))return;
   if(MN.volv()&&dentro(p,MN.bVolver)){MN.volver();return;}
   if(MN.v){MN.tocar(p.x,p.y);return;}
   if(ST.abierto){ST.tocar(p.x,p.y);return;}
@@ -1871,7 +1872,7 @@ function Esbirro(i){const tp=C.estado.tip[i]||'soldado';MN.visto('e',tp);const E
  return e;}
 
 // Paneles nuevos: marco de madera común, ESQUELETOS (ordenar esbirros por sala) y MOCHILA (guardar/colocar objetos de la tienda).
-function marco(g,b,titulo,sub){let gr;const x=b.x,y=b.y,w=b.w,h=b.h;marco.u={x,y,w,h}; // el botón X de este panel irá en su esquina superior derecha
+function marco(g,b,titulo,sub){let gr;const x=b.x,y=b.y,w=b.w,h=b.h;marco.u={x,y,w,h};UI.ayB=null; // el botón X de este panel irá en su esquina superior derecha
  g.beginPath();g.roundRect(x,y,w,h,16);gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'#7a4b2a');gr.addColorStop(1,'#4d2f18');g.fillStyle=gr;g.fill();g.strokeStyle='#241309';g.lineWidth=3;g.stroke();
  g.strokeStyle='rgba(255,220,150,.25)';g.lineWidth=1.5;g.beginPath();g.roundRect(x+3,y+3,w-6,h-6,14);g.stroke();
  g.beginPath();g.roundRect(x+8,y+30,w-16,h-38,10);gr=g.createLinearGradient(0,y+30,0,y+h-8);gr.addColorStop(0,'#ecdcb2');gr.addColorStop(1,'#d9c58f');g.fillStyle=gr;g.fill();g.strokeStyle='#3a2210';g.lineWidth=2;g.stroke();
@@ -1926,8 +1927,20 @@ UI.caja=function(g,b,tema,r){r=r||10;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,r
 UI.titulo=function(g,x,y,txt,n,on,der){on=on!==false;g.beginPath();g.arc(x+9,y-4,9,0,7);g.fillStyle=on?'#d9a21b':'#b4ac98';g.fill();g.strokeStyle=on?'#6a440a':'#8a8270';g.lineWidth=1.6;g.stroke();
  if(n!==undefined&&n!==null)fx(g,String(n),x+9,y,on?'#2a1a05':'#6a6272',12,'center','rgba(0,0,0,0)',FT2);else{g.fillStyle=on?'#2a1a05':'#6a6272';g.beginPath();g.arc(x+9,y-4,3,0,7);g.fill();}
  fx(g,txt,x+24,y,on?'#4a2c14':'#8a7a5a',11,'left','rgba(255,240,200,0)',FT2);if(der)fx(g,der,336,y,'#8a7a5a',10,'right','rgba(255,240,200,0)');};
-UI.ayuda=function(g,y,filas,titulo,x0){const h=26+filas.length*14;g.beginPath();g.roundRect(24,y,312,h,10);g.fillStyle='rgba(60,45,30,.1)';g.fill();g.strokeStyle='#b4a47c';g.lineWidth=1.3;g.stroke();
- fx(g,titulo||'¿CÓMO FUNCIONA?',36,y+18,'#6a4a2a',10,'left',null,FT2);filas.forEach((r,i)=>{fx(g,r[0],36,y+34+i*14,'#4a2c14',9,'left','rgba(255,240,200,0)',FT2);fx(g,r[1],x0||124,y+34+i*14,'#6a4a2a',9,'left','rgba(255,240,200,0)');});return h;};
+// AYUDA: ya no ocupa sitio en el panel. Deja un botón "?" en la cinta del título; al tocarlo sale una tarjeta con las filas (UI.sobre la dibuja encima de todo).
+UI.ayB=null;UI.ayOn=false;UI.ay=null;
+UI.ayuda=function(g,y,filas,titulo){const u=marco.u;if(!u)return 0;UI.ay={filas,titulo:titulo||'¿CÓMO FUNCIONA?'};
+ const cx=u.x+u.w/2+112,cy=u.y+6,b={x:cx-15,y:cy-15,w:30,h:30};UI.ayB=b;g.save();
+ g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(cx+1,cy+2,11,0,7);g.fill();const gr=g.createLinearGradient(0,cy-11,0,cy+11);gr.addColorStop(0,'#fff3c0');gr.addColorStop(1,'#e2b443');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,11,0,7);g.fill();g.strokeStyle='#6a440a';g.lineWidth=2;g.stroke();
+ g.strokeStyle='#6a2a0a';g.lineWidth=2.6;g.lineCap='round';g.beginPath();g.arc(cx,cy-2.6,3.6,Math.PI*1.1,Math.PI*2.35);g.lineTo(cx,cy+2.2);g.stroke();g.fillStyle='#6a2a0a';g.beginPath();g.arc(cx,cy+6,1.6,0,7);g.fill();g.restore();return 0;};
+UI.sobre=function(g){if(!UI.ayOn||!UI.ay||!UI.ayB){UI.ayOn=false;return;}const A=UI.ay,F=A.filas.filter(r=>r[0]||r[1]);
+ g.fillStyle='rgba(10,8,14,.6)';g.fillRect(0,0,C.W,C.H);g.font='10px '+FT;
+ const L=[];for(const r of F){const w=MN.wrap(g,r[1],250);L.push({b:r[0],t:w});}
+ const h=56+L.reduce((s,q)=>s+(q.b?14:0)+q.t.length*13+8,0),b={x:30,y:Math.max(60,320-h/2),w:300,h};MN.tarjeta(g,b);
+ fx(g,A.titulo,180,b.y+24,'#ffe27a',13,'center','rgba(20,8,2,.9)',FT2);let y=b.y+46;
+ for(const q of L){if(q.b){fx(g,q.b,b.x+16,y,'#fff',10.5,'left','rgba(20,8,2,.9)',FT2);y+=14;}for(const ln of q.t){fx(g,ln,b.x+(q.b?24:16),y,'#f0dfb8',10,'left','rgba(20,8,2,.8)');y+=13;}y+=8;}
+ fx(g,'toca para cerrar',180,b.y+b.h+16,'#d8ccb4',9,'center','rgba(0,0,0,.8)');};
+UI.tocaAyuda=function(p){if(UI.ayOn){UI.ayOn=false;return true;}if(UI.ayB&&dentro(p,UI.ayB)){UI.ayOn=true;return true;}return false;};
 UI.barra=function(g,x,y,w,h,f,col,fondo){g.beginPath();g.roundRect(x,y,w,h,h/2);g.fillStyle=fondo||'#2a2430';g.fill();if(f>0){g.beginPath();g.roundRect(x+1,y+1,Math.max(h-2,(w-2)*Math.min(1,f)),h-2,(h-2)/2);g.fillStyle=col||'#7dff8a';g.fill();}};
 UI.vacio=function(g,b,l1,l2){UI.caja(g,b,'hueco');fx(g,l1,b.x+b.w/2,b.y+b.h/2-(l2?4:-4),'#6a4a2a',10,'center','rgba(255,240,200,0)');if(l2)fx(g,l2,b.x+b.w/2,b.y+b.h/2+12,'#8a7a5a',9,'center','rgba(255,240,200,0)');};
 UI.NOM={soldado:'Soldado',lanza:'Lancero',arquero:'Arquero',escudo:'Escudero',jefe:'Jefe',jefeE:'Jefe escudero',jefeL:'Super lancero'};
@@ -1980,9 +1993,9 @@ const EQ={abierto:false,sel:null};
 EQ.abrir=()=>{EQ.sel=null;};EQ.cerrar=()=>{EQ.sel=null;};
 // Puestos: 1 "sigue" + 2 por sala (arriba la última sala, como en la mazmorra).
 // Puestos: 1 "te sigue" + 2 por sala (arriba la última sala, como en la mazmorra). El alto de las filas se ajusta al número de salas.
-EQ.puestos=function(){const E=C.estado,r=[],n=E.salas,top=152,hS=Math.min(60,Math.floor((268-8*n)/n));
+EQ.puestos=function(){const E=C.estado,r=[],n=E.salas,top=126,hS=Math.min(62,Math.floor((300-8*n)/n));
  const ocupa=o=>E.ord.map((v,i)=>v===o?i:-1).filter(i=>i>=0);
- r.push({y:118-2,h:58,sala:-1,fila:ocupa(-1),slots:[{x:132,w:96}]});
+ r.push({y:88,h:58,sala:-1,fila:ocupa(-1),slots:[{x:132,w:96}]});
  for(let k=0;k<n;k++){const sala=n-1-k;r.push({y:top+26+k*(hS+8),h:hS,sala,fila:ocupa(sala),slots:[{x:132,w:96},{x:236,w:96}]});}
  const L=[];for(const f of r)f.slots.forEach((s,j)=>L.push({x:s.x,y:f.y+4,w:s.w,h:f.h-8,sala:f.sala,idx:f.fila[j]===undefined?-1:f.fila[j],cap:f.sala<0?1:2,fila:f.fila}));
  return{filas:r,slots:L};};
@@ -1998,17 +2011,17 @@ EQ.tocar=function(x,y){const p={x,y},E=C.estado;
  EQ.sel=null;};
 EQ.dibujar=function(g,t){const E=C.estado,P=EQ.puestos(),sel=EQ.sel;
  for(const f of P.filas){const cy=f.y+f.h/2,bono=f.sala>=0&&f.fila.length>=2;
-  UI.caja(g,{x:20,y:f.y,w:320,h:f.h},f.sala<0?'oro':'clara');
+  MN.tarjeta(g,{x:20,y:f.y,w:320,h:f.h},f.sala<0?['#8a6a1a','#5a3f08','#f2c230']:bono?['#4a5a2a','#2c3a14','#8be04a']:null);
   // etiqueta de la fila
   const lb={x:28,y:f.y+5,w:96,h:f.h-10};g.save();g.beginPath();g.roundRect(lb.x,lb.y,lb.w,lb.h,8);g.fillStyle='#3a3441';g.fill();g.clip();
   if(f.sala<0){g.translate(52,cy+9);g.scale(.5,.5);D.dragon(g,{x:0,y:0,vx:0,vy:0,t:t,face:1,dirX:1,dirY:0,firing:false,flash:0});}
   else{g.fillStyle='#161a14';const dh=Math.min(28,lb.h-12);g.beginPath();g.moveTo(40,lb.y+lb.h-4);g.lineTo(40,lb.y+lb.h-4-dh+9);g.arc(49,lb.y+lb.h-4-dh+9,9,Math.PI,0);g.lineTo(58,lb.y+lb.h-4);g.closePath();g.fill();g.strokeStyle='#6a6270';g.lineWidth=2;g.stroke();}
   g.restore();g.beginPath();g.roundRect(lb.x,lb.y,lb.w,lb.h,8);g.strokeStyle='#241309';g.lineWidth=1.8;g.stroke();
-  if(f.sala<0){fx(g,'TE SIGUE',80,cy-2,'#ffe9b8',10,'left',null,FT2);fx(g,'a todas',80,cy+11,'#d8d0e4',8,'left');}
+  if(f.sala<0){fx(g,'TE SIGUE',80,cy-2,'#fff',10,'left',null,FT2);fx(g,'a todas',80,cy+11,'#ffe9b8',8,'left');}
   else{fx(g,'SALA '+(f.sala+1),94,cy+(f.h>40?-3:4),'#ffe9b8',11,'center',null,FT2);if(f.h>40)fx(g,bono?'+10% daño':f.fila.length+'/2',94,cy+12,bono?'#8be04a':'#bfb6cc',8.5,'center');}}
  for(const s of P.slots){const es_=sel!==null&&sel===s.idx,vacio=s.idx<0,meta=sel!==null&&vacio&&s.fila.length<s.cap,swap=sel!==null&&!vacio&&!es_;
-  if(vacio){g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,8);g.fillStyle=meta?'rgba(120,220,120,.25)':'rgba(60,45,30,.14)';g.fill();g.setLineDash([5,4]);g.strokeStyle=meta?'#2f9a3a':'#9a8a6a';g.lineWidth=meta?2.6:1.5;g.stroke();g.setLineDash([]);
-   fx(g,meta?'PONER AQUÍ':'libre',s.x+s.w/2,s.y+s.h/2+4,meta?'#2f7a3a':'#9a8a6a',meta?10:9,'center','rgba(255,240,200,0)',meta?FT2:FT);continue;}
+  if(vacio){g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,8);g.fillStyle=meta?'rgba(120,220,120,'+(.2+.12*Math.sin(t*5))+')':'rgba(0,0,0,.22)';g.fill();g.setLineDash([5,4]);g.strokeStyle=meta?'#7fe07a':'#a8906a';g.lineWidth=meta?2.6:1.5;g.stroke();g.setLineDash([]);
+   fx(g,meta?'PONER AQUÍ':'libre',s.x+s.w/2,s.y+s.h/2+4,meta?'#b8ffb0':'#cbb894',meta?10:9,'center','rgba(20,8,2,.8)',meta?FT2:FT);continue;}
   const tp=E.tip[s.idx]||'soldado';g.save();g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,8);g.fillStyle=es_?'#55486a':'#3a3441';g.fill();g.clip();
   const lg=g.createRadialGradient(s.x+30,s.y+s.h/2,2,s.x+30,s.y+s.h/2,46);lg.addColorStop(0,'rgba(125,255,138,.28)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(s.x,s.y,s.w,s.h);
   UI.esq(g,tp,s.x+28,s.y+s.h/2+5+(es_?Math.sin(t*8)*-1.5:0),Math.min(1.15,s.h/44));g.restore();
@@ -2021,12 +2034,15 @@ EQ.dibujar=function(g,t){const E=C.estado,P=EQ.puestos(),sel=EQ.sel;
   fx(g,(UI.NOM[tp]||'Soldado')+'  ·  Nv '+(E.niv[sel]||1),92,462,'#ffe9b8',12,'left',null,FT2);
   const o=E.ord[sel];fx(g,o<0?'Te sigue a todas las salas':'Defiende la sala '+(o+1),92,477,'#bfb6cc',9);
   fx(g,'Vida '+Math.round(B.vida*m)+'   Daño '+Math.round(B.dano*m*10)/10,92,494,'#8be04a',10);
-  fx(g,'Toca un hueco verde para moverlo, u otro esbirro para cambiarlos',180,432,'#2f7a3a',9,'center','rgba(255,240,200,0)');
+  fx(g,'Toca un hueco verde para moverlo, u otro esbirro para cambiarlos',180,432,'#2f7a3a',9,'center','rgba(255,240,200,0)');UI.ayuda(g,0,[['Mover','toca un hueco verde.'],['Cambiar','toca otro esbirro.'],['Al almacén','deja de pelear; lo activas otra vez en el ALMACÉN.'],['A una celda','se vuelve preso y da un bono (gasta 1 poción maldita).']]);
   const ok=C.gem.pm>0&&CU.celdaLibre();btn(g,EQ.bG(),{txt:'AL ALMACÉN',sub:'deja de pelear',col:['#7ab0d8','#3f6f98','#1a3550']});
   btn(g,EQ.bA(),{txt:'A UNA CELDA',sub:ok?'poción maldita x'+C.gem.pm:!CU.celdaLibre()?'sin celda libre':'sin poción maldita',on:ok,conf:confOn('mal'),col:['#b04ad0','#6a1a88','#34084a']});}
  else if(!E.esb)UI.vacio(g,{x:24,y:440,w:312,h:60},'Aún no tienes esbirros','Recluta héroes caídos y actívalos en el ALMACÉN');
- else{UI.ayuda(g,440,[['Mover','toca un esbirro y luego un hueco'],['Cambiar','toca un esbirro y luego otro'],['Juntos','2 en una sala: +10% de daño'],['Te sigue','pelea a tu lado en cualquier sala']]);
-  fx(g,'Esbirros '+E.esb+'/'+CU.cupo()+(E.esb<CU.cupo()?'  ·  te caben '+(CU.cupo()-E.esb)+' más':''),180,552,'#4a2c14',10,'center','rgba(255,240,200,0)');}};
+ else{const b={x:20,y:440,w:320,h:62};MN.tarjeta(g,b);D.craneo(g,b.x+28,b.y+31,11);
+  fx(g,E.esb+' de '+CU.cupo()+' esbirros',b.x+52,b.y+25,'#fff',13,'left','rgba(20,8,2,.9)',FT2);
+  fx(g,E.esb<CU.cupo()?'Te caben '+(CU.cupo()-E.esb)+' más: recluta héroes caídos':'Ejército completo',b.x+52,b.y+43,'#ffe9b8',9,'left','rgba(20,8,2,.8)');
+  fx(g,'Toca un esbirro para moverlo · 2 en una sala = +10% de daño',180,526,'#6a4a2a',9,'center','rgba(255,240,200,0)');}
+ UI.ayuda(g,0,[['Mover','toca un esbirro y luego un hueco libre.'],['Cambiar','toca un esbirro y luego otro: se intercambian.'],['Juntos','dos esbirros en la misma sala pelean con +10% de daño.'],['Te sigue','el de arriba pelea a tu lado en cualquier sala.'],['Al almacén / celda','elige un esbirro y usa los botones de abajo.']]);};
 
 // ===== MOCHILA: guarda lo que ya tienes en la mazmorra y vuelve a colocarlo. =====
 const MO={abierto:false,tab:0,bCerrar:{x:110,y:578,w:140,h:34},tabs:[{x:24,y:90,w:150,h:30},{x:186,y:90,w:150,h:30}]};
@@ -2046,7 +2062,7 @@ MO.tocar=function(x,y){const p={x,y},E=C.estado;
   else{if(E.deco.length>=40){aviso={txt:'Mazmorra llena de decoración',t:1.8};return;}MO.cerrar();T.empezar(it.id,true);}
   return;}};
 MO.dibujar=function(g,t){const E=C.estado;g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);
- marco(g,{x:12,y:46,w:336,h:584},'MOCHILA','Guarda y vuelve a colocar tu decoración');
+ marco(g,{x:12,y:46,w:336,h:584},'MOCHILA','Tu decoración guardada');
  // pestañas grandes con contador
  MO.tabs.forEach((b,i)=>{const on=MO.tab===i,n=i===0?E.deco.length:E.inv.length;UI.caja(g,{x:b.x,y:b.y+6,w:b.w,h:34},on?'oro':'clara',9);if(!on){g.fillStyle='rgba(60,45,30,.15)';g.beginPath();g.roundRect(b.x,b.y+6,b.w,34,9);g.fill();}
   fx(g,i===0?'EN LA MAZMORRA':'EN LA MOCHILA',b.x+12,b.y+28,on?'#4a2c14':'#8a7a5a',10,'left','rgba(255,240,200,0)',FT2);
@@ -2055,16 +2071,16 @@ MO.dibujar=function(g,t){const E=C.estado;g.fillStyle='rgba(10,8,14,.82)';g.fill
  const L=MO.lista();
  if(!L.length){UI.vacio(g,{x:24,y:156,w:312,h:70},MO.tab===0?'Aún no colocaste decoración':'La mochila está vacía',MO.tab===0?'Compra objetos en la TIENDA':'Guarda objetos desde EN LA MAZMORRA');}
  for(let k=0;k<MO.VIS;k++){const it=L[MO.pg*MO.VIS+k];if(!it)break;const d=T.item(it.id),c=MO.card(k);
-  UI.caja(g,c,'clara');
+  MN.tarjeta(g,c);
   g.save();g.beginPath();g.roundRect(c.x+6,c.y+6,c.w-12,52,8);g.fillStyle='#3a3441';g.fill();g.clip();
   const lg=g.createRadialGradient(c.x+c.w/2,c.y+36,2,c.x+c.w/2,c.y+36,44);lg.addColorStop(0,'rgba(120,150,110,.35)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(c.x+6,c.y+6,c.w-12,52);
   const sc=(d.s||1.6)*.8;g.translate(c.x+c.w/2,c.y+40+(d.oy||0)*.8);g.scale(sc,sc);d.dib(g);if(D.LUZ[it.id])D.llama(g,0,D.LUZ[it.id].dy+4,D.LUZ[it.id].k,t);g.restore();
   g.beginPath();g.roundRect(c.x+6,c.y+6,c.w-12,52,8);g.strokeStyle='#241309';g.lineWidth=1.8;g.stroke();
   if(it.n>1){g.beginPath();g.roundRect(c.x+c.w-34,c.y+9,24,14,7);g.fillStyle='#5a7a3a';g.fill();fx(g,'x'+it.n,c.x+c.w-22,c.y+20,'#fff',9,'center','rgba(0,0,0,0)',FT2);}
-  fx(g,d.n,c.x+c.w/2,c.y+72,'#4a2c14',10,'center','rgba(255,240,200,0)',FT2);
+  fx(g,d.n,c.x+c.w/2,c.y+72,'#fff',10,'center','rgba(20,8,2,.9)',FT2);
   btn(g,MO.bAcc(c),{txt:MO.tab===0?'GUARDAR':'COLOCAR',col:MO.tab===0?['#e6b04a','#a8740d','#4a2c08']:['#7acb5a','#3f8a24','#1a4a10']});}
  if(L.length>MO.VIS){const np=Math.ceil(L.length/MO.VIS);btn(g,MO.pgB(-1),{txt:'◀',on:MO.pg>0});btn(g,MO.pgB(1),{txt:'▶',on:MO.pg<np-1});fx(g,'Página '+(MO.pg+1)+' de '+np,180,519,'#4a2c14',10,'center','rgba(255,240,200,0)',FT2);}
- else if(L.length<=6)UI.ayuda(g,L.length<=3?270:386,[['Guardar','lo quita de la mazmorra sin perderlo'],['Colocar','gratis: tú eliges el lugar'],['Vender','en la TIENDA (recibes su valor)']],null,100);
+ UI.ayuda(g,0,[['Guardar','quita un objeto de la mazmorra sin perderlo.'],['Colocar','gratis: tú eliges el lugar.'],['Vender','en la TIENDA (recibes su valor).']]);
  botonX(g,MO.bCerrar);avisoPanel(g);};
 
 // ===== SALAS: panel con SECCIONES (pestañas). Cada sección es un objeto {n,dibujar,tocar}; para añadir más, agrega una a CA.secs. =====
@@ -2075,7 +2091,7 @@ const CA={abierto:false,tab:0,bCerrar:{x:110,y:580,w:140,h:32}};
 CA.mover=null;CA.picker=null;CA.pg=0;CA.VIS=5;
 CA.abrir=sec=>{CA.abierto=true;CA.mover=null;CA.poner=null;CA.picker=null;CA.pg=0;CA.tab=sec||0;EQ.abrir();};CA.cerrar=()=>{CA.abierto=false;CA.solo=false;CA.mover=null;CA.poner=null;CA.picker=null;};
 CA.opt=k=>({x:24,y:112+k*78,w:312,h:70});CA.pgB=d=>({x:d<0?252:296,y:508,w:40,h:22}); // opciones del selector de sala
-CA.paso=()=>C.estado.salas>3?48:56;CA.fila=v=>({x:28,y:196+v*CA.paso(),w:304,h:CA.paso()-6});
+CA.paso=()=>C.estado.salas>3?44:54;CA.fila=v=>({x:28,y:162+v*CA.paso(),w:304,h:CA.paso()-6});
 CA.btn=(v,sd)=>{const f=CA.fila(v);return sd===0?{x:f.x,y:f.y,w:100,h:f.h}:{x:f.x+f.w-100,y:f.y,w:100,h:f.h};};
 // icono de cada sala extra (calabozo = rejas, ritual = alma)
 CA.ico=(g,id,x,y,k,t,col)=>{if(id==='rit')D.alma(g,x,y,.8*k,t);else if(id==='ent')ENT.ico(g,x,y,k,col);else if(id==='arb')ARB.ico(g,x,y,k*1.1,col);else{g.save();g.translate(x,y);g.scale(k,k);g.strokeStyle=col||'#ffe9b8';g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.roundRect(-10,-11,20,22,5);g.stroke();for(const dx of[-4,0,4]){g.beginPath();g.moveTo(dx,-9);g.lineTo(dx,9);g.stroke();}g.restore();}};
@@ -2086,11 +2102,11 @@ CA.veneno=function(i){const E=C.estado,q=E.pris[i];if(C.gem.ve<1){aviso={txt:'No
 
 // ===== PRESOS (pestaña de SALAS): convierte esbirros en presos (poción maldita) y presos en esqueletos (veneno). =====
 const PR={sel:null,fx:[],bMain:{x:24,y:512,w:312,h:46},bVen:{x:24,y:512,w:196,h:46},bLib:{x:228,y:512,w:108,h:46}};
-PR.pot=k=>({x:24+k*160,y:118,w:152,h:40});
-PR.fE=()=>Math.max(1,Math.ceil(Math.max(1,C.estado.esb)/8)); // filas de esbirros
-PR.esb=k=>({x:24+(k%8)*39,y:186+Math.floor(k/8)*44,w:37,h:40});
-PR.yC=()=>186+PR.fE()*44+10; // y de la etiqueta "2 · celda"
-PR.cel=i=>({x:24+(i%3)*105,y:PR.yC()+10+Math.floor(i/3)*54,w:102,h:50});
+PR.pot=k=>({x:24+k*160,y:88,w:152,h:44});
+PR.fE=()=>Math.max(1,Math.ceil(Math.max(1,C.estado.esb)/6)); // filas de esbirros
+PR.esb=k=>({x:24+(k%6)*52.4,y:160+Math.floor(k/6)*56,w:48,h:52});
+PR.yC=()=>160+PR.fE()*56+16; // y de la etiqueta "2 · celda"
+PR.cel=i=>({x:24+(i%3)*105,y:PR.yC()+10+Math.floor(i/3)*62,w:102,h:58});
 PR.hacer=function(a){const E=C.estado,pm=C.gem.pm,ve=C.gem.ve,n=E.pris.length;
  if(a==='mal')EQ.aCelda();
  else if(a==='ven'){if(conf2('ven'+PR.sel,'Toca otra vez: el preso vuelve como esqueleto (almacén)'))CA.veneno(PR.sel);}
@@ -2112,12 +2128,12 @@ PR.dibujar=function(g,t){const E=C.estado,B=C.prisBono(),cap=E.cal.length*3,now=
   fx(g,'x'+n,b.x+b.w-8,b.y+27,n>0?col[3]:'#b03a2a',19,'right','rgba(255,255,255,.7)',FT2);
   if(f)fx(g,'-1',b.x+b.w-10,b.y+13-(1-pl)*12,'#d0281a',18,'right','rgba(255,255,255,.9)',FT2);}
  // PASO 1: esbirros
- PR.paso(g,24,176,1,E.esb?'ELIGE UN ESBIRRO':'NO TIENES ESBIRROS',uso<0&&E.esb>0);
- fx(g,E.esb+'/'+CU.cupo(),336,176,'#8a7a5a',10,'right','rgba(255,240,200,0)');
- if(!E.esb)fx(g,'Recluta héroes caídos para tener esbirros',180,208,'#8a7a5a',10,'center','rgba(255,240,200,0)');
- for(let k=0;k<E.esb;k++){const b=PR.esb(k),sel=esb===k,lk=E.lk[k];g.save();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,7);g.fillStyle=sel?'#4a4258':'#3a3441';g.fill();g.clip();g.translate(b.x+b.w/2,b.y+b.h/2+7);g.scale(.8,.8);D.esqHuesos(g,{vivo:true,a:-.35,lanza:(E.tip[k]==='lanza'||E.tip[k]==='jefeL'),jefe:C.esJ(E.tip[k]),arq:E.tip[k]==='arquero',esc:E.tip[k]==='escudo'||E.tip[k]==='jefeE'});g.restore();
+ PR.paso(g,24,150,1,E.esb?'ELIGE UN ESBIRRO':'NO TIENES ESBIRROS',uso<0&&E.esb>0);
+ fx(g,E.esb+'/'+CU.cupo(),336,150,'#8a7a5a',10,'right','rgba(255,240,200,0)');
+ if(!E.esb)fx(g,'Recluta héroes caídos para tener esbirros',180,190,'#8a7a5a',10,'center','rgba(255,240,200,0)');
+ for(let k=0;k<E.esb;k++){const b=PR.esb(k),sel=esb===k,lk=E.lk[k];g.save();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,7);g.fillStyle=sel?'#4a4258':'#3a3441';g.fill();g.clip();g.translate(b.x+b.w/2,b.y+b.h/2+9);g.scale(1.02,1.02);D.esqHuesos(g,{vivo:true,a:-.35,lanza:(E.tip[k]==='lanza'||E.tip[k]==='jefeL'),jefe:C.esJ(E.tip[k]),arq:E.tip[k]==='arquero',esc:E.tip[k]==='escudo'||E.tip[k]==='jefeE'});g.restore();
   g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,7);g.strokeStyle=sel?'#ffd35c':'#241309';g.lineWidth=sel?3.4:1.6;g.stroke();
-  if(lk)fx(g,'candado',b.x+b.w/2,b.y+b.h-3,'#ffd35c',6.5,'center');}
+  if(lk)candado(g,b.x+b.w-9,b.y+11,.8,'#ffd35c');}
  // PASO 2: celdas
  PR.paso(g,24,yC,2,cap?(esb!==null?'ELIGE UNA CELDA LIBRE':'CELDAS'):'NECESITAS UN CALABOZO',esb!==null);
  if(cap)fx(g,E.pris.length+'/'+cap+' ocupadas',336,yC,'#8a7a5a',10,'right','rgba(255,240,200,0)');
@@ -2126,16 +2142,15 @@ PR.dibujar=function(g,t){const E=C.estado,B=C.prisBono(),cap=E.cal.length*3,now=
   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.fillStyle=q?'#3a3441':m?'rgba(120,220,120,.22)':'rgba(60,45,30,.14)';g.fill();
   if(!q){g.setLineDash([5,4]);g.strokeStyle=m?'#2f9a3a':'#8a7a5a';g.lineWidth=m?2.8:1.4;g.stroke();g.setLineDash([]);fx(g,m?'METER AQUÍ':'LIBRE',c.x+c.w/2,c.y+c.h/2+4,m?'#2f7a3a':'#8a7a5a',m?10:9,'center','rgba(255,240,200,0)',m?FT2:FT);continue;}
   const pt=C.prisTxt(q.t),col=['#9ad0ff','#ff9a7a','#8fd0ff','#ffd35c'][pt[1]];
-  g.save();g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.clip();g.translate(c.x+24,c.y+c.h-3);g.scale(.72,.72);dibH(q.t)(g,{x:0,y:0,face:1,vx:0,vy:0,t:0,state:'walk',st:0});g.restore();
+  g.save();g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.clip();g.translate(c.x+26,c.y+c.h-2);g.scale(.88,.88);dibH(q.t)(g,{x:0,y:0,face:1,vx:0,vy:0,t:0,state:'walk',st:0});g.restore();
   g.strokeStyle='rgba(150,160,170,.5)';g.lineWidth=1.4;for(let k=0;k<3;k++){g.beginPath();g.moveTo(c.x+8+k*13,c.y+3);g.lineTo(c.x+8+k*13,c.y+c.h-3);g.stroke();}
   fx(g,PR.NOM[q.t]||'Soldado',c.x+c.w-5,c.y+19,'#e8e0f0',9,'right');fx(g,pt[0],c.x+c.w-5,c.y+38,col,12,'right','rgba(0,0,0,.8)',FT2);
   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.strokeStyle=sel?'#ffd35c':'#241309';g.lineWidth=sel?3.4:1.8;g.stroke();}
  // BONOS actuales
- const zy=PR.cel(Math.max(0,cap-1)).y+(cap?56:70);g.beginPath();g.roundRect(24,zy,312,32,10);g.fillStyle='#3a2a18';g.fill();g.strokeStyle='#f2c230';g.lineWidth=1.6;g.stroke();
- fx(g,'TUS BONOS',34,zy+20,'#ffe9b8',9,'left',null,FT2);D.moneda(g,100,zy+16,.9);fx(g,'oro x'+B.oro.toFixed(2),109,zy+20,'#ffd35c',10);fx(g,'daño x'+B.dano.toFixed(2),186,zy+20,'#ff9a7a',10);fx(g,'vel x'+B.vel.toFixed(2),262,zy+20,'#8fd0ff',10);
- // AYUDA
- {const hy=zy+44;g.beginPath();g.roundRect(24,hy,312,84,10);g.fillStyle='rgba(60,45,30,.1)';g.fill();g.strokeStyle='#b4a47c';g.lineWidth=1.3;g.stroke();fx(g,'¿CÓMO FUNCIONA?',36,hy+18,'#6a4a2a',10,'left',null,FT2);
-  [['Poción maldita','encarcela a un esbirro'],['Cada preso','da un bono (oro, daño o velocidad)'],['Veneno','lo vuelve esqueleto otra vez'],['Se consiguen','en la tienda de gemas rojas']].forEach((r,i)=>{fx(g,r[0],36,hy+34+i*14,'#4a2c14',9,'left','rgba(255,240,200,0)',FT2);fx(g,r[1],130,hy+34+i*14,'#6a4a2a',9,'left','rgba(255,240,200,0)');});}
+ const zy=PR.cel(Math.max(0,cap-1)).y+(cap?66:74),zb={x:24,y:zy,w:312,h:52};MN.tarjeta(g,zb);
+ fx(g,'TUS BONOS DE PRESOS',zb.x+12,zb.y+17,'#ffe9b8',9,'left','rgba(20,8,2,.9)',FT2);
+ [['ORO','x'+B.oro.toFixed(2),'#ffd35c'],['DAÑO','x'+B.dano.toFixed(2),'#ff9a7a'],['CADENCIA','x'+B.vel.toFixed(2),'#8fd0ff']].forEach((q,i)=>{const x=zb.x+12+i*100;fx(g,q[0],x,zb.y+33,'#d8c9a8',7.5,'left','rgba(20,8,2,.8)',FT2);fx(g,q[1],x,zb.y+46,q[2],12,'left','rgba(20,8,2,.9)',FT2);});
+ UI.ayuda(g,0,[['Poción maldita','encierra a un esbirro en una celda: deja de pelear pero da un bono.'],['Cada preso','da un bono según su tipo: oro, daño o cadencia.'],['Veneno','vuelve a un preso esqueleto (va al almacén).'],['Se consiguen','en la tienda de gemas rojas.']]);
  // ACCIÓN
  if(uso<0){btn(g,PR.bMain,{txt:E.esb?'ELIGE UN ESBIRRO ARRIBA':'AÚN NO HAY ESBIRROS',sub:'o toca un preso para cambiarlo',on:false});}
  else if(uso===0){const tp=C.prisTxt(E.tip[esb]||'soldado'),ok=C.gem.pm>0&&CU.celdaLibre()&&!E.lk[esb],n=C.gem.pm;
@@ -2146,7 +2161,7 @@ PR.dibujar=function(g,t){const E=C.estado,B=C.prisBono(),cap=E.cal.length*3,now=
   btn(g,PR.bLib,{txt:'LIBERAR',sub:'pierdes el bono',conf:confOn('lib'+pre),col:['#e0705a','#a8362a','#4a110e']});}
  avisoPanel(g,568);}
 // ----- sección SALAS -----
-CA.rowConst=k=>{const n=C.estado.salas,y0=CA.fila(n-1).y+CA.paso()+10;return{x:24,y:y0+16+k*44,w:312,h:40};}; // filas de PARA CONSTRUIR (se pueden tocar)
+CA.rowConst=k=>{const n=C.estado.salas,y0=CA.fila(n-1).y+CA.paso()+8;return{x:24,y:y0+14+k*46,w:312,h:42};}; // filas de PARA CONSTRUIR (se pueden tocar)
 CA.secs=[
 {n:'SALAS',
  tocar(p){const E=C.estado,n=E.salas;
@@ -2164,31 +2179,37 @@ CA.secs=[
   if((CA.mover||CA.poner)&&p.y>120){CA.mover=null;CA.poner=null;}},
  dibujar(g,t){const E=C.estado,n=E.salas;
   // 1) próxima sala grande (se compra en la puerta sellada de arriba de la mazmorra)
-  {const b={x:24,y:118,w:312,h:56},max=n>=C.eco.max,c=max?0:C.costo(),ok=!max&&E.oro>=c;UI.caja(g,b,max?'verde':ok?'oro':'clara');
-   fx(g,max?'MAZMORRA COMPLETA':'PRÓXIMA SALA: '+(n+1),36,b.y+20,'#4a2c14',12,'left','rgba(255,240,200,0)',FT2);fx(g,n+' de '+C.eco.max+' salas',324,b.y+20,'#6a4a2a',10,'right','rgba(255,240,200,0)');
-   if(max)fx(g,'Ya tienes todas las salas. Mejóralas con calabozos y ritual.',36,b.y+40,'#2f6a1e',9,'left','rgba(255,240,200,0)');
-   else{D.moneda(g,42,b.y+38,1);fx(g,Math.min(E.oro,c)+' / '+c,52,b.y+42,ok?'#2f7a3a':'#8a4a2a',10,'left','rgba(255,240,200,0)',FT2);UI.barra(g,130,b.y+34,110,9,E.oro/c,ok?'#5fd070':'#f2c230','#cdbf98');
-    fx(g,ok?'¡Toca la puerta sellada!':'puerta sellada arriba',324,b.y+42,ok?'#2f7a3a':'#8a7a5a',8.5,'right','rgba(255,240,200,0)');}}
+  {const b={x:24,y:86,w:312,h:56},max=n>=C.eco.max,c=max?0:C.costo(),ok=!max&&E.oro>=c;MN.tarjeta(g,b,max?['#3f6a3a','#244a22','#102a10']:ok?['#8a6a1a','#5a3f08','#f2c230']:null);
+   g.save();g.translate(b.x+28,b.y+28);g.scale(1.6,1.6);HUDIC.sa(g,0,0);g.restore();
+   fx(g,max?'MAZMORRA COMPLETA':'PRÓXIMA SALA: '+(n+1),b.x+54,b.y+22,'#fff',13,'left','rgba(20,8,2,.9)',FT2);fx(g,n+' / '+C.eco.max,b.x+b.w-12,b.y+22,'#ffe9b8',11,'right','rgba(20,8,2,.9)',FT2);
+   if(max)fx(g,'Ahora mejóralas con salas laterales',b.x+54,b.y+42,'#d8f4c8',9.5,'left','rgba(20,8,2,.8)');
+   else{UI.barra(g,b.x+54,b.y+32,120,10,E.oro/c,ok?'#7fe07a':'#f2c230','#1a120a');D.moneda(g,b.x+186,b.y+37,1);fx(g,MN.num(Math.min(E.oro,c))+' / '+MN.num(c),b.x+196,b.y+41,ok?'#b8ffb0':'#ffe9b8',10,'left','rgba(20,8,2,.9)',FT2);
+    fx(g,ok?'¡Toca la puerta sellada de arriba!':'Se compra en la puerta sellada de arriba',b.x+54,b.y+52,ok?'#b8ffb0':'#d8c9a8',8,'left','rgba(20,8,2,.8)');}}
   // 2) mapa: cada sala con sus dos lados
-  UI.titulo(g,24,190,CA.mover?'ELIGE UN LADO LIBRE':'TUS SALAS Y SUS LADOS',null,true,CA.mover?'gratis':'');
+  UI.titulo(g,24,158,CA.mover?'ELIGE UN LADO LIBRE':CA.poner?'¿DÓNDE LA PONGO?':'TUS SALAS',null,true,CA.mover||CA.poner?'toca un lado libre':'lados: toca + para construir');
   for(let v=0;v<n;v++){const f=CA.fila(v),r=n-1-v,cy=f.y+f.h/2;
    const cb={x:f.x+104,y:f.y,w:f.w-208,h:f.h};UI.caja(g,cb,'oscura',8);
-   fx(g,'SALA',cb.x+cb.w/2,cy-3,'#bfb6cc',9,'center');fx(g,String(r+1),cb.x+cb.w/2,cy+14,'#ffe9b8',16,'center',null,FT2);
+   fx(g,'SALA',cb.x+cb.w/2,cy-4,'#bfb6cc',8,'center',null,FT2);fx(g,String(r+1),cb.x+cb.w/2,cy+13,'#ffe9b8',16,'center',null,FT2);
    g.strokeStyle='#7a5a34';g.lineWidth=3;g.beginPath();g.moveTo(f.x+100,cy);g.lineTo(cb.x,cy);g.moveTo(cb.x+cb.w,cy);g.lineTo(f.x+f.w-100,cy);g.stroke(); // pasillos
    for(const sd of[0,1]){const b=CA.btn(v,sd),occ=C.salaEn(r,sd),mv=!occ&&(CA.mover||CA.poner),sel=occ&&CA.mover&&CA.mover.t===occ.t&&CA.mover.i===occ.i;
-    if(!occ){g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.fillStyle=mv?'rgba(120,220,120,.25)':'rgba(60,45,30,.12)';g.fill();g.setLineDash([5,4]);g.strokeStyle=mv?'#2f9a3a':'#9a8a6a';g.lineWidth=mv?2.6:1.5;g.stroke();g.setLineDash([]);
+    if(!occ){const pu=mv?.5+.5*Math.sin(t*5):0;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.fillStyle=mv?'rgba(120,220,120,'+(.18+.14*pu)+')':'rgba(60,45,30,.1)';g.fill();g.setLineDash([5,4]);g.strokeStyle=mv?'#2f9a3a':'#a8987a';g.lineWidth=mv?2.6:1.4;g.stroke();g.setLineDash([]);
      if(mv)fx(g,CA.poner?'PONER AQUÍ':'MOVER AQUÍ',b.x+b.w/2,cy+4,'#2f7a3a',10,'center','rgba(255,240,200,0)',FT2);
-     else{g.strokeStyle='#a9740d';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(b.x+b.w/2-6,cy-5);g.lineTo(b.x+b.w/2+6,cy-5);g.moveTo(b.x+b.w/2,cy-11);g.lineTo(b.x+b.w/2,cy+1);g.stroke();fx(g,'construir',b.x+b.w/2,cy+14,'#8a7a5a',8.5,'center','rgba(255,240,200,0)');}
+     else{g.beginPath();g.arc(b.x+b.w/2,cy,10,0,7);g.fillStyle='rgba(217,162,27,.18)';g.fill();g.strokeStyle='#b8820f';g.lineWidth=2.6;g.lineCap='round';g.beginPath();g.moveTo(b.x+b.w/2-5,cy);g.lineTo(b.x+b.w/2+5,cy);g.moveTo(b.x+b.w/2,cy-5);g.lineTo(b.x+b.w/2,cy+5);g.stroke();}
      continue;}
     const col=occ.t.col;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);const gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,sel?'#2a6a96':col[0]);gr.addColorStop(1,sel?'#173a50':'#1d1822');g.fillStyle=gr;g.fill();g.strokeStyle=sel?'#7fd0ff':col[1];g.lineWidth=sel?3:2;g.stroke();
-    CA.ico(g,occ.t.id,b.x+20,cy,f.h>44?1:.8,t,col[2]);fx(g,sel?'MOVIENDO':occ.t.corto||occ.t.n,b.x+38,cy-2,sel?'#d6f1ff':col[2],9,'left',null,FT2);
-    fx(g,occ.t.id==='cal'?(E.pris.filter((q,i)=>Math.floor(i/3)===occ.i).length)+'/3 presos':occ.t.id==='rit'?(E.alm|0)+' almas':occ.t.id==='arb'?(E.arb.f>0?'¡fruta lista!':'+'+E.arb.b+' vida máx'):'x'+(1+C.ent.paso*E.ent.n).toFixed(1),b.x+38,cy+11,'#d8d0e4',8,'left');}}
+    CA.ico(g,occ.t.id,b.x+19,cy,f.h>44?1:.8,t,col[2]);fx(g,sel?'MOVIENDO':occ.t.corto||occ.t.n,b.x+36,cy-2,sel?'#d6f1ff':col[2],9,'left',null,FT2);
+    fx(g,occ.t.id==='cal'?(E.pris.filter((q,i)=>Math.floor(i/3)===occ.i).length)+'/3 presos':occ.t.id==='rit'?(E.alm|0)+' almas':occ.t.id==='arb'?(E.arb.f>0?'¡fruta lista!':'+'+E.arb.b+' vida máx'):'x'+(1+C.ent.paso*E.ent.n).toFixed(1),b.x+36,cy+11,'#d8d0e4',8,'left');}}
   // 3) qué se puede construir
-  const y0=CA.fila(n-1).y+CA.paso()+10;UI.titulo(g,24,y0+8,'PARA CONSTRUIR',null,true,'toca una para comprarla');
-  C.salasExtra.forEach((o,k)=>{const y=y0+16+k*44,c=o.costo(),b={x:24,y,w:312,h:40},sel=CA.poner===o;g.beginPath();g.roundRect(b.x,b.y+2,b.w,b.h,9);g.fillStyle='rgba(0,0,0,.3)';g.fill();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.fillStyle=o.col[0];g.fill();g.strokeStyle=sel?'#fff3b0':o.col[1];g.lineWidth=sel?3:1.8;g.stroke();g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.roundRect(b.x+4,b.y+3,b.w-8,7,4);g.fill();if(sel){fx(g,'ELIGE DÓNDE ↑',b.x+b.w-8,b.y+13,'#fff3b0',8,'right',null,FT2);}
-   CA.ico(g,o.id,b.x+20,b.y+20,.9,t,o.col[2]);fx(g,o.n+'  '+o.cont(),b.x+38,b.y+17,o.col[2],11,'left',null,FT2);if(c!==null&&!((MN.d().vs||{})[o.id])){g.beginPath();g.roundRect(b.x+b.w-50,b.y-6,42,14,7);g.fillStyle='#e0382c';g.fill();g.strokeStyle='#fff';g.lineWidth=1.4;g.stroke();fx(g,'NUEVA',b.x+b.w-29,b.y+4.5,'#fff',8,'center','rgba(80,10,6,.8)',FT2);}fx(g,o.d,b.x+38,b.y+31,'#d8d0e4',8,'left');
-   if(c===null)fx(g,'COMPLETO',b.x+b.w-8,b.y+24,'#9fe09a',10,'right',null,FT2);else{D.moneda(g,b.x+b.w-58,b.y+20,.9);fx(g,c>=10000?Math.round(c/1000)+'k':String(c),b.x+b.w-48,b.y+24,E.oro>=c?'#ffe27a':'#ff9a8a',10,'left',null,FT2);}});
-  if(y0+16+C.salasExtra.length*44+64<570)UI.ayuda(g,y0+16+C.salasExtra.length*44+4,[['Construir','toca un + al lado de una sala'],['Mover','toca una sala lateral y luego otro lado']]);}},
+  const y0=CA.fila(n-1).y+CA.paso()+8;UI.titulo(g,24,y0+6,'SALAS LATERALES',null,true,'toca una para comprarla');
+  C.salasExtra.forEach((o,k)=>{const b=CA.rowConst(k),c=o.costo(),sel=CA.poner===o,ok=c!==null&&E.oro>=c;
+   g.beginPath();g.roundRect(b.x,b.y+3,b.w,b.h,10);g.fillStyle='rgba(0,0,0,.3)';g.fill();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,10);const gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,o.col[0]);gr.addColorStop(1,'#1d1822');g.fillStyle=gr;g.fill();g.strokeStyle=sel?'#fff3b0':o.col[1];g.lineWidth=sel?3:1.8;g.stroke();
+   g.beginPath();g.arc(b.x+22,b.y+b.h/2,15,0,7);g.fillStyle='rgba(0,0,0,.35)';g.fill();CA.ico(g,o.id,b.x+22,b.y+b.h/2,.85,t,o.col[2]);
+   fx(g,o.n,b.x+44,b.y+18,'#fff',11.5,'left','rgba(20,8,2,.9)',FT2);g.font='11.5px '+FT2;fx(g,o.cont(),b.x+50+g.measureText(o.n).width,b.y+18,o.col[2],10,'left','rgba(20,8,2,.9)');
+   fx(g,sel?'Ahora toca un lado libre arriba ↑':o.dc,b.x+44,b.y+33,sel?'#fff3b0':'#d8d0e4',8.5,'left','rgba(20,8,2,.8)');
+   if(c!==null&&!((MN.d().vs||{})[o.id])){g.beginPath();g.roundRect(b.x+b.w-46,b.y-7,40,14,7);g.fillStyle='#e0382c';g.fill();g.strokeStyle='#fff';g.lineWidth=1.4;g.stroke();fx(g,'NUEVA',b.x+b.w-26,b.y+3.5,'#fff',8,'center','rgba(80,10,6,.8)',FT2);}
+   const pb={x:b.x+b.w-70,y:b.y+10,w:62,h:22};g.beginPath();g.roundRect(pb.x,pb.y,pb.w,pb.h,11);g.fillStyle=c===null?'rgba(60,140,60,.55)':ok?'rgba(0,0,0,.5)':'rgba(90,20,20,.55)';g.fill();g.strokeStyle=c===null?'#9fe09a':ok?'#f2c230':'#ff9a8a';g.lineWidth=1.4;g.stroke();
+   if(c===null)fx(g,'✓ LISTO',pb.x+pb.w/2,pb.y+15,'#d8ffd0',9.5,'center',null,FT2);else{D.moneda(g,pb.x+12,pb.y+11,.8);fx(g,MN.num(c),pb.x+22,pb.y+15.5,ok?'#ffe27a':'#ff9a8a',10.5,'left',null,FT2);}});
+  UI.ayuda(g,0,[['Sala grande','se compra en la puerta sellada de arriba de la mazmorra. Cada sala nueva da +15% de oro por héroe.'],['Salas laterales','se ponen a los lados de una sala. Toca una de la lista y luego un lado libre (+).'],['Mover','toca una sala lateral y luego otro lado libre. Es gratis.']]);}},
 {n:'ESBIRROS',tocar:p=>EQ.tocar(p.x,p.y),dibujar:(g,t)=>EQ.dibujar(g,t)},
 {n:'PRESOS',
  // Todo en una sola pantalla: pociones arriba (cuántas tienes), esbirros, celdas y UN botón de acción con su costo.
@@ -2209,8 +2230,8 @@ CA.tocar=function(x,y){const p={x,y},E=C.estado;
  if(!CA.solo){const tb=pestanasR(CA.secs.length,82);for(let i=0;i<tb.length;i++)if(dentro(p,tb[i])){if(CA.tab!==i){CA.tab=i;CA.mover=null;PR.sel=null;if(i===0)EQ.sel=null;}return;}}
  CA.secs[CA.tab].tocar(p);};
 CA.dibujar=function(g,t){const E=C.estado;g.fillStyle='rgba(10,8,14,.84)';g.fillRect(0,0,C.W,C.H);
- marco(g,{x:12,y:46,w:336,h:584},CA.solo?['SALAS','ESBIRROS','PRESOS'][CA.tab]:'SALAS',['Acomoda tus salas','Dónde pelea cada esbirro · a celda o almacén','Esbirros ⇄ presos (celdas y bonos)'][CA.tab]||'');
- if(CA.solo)MN.cabecera(g,CA.tab);else pestanas(g,CA.secs.map(s=>s.n),CA.tab,82);
+ marco(g,{x:12,y:46,w:336,h:584},CA.solo?['SALAS','ESBIRROS','PRESOS'][CA.tab]:'SALAS',['Construye y acomoda','Dónde pelea cada uno','Encierra esbirros por bonos'][CA.tab]||'');
+ if(!CA.solo)pestanas(g,CA.secs.map(s=>s.n),CA.tab,82);
  CA.secs[CA.tab].dibujar(g,t);
  if(CA.picker)CA.dibujarPicker(g,t);
  else{botonX(g,CA.bCerrar);avisoPanel(g,566);}};
@@ -2275,21 +2296,20 @@ ST.filas=function(){const E=C.estado,m=dr.mult||1,B=C.prisBono(),f=n=>(Math.roun
 // pestañas: TÚ (tú + daño) · MAZMORRA (oro, mazmorra, conquista) · GEMAS. Arriba, 4 fichas con lo más importante.
 ST.grupos=[['TÚ','DAÑO'],['ORO','MAZMORRA','CONQUISTA'],['GEMAS ROJAS']];
 ST.dibujar=function(g,t){const E=C.estado;g.fillStyle='rgba(10,8,14,.84)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:578},'DATOS','Todo lo que influye en tu partida');
- const ficha=(x,y,tit,val,sub,col,fn)=>{const b={x,y,w:152,h:54};UI.caja(g,b,'oscura');fx(g,tit,x+10,y+16,'#bfb6cc',9,'left',null,FT2);fx(g,val,x+10,y+38,col,16,'left',null,FT2);if(sub)fx(g,sub,x+b.w-8,y+38,'#d8d0e4',8.5,'right');if(fn)fn(b);};
- ficha(24,92,'VIDA',Math.max(0,Math.round(dr.vida))+'/'+Math.round(dr.vidaMax),'',' #7dff8a'.trim(),b=>UI.barra(g,b.x+10,b.y+44,b.w-20,5,dr.vida/dr.vidaMax));
- ficha(184,92,'DAÑO','x'+(dr.mult||1).toFixed(2),'multiplicador','#ffd35c');
- ficha(24,152,'ORO',String(E.oro),'+'+C.premioOro()+' por héroe','#ffe27a');
- ficha(184,152,'OLEADA',String(E.oleada),'récord '+Math.max(E.oleada,C.gem.maxOla||0),'#8fd0ff');
+ const ficha=(x,y,tit,val,sub,col,ic,fn)=>{const b={x,y,w:152,h:56};MN.tarjeta(g,b);ic(x+20,y+28);fx(g,tit,x+38,y+17,'#d8c9a8',8.5,'left','rgba(20,8,2,.8)',FT2);fx(g,val,x+38,y+37,col,15,'left','rgba(20,8,2,.9)',FT2);if(sub)fx(g,sub,x+38,y+49,'#ffe9b8',7.5,'left','rgba(20,8,2,.8)');if(fn)fn(b);};
+ ficha(24,86,'VIDA',Math.max(0,Math.round(dr.vida))+'/'+Math.round(dr.vidaMax),'',' #9fe09a'.trim(),(x,y)=>MN.corazon(g,x,y,1.4,'#e8433a'),b=>UI.barra(g,b.x+38,b.y+44,b.w-48,5,dr.vida/dr.vidaMax,'#7fe07a','#1a120a'));
+ ficha(184,86,'DAÑO','x'+(dr.mult||1).toFixed(2),'multiplicador total','#ffd35c',(x,y)=>{g.strokeStyle='#ffd8c8';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(x-6,y+8);g.lineTo(x+6,y-8);g.stroke();g.strokeStyle='#ff9a7a';g.lineWidth=2.4;g.beginPath();g.moveTo(x-5,y-1);g.lineTo(x+2,y+5);g.stroke();});
+ ficha(24,148,'ORO',MN.num(E.oro),'+'+C.premioOro()+' por héroe','#ffe27a',(x,y)=>D.moneda(g,x,y,1.8));
+ ficha(184,148,'OLEADA',String(E.oleada),'récord '+Math.max(E.oleada,C.gem.maxOla||0),'#8fd0ff',(x,y)=>D.craneo(g,x,y,9));
  pestanas(g,['TÚ','MAZMORRA','GEMAS'],ST.tab,214);
- const quiero=ST.grupos[ST.tab];let y=262,sec=null,k=0;
- for(const f of ST.filas()){if(f.length===1){sec=f[0];if(!quiero.includes(sec))continue;
-   fx(g,sec,30,y,'#8a6a3a',10,'left','rgba(255,240,200,0)',FT2);g.strokeStyle='rgba(90,60,30,.35)';g.lineWidth=1;g.beginPath();g.moveTo(30+g.measureText(sec).width+8,y-4);g.lineTo(330,y-4);g.stroke();y+=14;k=0;continue;}
-  if(!quiero.includes(sec)||y>560)continue;
-  if(k%2===0){g.fillStyle='rgba(60,45,30,.08)';g.fillRect(24,y-11,312,15);}k++;
-  const sub=f[0].startsWith('  ');fx(g,f[0].trim(),sub?42:30,y,sub?'#8a7a5a':'#4a2c14',sub?9:10,'left','rgba(255,240,200,0)');
-  fx(g,String(f[1]),330,y,f[2]&&f[2]!=='#c9d4c0'?ST.oscuro(f[2]):'#2a1a05',10,'right','rgba(255,240,200,0)');y+=15;}
- const tips=[[['Más daño','esbirros en tu sala (+10% cada uno)'],['','y presos lanceros o jefes']],[['Más oro','presos soldado y más salas'],['Cuidado','desde la oleada '+(C.eco.sinRobo+1)+' roban tu oro']],[['Gemas','se ganan en la CONQUISTA'],['Sirven para','pociones, mascotas y ascender']]][ST.tab];
- if(y<500)UI.ayuda(g,Math.max(y+6,440),tips,'CONSEJO',110);
+ // filas agrupadas en tarjetas oscuras
+ const quiero=ST.grupos[ST.tab],G=[];let cur=null;for(const f of ST.filas()){if(f.length===1){cur={n:f[0],L:[]};if(quiero.includes(f[0]))G.push(cur);continue;}if(cur)cur.L.push(f);}
+ const tot=G.reduce((a,q)=>a+q.L.length,0),rh=tot*15+G.length*30>360?13:15;let y=250;
+ for(const q of G){const h=24+q.L.length*rh+4;if(y+h>612)break;const b={x:20,y,w:320,h};MN.tarjeta(g,b);fx(g,q.n,b.x+12,b.y+17,'#ffe27a',10,'left','rgba(20,8,2,.9)',FT2);
+  q.L.forEach((f,k)=>{const yy=b.y+33+k*rh,sub=f[0].startsWith('  ');if(k%2===0){g.fillStyle='rgba(255,255,255,.04)';g.fillRect(b.x+6,yy-rh+3,b.w-12,rh);}
+   fx(g,f[0].trim(),b.x+(sub?24:12),yy,sub?'#bfae8c':'#f0dfb8',sub?8.5:9.5,'left','rgba(20,8,2,.8)');fx(g,String(f[1]),b.x+b.w-12,yy,f[2]||'#fff',9.5,'right','rgba(20,8,2,.9)');});
+  y+=h+8;}
+ UI.ayuda(g,0,[['Más daño','esbirros en tu sala (+10% cada uno) y presos lanceros o jefes.'],['Más oro','presos soldado, más salas y el gato negro.'],['Cuidado','desde la oleada '+(C.eco.sinRobo+1)+' los héroes intentan robar tu oro.'],['Gemas rojas','se ganan en la CONQUISTA: pociones, mascotas y ascender.']],'CONSEJOS');
  botonX(g,ST.bCerrar);};
 // los colores claros de las filas (pensados para fondo oscuro) se oscurecen para leerse sobre el pergamino
 ST.oscuro=c=>({'#7dff8a':'#2f8a3a','#ffd35c':'#a8740d','#ff9a7a':'#b0442c','#8fd0ff':'#2f6a8a','#ffe27a':'#8a6a10','#7fd8c8':'#2a7a6a','#ff8a7a':'#a0352c','#ff8a9a':'#b02a44'})[c]||'#2a1a05';
@@ -2321,7 +2341,7 @@ RI.comprar=function(id){const q=C.estado.rit;if(!q)return;
 RI.tocar=function(x,y){const p={x,y},E=C.estado,q=E.rit;
  if(RI.pick&&q){RI.tocarPick(p);return;}
  if(dentro(p,RI.bCerrar)||x<10||x>350||y<30||y>630){RI.cerrar();return;}
- if(!q){if(dentro(p,RI.bSalas)){RI.cerrar();CA.abrir();}return;}
+ if(!q){if(dentro(p,RI.bSalas)){RI.cerrar();CA.solo=true;CA.abrir(0);}return;}
  for(let i=0;i<C.alma.max;i++)if(dentro(p,RI.slot(i))){RI.pick={i};RI.pg2=0;return;} // elegir/cambiar oficiante sin salir del panel
  const O=RI.opciones();
  if(O.length>RI.VIS){if(dentro(p,{x:296,y:318,w:40,h:20})&&RI.pag>0){RI.pag--;return;}if(dentro(p,{x:252,y:318,w:40,h:20})&&(RI.pag+1)*RI.VIS<O.length){RI.pag++;return;}}
@@ -2380,11 +2400,14 @@ RI.vista=function(g,t,x,y,w,h){const q=C.estado.rit,on=q.sk.length>0,cx=x+w/2,cy
  g.restore();g.beginPath();g.roundRect(x,y,w,h,12);g.strokeStyle='#241309';g.lineWidth=2.4;g.stroke();};
 RI.dibujar=function(g,t){const E=C.estado,q=E.rit;g.fillStyle='rgba(10,8,14,.84)';g.fillRect(0,0,C.W,C.H);
  marco(g,{x:12,y:46,w:336,h:584},'RITUAL DE ALMAS',q?'Nivel '+(q.n+1)+' · almas: '+E.alm:'Aún no lo has construido');
- if(!q){g.textAlign='center';g.fillStyle='#6a4a2a';g.font='13px '+FT;g.fillText('El ritual es una sala extra a un lado de tu mazmorra',180,150);
-  g.fillStyle='#8a7a5a';g.font='11px '+FT;for(const[i,l]of['Hasta 3 esqueletos oficiantes invocan almas (muy despacio).','Con almas subes de nivel a tus esqueletos;','con almas y gemas rojas los ascienden.','Los oficiantes no pelean ni dan bonos. No entran jefes.','Se construye y se mueve desde el panel SALAS.'].entries())g.fillText(l,180,184+i*20);
-  D.alma(g,180,290,1.6,t);const b=RI.bSalas;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,11);g.fillStyle='#d9a21b';g.fill();g.strokeStyle='#8f640c';g.lineWidth=2;g.stroke();g.fillStyle='#2a1a05';g.font='13px '+FT;g.fillText('IR A SALAS ('+C.alma.ritual.costo+')',b.x+b.w/2,b.y+27);
+ if(!q){const v={x:24,y:84,w:312,h:150};MN.tarjeta(g,v,['#3b2a66','#1d1530','#b58aff']);g.save();g.beginPath();g.roundRect(v.x,v.y,v.w,v.h,12);g.clip();
+   const lg=g.createRadialGradient(180,v.y+80,4,180,v.y+80,120);lg.addColorStop(0,'rgba(127,231,214,.35)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(v.x,v.y,v.w,v.h);
+   g.strokeStyle='rgba(127,231,214,.5)';g.lineWidth=2;g.beginPath();g.ellipse(180,v.y+112,70,16,0,0,7);g.stroke();for(let i=0;i<3;i++){const an=t*.8+i*2.09;D.alma(g,180+Math.cos(an)*54,v.y+60+Math.sin(an*1.3)*10,.7,t+i);}D.alma(g,180,v.y+70,1.5,t);g.restore();
+  fx(g,'Aún no tienes el ritual',180,262,'#4a2c14',14,'center','rgba(255,240,200,0)',FT2);
+  [['Oficiantes','hasta 3 esqueletos invocan almas, poco a poco.'],['Almas','suben de nivel y ascienden a tus esqueletos.'],['Ojo','los oficiantes no pelean. Los jefes no entran.']].forEach((r,i)=>{const b={x:24,y:276+i*38,w:312,h:32};UI.caja(g,b,'clara',9);D.alma(g,b.x+16,b.y+16,.45,t);fx(g,r[0],b.x+32,b.y+20,'#4a2c14',10,'left','rgba(255,240,200,0)',FT2);fx(g,r[1],b.x+108,b.y+20,'#6a4a2a',9,'left','rgba(255,240,200,0)');});
+  RI.bSalas.y=404;btn(g,RI.bSalas,{txt:'CONSTRUIR EN SALAS',sub:'cuesta '+MN.num(C.alma.ritual.costo)+' de oro',on:C.estado.oro>=C.alma.ritual.costo,col:['#9a62e0','#5a2a98','#2a1050']});
   botonX(g,RI.bCerrar);avisoPanel(g,572);return;}
- RI.vista(g,t,24,60,312,112);
+ RI.vista(g,t,24,80,312,94);
  // almas y ritmo
  D.alma(g,42,196,1,t);g.textAlign='left';g.fillStyle='#2a1a05';g.font='22px '+FT;g.fillText(E.alm,60,205);g.font='9px '+FT;g.fillStyle='#6a4a2a';g.fillText('ALMAS',60,189);
  const v=RI.ritmo();g.textAlign='right';g.font='11px '+FT;g.fillStyle='#4a2c14';g.fillText(v?'Próxima en '+RI.mmssd((1-q.p)/v)+'  ·  '+(1+(q.ex|0))+' cada '+RI.mmssd(1/v):'Sin oficiantes: no produce',334,193);
@@ -2405,13 +2428,14 @@ RI.dibujar=function(g,t){const E=C.estado,q=E.rit;g.fillStyle='rgba(10,8,14,.84)
   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,10);
   if(!o){g.fillStyle='rgba(60,45,30,.12)';g.fill();g.setLineDash([5,4]);g.strokeStyle='#8a7a5a';g.lineWidth=1.4;g.stroke();g.setLineDash([]);g.textAlign='center';g.fillStyle='#9a8a6a';g.font='10px '+FT;g.fillText('Espacio para futuras opciones del ritual',c.x+c.w/2,c.y+c.h/2+3);continue;}
   const mx=o.costo===null,ok=!mx&&E.oro>=o.costo.oro&&E.alm>=o.costo.alm,R=!!o.rojo;
-  const gr=g.createLinearGradient(0,c.y,0,c.y+c.h);gr.addColorStop(0,R?'#5a2020':'#f8eed0');gr.addColorStop(1,R?'#3a1212':'#eadbb0');g.fillStyle=gr;g.fill();g.strokeStyle=R?'#ff6a58':'#7a5a34';g.lineWidth=R?2.4:1.8;g.stroke();
-  fx(g,o.n,c.x+10,c.y+17,R?'#ffd8d0':'#4a2c14',13,'left',R?'rgba(40,0,0,.8)':'rgba(255,240,200,0)');fx(g,o.d,c.x+10,c.y+30,R?'#e8a89a':'#7a5a3a',9,'left','rgba(255,240,200,0)');
-  if(!o.max){fx(g,'Nivel '+(o.nivel+1)+' · '+o.efecto,c.x+14,c.y+46,'#4a2c14',10,'left','rgba(255,240,200,0)');}else{const sp=Math.min(13,110/(o.max+1));for(let k=0;k<o.max;k++){g.beginPath();g.arc(c.x+14+k*sp,c.y+43,Math.min(4,sp*.38),0,7);g.fillStyle=k<o.nivel?(R?'#ff5a48':'#7a4ac0'):(R?'#6a3030':'#cdbf98');g.fill();g.strokeStyle=R?'#2a0808':'#4a2c14';g.lineWidth=1;g.stroke();}
-  fx(g,o.efecto,c.x+14+(o.max+1)*sp+6,c.y+46,R?'#ffb8a8':'#4a2c14',10,'left','rgba(255,240,200,0)');}
+  const gr=g.createLinearGradient(0,c.y,0,c.y+c.h);gr.addColorStop(0,R?'#5a2020':'#6a4326');gr.addColorStop(1,R?'#3a1212':'#3f2614');g.fillStyle=gr;g.fill();g.strokeStyle=R?'#ff6a58':'#241309';g.lineWidth=R?2.4:1.8;g.stroke();
+  fx(g,o.n,c.x+10,c.y+17,R?'#ffd8d0':'#fff',13,'left','rgba(20,8,2,.85)',FT2);fx(g,o.d,c.x+10,c.y+30,R?'#e8a89a':'#f0dfb8',8.5,'left','rgba(20,8,2,.7)');
+  if(!o.max){fx(g,'Nivel '+(o.nivel+1)+' · '+o.efecto,c.x+14,c.y+46,'#ffe27a',10,'left','rgba(20,8,2,.85)');}else{const sp=Math.min(13,110/(o.max+1));for(let k=0;k<o.max;k++){g.beginPath();g.arc(c.x+14+k*sp,c.y+43,Math.min(4,sp*.38),0,7);g.fillStyle=k<o.nivel?(R?'#ff5a48':'#7a4ac0'):(R?'#6a3030':'#cdbf98');g.fill();g.strokeStyle=R?'#2a0808':'#4a2c14';g.lineWidth=1;g.stroke();}
+  fx(g,o.efecto,c.x+14+(o.max+1)*sp+6,c.y+46,R?'#ffb8a8':'#ffe27a',10,'left','rgba(20,8,2,.85)');}
   const b=RI.bBuy(i);
   if(mx)btn(g,b,{txt:'MÁXIMO',on:false});
   else btn(g,b,{txt:o.id==='sup'&&!o.nivel?'DESBLOQUEAR':'MEJORAR',sub:' ',on:ok,conf:confOn(o.key),col:R?['#ff6a58','#a01c14','#4a0a08']:['#9a62e0','#5a2a98','#2a1050'],subf:(gg,x,y,w,h)=>{D.moneda(gg,x+10,y+h-9,.8);fx(gg,o.costo.oro>=1000000?(o.costo.oro/1000000).toFixed(1).replace('.0','')+'M':o.costo.oro>=1000?Math.round(o.costo.oro/1000)+'k':o.costo.oro,x+17,y+h-5,E.oro>=o.costo.oro?'#ffe27a':'#ffb0a0',9);D.alma(gg,x+w-34,y+h-11,.34,t);fx(gg,o.costo.alm,x+w-27,y+h-5,E.alm>=o.costo.alm?'#aef5e8':'#ffb0a0',9);}});}
+ UI.ayuda(g,0,[['Oficiantes','hasta 3 esqueletos invocan almas aunque no juegues.'],['Cambiar','toca un puesto para elegir otro esqueleto o devolverlo al almacén.'],['Almas','sirven para subir de nivel y ascender (ALMACÉN).'],['Mejoras','más velocidad, super ritual (x2 a veces) y almas extra.'],['Ojo','los oficiantes no pelean ni dan bonos. Los jefes no entran.']]);
  if(RI.pick)RI.dibujarPick(g,t);else{botonX(g,RI.bCerrar);avisoPanel(g,572);}};
 
 // ===== ALMACÉN DE ESQUELETOS: todos tus esqueletos (peleando, en el ritual o guardados). Aquí suben de nivel, ascienden, se ven sus stats y se usan las pociones. =====
@@ -2475,9 +2499,9 @@ SK.tocar=function(x,y){const p={x,y},L=SK.items();
 SK.nombre=t=>t==='escudo'?'Escudero':t==='lanza'?'Lancero':t==='arquero'?'Arquero':t==='jefe'?'Jefe':t==='jefeE'?'Jefe escudero':t==='jefeL'?'Super lancero':'Soldado';
 SK.lugar=function(it){const E=C.estado;if(it.loc==='ri')return['EN EL RITUAL','#b58aff'];if(it.loc==='sk')return['EN EL ALMACÉN','#c9bb90'];const o=E.ord[it.i];return[o===-1?'SIGUE AL DRAGÓN':'PELEA EN SALA '+(o+1),'#7dff8a'];};
 SK.dibujar=function(g,t){const E=C.estado,L=SK.items(),T0=SK.todos(),cn=f=>T0.filter(it=>it.loc===f).length;g.fillStyle='rgba(10,8,14,.86)';g.fillRect(0,0,C.W,C.H);
- marco(g,{x:12,y:46,w:336,h:584},'ALMACÉN','Esqueletos '+T0.length+' · guardados '+E.sk.length+'/'+C.alma.almacen+' · almas '+E.alm);
+ marco(g,{x:12,y:46,w:336,h:584},'ALMACÉN','Tus esqueletos: actívalos o mejóralos');
  pestanas(g,['TODOS '+T0.length,'PELEAN '+cn('es'),'RITUAL '+cn('ri'),'GUARD. '+cn('sk')],SK.fil,82);
- if(!L.length)UI.vacio(g,{x:24,y:150,w:312,h:60},SK.fil?'No hay esqueletos en esta pestaña':'Aún no tienes esqueletos','Los cuerpos de héroes se vuelven esqueletos tras 5 oleadas: recógelos');
+ if(!L.length)UI.vacio(g,{x:24,y:150,w:312,h:60},SK.fil?'No hay esqueletos en esta pestaña':'Aún no tienes esqueletos','Recoge cuerpos de héroes: se vuelven esqueletos');
  for(let k=0;k<SK.VIS;k++){const it=L[SK.pg*SK.VIS+k],c=SK.card(k);if(!it){g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.fillStyle='rgba(60,45,30,.10)';g.fill();continue;}
   const r=SK.rec(it),sel=SK.igual(SK.sel,it);
   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.fillStyle=it.loc==='ri'?'#2b2438':'#3a3441';g.fill();
@@ -2492,26 +2516,28 @@ SK.dibujar=function(g,t){const E=C.estado,L=SK.items(),T0=SK.todos(),cn=f=>T0.fi
   candado(g,232,312,.7,'#8f640c');fx(g,'protegido',240,316,'#6a4a2a',8,'left','rgba(255,240,200,0)');fx(g,E.sk.length+'/'+C.alma.almacen,336,316,E.sk.length>=C.alma.almacen?'#b03a2a':'#4a2c14',9,'right','rgba(255,240,200,0)',FT2);}
  // ficha del esqueleto elegido
  const it=SK.sel,r=it&&SK.rec(it);
- g.beginPath();g.roundRect(20,330,320,246,12);g.fillStyle='rgba(60,45,30,.22)';g.fill();g.strokeStyle='rgba(90,60,30,.5)';g.lineWidth=1.6;g.stroke();
- if(!r){fx(g,'Toca un esqueleto para ver su ficha',180,354,'#4a2c14',12,'center','rgba(255,240,200,0)',FT2);
-  UI.ayuda(g,368,[['Activar','lo manda a pelear (Esbirros)'],['Subir nivel','gasta almas: más vida y daño'],['Ascender','al tope: almas + gemas rojas'],['Al ritual','produce almas para ti'],['Sacrificar','lo cambias por almas'],['Candado','lo protege de sacrificios']],null,120);
-  fx(g,'Almas: '+E.alm+'   ·   Gemas rojas: '+C.gem.n,180,486+40,'#6a4a2a',10,'center','rgba(255,240,200,0)');botonX(g,SK.bCerrar);avisoPanel(g,566);return;}
+ UI.ayuda(g,0,[['Activar','lo manda a pelear; luego elige su sala en ESBIRROS.'],['Subir nivel','gasta almas: más vida y daño.'],['Ascender','al llegar al tope: almas + gemas rojas, +10% fijo.'],['Al ritual','no pelea, pero produce almas.'],['Sacrificar','lo cambias por almas (Nv N = N almas).'],['Candado','lo protege de sacrificios y pociones por accidente.']]);
+ if(!r){const b={x:20,y:332,w:320,h:150};MN.tarjeta(g,b);D.craneo(g,180,b.y+38,16);
+  fx(g,'Toca un esqueleto',180,b.y+76,'#fff',14,'center','rgba(20,8,2,.9)',FT2);fx(g,'para ver su ficha y mejorarlo',180,b.y+94,'#ffe9b8',10,'center','rgba(20,8,2,.8)');
+  const ch=(x,ic,txt,col)=>{g.beginPath();g.roundRect(x,b.y+108,140,30,15);g.fillStyle='rgba(0,0,0,.35)';g.fill();g.strokeStyle=col;g.lineWidth=1.5;g.stroke();ic(x+18,b.y+123);fx(g,txt,x+34,b.y+128,'#fff',11,'left','rgba(20,8,2,.9)',FT2);};
+  ch(b.x+14,(x,y)=>D.alma(g,x,y-2,.5,t),E.alm+' almas','#7fe7d6');ch(b.x+166,(x,y)=>D.gema(g,x,y,null,1.2),C.gem.n+' gemas rojas','#ff8a9a');
+  botonX(g,SK.bCerrar);avisoPanel(g,566);return;}
  const tope=C.tope(r.as),lleno=r.nv>=tope,asc=lleno?C.alma.ascenso(r.as):null,cn2=lleno?0:C.alma.costoNivel(r.nv),B=SK.base(r.t),m=C.lvMult(r.nv,r.as);
  // retrato
- const pb={x:28,y:338,w:92,h:92};piedra(g,pb,10);g.save();g.beginPath();g.roundRect(pb.x,pb.y,pb.w,pb.h,10);g.clip();const lg=g.createRadialGradient(pb.x+46,pb.y+50,2,pb.x+46,pb.y+50,60);lg.addColorStop(0,it.loc==='ri'?'rgba(120,240,220,.4)':'rgba(125,255,138,.3)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(pb.x,pb.y,pb.w,pb.h);
+ MN.tarjeta(g,{x:20,y:330,w:320,h:150});const pb={x:28,y:338,w:92,h:92};piedra(g,pb,10);g.save();g.beginPath();g.roundRect(pb.x,pb.y,pb.w,pb.h,10);g.clip();const lg=g.createRadialGradient(pb.x+46,pb.y+50,2,pb.x+46,pb.y+50,60);lg.addColorStop(0,it.loc==='ri'?'rgba(120,240,220,.4)':'rgba(125,255,138,.3)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(pb.x,pb.y,pb.w,pb.h);
  g.translate(pb.x+46,pb.y+56);g.scale(2.2,2.2);D.esqHuesos(g,it.loc==='ri'?{vivo:true,a:-1.95+Math.sin(t*2.4)*.2,ropa:r.t==='lanza'||r.t==='arquero'?1:0}:{vivo:true,a:-.35+Math.sin(t*2)*.1,lanza:(r.t==='lanza'||r.t==='jefeL'),jefe:C.esJ(r.t),arq:r.t==='arquero',esc:r.t==='escudo'||r.t==='jefeE'});g.restore();
  g.beginPath();g.roundRect(pb.x,pb.y,pb.w,pb.h,10);g.strokeStyle='#241309';g.lineWidth=2.2;g.stroke();
  {const q=SK.bLock;g.beginPath();g.roundRect(q.x,q.y,q.w,q.h,7);g.fillStyle=r.lk?'#d9a21b':'rgba(20,14,24,.75)';g.fill();g.strokeStyle=r.lk?'#8f640c':'#5a4a6a';g.lineWidth=1.6;g.stroke();candado(g,q.x+q.w/2,q.y+q.h/2+1,1.1,r.lk?'#2a1a05':'#cfcad8',!r.lk);}
- const[lug,lc]=SK.lugar(it);fx(g,lug,74,pb.y+pb.h+14,'#4a2c14',9,'center','rgba(255,240,200,0)');
+ const[lug,lc]=SK.lugar(it);fx(g,lug,74,pb.y+pb.h+16,lc,8.5,'center','rgba(20,8,2,.9)',FT2);
  // datos
- fx(g,SK.nombre(r.t),130,358,'#4a2c14',15,'left','rgba(255,240,200,.0)',FT2);
- fx(g,'Nv '+r.nv+' / '+tope,332,358,lleno?'#c27a1a':'#4a2c14',13,'right','rgba(255,240,200,0)');
+ fx(g,SK.nombre(r.t),130,358,'#fff',15,'left','rgba(20,8,2,.9)',FT2);
+ fx(g,'Nv '+r.nv+' / '+tope,332,358,lleno?'#ffd35c':'#ffe9b8',13,'right','rgba(20,8,2,.9)',FT2);
  // barra de nivel
- g.beginPath();g.roundRect(130,366,202,8,4);g.fillStyle='#3a3441';g.fill();g.beginPath();g.roundRect(130,366,Math.max(6,202*Math.min(1,r.nv/tope)),8,4);g.fillStyle=lleno?'#ffd35c':'#7a4ac0';g.fill();
- const fila=(i,lab,val,col)=>{const y=394+i*19;fx(g,lab,130,y,'#6a4a2a',10,'left','rgba(255,240,200,0)');fx(g,val,332,y,col||'#2a1a05',11,'right','rgba(255,240,200,0)');};
- fila(0,'Vida',Math.round(B.vida*m)+'  (x'+m.toFixed(2)+')','#2f7a3a');fila(1,'Daño',(Math.round(B.dano*m*10)/10)+'  (x'+m.toFixed(2)+')','#b0442c');
- fila(2,'Ascensión',r.as+' / '+C.alma.maxAsc+(r.as?'  ●  +'+Math.round(r.as*C.alma.ascBono*100)+'%':''),'#9a6a10');fila(3,'Tope de nivel',tope+(r.as<C.alma.maxAsc?'  → '+C.tope(r.as+1)+' al ascender':''),'#4a2c14');
- fx(g,lleno?'Llegó al tope: asciende para seguir subiendo':'Sube de nivel con almas (más vida y daño)',180,476,'#6a4a2a',9,'center','rgba(255,240,200,0)');
+ g.beginPath();g.roundRect(130,366,202,8,4);g.fillStyle='#1a120a';g.fill();g.beginPath();g.roundRect(130,366,Math.max(6,202*Math.min(1,r.nv/tope)),8,4);g.fillStyle=lleno?'#ffd35c':'#b58aff';g.fill();
+ const fila=(i,lab,val,col)=>{const y=392+i*18;fx(g,lab,130,y,'#d8c9a8',9.5,'left','rgba(20,8,2,.8)');fx(g,val,332,y,col||'#fff',10.5,'right','rgba(20,8,2,.9)');};
+ fila(0,'Vida',Math.round(B.vida*m)+'  (x'+m.toFixed(2)+')','#9fe09a');fila(1,'Daño',(Math.round(B.dano*m*10)/10)+'  (x'+m.toFixed(2)+')','#ffb09a');
+ fila(2,'Ascensión',r.as+' / '+C.alma.maxAsc+(r.as?'  ●  +'+Math.round(r.as*C.alma.ascBono*100)+'%':''),'#ffd35c');fila(3,'Tope de nivel',tope+(r.as<C.alma.maxAsc?'  → '+C.tope(r.as+1)+' al ascender':''),'#ffe9b8');
+ fx(g,lleno?'Llegó al tope: asciende para seguir subiendo':'Sube de nivel con almas: más vida y daño',180,470,'#d8c9a8',8.5,'center','rgba(20,8,2,.8)');
  // subir de nivel / ascender
  {const b=SK.bNiv,maxA=lleno&&r.as>=C.alma.maxAsc,ok=!maxA&&(lleno?(E.alm>=asc.alm&&C.gem.n>=asc.gem):E.alm>=cn2);
   btn(g,b,{txt:'',on:ok,conf:lleno&&confOn('asc'),col:lleno?['#f2a23a','#b0600c','#5a3006']:['#9a62e0','#5a2a98','#2a1050'],sub:' ',subf:(gg,x,y,w,h)=>{
@@ -2946,7 +2972,7 @@ MA.tocar=function(x,y){const p={x,y};if(dentro(p,MA.bCerrar)||x<10||x>350||y<30|
  const m=MA.lista[0];if(dentro(p,MA.bPri)){const nu=p.x<MA.bPri.x+MA.bPri.w/2?'recoger':'defender';if(nu===MA.pri())return;C.gem.petPri=nu;C.guardarGem();aviso={txt:C.gem.petPri==='defender'?'DEFENDER primero (recoge si no hay enemigos). Termina lo que empezó':'RECOGER primero (defiende si no hay cadáveres). Termina lo que empezó',t:2.4};return;}if(dentro(p,MA.bEq)){if(!MA.tiene(m.id)){const c=m.costo();if(C.gem.n<c){aviso={txt:'Te faltan '+(c-C.gem.n)+' gemas rojas (Conquista)',t:2.2};return;}if(!conf2('pet','Toca otra vez para comprar ('+c+' gemas)'))return;C.gem.n-=c;C.gem.pets.push(m.id);C.guardarGem();S.pocion&&S.pocion();aviso={txt:'¡Perro esqueleto! Ahora EQUÍPALO',t:2.2};return;}C.gem.petOn=C.gem.petOn===m.id?'':m.id;C.guardarGem();PET.p=null;aviso={txt:C.gem.petOn?'Perro equipado':'Perro guardado',t:1.6};}};
 MA.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.86)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:584},'MASCOTAS','Compañeros del dragón');
  const m=MA.lista[0],tiene=MA.tiene(m.id),on=C.gem.petOn===m.id,c={x:24,y:92,w:312,h:232};
- g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,14);const gr=g.createLinearGradient(0,c.y,0,c.y+c.h);gr.addColorStop(0,'#f4ead0');gr.addColorStop(1,'#dccca2');g.fillStyle=gr;g.fill();g.strokeStyle=on?'#4aa84a':'#7a5a34';g.lineWidth=on?3:2.4;g.stroke();
+ MN.tarjeta(g,c,on?['#3f6a3a','#244a22','#7fe07a']:null);
  const pb={x:c.x+10,y:c.y+10,w:150,h:118};piedra(g,pb,12);g.save();g.beginPath();g.roundRect(pb.x,pb.y,pb.w,pb.h,12);g.clip();const lg=g.createRadialGradient(pb.x+75,pb.y+70,4,pb.x+75,pb.y+70,90);lg.addColorStop(0,'rgba(125,255,138,.35)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(pb.x,pb.y,pb.w,pb.h);
  // vista previa animada: trota, muerde, zarpea y salta en bucle
  {const T=t%7.2;let e={est:'idle',mov:false,run:false,pa:0,lt:0,z:0};
@@ -2954,28 +2980,29 @@ MA.dibujar=function(g,t){g.fillStyle='rgba(10,8,14,.86)';g.fillRect(0,0,C.W,C.H)
   else if(T<4.2)e={est:'crouch',mov:false,pa:0,lt:(T-3.9),z:0};else if(T<4.7)e={est:'leap',mov:false,pa:0,lt:T-4.2,z:Math.sin((T-4.2)/.5*Math.PI)*30};else if(T<5)e={est:'land',mov:false,pa:0,lt:T-4.7,z:0};else e={est:'idle',mov:true,run:true,pa:0,lt:0,z:0};
   g.translate(pb.x+66,pb.y+100);g.scale(1.75,1.75);if(!tiene)g.globalAlpha=.55;D.perro(g,{x:0,y:0,face:1,t,...e});}
  g.restore();g.beginPath();g.roundRect(pb.x,pb.y,pb.w,pb.h,12);g.strokeStyle='#241309';g.lineWidth=2.2;g.stroke();
- fx(g,m.nombre,c.x+170,c.y+30,'#4a2c14',15,'left','rgba(255,240,200,0)',FT2);
- fx(g,tiene?(on?'EQUIPADO':'En tu colección'):'No la tienes',c.x+170,c.y+50,on?'#2f8a3a':tiene?'#6a4a2a':'#a0452c',11,'left','rgba(255,240,200,0)');
+ fx(g,m.nombre,c.x+170,c.y+30,'#fff',15,'left','rgba(20,8,2,.9)',FT2);
+ fx(g,tiene?(on?'EQUIPADO':'En tu colección'):'No la tienes',c.x+170,c.y+50,on?'#9fe09a':tiene?'#ffe9b8':'#ff9a8a',11,'left','rgba(20,8,2,.8)');
  btn(g,MA.bEq,{txt:tiene?(on?'GUARDAR':'EQUIPAR'):'COMPRAR',sub:tiene?(on?'quitar mascota':'sale a pelear'):C.pet.costo+' gemas rojas',on:tiene||C.gem.n>=m.costo(),conf:!tiene&&confOn('pet'),col:on?['#d05a4a','#8a2a20','#4a0e0a']:tiene?['#5fd070','#2a7a36','#12401a']:['#ff6a78','#c0243a','#4a0a14']});
- if(!tiene){D.gema(g,c.x+178,c.y+222,.8);fx(g,'Tienes '+C.gem.n+' gemas rojas',c.x+190,c.y+226,'#a0452c',9,'left','rgba(255,240,200,0)');}
- m.desc.forEach((d,k)=>fx(g,(k<5?'• ':'  ')+d,c.x+12,c.y+146+k*15,'#4a2c14',10,'left','rgba(255,240,200,0)'));
+ if(!tiene){D.gema(g,c.x+178,c.y+222,.8);fx(g,'Tienes '+C.gem.n+' gemas rojas',c.x+190,c.y+226,'#ffb0b8',9,'left','rgba(20,8,2,.8)');}
+ m.desc.forEach((d,k)=>fx(g,(k<5?'• ':'  ')+d,c.x+12,c.y+146+k*15,'#f0dfb8',9.5,'left','rgba(20,8,2,.75)'));
  // ficha de estadísticas
- const q={x:24,y:334,w:312,h:232};g.beginPath();g.roundRect(q.x,q.y,q.w,q.h,14);const g2=g.createLinearGradient(0,q.y,0,q.y+q.h);g2.addColorStop(0,'#efe3c2');g2.addColorStop(1,'#d9c9a0');g.fillStyle=g2;g.fill();g.strokeStyle='#7a5a34';g.lineWidth=2.4;g.stroke();
+ const q={x:24,y:334,w:312,h:232};MN.tarjeta(g,q);
  const sala=PET.p?C.salaDe(PET.p.y):C.salaDe(dr.y),d=PET.dano(sala),f1=n=>(Math.round(n*10)/10).toString(),K=C.pet,S=PET.st();
- const fila=(i,lab,val,col)=>{const y=q.y+58+i*16;fx(g,lab,q.x+14,y,'#6a4a2a',10,'left','rgba(255,240,200,0)');fx(g,val,q.x+q.w-14,y,col||'#2a1a05',11,'right','rgba(255,240,200,0)');g.strokeStyle='rgba(90,60,30,.18)';g.lineWidth=1;g.beginPath();g.moveTo(q.x+12,y+5);g.lineTo(q.x+q.w-12,y+5);g.stroke();};
+ const fila=(i,lab,val,col)=>{const y=q.y+58+i*16;fx(g,lab,q.x+14,y,'#f0dfb8',9.5,'left','rgba(20,8,2,.8)');fx(g,val,q.x+q.w-14,y,col||'#fff',10.5,'right','rgba(20,8,2,.9)');g.strokeStyle='rgba(255,230,180,.12)';g.lineWidth=1;g.beginPath();g.moveTo(q.x+12,y+5);g.lineTo(q.x+q.w-12,y+5);g.stroke();};
  // prioridad: dos opciones grandes
- fx(g,'¿QUÉ HACE PRIMERO?',q.x+14,q.y+24,'#6a4a2a',9,'left','rgba(255,240,200,0)',FT2);
+ fx(g,'¿QUÉ HACE PRIMERO?',q.x+14,q.y+24,'#ffe27a',9.5,'left','rgba(20,8,2,.9)',FT2);
  {const b=MA.bPri,def=MA.pri()==='defender',h2=b.w/2;[[0,'RECOGER','#2f8a3a'],[1,'DEFENDER','#c0453a']].forEach(([i,tx,col])=>{const on=(i===1)===def,bb={x:b.x+i*h2+(i?3:0),y:b.y,w:h2-3,h:b.h};
-   g.beginPath();g.roundRect(bb.x,bb.y,bb.w,bb.h,9);g.fillStyle=on?col:'rgba(60,45,30,.15)';g.fill();g.strokeStyle=on?'#241309':'#a8987a';g.lineWidth=on?2:1.4;g.stroke();fx(g,tx,bb.x+bb.w/2,bb.y+20,on?'#fff':'#8a7a5a',11,'center',on?'rgba(0,0,0,.5)':'rgba(255,240,200,0)',FT2);});
-  fx(g,def?'Ataca enemigos; si no hay, recoge cadáveres':'Recoge cadáveres; si no hay, ataca enemigos',180,b.y+b.h+14,'#6a4a2a',9,'center','rgba(255,240,200,0)');}
-  fx(g,'ATAQUES (daño '+f1(d)+', el del mejor esbirro de su sala)',q.x+14,q.y+106,'#8a6a3a',8.5,'left','rgba(255,240,200,0)');
- fila(4,'Mordida (combo x2)',f1(d*K.mult.bite),'#b0442c');
- fila(5,'Zarpazo (empuja)',f1(d*K.mult.claw),'#b0442c');
- fila(6,'Salto en área',f1(d*K.mult.salto)+' · radio '+K.saltoRad,'#b0442c');
- fila(7,'Vida extra a su sala','x'+K.vida+'  ·  recoge en '+K.recoge+' s','#2f7a3a');
+   g.beginPath();g.roundRect(bb.x,bb.y,bb.w,bb.h,9);g.fillStyle=on?col:'rgba(0,0,0,.3)';g.fill();g.strokeStyle=on?'#fff3b0':'#8a6a4a';g.lineWidth=on?2:1.4;g.stroke();fx(g,tx,bb.x+bb.w/2,bb.y+20,on?'#fff':'#bfae8c',11,'center','rgba(20,8,2,.7)',FT2);});
+  fx(g,def?'Ataca enemigos; si no hay, recoge cadáveres':'Recoge cadáveres; si no hay, ataca enemigos',180,b.y+b.h+14,'#ffe9b8',9,'center','rgba(20,8,2,.8)');}
+  fx(g,'ATAQUES (daño '+f1(d)+', el del mejor esbirro de su sala)',q.x+14,q.y+106,'#d8c9a8',8.5,'left','rgba(20,8,2,.8)');
+ fila(4,'Mordida (combo x2)',f1(d*K.mult.bite),'#ffb09a');
+ fila(5,'Zarpazo (empuja)',f1(d*K.mult.claw),'#ffb09a');
+ fila(6,'Salto en área',f1(d*K.mult.salto)+' · radio '+K.saltoRad,'#ffb09a');
+ fila(7,'Vida extra a su sala','x'+K.vida+'  ·  recoge en '+K.recoge+' s','#9fe09a');
  // récords de por vida
- fx(g,'DE POR VIDA',q.x+14,q.y+190,'#8a6a3a',9,'left','rgba(255,240,200,0)');
- [['Cadáveres',S.rec],['Daño total',Math.round(S.dano)],['Saltos',S.saltos]].forEach(([l,v],i)=>{const b={x:q.x+12+i*100,y:q.y+195,w:92,h:30};g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle='rgba(60,45,30,.16)';g.fill();fx(g,v,b.x+b.w/2,b.y+14,'#2a1a05',13,'center','rgba(255,240,200,0)');fx(g,l,b.x+b.w/2,b.y+26,'#6a4a2a',8,'center','rgba(255,240,200,0)');});
+ fx(g,'DE POR VIDA',q.x+14,q.y+190,'#ffe27a',9,'left','rgba(20,8,2,.9)',FT2);
+ [['Cadáveres',S.rec],['Daño total',Math.round(S.dano)],['Saltos',S.saltos]].forEach(([l,v],i)=>{const b={x:q.x+12+i*100,y:q.y+195,w:92,h:30};g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle='rgba(0,0,0,.3)';g.fill();fx(g,v,b.x+b.w/2,b.y+14,'#fff',13,'center','rgba(20,8,2,.9)',FT2);fx(g,l,b.x+b.w/2,b.y+26,'#d8c9a8',8,'center','rgba(20,8,2,.8)');});
+ UI.ayuda(g,0,[['Comprar','con gemas rojas (se ganan en la CONQUISTA).'],['Equipar','sale a pelear contigo en la mazmorra.'],['Recoger','lleva cadáveres al ALMACÉN como esqueletos.'],['Defender','ataca primero a los héroes.']]);
  botonX(g,MA.bCerrar);avisoPanel(g,566);};
 
 // ===== GATO NEGRO (se compra en la TIENDA › MASCOTAS, muy caro) =====
@@ -4608,7 +4635,7 @@ function dibujar(){
  [...hs.map(h=>({y:h.tipo==='jefeE'?h.y+500:h.y,f:()=>h.dibujar(g)})),...es.map(e=>({y:e.y,f:()=>e.dibujar(g)})),...(PET.p?[{y:PET.p.y,f:()=>PET.dibujar(g)}]:[]),...(GA.p?[{y:GA.p.y,f:()=>GA.dibujar(g)}]:[]),...(ARB.q()?[{y:ARB.pos(C.estado.arb).y,f:()=>ARB.dibujarArbol(g,t)}]:[]),...flechas.map(f=>({y:f.y,f:()=>D.flecha(g,f)})),...(DG.activo()&&dr.espec?[{y:DG.home.y,f:()=>D.dragon(g,{x:DG.home.x,y:DG.home.y,vx:0,vy:0,t:t,face:1,dirX:1,dirY:0,firing:false,flash:0})}]:[]),{y:dr.y,f:()=>{if(dr.espec)return;if(dr.esb)DG.dibujarJugador(g);else if(dr.flash>0)D.destello(g,dr.x,dr.y-10,C.dragon.k,90,80,c=>drawDragon(c,Object.assign(Object.create(dr),{x:0,y:-3})),t);else D.dragon(g,dr);}}].sort((p,q)=>p.y-q.y).forEach(o=>o.f());
  if(dr.fxd)D.dashAlto(g,dr);L.dibujar(g);A.dibujar(g);K.dibujar(g,dr,t);TS.dibujar(g,dr,t);AS.fxDib(g);dr.firing=fz;T.fantasma(g,t);D.mira(g,dr);fxs.forEach(f=>D.humo(g,f.x,f.y,f.t/.6));if(DG.activo())DG.niebla(g);
  for(const x of txs){g.globalAlpha=Math.min(1,(1.4-x.t)*2);if(x.vida){g.fillStyle='#ff4a5e';g.beginPath();const hx=x.x-12,hy=x.y-7;g.moveTo(hx,hy+8);g.bezierCurveTo(hx-9,hy,hx-5,hy-8,hx,hy-3);g.bezierCurveTo(hx+5,hy-8,hx+9,hy,hx,hy+8);g.fill();}else D.moneda(g,x.x-16,x.y-5,1.6);g.fillStyle=x.vida?'#8be04a':'#ffe27a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=3;g.font='20px '+FT;g.textAlign='left';g.strokeText(x.txt,x.x-6,x.y);g.fillText(x.txt,x.x-6,x.y);g.globalAlpha=1;}
- g.restore();if(est!=='jefe'){hud();DG.botones(g);}if(T.col)T.dibujarCol(g);else{if(!(DG.activo()&&(dr.espec||est==='jefe')))IN.dibujar(g,L.fuel,L.over>0,0,dr.dashC>=dr.dMax?1:1-dr.dashCd/C.dash.cd);CU.dibujarAviso(g,t);TS.hud(g);ENT.hud(g);ARB.hud(g);MI.hud(g,t);}if(T.abierta)T.dibujar(g,t);if(CU.abierto!==null)CU.dibujar(g,t);if(EQ.abierto)EQ.dibujar(g,t);if(MO.abierto)MO.dibujar(g,t);if(CA.abierto)CA.dibujar(g,t);if(DM.abierto)DM.dibujar(g,t);if(MN.v)MN.dibujar(g,t);if(ST.abierto)ST.dibujar(g,t);if(RI.abierto)RI.dibujar(g,t);if(SK.abierto)SK.dibujar(g,t);if(MA.abierto)MA.dibujar(g,t);if(ARB.abierto)ARB.panel(g,t);if(MI.abierto)MI.panel(g,t);if(GE.abierto)GE.dibujar(g,t);MN.sobre(g);MN.tutCartel(g,t);if(est==='jefe')DG.jefeDibujar(g,DG.tj);
+ g.restore();if(est!=='jefe'){hud();DG.botones(g);}if(T.col)T.dibujarCol(g);else{if(!(DG.activo()&&(dr.espec||est==='jefe')))IN.dibujar(g,L.fuel,L.over>0,0,dr.dashC>=dr.dMax?1:1-dr.dashCd/C.dash.cd);CU.dibujarAviso(g,t);TS.hud(g);ENT.hud(g);ARB.hud(g);MI.hud(g,t);}if(T.abierta)T.dibujar(g,t);if(CU.abierto!==null)CU.dibujar(g,t);if(EQ.abierto)EQ.dibujar(g,t);if(MO.abierto)MO.dibujar(g,t);if(CA.abierto)CA.dibujar(g,t);if(DM.abierto)DM.dibujar(g,t);if(MN.v)MN.dibujar(g,t);if(ST.abierto)ST.dibujar(g,t);if(RI.abierto)RI.dibujar(g,t);if(SK.abierto)SK.dibujar(g,t);if(MA.abierto)MA.dibujar(g,t);if(ARB.abierto)ARB.panel(g,t);if(MI.abierto)MI.panel(g,t);if(GE.abierto)GE.dibujar(g,t);MN.sobre(g);UI.sobre(g);MN.tutCartel(g,t);if(est==='jefe')DG.jefeDibujar(g,DG.tj);
  if(est==='victoria'||(est==='derrota'&&DG.activo()))DG.finDibujar(g);else if(est==='derrota')panelFin(g,{ola:perdida,vuelve:C.estado.oleada});
 }
 function bucle(ms){const dt=Math.min(.05,(ms-ult)/1000||0);ult=ms;t+=dt;if(est==='jugando')RI.tick((ms-(RI._u||ms))/1000);RI._u=ms;if(est!=='jugando'||T.abierta||T.col||CU.abierto!==null||EQ.abierto||MO.abierto||CA.abierto||DM.abierto||MN.v||GE.abierto||ST.abierto||RI.abierto||SK.abierto||ARB.abierto||MI.abierto)S.llamas(false);

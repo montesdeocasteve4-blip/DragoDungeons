@@ -131,13 +131,13 @@ C.esbAnade=(r,o)=>{const E=C.estado;E.ord.push(o);E.tip.push(r.t||'soldado');E.n
 // Salas extra (cuartos laterales): TODAS se compran y colocan desde el mismo panel SALAS. Para añadir otra sala nueva solo se agrega un registro aquí
 // ({id,n,d,col:[fondo,borde,texto],ocupa(r,s)->índice|null,costo()->oro|null(máximo),cont(),comprar(r,s),mover(i,r,s)}) y su geometría usa C.calGeo / C.zonas.
 C.salasExtra=[
- {id:'cal',n:'CALABOZO',d:'3 celdas para presos (bonos de oro, daño y cadencia)',col:['#4a3a10','#f2c230','#ffe9b8'],ocupa:(r,s)=>{const i=C.estado.cal.findIndex(q=>q.r===r&&q.s===s);return i<0?null:i;},
+ {id:'cal',n:'CALABOZO',dc:'Encierra presos: dan oro, daño o cadencia',d:'3 celdas para presos (bonos de oro, daño y cadencia)',col:['#4a3a10','#f2c230','#ffe9b8'],ocupa:(r,s)=>{const i=C.estado.cal.findIndex(q=>q.r===r&&q.s===s);return i<0?null:i;},
   costo:()=>C.estado.cal.length>=C.prision.max?null:C.prision.costo[C.estado.cal.length],cont:()=>C.estado.cal.length+'/'+C.prision.max,comprar:(r,s)=>comprarCal(r,s),mover:(i,r,s)=>moverCal(i,r,s)},
- {id:'rit',n:'RITUAL',d:'Almas para subir de nivel y ascender esqueletos',col:['#3b2a66','#b58aff','#e2d0ff'],ocupa:(r,s)=>C.slotRit(r,s)?0:null,
+ {id:'rit',n:'RITUAL',dc:'Almas para subir de nivel tus esqueletos',d:'Almas para subir de nivel y ascender esqueletos',col:['#3b2a66','#b58aff','#e2d0ff'],ocupa:(r,s)=>C.slotRit(r,s)?0:null,
   costo:()=>C.estado.rit?null:C.alma.ritual.costo,cont:()=>(C.estado.rit?1:0)+'/1',comprar:(r,s)=>comprarRit(r,s),mover:(i,r,s)=>moverRit(r,s)},
- {id:'ent',n:'ENTRENAMIENTO',d:'x1.3 de daño en su sala · dummy y multiplicador personal',col:['#6a3410','#f08a3a','#ffe0c0'],ocupa:(r,s)=>C.slotEnt(r,s)?0:null,
+ {id:'ent',n:'ENTRENAMIENTO',dc:'x1.3 de daño en su sala · dummy de prueba',d:'x1.3 de daño en su sala · dummy y multiplicador personal',col:['#6a3410','#f08a3a','#ffe0c0'],ocupa:(r,s)=>C.slotEnt(r,s)?0:null,
   costo:()=>C.estado.ent?null:C.ent.costoOro,cont:()=>(C.estado.ent?1:0)+'/1',comprar:(r,s)=>comprarEnt(r,s),mover:(i,r,s)=>moverEnt(r,s)},
- {id:'arb',n:'ÁRBOL DIVINO',corto:'ÁRBOL',d:'Fruta cada mucho tiempo: +vida máxima. Cura 3/s en su sala y 1/s en las demás',col:['#0f4a3c','#5fe0b0','#d8fff0'],ocupa:(r,s)=>C.slotArb(r,s)?0:null,
+ {id:'arb',n:'ÁRBOL DIVINO',dc:'Fruta de vida máxima y curación constante',corto:'ÁRBOL',d:'Fruta cada mucho tiempo: +vida máxima. Cura 3/s en su sala y 1/s en las demás',col:['#0f4a3c','#5fe0b0','#d8fff0'],ocupa:(r,s)=>C.slotArb(r,s)?0:null,
   costo:()=>C.estado.arb?null:C.arb.costoOro,cont:()=>(C.estado.arb?1:0)+'/1',comprar:(r,s)=>comprarArb(r,s),mover:(i,r,s)=>moverArb(r,s)}];
 C.salaEn=(r,s)=>{for(const t of C.salasExtra){const i=t.ocupa(r,s);if(i!==null)return{t,i};}return null;}; // qué sala extra ocupa ese lado
 C.slotArb=(r,s)=>{const q=C.estado.arb;return !!q&&q.r===r&&q.s===s;};

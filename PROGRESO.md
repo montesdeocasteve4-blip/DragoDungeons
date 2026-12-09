@@ -526,7 +526,7 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Esbirros: cada puesto muestra el tipo (Soldado/Lancero/...) y avisa cuántos más te caben.
 - Almacén: leyenda clara (P, R, candado). Ritual: texto del Super ritual ya no se tapa con el botón.
 - Conquista ahora es una sección del MENÚ (PROGRESO; se desbloquea en la ola 5 o con gemas), con marcador de victorias/derrotas/gemas ganadas (C.gem.mn.cq, MN.cq()). Se quitaron PARTIDAS y TEST del panel de modos (viven en Ajustes).
-- Pendiente (sugerencia de Claude): reescribir por completo Salas/Presos/Almacén/Datos con el mismo diseño del menú; mejorar Conquista (más niveles, recompensas por racha).
+- HECHO (ver "Paneles viejos rehechos"): reescribir Salas/Presos/Almacén/Datos con el diseño del menú. Pendiente: mejorar Conquista (más niveles, recompensas por racha).
 
 ## Corrección: eran los PANELES, no las salas
 - Revertido el rediseño visual de salas (salas.js, carteles, calabozo del mapa). Se mantiene solo la economía: salas 80/300/900/2600 y +15% oro por sala extra (C.bonoSala, C.premioOro).
@@ -704,3 +704,13 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 ## Gato hecho de cero, estilo suspenso (hecho)
 - Usuario: rehacerlo de 0 copiando un gato de película/serie de suspenso. Claude no copió un personaje con derechos; usó "El gato negro" de Edgar Allan Poe (cuento de suspenso de 1843, dominio público).
 - Diseño (Claude): gato grande, flaco y de pelo hirsuto; (usuario: un poco menos flaco de pie → torso más hondo, anca, patas y cuello algo más gruesos) (pecho y barriga en picos, pelo erizado en el cuello, espinazo marcado, lomo arqueado); de perfil con un solo ojo verde que brilla, serio, con un zarpazo viejo que lo cruza; oreja rota; mancha blanca en el pecho; boca hacia abajo y bigotes caídos; cola larga y fina con la punta en gancho. Sin collar, runas ni llamas. AURA: sombra que se extiende por el suelo con borde verde y niebla verde que sube.
+
+## Paneles viejos rehechos (hecho)
+- Petición del usuario: rehacer cada panel viejo. YA HECHO (antes pendiente): Salas, Esbirros, Presos, Almacén, Ritual, Mochila, Mascotas y Datos, con el estilo del MENÚ (tarjetas oscuras de madera, títulos grandes, textos que no se salen).
+- Ayuda: los cuadros "¿CÓMO FUNCIONA?" ya no ocupan sitio; ahora hay un botón "?" en la cinta del título de cada panel que abre una tarjeta con la explicación (UI.ayuda / UI.sobre / UI.tocaAyuda). Las barras de pista de arriba se quitaron.
+- Salas: tarjeta de PRÓXIMA SALA con barra de oro, mapa de lados con + y SALAS LATERALES con precio en pastilla y descripción corta (dc en C.salasExtra).
+- Esbirros: filas en tarjetas (dorada la de "te sigue", verde si la sala tiene el +10%), resumen del ejército abajo.
+- Presos: esbirros y celdas más grandes, bonos en tarjeta oscura (oro, daño, cadencia).
+- Almacén: ficha oscura con retrato y stats; sin elegir muestra almas y gemas.
+- Datos: 4 fichas con icono y filas agrupadas en tarjetas.
+- Ritual sin construir: escena con almas girando y botón CONSTRUIR EN SALAS. Ritual, Mochila y Mascotas con tarjetas oscuras.
