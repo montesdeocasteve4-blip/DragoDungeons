@@ -631,3 +631,11 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Petición del usuario: mejorar visualmente el panel al perder, inspirado en los paneles existentes.
 - panelFin (paneles.js): marco de madera con cinta roja ("DERROTA" o "EL DRAGÓN HA CAÍDO" en Conquista), escena con el dragón mareado (estrellitas), antorchas y monedas tiradas, tarjetas "CAÍSTE EN / VUELVES A" (o "HÉROES VENCIDOS / GEMAS GANADAS" en Conquista), consejo y botón REINTENTAR / VOLVER A MI MAZMORRA que se activa a los 3 s (barra de espera). Entrada animada.
 - Diseño de la escena y los textos: sugerencia de Claude.
+
+## Árbol Divino y descubrimiento de salas (hecho)
+- Idea del usuario: sala "El árbol divino" con aspecto místico; fruta cada MUCHO tiempo que sube la vida máxima (10-20, al azar, no se acumulan); árbol mejorable con más efectos; curación fija de +10 por segundo (número, no %); fruta gratis al construirlo; paneles claros; que las salas no estén escondidas.
+- Sala (arbol.js, ARB): se compra y mueve en SALAS como las demás (3000 oro). Fruta lista → acércate al árbol y se come sola. Vida máxima del dragón = base + frutas (ARB.vmax, se conserva al perder/recargar). Cura plana a ti y a esbirros dentro de su sala. Reloj sigue con el juego cerrado (máx. 1 fruta).
+- Panel ÁRBOL (menú, botón ÁRBOL dentro de la sala): escena, vida extra, curación, próxima fruta con barra, "¿Cómo funciona?" y 4 mejoras con oro.
+- Descubrimiento: aviso una vez al poder pagar cada sala ("Menú › Salas"), "!" en MENÚ/Salas hasta que las veas, etiqueta NUEVA en PARA CONSTRUIR, y entrada "Árbol divino" en el menú con "¡Fruta lista!".
+- Arreglo: C.ent/C.arb se definían después de C.cargar (al recargar con sala de entrenamiento se perdía el resto de la carga).
+- Sugerencias de Claude (no aprobadas): intervalo 25 min (x0.85 por nivel de Crecimiento), mejoras Frutos jugosos (+2 vida), Savia (+5 cura/s) y Aliento (comer cura todo), costos en oro.

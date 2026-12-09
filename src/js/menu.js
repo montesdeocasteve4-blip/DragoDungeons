@@ -31,8 +31,9 @@ MN.total=k=>k==='v'?EV.lista.length:MN.tipos.filter(q=>k==='h'||q.e).length;
 // g = grupo, des() = ¿desbloqueada?, nv() = cuántas cosas hay (aviso si sube desde la última vez que entraste), cond() = condición extra del aviso
 MN.grupos=['MAZMORRA','EJÉRCITO','COLECCIÓN','PROGRESO'];
 MN.secs=[
- {id:'salas',g:0,n:'Salas',ic:'sa',des:()=>true,est:()=>C.estado.salas+' de '+C.eco.max,cond:()=>C.estado.salas<C.eco.max&&C.estado.oro>=C.costo(),abre:()=>{CA.solo=true;CA.abrir(0);}},
+ {id:'salas',g:0,n:'Salas',ic:'sa',des:()=>true,est:()=>C.estado.salas+' de '+C.eco.max,cond:()=>(C.estado.salas<C.eco.max&&C.estado.oro>=C.costo())||ARB.nuevas(),abre:()=>{CA.solo=true;CA.abrir(0);}},
  {id:'mochila',g:0,n:'Mochila',ic:'mo',des:()=>C.estado.inv.length>0||C.estado.deco.length>0,est:()=>C.estado.inv.length+(C.estado.inv.length===1?' guardado':' guardados'),nv:()=>C.estado.inv.length,abre:()=>MO.abrir()},
+ {id:'arbol',g:0,n:'Árbol divino',ic:'ar',des:()=>!!C.estado.arb,est:()=>ARB.lista()?'¡Fruta lista!':'+'+(C.estado.arb?C.estado.arb.b:0)+' vida máx',cond:()=>ARB.lista(),abre:()=>ARB.abrir()},
  {id:'ritual',g:0,n:'Ritual',ic:'ri',des:()=>!!C.estado.rit,est:()=>(C.estado.alm|0)+' almas',nv:()=>C.estado.alm>=20?C.estado.alm:0,abre:()=>RI.abrir()},
  {id:'esbirros',g:1,n:'Esbirros',ic:'eq',des:()=>C.estado.cuerpos.length>0||C.estado.esb>0||C.estado.pris.length>0||C.estado.sk.length>0,est:()=>C.estado.esb+' peleando',nv:()=>C.estado.esb,abre:()=>{CA.solo=true;CA.abrir(1);}},
  {id:'almacen',g:1,n:'Almacén',ic:'sk',des:()=>C.estado.sk.length>0||!!C.estado.rit||mOla()>=5,est:()=>C.estado.sk.length+' / '+C.alma.almacen,nv:()=>C.estado.sk.length,abre:()=>SK.abrir()},
@@ -49,8 +50,8 @@ MN.hayAlerta=()=>MN.secs.some(MN.alerta);
 MN.abre=id=>{const s=MN.sec(id);if(!s||!s.des()){aviso={txt:'Aún no lo has desbloqueado',t:1.8};return;}
  MN.v=null;MN.desde=id;if(s.nv)MN.d().v[id]=s.nv();s.abre();};
 MN.cerrar=()=>{MN.v=null;MN.desde=null;};
-MN.volv=()=>MN.desde!==null&&(MN.v==='bes'||MN.v==='evs'||DM.abierto||CA.abierto||SK.abierto||RI.abierto||MO.abierto||MA.abierto||ST.abierto);
-MN.volver=()=>{if(DM.abierto)DM.cerrar();if(CA.abierto)CA.cerrar();if(SK.abierto)SK.cerrar();if(RI.abierto)RI.cerrar();if(MO.abierto)MO.cerrar();if(MA.abierto)MA.cerrar();if(ST.abierto)ST.cerrar();MN.v='hub';MN.desde=null;};
+MN.volv=()=>MN.desde!==null&&(MN.v==='bes'||MN.v==='evs'||DM.abierto||CA.abierto||SK.abierto||RI.abierto||MO.abierto||MA.abierto||ARB.abierto||ST.abierto);
+MN.volver=()=>{if(DM.abierto)DM.cerrar();if(CA.abierto)CA.cerrar();if(SK.abierto)SK.cerrar();if(RI.abierto)RI.cerrar();if(MO.abierto)MO.cerrar();if(MA.abierto)MA.cerrar();if(ARB.abierto)ARB.cerrar();if(ST.abierto)ST.cerrar();MN.v='hub';MN.desde=null;};
 
 // ---------- Utilidades de dibujo ----------
 MN.wrap=(g,txt,w)=>{const ws=txt.split(' '),L=[];let c='';for(const q of ws){const t=c?c+' '+q:q;if(g.measureText(t).width>w&&c){L.push(c);c=q;}else c=t;}if(c)L.push(c);return L;};
@@ -221,7 +222,7 @@ MN.tutFlecha=function(g,t){const T=MN.tut();if(T.p!==1&&T.p!==3)return;for(const
 MN.tutToca=()=>false; // (el aviso del paso 1 ya no pide tocar nada)
 // GUÍA: señala con un aro dorado EL botón exacto que toca pulsar (menú → panel → botón) y escribe una frase corta en una barrita abajo a la izquierda (no tapa nada).
 MN.tutObjetivo=function(){const TU=MN.tut(),E=C.estado;if(TU.hecho||TU.p<3)return null;
- const abierto=CA.abierto||SK.abierto||RI.abierto||MO.abierto||MA.abierto||ST.abierto||DM.abierto||T.abierta||GE.abierto;
+ const abierto=CA.abierto||SK.abierto||RI.abierto||MO.abierto||MA.abierto||ARB.abierto||ST.abierto||DM.abierto||T.abierta||GE.abierto;
  if(TU.p===3)return null; // reclutar: flecha sobre el cuerpo
  const b0=TU.p===4?0:4; // pasos 1-4 (Almacén) y 5-8 (Esbirros)
  const hub=MN.v==='hub',card=id=>{const k=MN.layout().K.find(q=>q.s.id===id);return k&&k.b;};

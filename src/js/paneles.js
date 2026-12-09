@@ -204,7 +204,7 @@ CA.opt=k=>({x:24,y:112+k*78,w:312,h:70});CA.pgB=d=>({x:d<0?252:296,y:508,w:40,h:
 CA.paso=()=>C.estado.salas>3?48:56;CA.fila=v=>({x:28,y:196+v*CA.paso(),w:304,h:CA.paso()-6});
 CA.btn=(v,sd)=>{const f=CA.fila(v);return sd===0?{x:f.x,y:f.y,w:100,h:f.h}:{x:f.x+f.w-100,y:f.y,w:100,h:f.h};};
 // icono de cada sala extra (calabozo = rejas, ritual = alma)
-CA.ico=(g,id,x,y,k,t,col)=>{if(id==='rit')D.alma(g,x,y,.8*k,t);else if(id==='ent')ENT.ico(g,x,y,k,col);else{g.save();g.translate(x,y);g.scale(k,k);g.strokeStyle=col||'#ffe9b8';g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.roundRect(-10,-11,20,22,5);g.stroke();for(const dx of[-4,0,4]){g.beginPath();g.moveTo(dx,-9);g.lineTo(dx,9);g.stroke();}g.restore();}};
+CA.ico=(g,id,x,y,k,t,col)=>{if(id==='rit')D.alma(g,x,y,.8*k,t);else if(id==='ent')ENT.ico(g,x,y,k,col);else if(id==='arb')ARB.ico(g,x,y,k*1.1,col);else{g.save();g.translate(x,y);g.scale(k,k);g.strokeStyle=col||'#ffe9b8';g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.roundRect(-10,-11,20,22,5);g.stroke();for(const dx of[-4,0,4]){g.beginPath();g.moveTo(dx,-9);g.lineTo(dx,9);g.stroke();}g.restore();}};
 CA.celda=i=>({x:24+(i%4)*79,y:150+Math.floor(i/4)*62,w:74,h:58});
 CA.vb=c=>({x:c.x+2,y:c.y+2,w:24,h:22});CA.xb=c=>({x:c.x+c.w-26,y:c.y+2,w:24,h:22});
 CA.veneno=function(i){const E=C.estado,q=E.pris[i];if(C.gem.ve<1){aviso={txt:'No tienes veneno (tienda de gemas)',t:2};return;}if(E.sk.length>=C.alma.almacen){aviso={txt:'El almacén de esqueletos está lleno',t:2};return;}
@@ -300,12 +300,12 @@ CA.secs=[
      else{g.strokeStyle='#a9740d';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(b.x+b.w/2-6,cy-5);g.lineTo(b.x+b.w/2+6,cy-5);g.moveTo(b.x+b.w/2,cy-11);g.lineTo(b.x+b.w/2,cy+1);g.stroke();fx(g,'construir',b.x+b.w/2,cy+14,'#8a7a5a',8.5,'center','rgba(255,240,200,0)');}
      continue;}
     const col=occ.t.col;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);const gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,sel?'#2a6a96':col[0]);gr.addColorStop(1,sel?'#173a50':'#1d1822');g.fillStyle=gr;g.fill();g.strokeStyle=sel?'#7fd0ff':col[1];g.lineWidth=sel?3:2;g.stroke();
-    CA.ico(g,occ.t.id,b.x+20,cy,f.h>44?1:.8,t,col[2]);fx(g,sel?'MOVIENDO':occ.t.n,b.x+38,cy-2,sel?'#d6f1ff':col[2],9,'left',null,FT2);
-    fx(g,occ.t.id==='cal'?(E.pris.filter((q,i)=>Math.floor(i/3)===occ.i).length)+'/3 presos':(E.alm|0)+' almas',b.x+38,cy+11,'#d8d0e4',8,'left');}}
+    CA.ico(g,occ.t.id,b.x+20,cy,f.h>44?1:.8,t,col[2]);fx(g,sel?'MOVIENDO':occ.t.corto||occ.t.n,b.x+38,cy-2,sel?'#d6f1ff':col[2],9,'left',null,FT2);
+    fx(g,occ.t.id==='cal'?(E.pris.filter((q,i)=>Math.floor(i/3)===occ.i).length)+'/3 presos':occ.t.id==='rit'?(E.alm|0)+' almas':occ.t.id==='arb'?(E.arb.f>0?'¡fruta lista!':'+'+E.arb.b+' vida máx'):'x'+(1+C.ent.paso*E.ent.n).toFixed(1),b.x+38,cy+11,'#d8d0e4',8,'left');}}
   // 3) qué se puede construir
   const y0=CA.fila(n-1).y+CA.paso()+10;UI.titulo(g,24,y0+8,'PARA CONSTRUIR',null,true,'toca un "+"');
   C.salasExtra.forEach((o,k)=>{const y=y0+16+k*44,c=o.costo(),b={x:24,y,w:312,h:40};g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.fillStyle=o.col[0];g.fill();g.strokeStyle=o.col[1];g.lineWidth=1.8;g.stroke();
-   CA.ico(g,o.id,b.x+20,b.y+20,.9,t,o.col[2]);fx(g,o.n+'  '+o.cont(),b.x+38,b.y+17,o.col[2],11,'left',null,FT2);fx(g,o.d,b.x+38,b.y+31,'#d8d0e4',8,'left');
+   CA.ico(g,o.id,b.x+20,b.y+20,.9,t,o.col[2]);fx(g,o.n+'  '+o.cont(),b.x+38,b.y+17,o.col[2],11,'left',null,FT2);if(c!==null&&!((MN.d().vs||{})[o.id])){g.beginPath();g.roundRect(b.x+b.w-50,b.y-6,42,14,7);g.fillStyle='#e0382c';g.fill();g.strokeStyle='#fff';g.lineWidth=1.4;g.stroke();fx(g,'NUEVA',b.x+b.w-29,b.y+4.5,'#fff',8,'center','rgba(80,10,6,.8)',FT2);}fx(g,o.d,b.x+38,b.y+31,'#d8d0e4',8,'left');
    if(c===null)fx(g,'COMPLETO',b.x+b.w-8,b.y+24,'#9fe09a',10,'right',null,FT2);else{D.moneda(g,b.x+b.w-58,b.y+20,.9);fx(g,c>=10000?Math.round(c/1000)+'k':String(c),b.x+b.w-48,b.y+24,E.oro>=c?'#ffe27a':'#ff9a8a',10,'left',null,FT2);}});
   if(y0+16+C.salasExtra.length*44+64<570)UI.ayuda(g,y0+16+C.salasExtra.length*44+4,[['Construir','toca un + al lado de una sala'],['Mover','toca una sala lateral y luego otro lado']]);}},
 {n:'ESBIRROS',tocar:p=>EQ.tocar(p.x,p.y),dibujar:(g,t)=>EQ.dibujar(g,t)},
@@ -339,7 +339,7 @@ CA.dibujarPicker=function(g,t){const E=C.estado,pk=CA.picker,L=C.salasExtra;g.fi
   if(!o){g.fillStyle='rgba(60,45,30,.12)';g.fill();g.setLineDash([5,4]);g.strokeStyle='#8a7a5a';g.lineWidth=1.4;g.stroke();g.setLineDash([]);fx(g,'Próximamente: más salas',b.x+b.w/2,b.y+b.h/2+3,'#9a8a6a',10,'center','rgba(255,240,200,0)');continue;}
   const c=o.costo(),ok=c!==null&&E.oro>=c;g.fillStyle=c===null?'#cfc7b4':o.col[0];g.fill();g.strokeStyle=c===null?'#8a8270':ok?o.col[1]:'#6a6272';g.lineWidth=2.2;g.stroke();
   const ix=b.x+36,iy=b.y+b.h/2;g.beginPath();g.arc(ix,iy,24,0,7);g.fillStyle='rgba(0,0,0,.35)';g.fill();g.strokeStyle=c===null?'#8a8270':o.col[1];g.lineWidth=2;g.stroke();
-  if(o.id==='rit')D.alma(g,ix,iy,1.15,t);else if(o.id==='ent')ENT.ico(g,ix,iy,1.3,o.col[2]);else if(o.id==='cal'){g.strokeStyle=o.col[2];g.lineWidth=2.4;g.beginPath();g.roundRect(ix-12,iy-14,24,28,6);g.stroke();for(const dx of[-5,0,5]){g.beginPath();g.moveTo(ix+dx,iy-12);g.lineTo(ix+dx,iy+12);g.stroke();}}else fx(g,o.n[0],ix,iy+7,o.col[2],20,'center');
+  if(o.id==='rit')D.alma(g,ix,iy,1.15,t);else if(o.id==='ent')ENT.ico(g,ix,iy,1.3,o.col[2]);else if(o.id==='arb')ARB.ico(g,ix,iy+2,1.6,o.col[2]);else if(o.id==='cal'){g.strokeStyle=o.col[2];g.lineWidth=2.4;g.beginPath();g.roundRect(ix-12,iy-14,24,28,6);g.stroke();for(const dx of[-5,0,5]){g.beginPath();g.moveTo(ix+dx,iy-12);g.lineTo(ix+dx,iy+12);g.stroke();}}else fx(g,o.n[0],ix,iy+7,o.col[2],20,'center');
   fx(g,o.n,b.x+70,b.y+21,c===null?'#7a7060':o.col[2],13);
   g.font='10px '+FT;g.fillStyle=c===null?'#8a8270':'#d8cfe6';g.textAlign='left';const w=o.d.split(' ');let ln='',yy=b.y+37;for(const q of w){if(g.measureText(ln+q).width>148&&ln){g.fillText(ln,b.x+70,yy);yy+=12;ln='';}ln+=q+' ';}g.fillText(ln,b.x+70,yy);
   fx(g,'Construidas '+o.cont(),b.x+70,b.y+b.h-6,c===null?'#7a7060':o.col[1],9);
@@ -375,6 +375,7 @@ ST.filas=function(){const E=C.estado,m=dr.mult||1,B=C.prisBono(),f=n=>(Math.roun
   ['Siguiente sala',E.salas>=C.eco.max?'al máximo':C.costo()],
   ['MAZMORRA'],
   ['Salas / calabozos',E.salas+' / '+E.cal.length],
+  ...(E.arb?[['Árbol divino','+'+E.arb.b+' vida máx ('+E.arb.n+' frutas)','#7fe8c0'],['Curación del árbol','+'+ARB.cura(E.arb)+' por segundo']]:[]),
   ...(E.ent?[['Entrenamiento','x'+(1+C.ent.paso*E.ent.n).toFixed(1)+'  ('+E.ent.n+'/'+C.ent.max+')','#ffb35a'],['Mejor DPS',String(Math.round(E.ent.mx||0))]]:[]),
   ['Esbirros',E.esb+' / '+CU.cupo()+'  (S'+cnt('soldado')+' L'+cnt('lanza')+' A'+cnt('arquero')+' J'+(cnt('jefe')+cnt('jefeE')+cnt('jefeL'))+')'],
   ['Presos',E.pris.length+' / '+cap],

@@ -34,3 +34,4 @@ vivos | dibujo.js | ^D\.vivos= | ^function drawSoldier | D.vivos: entidades viva
 soldado | dibujo.js | ^function drawSoldier | ^// ===== RITUAL | drawSoldier (copiado, NO redibujar)
 ritual-dib | dibujo.js | ^// ===== RITUAL | | D.ritual: sala del ritual
 entreno | entreno.js | - | | Sala de entrenamiento ENT: dummy de DPS, peluche, multiplicador personal x1.1+
+arbol | arbol.js | - | | Árbol Divino ARB: fruta de vida máxima, curación fija, mejoras, panel y avisos de salas nuevas
