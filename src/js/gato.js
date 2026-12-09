@@ -46,156 +46,125 @@ GA.tick=function(dt){if(!GA.activa()){GA.p=null;return;}if(!GA.p)GA.p=GA.nuevo()
  if(p.st==='pasea'){const tx=dr.x-(dr.face||1)*70,ty=dr.y+26,d=Math.hypot(tx-p.x,ty-p.y);if(d>60||C.salaDe(ty)!==sala)GA.ir(p,tx,ty,G.vel*(d>200?1.6:1),dt);else if(p.et>1.5){const r=Math.random();p.st=r<.55?'sienta':r<.8?'lame':'estira';p.et=0;}}
  else if(p.st==='sienta'||p.st==='lame'||p.st==='estira'){const lim=p.st==='estira'?1.6:p.st==='lame'?3:4.5,tx=dr.x-(dr.face||1)*70,ty=dr.y+26;if(p.et>lim||Math.hypot(tx-p.x,ty-p.y)>150){p.st='pasea';p.et=0;}}};
 // ===== DIBUJO =====
-// Gato negro místico (original, inspirado en gatos "épicos" de fantasía: pantera esbelta, orejas altas, ojos que brillan).
-// De lado, mira a la derecha, pies en y=0. Mismo estilo: formas redondeadas, contorno oscuro del mismo tono, brillo arriba-izquierda.
-// Detalles: luna creciente verde en la frente, collar dorado con esmeralda, llamas espectrales verdes en la punta de la cola y el lomo,
-// luz de borde verde en la espalda. En el AURA: círculo de runas girando bajo él, pilar de luz y ojos más intensos.
-GA.C={O:'#08060d',B:'#1c1826',L:'#3c3652',F:'#120f19',V:'#7dff8a'};
-GA.llama=function(g,x,y,s,t,a){g.save();g.translate(x,y);g.scale(s,s);g.globalCompositeOperation='lighter'; // llama espectral verde (lengüetas que suben)
- for(let i=0;i<3;i++){const f=Math.sin(t*9+i*2.1),h=7+i*2+f*1.6,w=3.2-i*.7,dx=(i-1)*1.6+Math.sin(t*5+i)*.8;g.fillStyle='rgba('+(110+i*50)+',255,'+(150+i*30)+','+(a*(.35+i*.18))+')';
-  g.beginPath();g.moveTo(dx-w,0);g.quadraticCurveTo(dx-w*.9,-h*.55,dx+Math.sin(t*7+i)*1.4,-h);g.quadraticCurveTo(dx+w*.9,-h*.55,dx+w,0);g.quadraticCurveTo(dx,w*.9,dx-w,0);g.fill();}
- g.restore();};
-GA.pata=function(g,P,w,col){const C=GA.C;g.lineCap='round';g.lineJoin='round';for(const[c,lw]of[[C.O,w+2.6],[col,w]]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.stroke();}
- const e=P[P.length-1];g.fillStyle=col;g.strokeStyle=C.O;g.lineWidth=1.3;g.beginPath();g.ellipse(e[0]+1,e[1]-1,w*.75,w*.5,0,0,7);g.fill();g.stroke();};
-// ===== CARA (3/4 de lado, mira a la derecha) =====
-// Ideas tomadas de gatos de anime/cine: párpado de arriba pesado y recto que cae fuerte hacia la nariz (mirada seria),
-// sombra del párpado sobre el iris, pupila rasgada fina, un solo brillo; silueta negra separada con luz de borde fría (azul-violeta),
-// orejas altas con mechón en la punta, mejillas con pelo en picos, hocico marcado. La marca de la frente es una runa propia.
-GA.cara=function(g){ // perfil del cráneo (cabeza + hocico + mejillas)
- g.beginPath();g.moveTo(-6.6,5.6);g.bezierCurveTo(-9.4,1,-8.4,-6,-3.4,-7.8);g.bezierCurveTo(.6,-9.2,5,-7.6,7.2,-4.8);
- g.bezierCurveTo(8.6,-3.2,10.4,-1.8,12.4,-.4);g.quadraticCurveTo(13.8,.6,13.1,1.9);g.quadraticCurveTo(12.6,3,11.2,3.4);
- g.quadraticCurveTo(10.8,5.4,8.6,6);g.quadraticCurveTo(6.4,6.8,4.6,6.4);
- g.lineTo(3.2,8.6);g.lineTo(1.6,6.8);g.lineTo(-.4,9);g.lineTo(-1.8,6.9);g.lineTo(-4,8.4);g.lineTo(-4.6,6.4);g.closePath();};
-GA.oreja=function(g,x0,y0,x1,y1,x2,y2,col,inn,t){const C=GA.C;
- g.fillStyle=col;g.strokeStyle=C.O;g.lineWidth=1.5;g.lineJoin='round';g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(x0-.6,(y0+y1)/2,x1,y1);g.quadraticCurveTo((x1+x2)/2+1.4,(y1+y2)/2,x2,y2);g.closePath();g.fill();g.stroke();
- if(inn){const ig=g.createLinearGradient(x1,y1,x1,y0);ig.addColorStop(0,'#2a1a30');ig.addColorStop(1,'#6a4470');g.fillStyle=ig;g.beginPath();g.moveTo(x0+1.4,y0-.6);g.quadraticCurveTo(x0+.8,(y0+y1)/2,x1+.6,y1+3);g.quadraticCurveTo((x1+x2)/2+.6,(y1+y2)/2,x2-1.6,y2-.2);g.closePath();g.fill();
-  g.strokeStyle='rgba(210,200,235,.55)';g.lineWidth=.45;g.lineCap='round';for(const[k,l]of[[.25,4.4],[.5,5.4],[.75,3.8]]){const bx=x0+(x2-x0)*k,by=y0+(y2-y0)*k;g.beginPath();g.moveTo(bx,by);g.quadraticCurveTo(bx-.4,by-l*.6,bx+(x1-bx)*.25,by-l);g.stroke();}
-  g.strokeStyle='rgba(150,150,235,.7)';g.lineWidth=.7;g.beginPath();g.moveTo(x0+.3,y0-1.2);g.quadraticCurveTo(x0-.3,(y0+y1)/2,x1,y1+.6);g.stroke();}
- // mechón en la punta
- g.strokeStyle=C.O;g.lineWidth=1.1;g.lineCap='round';const w=Math.sin(t*2.2+x1)*.4;g.beginPath();g.moveTo(x1,y1+.6);g.quadraticCurveTo(x1+.2,y1-1.6,x1+.9+w,y1-3.2);g.stroke();};
-// ojo: (ex,ey) centro, r tamaño, a = abierto 0..1, fu = fuerza del brillo (aura)
-GA.ojo=function(g,ex,ey,r,t,a,fu){const C=GA.C,au=fu>1;
- g.save();g.translate(ex,ey);g.scale(r,r);
- // halo verde suave (más fuerte en el aura)
- g.save();g.globalCompositeOperation='lighter';const R=(4.6+.5*Math.sin(t*1.6))*fu,hg=g.createRadialGradient(.4,0,0,.4,0,R);hg.addColorStop(0,'rgba(125,255,138,'+(.35*Math.max(a,.3)*fu)+')');hg.addColorStop(1,'rgba(125,255,138,0)');g.fillStyle=hg;g.beginPath();g.arc(.4,0,R,0,7);g.fill();g.restore();
- // forma: esquina de atrás, arco de arriba casi recto que cae fuerte hacia la nariz; abajo, curva suave
- const top=-.6-2.0*a,ojo=()=>{g.beginPath();g.moveTo(-3,-.5);g.bezierCurveTo(-2.2,top,.2,top-.2,1.6,top+.5);g.quadraticCurveTo(2.6,-.6,3.4,.5);g.bezierCurveTo(2.2,2.2,-1.4,2.2,-3,-.5);g.closePath();};
- if(a>.08){
-  g.fillStyle='#03140a';ojo();g.fill();g.save();ojo();g.clip();
-  // iris: abajo claro, arriba más oscuro (luz desde abajo, como en el anime)
-  const ig=g.createLinearGradient(0,-2.4,0,2);ig.addColorStop(0,'#0e6a2c');ig.addColorStop(.45,C.V);ig.addColorStop(.85,au?'#f2ffd8':'#c9ff9e');ig.addColorStop(1,au?'#ffffff':'#e8ffd0');g.fillStyle=ig;g.beginPath();g.arc(.5,.2,2.25,0,7);g.fill();
-  g.strokeStyle='rgba(0,40,14,.8)';g.lineWidth=.35;g.beginPath();g.arc(.5,.2,2.2,0,7);g.stroke();
-  // rayitas del iris
-  g.strokeStyle='rgba(230,255,210,.35)';g.lineWidth=.18;for(let i=0;i<10;i++){const an=i/10*6.28;g.beginPath();g.moveTo(.5+Math.cos(an)*.6,.2+Math.sin(an)*.6);g.lineTo(.5+Math.cos(an)*1.9,.2+Math.sin(an)*1.9);g.stroke();}
-  // pupila rasgada (en el aura se vuelve luz)
-  const pw=.34+.06*Math.sin(t*.7);g.fillStyle=au?'rgba(3,30,10,.35)':'#020b05';g.beginPath();g.moveTo(.55,-2.6);g.quadraticCurveTo(.55+pw*1.8,.2,.55,2.6);g.quadraticCurveTo(.55-pw*1.8,.2,.55,-2.6);g.fill();
-  // sombra del párpado sobre el iris
-  const sg=g.createLinearGradient(0,top-.2,0,top+1.6);sg.addColorStop(0,'rgba(2,10,6,.85)');sg.addColorStop(1,'rgba(2,10,6,0)');g.fillStyle=sg;g.fillRect(-3.5,top-1,7.5,2.8);
-  // brillo
-  g.fillStyle='#fff';g.beginPath();g.ellipse(-.5,-.3,.55,.42,-.4,0,7);g.fill();g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(1.6,1.1,.22,0,7);g.fill();
-  g.restore();
-  // línea de pestañas: gruesa arriba, con rabillo hacia atrás; fina abajo
-  g.strokeStyle=C.O;g.lineCap='round';g.lineJoin='round';g.lineWidth=1.05;g.beginPath();g.moveTo(-3.8,-.2-.7*a);g.lineTo(-3,-.5);g.bezierCurveTo(-2.2,top,.2,top-.2,1.6,top+.5);g.quadraticCurveTo(2.6,-.6,3.5,.5);g.stroke();
-  g.lineWidth=.45;g.beginPath();g.moveTo(-2.8,-.3);g.bezierCurveTo(-1.4,2,2.2,2.2,3.4,.5);g.stroke();
- }else{ // cerrado: línea seria con rabillo
-  g.strokeStyle=C.O;g.lineCap='round';g.lineWidth=1.05;g.beginPath();g.moveTo(-3.8,-.8);g.lineTo(-3,-.4);g.quadraticCurveTo(0,1.1,3.4,.4);g.stroke();
-  g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(125,255,138,.35)';g.lineWidth=.5;g.beginPath();g.moveTo(-2.6,-.1);g.quadraticCurveTo(0,1.3,3,.6);g.stroke();g.restore();}
- g.restore();};
-GA.cabeza=function(g,hx,hy,rot,o){const C=GA.C,t=o.t,fu=o.st==='aura'?1.5:1;
- // apertura del ojo: parpadeo, lamerse (ojos cerrados de gusto), olfatear (entrecerrados)
- const lam=o.st==='lame'&&Math.sin(t*6)>-.3,a=o.parp>0||lam?0:o.st==='olfatea'?.55:o.st==='sienta'?.8:1;
- g.save();g.translate(hx,hy);g.rotate(rot||0);g.scale(1.12,1.12);
+// Gato negro de suspenso, inspirado en "El gato negro" de Edgar Allan Poe (cuento de 1843, dominio público):
+// gato grande, flaco y de pelo hirsuto, con una cicatriz sobre el ojo, oreja rota, mancha blanca en el pecho y un solo ojo verde
+// que brilla (como los esqueletos). De perfil, mira a la derecha, pies en y=0. Contorno oscuro del mismo tono, luz fría arriba-izquierda.
+GA.C={O:'#050407',B:'#17151d',L:'#363250',F:'#0c0a11',R:'#5d5f99',V:'#7dff8a',W:'#d9d6e6'};
+// relleno de pelaje negro: degradado + luz de borde fría arriba-izquierda (clip + desplazar)
+GA.pelaje=function(g,path,lw){const C=GA.C;g.save();g.beginPath();path();g.clip();g.fillStyle=C.R;g.fill();g.translate(.8,1);g.beginPath();path();
+ const gr=g.createLinearGradient(-16,-34,16,-4);gr.addColorStop(0,C.L);gr.addColorStop(.45,C.B);gr.addColorStop(1,C.F);g.fillStyle=gr;g.fill();g.restore();
+ g.strokeStyle=C.O;g.lineWidth=lw||1.7;g.lineJoin='round';g.beginPath();path();g.stroke();};
+GA.pata=function(g,P,w,col){const C=GA.C;g.lineCap='round';g.lineJoin='round';for(const[c,lw]of[[C.O,w+2.4],[col,w]]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.stroke();}
+ const e=P[P.length-1];g.fillStyle=col;g.strokeStyle=C.O;g.lineWidth=1.2;g.beginPath();g.ellipse(e[0]+1.2,e[1]-.9,w*.8,w*.45,0,0,7);g.fill();g.stroke();
+ g.strokeStyle=C.O;g.lineWidth=.5;g.beginPath();g.moveTo(e[0]+1.4,e[1]-1.2);g.lineTo(e[0]+1.6,e[1]-.2);g.stroke();};
+// cola larga y fina con la punta en gancho y mechón
+GA.cola=function(g,P,t){const C=GA.C;g.lineCap='round';g.lineJoin='round';const pt=()=>{g.moveTo(P[0],P[1]);g.bezierCurveTo(P[2],P[3],P[4],P[5],P[6],P[7]);g.quadraticCurveTo(P[8],P[9],P[10],P[11]);};
+ for(const[c,lw]of[[C.O,5.4],[C.B,3.2]]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();pt();g.stroke();}
+ g.strokeStyle='rgba(93,95,153,.55)';g.lineWidth=.8;g.beginPath();g.moveTo(P[0],P[1]-1.2);g.bezierCurveTo(P[2],P[3]-1.2,P[4],P[5]-1.2,P[6],P[7]-1.2);g.stroke();
+ g.fillStyle=C.B;g.strokeStyle=C.O;g.lineWidth=1;const x=P[10],y=P[11],dx=P[10]-P[8],dy=P[11]-P[9],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;g.beginPath();g.moveTo(x-uy*1.6,y+ux*1.6);
+ g.lineTo(x+ux*2.6-uy*1.4,y+uy*2.6+ux*1.4);g.lineTo(x+ux*1.4,y+uy*1.4);g.lineTo(x+ux*3.2+uy*.8,y+uy*3.2-ux*.8);g.lineTo(x+uy*1.6,y-ux*1.6);g.closePath();g.fill();g.stroke();};
+// mancha blanca del pecho (la del cuento), irregular
+GA.mancha=function(g,x,y,s){const C=GA.C;g.save();g.translate(x,y);g.scale(s,s);g.fillStyle=C.W;g.beginPath();g.moveTo(0,-4);g.lineTo(1.2,-2.6);g.lineTo(2.6,-3);g.lineTo(2,-1);g.lineTo(2.8,1.4);
+ g.lineTo(1,1.2);g.lineTo(.6,4.2);g.lineTo(-.6,2);g.lineTo(-2.2,2.6);g.lineTo(-1.4,.2);g.lineTo(-2.4,-1.8);g.lineTo(-.8,-1.8);g.closePath();g.fill();
+ g.fillStyle='rgba(120,115,150,.5)';g.beginPath();g.moveTo(.6,1);g.lineTo(.6,4.2);g.lineTo(-.6,2);g.lineTo(-2.2,2.6);g.lineTo(-1.4,.2);g.closePath();g.fill();g.restore();};
+// cabeza de perfil: cráneo en cuña, oreja rota, un ojo con cicatriz, boca seria
+GA.craneo=function(g){g.moveTo(-7,4.6);g.bezierCurveTo(-8.8,0,-8,-5.6,-3,-7.4);g.bezierCurveTo(1,-8.6,5.2,-7.2,7.6,-4.4);g.bezierCurveTo(9,-2.8,11,-1.8,12.8,-.6);
+ g.quadraticCurveTo(14,.4,13.4,1.8);g.quadraticCurveTo(12.9,2.9,11.6,3.2);g.quadraticCurveTo(11.2,5,9.2,5.6);g.quadraticCurveTo(7,6.4,5.2,6);
+ g.lineTo(3.8,8.2);g.lineTo(2.6,6.4);g.lineTo(.8,8.8);g.lineTo(-.4,6.6);g.lineTo(-2.6,8.4);g.lineTo(-3.2,6.2);g.lineTo(-5.6,7.4);g.closePath();};
+GA.cabeza=function(g,hx,hy,rot,o){const C=GA.C,t=o.t,au=o.st==='aura',fu=au?1.6:1;
+ const lam=o.st==='lame'&&Math.sin(t*6)>-.3,a=o.parp>0||lam?0:o.st==='olfatea'?.5:o.st==='sienta'?.75:1;
+ g.save();g.translate(hx,hy);g.rotate(rot||0);g.scale(1.22,1.22);
  // oreja de atrás
- GA.oreja(g,3.4,-6.6,7.4,-17.2,8.8,-4.2,C.F,false,t);
- // cráneo: luz de borde fría arriba-izquierda, cuerpo con degradado, contorno
- g.save();GA.cara(g);g.clip();g.fillStyle='#55528a';g.fill();g.translate(.7,.9);GA.cara(g);const gr=g.createRadialGradient(-2,-5,1,1,-1,11);gr.addColorStop(0,C.L);gr.addColorStop(.55,C.B);gr.addColorStop(1,C.F);g.fillStyle=gr;g.fill();g.restore();
- g.save();GA.cara(g);g.clip();
- // hocico un poco más claro y sombra bajo la mandíbula
- g.fillStyle='rgba(120,110,160,.18)';g.beginPath();g.ellipse(10.4,1.6,3.4,2.4,.2,0,7);g.fill();
- g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(2,7.8,8,2.8,0,0,7);g.fill();
- // pelo de la mejilla
- g.strokeStyle='rgba(150,140,200,.35)';g.lineWidth=.45;g.lineCap='round';for(const[x,y]of[[-4.6,3.4],[-2.6,4.4],[-.6,4.8],[1.6,5]]){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x-.2,y+1.4,x-.8,y+2.4);g.stroke();}
- // ceja: arista oscura sobre el ojo, cae hacia la nariz; con luz fría encima
- g.fillStyle='rgba(4,3,8,.55)';g.beginPath();g.moveTo(.6,-5.2);g.quadraticCurveTo(4.6,-5.4,8.4,-2.6);g.lineTo(8,-1.6);g.quadraticCurveTo(4.4,-4,1,-3.6);g.closePath();g.fill();
- g.strokeStyle='rgba(140,140,230,.55)';g.lineWidth=.5;g.beginPath();g.moveTo(.8,-5.4);g.quadraticCurveTo(4.6,-5.7,8.4,-2.8);g.stroke();
+ g.fillStyle=C.F;g.strokeStyle=C.O;g.lineWidth=1.4;g.lineJoin='round';g.beginPath();g.moveTo(3,-6.6);g.lineTo(6.2,-16.4);g.lineTo(8.4,-4.6);g.closePath();g.fill();g.stroke();
+ GA.pelaje(g,()=>GA.craneo(g),1.6);
+ g.save();g.beginPath();GA.craneo(g);g.clip();
+ g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(2,7.6,8,2.6,0,0,7);g.fill(); // sombra de la mandíbula
+ g.strokeStyle='rgba(93,95,153,.4)';g.lineWidth=.45;g.lineCap='round';for(const[x,y]of[[-5,2.6],[-3,3.6],[-1,4.2],[1.2,4.6]]){g.beginPath();g.moveTo(x,y);g.lineTo(x-.7,y+2.6);g.stroke();} // pelo de la mejilla
+ g.fillStyle='rgba(3,2,6,.65)';g.beginPath();g.moveTo(1.4,-5.2);g.quadraticCurveTo(5.6,-5.6,9,-2.6);g.lineTo(8.6,-1.8);g.quadraticCurveTo(5.4,-3.8,1.8,-3.6);g.closePath();g.fill(); // ceja fruncida
  g.restore();
- g.strokeStyle=C.O;g.lineWidth=1.6;g.lineJoin='round';GA.cara(g);g.stroke();
- // oreja de delante (alta, interior violeta y mechones)
- GA.oreja(g,-5.6,-5.4,-3.2,-19.4,2.2,-7.8,C.B,true,t);
- // runa de la frente (marca propia: rombo con dos puntos), late despacio
- g.save();g.globalCompositeOperation='lighter';const ra=(.45+.25*Math.sin(t*2.1))*fu;g.fillStyle='rgba(125,255,138,'+ra+')';g.beginPath();g.moveTo(2,-7.6);g.lineTo(2.8,-6);g.lineTo(2,-4.6);g.lineTo(1.2,-6);g.closePath();g.fill();
- g.beginPath();g.arc(.2,-5.4,.38,0,7);g.arc(3.8,-5.4,.38,0,7);g.fill();g.restore();
- // ojos: el lejano (pequeño, junto al puente de la nariz) y el cercano
- GA.ojo(g,9.4,-1.3,.5,t,a,fu);GA.ojo(g,4.2,-1.4,.95,t,a,fu);
- // bigotes de la ceja
- g.strokeStyle='rgba(225,228,245,.55)';g.lineWidth=.35;g.beginPath();g.moveTo(5.4,-4.6);g.quadraticCurveTo(6,-7.4,8.6,-9.2);g.moveTo(6.6,-4.2);g.quadraticCurveTo(7.6,-6.4,10.2,-7.4);g.stroke();
- // nariz con brillo, línea del labio y barbilla
- g.fillStyle='#2b2030';g.strokeStyle=C.O;g.lineWidth=.6;g.beginPath();g.moveTo(12.2,.1);g.quadraticCurveTo(13.6,.3,13.3,1.3);g.quadraticCurveTo(12.7,2,12,1.4);g.closePath();g.fill();g.stroke();
- g.fillStyle='rgba(200,190,240,.6)';g.beginPath();g.arc(12.7,.5,.3,0,7);g.fill();
- g.strokeStyle=C.O;g.lineWidth=.7;g.lineCap='round';g.beginPath();g.moveTo(12.4,1.7);g.lineTo(12.2,2.6);g.quadraticCurveTo(11.4,3.3,10.2,3);g.stroke();
- // bigotes: largos y finos, se mueven un poco; puntas que brillan
- const bw=Math.sin(t*1.8)*.5;for(const[d,l]of[[-1,8.6],[0,9.6],[1,8.2]]){g.strokeStyle='rgba(225,228,245,.6)';g.lineWidth=.42;g.beginPath();g.moveTo(10.8,2.4+d*.4);g.quadraticCurveTo(14.5,1.8+d*.9+bw*.5,10.8+l,1.2+d*2.4+bw);g.stroke();
-  g.fillStyle='rgba(150,255,160,.6)';g.beginPath();g.arc(10.8+l,1.2+d*2.4+bw,.32,0,7);g.fill();}
+ // oreja de delante, alta, con un mordisco en el borde de atrás (oreja rota)
+ g.fillStyle=C.B;g.strokeStyle=C.O;g.lineWidth=1.5;g.beginPath();g.moveTo(-5.8,-5);g.lineTo(-5.4,-11);g.lineTo(-3.6,-12.4);g.lineTo(-4.6,-14);g.lineTo(-3.2,-19);g.quadraticCurveTo(0,-12,2.6,-7.4);g.closePath();g.fill();g.stroke();
+ g.fillStyle='#3a2438';g.beginPath();g.moveTo(-4.4,-6.2);g.lineTo(-4.1,-10.2);g.lineTo(-2.9,-11.4);g.lineTo(-3.4,-13.4);g.lineTo(-3,-16);g.quadraticCurveTo(-.6,-11,1,-7.4);g.closePath();g.fill();
+ g.strokeStyle='rgba(93,95,153,.75)';g.lineWidth=.6;g.beginPath();g.moveTo(-5.9,-10.6);g.lineTo(-6.1,-6);g.stroke();
+ // ojo: almendra estrecha y seria; brilla verde
+ g.save();g.translate(5.6,-1.4);
+ g.save();g.globalCompositeOperation='lighter';const R=(5+.6*Math.sin(t*1.3))*fu,hg=g.createRadialGradient(0,0,0,0,0,R);hg.addColorStop(0,'rgba(125,255,138,'+(.42*Math.max(a,.35)*fu)+')');hg.addColorStop(1,'rgba(125,255,138,0)');g.fillStyle=hg;g.beginPath();g.arc(0,0,R,0,7);g.fill();g.restore();
+ const tp=-.4-1.7*a,ojo=()=>{g.beginPath();g.moveTo(-2.6,-.2);g.quadraticCurveTo(-.6,tp-.4,2.8,tp+.9);g.quadraticCurveTo(3.4,.2,2.9,.9);g.quadraticCurveTo(0,2.1,-2.6,-.2);g.closePath();};
+ if(a>.08){g.fillStyle='#021006';ojo();g.fill();g.save();ojo();g.clip();
+  const ig=g.createRadialGradient(.6,.3,.1,.6,.3,2.4);ig.addColorStop(0,au?'#ffffff':'#e6ffd2');ig.addColorStop(.4,'#a8ff8c');ig.addColorStop(.8,C.V);ig.addColorStop(1,'#0f7a30');g.fillStyle=ig;g.beginPath();g.arc(.6,.3,2.3,0,7);g.fill();
+  g.fillStyle=au?'rgba(2,20,8,.3)':'#010804';const pw=.3+.05*Math.sin(t*.8);g.beginPath();g.moveTo(.9,-2.4);g.quadraticCurveTo(.9+pw*1.8,.3,.9,2.6);g.quadraticCurveTo(.9-pw*1.8,.3,.9,-2.4);g.fill();
+  const sg=g.createLinearGradient(0,tp-.4,0,tp+1.4);sg.addColorStop(0,'rgba(1,6,3,.9)');sg.addColorStop(1,'rgba(1,6,3,0)');g.fillStyle=sg;g.fillRect(-3,tp-1,7,2.6);
+  g.fillStyle='#fff';g.beginPath();g.arc(-.2,-.1,.42,0,7);g.fill();g.restore();
+  g.strokeStyle=C.O;g.lineWidth=1;g.lineCap='round';g.beginPath();g.moveTo(-3.2,.2);g.lineTo(-2.6,-.2);g.quadraticCurveTo(-.6,tp-.4,2.8,tp+.9);g.stroke();}
+ else{g.strokeStyle=C.O;g.lineWidth=1;g.lineCap='round';g.beginPath();g.moveTo(-3,-.2);g.quadraticCurveTo(0,1.2,3,.6);g.stroke();
+  g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(125,255,138,.4)';g.lineWidth=.45;g.beginPath();g.moveTo(-2.4,.2);g.quadraticCurveTo(0,1.4,2.6,.9);g.stroke();g.restore();}
+ g.restore();
+ // cicatriz vieja: un solo zarpazo que cruza el ojo (arriba y abajo), con dos puntadas
+ g.strokeStyle='#7a6a86';g.lineWidth=.6;g.lineCap='round';g.beginPath();g.moveTo(3.6,-6.6);g.lineTo(4.9,-4);g.moveTo(6.3,.4);g.lineTo(7.4,3.4);g.stroke();
+ g.lineWidth=.35;g.beginPath();g.moveTo(3.7,-5.4);g.lineTo(4.6,-5.8);g.moveTo(6.6,1.6);g.lineTo(7.5,1.2);g.stroke();
+ // nariz, boca hacia abajo (seria), bigotes caídos
+ g.fillStyle='#231a27';g.strokeStyle=C.O;g.lineWidth=.6;g.beginPath();g.moveTo(12.4,-.2);g.quadraticCurveTo(14,.1,13.6,1.2);g.quadraticCurveTo(13,2,12.2,1.3);g.closePath();g.fill();g.stroke();
+ g.strokeStyle=C.O;g.lineWidth=.7;g.beginPath();g.moveTo(12.8,1.8);g.lineTo(12.6,2.8);g.quadraticCurveTo(11.6,3.2,10.2,3.9);g.stroke();
+ const bw=Math.sin(t*1.5)*.4;g.strokeStyle='rgba(215,215,235,.55)';g.lineWidth=.38;for(const[d,l]of[[-1,8],[0,9.4],[1,7.6]]){g.beginPath();g.moveTo(11,2.4+d*.5);g.quadraticCurveTo(15,2.6+d,10.6+l,4.4+d*2.2+bw);g.stroke();}
  g.restore();};
-GA.collar=function(g,x,y,a,t){g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#d9a21b';g.strokeStyle='#6a440a';g.lineWidth=1;g.beginPath();g.roundRect(-1.8,-5,3.6,10,1.6);g.fill();g.stroke();
- g.translate(2.6,3.8);g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(90,255,150,'+(.3+.2*Math.sin(t*3))+')';g.beginPath();g.arc(0,0,4,0,7);g.fill();g.restore();
- g.fillStyle='#2fd07a';g.strokeStyle='#0c4a28';g.lineWidth=.9;g.beginPath();g.moveTo(0,-2.4);g.lineTo(1.8,0);g.lineTo(0,2.8);g.lineTo(-1.8,0);g.closePath();g.fill();g.stroke();g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(-.5,-.6,.5,0,7);g.fill();g.restore();};
-GA.wisp=function(g,x,y,t,a){g.save();g.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const ph=(t*.6+i/4+x*.013)%1,px=x+Math.sin(ph*6+i*2)*2.4,py=y-ph*18,r=1.4*(1-ph*.6);g.fillStyle='rgba(140,255,170,'+(a*Math.sin(ph*Math.PI)*.6)+')';g.beginPath();g.arc(px,py,r,0,7);g.fill();}g.restore();}; // chispas espectrales que suben del lomo
-GA.cola=function(g,P,t,a){const C=GA.C;g.lineCap='round';for(const[c,lw]of[[C.O,6.2],[C.B,4]]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.moveTo(P[0],P[1]);g.bezierCurveTo(P[2],P[3],P[4],P[5],P[6],P[7]);g.stroke();}
- g.strokeStyle='rgba(125,255,138,.22)';g.lineWidth=1.2;g.beginPath();g.moveTo(P[0],P[1]-1.4);g.bezierCurveTo(P[2],P[3]-1.4,P[4],P[5]-1.4,P[6],P[7]-1.4);g.stroke();
- GA.llama(g,P[6],P[7]+1.5,.85,t,a);};
-GA.cuerpo=function(g,o){const C=GA.C,st=o.st,t=o.t,mv=o.mov,ph=t*10,au=st==='aura'?1:.55;g.lineJoin='round';
- const cuerpo=(path,rim)=>{const gr=g.createLinearGradient(-14,-30,14,-6);gr.addColorStop(0,C.L);gr.addColorStop(.45,C.B);gr.addColorStop(1,C.F);g.fillStyle=gr;g.beginPath();path();g.fill();g.strokeStyle=C.O;g.lineWidth=1.8;g.stroke();
-  if(rim){g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(125,255,138,'+(.28*au+.1)+')';g.lineWidth=1.3;g.beginPath();rim();g.stroke();g.restore();}};
- if(st==='sienta'||st==='lame'||st==='aura'){ // sentado como estatua: pecho alto, patas delanteras rectas, cola enroscada delante
-  const sw=Math.sin(t*1.4)*1.2;GA.pata(g,[[2,-18],[3,0]],3.6,C.F);
-  cuerpo(()=>{g.moveTo(-13,0);g.bezierCurveTo(-18,-12,-12,-26,-1,-31);g.lineTo(6,-31);g.bezierCurveTo(11,-26,11,-14,9,0);g.closePath();},()=>{g.moveTo(-13.5,-3);g.bezierCurveTo(-18,-12,-12,-26,-1,-31);});
-  g.fillStyle=C.B;g.strokeStyle=C.O;g.lineWidth=1.6;g.beginPath();g.ellipse(-6,-7,8,7.4,-.2,0,7);g.fill();g.stroke(); // muslo
-  g.fillStyle='rgba(255,255,255,.07)';g.beginPath();g.ellipse(-8,-10,4,3,-.3,0,7);g.fill();
-  GA.cola(g,[-12,-2,-22,0,-12,5,4,3+sw],t,au+.2);
-  if(st==='lame'){const u=Math.sin(t*6)*.5+.5;GA.pata(g,[[7,-18],[11,-24],[12.5,-30+u]],3.8,C.B);}else GA.pata(g,[[7,-18],[7.5,0]],3.8,C.B);
-  GA.collar(g,5,-30,.3,t);
-  GA.cabeza(g,6,-39,st==='lame'?.45+Math.sin(t*6)*.06:st==='aura'?-.08:Math.sin(t*.8)*.05,o);
-  if(st!=='lame')for(const[x,y]of[[-10,-24],[-4,-30]])GA.wisp(g,x,y,t,au); // llamas espectrales del lomo
+// pelo hirsuto: borde en picos (pecho y barriga)
+GA.picos=function(g,P){for(const[x,y]of P)g.lineTo(x,y);};
+GA.cuerpo=function(g,o){const C=GA.C,st=o.st,t=o.t,mv=o.mov,ph=t*9;g.lineJoin='round';
+ if(st==='sienta'||st==='lame'||st==='aura'){ // sentado, erguido; cola caída en el suelo con el gancho al final
+  const sw=Math.sin(t*1.2)*1.4;
+  GA.cola(g,[-12,-2,-20,0,-26,1,-30,-2,-33,-6,-31,-9+sw],t);
+  GA.pata(g,[[1,-18],[2,0]],3.2,C.F);
+  GA.pelaje(g,()=>{g.moveTo(-12,0);g.bezierCurveTo(-17,-10,-13,-25,-3,-31);g.lineTo(5,-32);g.quadraticCurveTo(9.4,-28,10,-22);
+   GA.picos(g,[[8.4,-20.4],[10.4,-18.6],[8.8,-16.8],[10.2,-14.6],[8.6,-13]]);g.bezierCurveTo(9.4,-8,9,-3,8,0);g.closePath();});
+  g.save();g.beginPath();g.rect(-20,-40,40,40);g.clip();GA.mancha(g,7.2,-19,1);g.restore();
+  GA.pelaje(g,()=>{g.ellipse(-6,-7.5,7.6,7.2,-.2,0,7);},1.5); // muslo
+  if(st==='lame'){const u=Math.sin(t*6)*.5+.5;GA.pata(g,[[6,-17],[10,-23],[11.4,-29+u]],3.4,C.B);}else GA.pata(g,[[6,-17],[6.6,0]],3.4,C.B);
+  // pelo erizado del cuello
+  g.fillStyle=C.B;g.strokeStyle=C.O;g.lineWidth=1.2;g.beginPath();g.moveTo(-3,-30);g.lineTo(-4.4,-33.6);g.lineTo(-1.6,-32.8);g.lineTo(-1.8,-36);g.lineTo(1.2,-33.4);g.lineTo(4,-33);g.closePath();g.fill();g.stroke();
+  GA.cabeza(g,5,-40,st==='lame'?.45+Math.sin(t*6)*.06:st==='aura'?-.12:Math.sin(t*.7)*.04,o);
   return;}
  const sal=st==='salta',olf=st==='olfatea',est=st==='estira',u=est?Math.min(1,o.et/.5)*Math.min(1,Math.max(0,(1.6-o.et)/.5)):0;
- const a1=mv?Math.sin(ph)*5:0,a2=-a1,bob=mv?-Math.abs(Math.cos(ph))*1.2:0;
+ const a1=mv?Math.sin(ph)*5.5:0,a2=-a1,bob=mv?-Math.abs(Math.cos(ph))*1.1:0;
  g.save();g.translate(0,bob);if(sal)g.rotate(-.12);
- const sw=Math.sin(t*(olf?5:2))*2.5;
- GA.cola(g,sal?[-19,-19,-28,-20,-34,-18,-42,-20]:est?[-19,-19,-24,-30,-20,-40,-14,-44]:[-19,-18,-30,-20,-30,-36+sw,-22,-42+sw],t,au);
+ const sw=Math.sin(t*(olf?4:1.6))*2;
+ // cola baja, en curva, con el gancho arriba
+ GA.cola(g,sal?[-20,-20,-28,-21,-34,-20,-40,-21,-44,-22,-46,-25]:est?[-20,-21,-25,-30,-22,-38,-17,-42,-14,-44,-12,-41]:[-20,-19,-29,-17,-33,-8+sw,-31,-3,-29,2,-26,0],t);
  // patas lejanas
- if(sal){GA.pata(g,[[-13,-14],[-22,-10],[-30,-8]],3.8,C.F);GA.pata(g,[[12,-15],[20,-12],[27,-10]],3.4,C.F);}
- else if(est){GA.pata(g,[[-13,-14],[-17,-7],[-15,0]],4,C.F);GA.pata(g,[[13,-12+u*4],[22,-3],[28,0]],3.4,C.F);}
- else{GA.pata(g,[[-13,-14],[-17+a2*.4,-7],[-14+a2,0]],4,C.F);GA.pata(g,[[12,-14],[13+a2*.3,-7],[12+a2,0]],3.4,C.F);}
+ if(sal){GA.pata(g,[[-14,-15],[-23,-11],[-31,-9]],3.4,C.F);GA.pata(g,[[11,-16],[19,-13],[26,-11]],3,C.F);}
+ else if(est){GA.pata(g,[[-14,-15],[-19,-7],[-16,0]],3.6,C.F);GA.pata(g,[[12,-13+u*4],[21,-3],[27,0]],3,C.F);}
+ else{GA.pata(g,[[-14,-15],[-19+a2*.4,-7],[-15+a2,0]],3.6,C.F);GA.pata(g,[[11,-15],[12+a2*.3,-7],[11+a2,0]],3,C.F);}
  g.save();if(est){g.translate(-14,-12);g.rotate(.28*u);g.translate(14,12);}
- cuerpo(()=>{g.moveTo(-19,-19);g.bezierCurveTo(-9,-25,3,-23,11,-25);g.bezierCurveTo(17,-26.5,20,-21,18,-15);g.bezierCurveTo(16,-11,10,-11.5,6,-12.5);g.bezierCurveTo(0,-13.5,-6,-11,-10,-10);g.bezierCurveTo(-17,-8.5,-22.5,-13,-19,-19);g.closePath();},
-  ()=>{g.moveTo(-18,-20);g.bezierCurveTo(-9,-25.5,3,-23.5,11,-25.5);});
- g.fillStyle=C.B;g.strokeStyle=C.O;g.lineWidth=1.6;g.beginPath();g.ellipse(-13,-14,7,6,.2,0,7);g.fill();g.stroke();g.fillStyle='rgba(255,255,255,.06)';g.beginPath();g.ellipse(-14,-16.5,3.6,2.2,.1,0,7);g.fill(); // anca
+ // torso flaco: lomo arqueado (más alto en la cadera), pecho hondo con pelo hirsuto, barriga metida
+ GA.pelaje(g,()=>{g.moveTo(-21,-18);g.bezierCurveTo(-18,-25,-10,-26.5,-3,-24.4);g.bezierCurveTo(3,-23,9,-24,13,-25);g.quadraticCurveTo(19,-24,19,-18.6);
+  GA.picos(g,[[17.6,-17],[19,-15.2],[16.8,-14.4],[17.4,-12.2],[14.6,-12.6],[13,-10.8]]);g.bezierCurveTo(9,-12.6,4,-14.6,-2,-13.6);
+  GA.picos(g,[[-3.4,-11.8],[-5,-13.2],[-6.8,-11.4],[-8.4,-12.6]]);g.bezierCurveTo(-13,-11,-18,-11.4,-21.4,-14.2);g.closePath();});
+ g.save();g.beginPath();g.rect(10,-26,12,16);g.clip();GA.mancha(g,16.4,-17,.9);g.restore();
+ GA.pelaje(g,()=>{g.ellipse(-14,-15.6,6.6,6,.25,0,7);},1.5); // anca
+ // espinazo marcado
+ g.strokeStyle='rgba(93,95,153,.35)';g.lineWidth=.5;for(let i=0;i<4;i++){const x=-8+i*4;g.beginPath();g.moveTo(x,-24.2+Math.abs(x+3)*.04);g.lineTo(x+1,-22.8);g.stroke();}
  // patas cercanas
- if(sal){GA.pata(g,[[-11,-12],[-20,-8],[-28,-5]],4.4,C.B);GA.pata(g,[[14,-14],[22,-10],[30,-8]],3.8,C.B);}
- else if(est){GA.pata(g,[[-11,-12],[-14,-6],[-11,0]],4.4,C.B);GA.pata(g,[[15,-12+u*4],[24,-3],[31,0]],3.8,C.B);}
- else{GA.pata(g,[[-11,-12],[-15+a1*.4,-6],[-12+a1,0]],4.4,C.B);GA.pata(g,[[15,-14],[15.5+a1*.3,-7],[15+a1,0]],3.8,C.B);}
- // cuello, collar y cabeza
- const hx=olf?25:est?26:21,hy=olf?-18+Math.sin(t*14)*.5:est?-19:-34;for(const[c,lw]of[[C.O,10.4],[C.B,8]]){g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.beginPath();g.moveTo(11,-21);g.lineTo(hx-3,hy+3);g.stroke();}
- GA.collar(g,(11+hx-3)/2+1,(-21+hy+3)/2,Math.atan2(hy+3+21,hx-14),t);
+ if(sal){GA.pata(g,[[-12,-13],[-21,-9],[-29,-6]],4,C.B);GA.pata(g,[[14,-15],[22,-11],[30,-9]],3.4,C.B);}
+ else if(est){GA.pata(g,[[-12,-13],[-16,-6],[-12,0]],4,C.B);GA.pata(g,[[15,-13+u*4],[24,-3],[31,0]],3.4,C.B);}
+ else{GA.pata(g,[[-12,-13],[-17+a1*.4,-6],[-13+a1,0]],4,C.B);GA.pata(g,[[15,-15],[15.6+a1*.3,-7],[15+a1,0]],3.4,C.B);}
+ // cuello con pelo erizado y cabeza
+ const hx=olf?25:est?26:21,hy=olf?-18+Math.sin(t*14)*.5:est?-19:-33;
+ for(const[c,lw]of[[C.O,9.6],[C.B,7.4]]){g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.beginPath();g.moveTo(12,-21);g.lineTo(hx-3,hy+3);g.stroke();}
+ const nx=(12+hx-3)/2,ny=(-21+hy+3)/2;g.fillStyle=C.B;g.strokeStyle=C.O;g.lineWidth=1.1;g.beginPath();g.moveTo(nx-4,ny-1);g.lineTo(nx-6.4,ny-3.4);g.lineTo(nx-3.4,ny-3.2);g.lineTo(nx-4,ny-6);g.lineTo(nx-1,ny-3.6);g.closePath();g.fill();g.stroke();
  GA.cabeza(g,hx,hy,olf?.5:est?.3:sal?-.15:0,o);
- if(!est&&!olf)for(const[x,y]of[[-12,-22],[-2,-24],[7,-25]])GA.wisp(g,x,y,t,au); // llamas del lomo
  g.restore();g.restore();};
-GA.runas=function(g,t,a){g.save();g.globalCompositeOperation='lighter';g.scale(1,.38); // círculo de runas bajo el gato (vista inclinada)
- g.rotate(t*.6);g.strokeStyle='rgba(125,255,138,'+(.55*a)+')';g.lineWidth=2.2;g.beginPath();g.arc(0,0,44,0,7);g.stroke();g.lineWidth=1.2;g.beginPath();g.arc(0,0,36,0,7);g.stroke();
- for(let i=0;i<12;i++){g.save();g.rotate(i*Math.PI/6);g.translate(40,0);g.beginPath();if(i%3===0){g.moveTo(-2,-3);g.lineTo(2,0);g.lineTo(-2,3);}else if(i%3===1){g.arc(0,0,2,0,7);}else{g.moveTo(-2.4,0);g.lineTo(2.4,0);g.moveTo(0,-2.4);g.lineTo(0,2.4);}g.stroke();g.restore();}
- g.rotate(-t*1.4);g.beginPath();for(let i=0;i<6;i++){const a2=i*Math.PI*2/6;g.lineTo(Math.cos(a2)*30,Math.sin(a2)*30);}g.closePath();g.stroke();
- const gr=g.createRadialGradient(0,0,0,0,0,44);gr.addColorStop(0,'rgba(125,255,138,'+(.25*a)+')');gr.addColorStop(1,'rgba(125,255,138,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,44,0,7);g.fill();g.restore();};
+// AURA: sombra que se extiende por el suelo y niebla verde que sube
+GA.niebla=function(g,t,a){g.save();g.scale(1,.4);
+ g.fillStyle='rgba(0,0,0,'+(.45*a)+')';g.beginPath();for(let i=0;i<=24;i++){const an=i/24*6.283,r=40+Math.sin(an*5+t*2)*4+Math.sin(an*3-t*1.3)*3;g.lineTo(Math.cos(an)*r,Math.sin(an)*r);}g.closePath();g.fill();
+ g.globalCompositeOperation='lighter';g.strokeStyle='rgba(125,255,138,'+(.45*a)+')';g.lineWidth=1.6;g.beginPath();for(let i=0;i<=24;i++){const an=i/24*6.283,r=40+Math.sin(an*5+t*2)*4+Math.sin(an*3-t*1.3)*3;g.lineTo(Math.cos(an)*r,Math.sin(an)*r);}g.closePath();g.stroke();g.restore();
+ g.save();g.globalCompositeOperation='lighter';for(let i=0;i<10;i++){const ph=(t*.35+i/10)%1,x=Math.sin(i*2.7)*30+Math.sin(t+i)*3,y=-ph*60,r=4+ph*7;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(125,255,138,'+(a*.22*Math.sin(ph*Math.PI))+')');gr.addColorStop(1,'rgba(125,255,138,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}g.restore();};
 GA.dibujar=function(g){const p=GA.p;if(!p)return;const k=1.05,t=p.t;
  g.save();g.translate(p.x,p.y);
- if(p.st==='aura'){const u=Math.min(1,p.et/.4)*Math.min(1,(C.gato.aura.dur-p.et)/.4);GA.runas(g,t,u);
-  g.save();g.globalCompositeOperation='lighter';const pg=g.createLinearGradient(0,-90,0,0);pg.addColorStop(0,'rgba(125,255,138,0)');pg.addColorStop(1,'rgba(125,255,138,'+(.18*u)+')');g.fillStyle=pg;g.fillRect(-22,-90,44,90); // pilar de luz
-  for(let i=0;i<9;i++){const ph=(t*.55+i/9)%1,x=Math.sin(i*2.4+t)*30,y=-ph*70;g.fillStyle='rgba(170,255,190,'+(u*Math.sin(ph*Math.PI)*.85)+')';g.beginPath();g.arc(x,y,1.7,0,7);g.fill();}g.restore();}
+ if(p.st==='aura')GA.niebla(g,t,Math.min(1,p.et/.4)*Math.min(1,(C.gato.aura.dur-p.et)/.4));
  g.fillStyle='rgba(0,0,0,.32)';g.beginPath();g.ellipse(2,1,22*k*(p.z>0?.7:1),4.6*k,0,0,7);g.fill();
  g.translate(0,-p.z);g.scale(p.face*k,k);GA.cuerpo(g,{st:p.st,t,mov:p.mov,parp:p.parp,et:p.et});g.restore();
  for(const h of GA.hall){const u=h.t/1.2;g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,230,140,'+(1-u)*.8+')';for(let i=0;i<6;i++){const a=i*1.047+u*2,r=8+u*22;g.beginPath();g.arc(h.x+Math.cos(a)*r,h.y-14+Math.sin(a)*r*.6,2,0,7);g.fill();}g.restore();}};
 // vista para la tienda (pasea, se sienta, se lame, se estira, olfatea y usa el aura en bucle)
 GA.prev=function(g,x,y,k,t){const c=t%12,st=c<3?'pasea':c<5?'sienta':c<6.8?'lame':c<8.4?'estira':c<9.6?'olfatea':'aura';g.save();g.translate(x,y);
- if(st==='aura'){g.save();g.scale(k/1.6,k/1.6);GA.runas(g,t,Math.min(1,(c-9.6)/.4));g.restore();}
+ if(st==='aura'){g.save();g.scale(k/1.6,k/1.6);GA.niebla(g,t,Math.min(1,(c-9.6)/.4));g.restore();}
  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(2*k,1,22*k,4.6*k,0,0,7);g.fill();g.scale(k,k);
  GA.cuerpo(g,{st,t,mov:st==='pasea',parp:(t%3.7)<.14?1:0,et:c-6.8});g.restore();};
