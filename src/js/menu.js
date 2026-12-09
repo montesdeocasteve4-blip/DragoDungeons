@@ -96,15 +96,16 @@ MN.hud=function(g){MN.tutTick();
 MN.toqueHud=p=>{if(DG.activo())return false;if(dentro(p,IN.bMenu)){MN.v='hub';MN.desde=null;return true;}if(dentro(p,IN.bAj)){MN.v='aj';MN.desde=null;MN.tab=0;return true;}return false;};
 
 // ---------- Panel principal ----------
-MN.layout=()=>{const H=[],K=[];let y=92;for(let gi=0;gi<MN.grupos.length;gi++){const L=MN.secs.filter(s=>s.g===gi&&s.des());if(!L.length)continue;H.push({n:MN.grupos[gi],y});y+=24;for(let i=0;i<L.length;i+=3){L.slice(i,i+3).forEach((s,k)=>K.push({s,b:{x:26+k*105,y,w:98,h:82}}));y+=88;}}return{H,K};};
+MN.sc=0;MN.scMax=0;MN.layout=()=>{const H=[],K=[];let y=92-(MN.sc||0);for(let gi=0;gi<MN.grupos.length;gi++){const L=MN.secs.filter(s=>s.g===gi&&s.des());if(!L.length)continue;H.push({n:MN.grupos[gi],y});y+=24;for(let i=0;i<L.length;i+=4){L.slice(i,i+4).forEach((s,k)=>K.push({s,b:{x:26+k*78,y,w:74,h:74}}));y+=80;}}MN.scMax=Math.max(0,y+(MN.sc||0)-600);MN.sc=Math.max(0,Math.min(MN.scMax,MN.sc||0));return{H,K};}; // se desplaza arrastrando el dedo (MN.sc)
 MN.dibHub=function(g,t){marco(g,{x:12,y:46,w:336,h:584},'MENÚ','Toca una sección · lo nuevo se marca con !');
- const{H,K}=MN.layout();
+ const{H,K}=MN.layout();g.save();g.beginPath();g.rect(20,78,320,544);g.clip();
  for(const h of H){fx(g,h.n,28,h.y+15,'#6a440a',12,'left','rgba(255,240,200,0)',FT2);g.strokeStyle='rgba(106,68,10,.35)';g.lineWidth=1.5;g.beginPath();g.moveTo(34+g.measureText(h.n).width,h.y+10);g.lineTo(332,h.y+10);g.stroke();}
- for(const{s,b}of K){MN.tarjeta(g,b);g.save();g.translate(b.x+b.w/2,b.y+28);g.scale(1.9,1.9);HUDIC[s.ic](g,0,0);g.restore();
-  fx(g,s.n,b.x+b.w/2,b.y+60,'#fff',12,'center','rgba(20,8,2,.9)',FT2);fx(g,s.est(),b.x+b.w/2,b.y+75,'#ffe9b8',9,'center','rgba(20,8,2,.8)');
+ for(const{s,b}of K){MN.tarjeta(g,b);g.save();g.translate(b.x+b.w/2,b.y+25);g.scale(1.55,1.55);HUDIC[s.ic](g,0,0);g.restore();
+  fx(g,s.n,b.x+b.w/2,b.y+52,'#fff',s.n.length>10?9:10.5,'center','rgba(20,8,2,.9)',FT2);{let e=String(s.est());if(e.length>14)e=e.slice(0,13)+'…';fx(g,e,b.x+b.w/2,b.y+66,'#ffe9b8',8,'center','rgba(20,8,2,.8)');}
   if(MN.alerta(s))MN.punto(g,b.x+b.w-6,b.y+6,9);}
+ g.restore();if(MN.scMax>0){const h=544*544/(544+MN.scMax),y=78+(544-h)*MN.sc/MN.scMax;g.fillStyle='rgba(106,68,10,.45)';g.beginPath();g.roundRect(334,y,4,h,2);g.fill();if(MN.sc<MN.scMax)fx(g,'▼ desliza',180,616,'#8f640c',9,'center','rgba(0,0,0,0)');}
  botonX(g,MN.bCerrar);};
-MN.tocarHub=function(p){if(dentro(p,MN.bCerrar)||p.x<10||p.x>350||p.y<30||p.y>630){MN.cerrar();return;}for(const{s,b}of MN.layout().K)if(dentro(p,b)){MN.abre(s.id);return;}};
+MN.tocarHub=function(p){if(p.y>=78&&p.y<=622&&p.x>20&&p.x<340){for(const{s,b}of MN.layout().K)if(dentro(p,b)){MN.abre(s.id);return;}}if(dentro(p,MN.bCerrar)||p.x<10||p.x>350||p.y<30||p.y>630){MN.cerrar();return;}for(const{s,b}of MN.layout().K)if(dentro(p,b)){MN.abre(s.id);return;}};
 
 // ---------- Cabecera de las secciones de SALAS (esbirros / presos / salas por separado) ----------
 MN.ayuda=['Toca una sala vacía para construirla. Luego la puedes mover gratis.','Elige un esbirro y luego su nuevo puesto para moverlo.','Un preso es un esbirro encerrado: ya no pelea, pero da un bono.'];

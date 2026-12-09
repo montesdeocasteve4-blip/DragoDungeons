@@ -2,14 +2,14 @@
 // Los héroes avanzan sala por sala rompiendo puertas. Controlas a un esbirro de la sala donde pelean; en la última sala, al dragón (con mini intro de jefe).
 // No toca tu progreso real, salvo el cuerpo del héroe jefe (una sola vez). Gemas rojas al vencer; la tienda vende poción maldita y veneno.
 const DG={total:0,kd:1,home:{x:0,y:0},ti:0,tiMax:8.4,tj:0,tjMax:4.4,fh:null,jefeVisto:false,gemas:5,nivel:3,jefeNuevo:false};
-DG.niveles=[{n:'NIVEL 1',t:'HÉROE JEFE',jefe:'jefe',niv:3,hp:120,g:['soldado','escudo','lanza','arquero','soldado','lanza','arquero','soldado','lanza','arquero','jefe']},{n:'NIVEL 2',t:'JEFE ESCUDERO',jefe:'jefeE',niv:6,hp:160,g:['jefeE','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero']},{n:'NIVEL 3',t:'SUPER LANCERO',jefe:'jefeL',niv:9,hp:200,gem:8,elite:true,g:['jefeL','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza']}]; // el jefe va delante y, detrás, los arqueros
+DG.niveles=[{n:'NIVEL 1',t:'HÉROE JEFE',jefe:'jefe',niv:8,hp:120,g:['soldado','escudo','lanza','arquero','soldado','lanza','arquero','soldado','lanza','arquero','jefe']},{n:'NIVEL 2',t:'JEFE ESCUDERO',jefe:'jefeE',niv:12,hp:160,g:['jefeE','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero']},{n:'NIVEL 3',t:'SUPER LANCERO',jefe:'jefeL',niv:16,hp:200,gem:8,elite:true,g:['jefeL','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza']}]; // el jefe va delante y, detrás, los arqueros
 DG.mapa=0;DG.grupo=DG.niveles[0].g;
 DG.activo=()=>C.modo==='conquista';
 DG.elite=h=>{const q=DG.niveles[DG.mapa];if(DG.activo()&&q.elite&&h.tipo==='lanza'){h.vida=h.vidaMax=Math.round(h.vidaMax*1.7);h.dm*=1.5;h.elite=1;}return h;}; // nivel 3: lanceros de élite (más vida y daño, aura dorada)
-// Disponibilidad: se desbloquea en la oleada C.cq.desde; tras jugarla se recarga C.cq.cada oleadas (C.gem.cqProx); solo se entra sin héroes vivos (entre oleadas).
+// Disponibilidad: se desbloquea en la oleada C.cq.desde; tras jugarla se recarga al superar C.cq.cada oleadas (C.gem.cqN); solo se entra sin héroes vivos (entre oleadas).
 C.cq={desde:8,cada:5};
 DG.desbl=()=>Math.max(C.gem.maxOla||0,C.estado.oleada)>=C.cq.desde||MN.cq().v+MN.cq().d>0;
-DG.faltan=()=>Math.max(0,(C.gem.cqProx||0)-C.estado.oleada);
+DG.faltan=()=>{if(C.gem.cqN===undefined)C.gem.cqN=C.cq.cada-Math.max(0,(C.gem.cqProx||0)-C.estado.oleada);return Math.max(0,C.cq.cada-C.gem.cqN);}; // carga: oleadas SUPERADAS desde la última conquista (perder no la descarga; una vez llena se queda llena)
 DG.libre=()=>typeof hs!=='undefined'&&!hs.some(h=>!h.muerto)&&!(cola>0)&&!EV.cola.length;
 DG.lista=()=>C.modo==='normal'&&DG.desbl()&&DG.faltan()===0;
 DG.motivo=()=>!DG.desbl()?'se desbloquea en la oleada '+C.cq.desde:DG.faltan()>0?'se recarga en '+DG.faltan()+(DG.faltan()>1?' oleadas':' oleada'):!DG.libre()?'termina la oleada primero':'';
@@ -22,7 +22,7 @@ DG.reparte=function(){const E=C.estado,n=E.salas,cnt=r=>E.ord.filter(o=>o===r).l
   if(n<2){E.ord.splice(i,1);E.tip.splice(i,1);E.niv.splice(i,1);E.asc.splice(i,1);E.lk.splice(i,1);E.esb--;continue;} // una sola sala: el dragón pelea solo
   let r=1;while(r<n&&cnt(r)>=2)r++;E.ord[i]=r<n?r:1;}}; // la primera con lugar, empezando por la de arriba del dragón; si todas están llenas, también a esa
 DG.snap=true;
-DG.entrar=function(){if(!DG.lista()||!DG.libre()){aviso={txt:'Conquista: '+DG.motivo(),t:2};return;}C.gem.cqProx=C.estado.oleada+C.cq.cada;C.guardarGem();DG.grupo=DG.niveles[DG.mapa].g;DG.snap=true;C.guardar();C.modo='conquista';DG.reparte();C.recalc();DM.cerrar();MAPA=D.mapa(Q);iniciar();est='intro';DG.ti=0;};
+DG.entrar=function(){if(!DG.lista()||!DG.libre()){aviso={txt:'Conquista: '+DG.motivo(),t:2};return;}C.gem.cqN=0;C.guardarGem();DG.grupo=DG.niveles[DG.mapa].g;DG.snap=true;C.guardar();C.modo='conquista';DG.reparte();C.recalc();DM.cerrar();MAPA=D.mapa(Q);iniciar();est='intro';DG.ti=0;};
 DG.salir=function(){DG.snap=true;C.modo='normal';C.cargar();C.recalc();DM.cerrar();C.puertas=[];MAPA=D.mapa(Q);iniciar();};
 // Sala donde está la vanguardia de los héroes (0 = la de arriba). null = ya no quedan.
 DG.sala=function(){let m=-1;for(const h of hs)if(!h.muerto)m=Math.max(m,C.salaDe(h.y),h.piso||0);return m<0?(cola>0?0:null):m;};
@@ -44,11 +44,14 @@ DG.melee=function(dt){const E=dr.ce?dr.ce.E:C.esbirro,v=C.prisBono().vel;dr.at=(
  if(dr.ast==='idle'){if(IN.fire&&dr.at>=.1){dr.ast='alza';dr.at=0;}}
  else if(dr.ast==='alza'){if(dr.at>=.12/v){dr.ast='tajo';dr.at=0;S.golpe2&&S.golpe2();
    if(dr.ce&&dr.ce.arq)flechas.push({ally:true,x:dr.x+dr.face*12,y:dr.y,vx:dr.dirX*300,vy:dr.dirY*300,t:0,d:E.dano*(dr.mult||1),sa:C.salaDe(dr.y)});else
-   for(const h of hs){if(h.muerto)continue;const dx=h.x-dr.x,dy=h.y-dr.y;if(DG.misma(h,dr)&&Math.hypot(dx,dy)<70&&dx*dr.face>-14){h.dano(E.dano*(dr.mult||1));empuja(h,dr.x,dr.y,120);}}}}
+   if(dr.ce&&dr.ce.lanza){const ux=dr.dirX||dr.face,uy=dr.dirY||0,ul=Math.hypot(ux,uy)||1,L=(E.alcance||60)+34; // lancero: pincha en línea hacia donde miras
+    for(const h of hs){if(h.muerto||!DG.misma(h,dr))continue;const rx=h.x-dr.x,ry=h.y-dr.y,al=(rx*ux+ry*uy)/ul,sd=Math.abs(-rx*uy+ry*ux)/ul;if(al>-6&&al<L&&sd<24){h.dano(E.dano*(dr.mult||1));empuja(h,dr.x,dr.y,140);}}}
+   else for(const h of hs){if(h.muerto)continue;const dx=h.x-dr.x,dy=h.y-dr.y;if(DG.misma(h,dr)&&Math.hypot(dx,dy)<70&&dx*dr.face>-14){h.dano(E.dano*(dr.mult||1));empuja(h,dr.x,dr.y,120);}}}}
  else if(dr.ast==='tajo'){if(dr.at>=.1/v){dr.ast='recupera';dr.at=0;}}
  else if(dr.at>=.2/v){dr.ast='idle';dr.at=0;}};
-DG.dibujarJugador=function(g){const ce=dr.ce,jf=!!(ce&&ce.jefe),lz=!!(ce&&ce.lanza),ar=!!(ce&&ce.arq),es2=!!(ce&&ce.esc),k=jf?1.9:1.55,est2=dr.ast==='alza'||dr.ast==='tajo'||dr.ast==='recupera'?dr.ast:'sigue',mov=Math.hypot(dr.vx,dr.vy)>5,v=C.prisBono().vel,pa=dr.ast==='alza'?Math.min(1,dr.at/(.12/v)):dr.ast==='tajo'?Math.min(1,dr.at/(.1/v)):dr.ast==='recupera'?Math.min(1,dr.at/(.2/v)):0;
- if(dr.flash>0)D.destello(g,dr.x,dr.y-12*k,k,70,70,c=>D.esbirro(c,{x:0,y:12,k:1,face:dr.face,est:est2,mov,t:dr.t,idx:0,lanza:lz,jefe:jf,arq:ar,esc:es2,pa}),dr.t);else D.esbirro(g,{x:dr.x,y:dr.y,k,face:dr.face,est:est2,mov,t:dr.t,idx:0,lanza:lz,jefe:jf,arq:ar,esc:es2,pa});
+DG.dibujarJugador=function(g){const ce=dr.ce,jf=!!(ce&&ce.jefe),lz=!!(ce&&ce.lanza),ar=!!(ce&&ce.arq),es2=!!(ce&&ce.esc),k=jf?1.9:1.55,est2=dr.ast==='alza'||dr.ast==='tajo'||dr.ast==='recupera'?dr.ast:'sigue',mov=Math.hypot(dr.vx,dr.vy)>5,v=C.prisBono().vel,pa=dr.ast==='alza'?Math.min(1,dr.at/(.12/v)):dr.ast==='tajo'?Math.min(1,dr.at/(.1/v)):dr.ast==='recupera'?Math.min(1,dr.at/(.2/v)):0;const aim=lz?Math.max(-1.4,Math.min(1.4,Math.atan2(dr.dirY||0,Math.max(.12,Math.abs(dr.dirX||1))))):undefined; // la lanza apunta a donde miras
+
+ if(dr.flash>0)D.destello(g,dr.x,dr.y-12*k,k,70,70,c=>D.esbirro(c,{x:0,y:12,k:1,face:dr.face,est:est2,mov,t:dr.t,idx:0,lanza:lz,jefe:jf,arq:ar,esc:es2,pa,aim}),dr.t);else D.esbirro(g,{x:dr.x,y:dr.y,k,face:dr.face,est:est2,mov,t:dr.t,idx:0,lanza:lz,jefe:jf,arq:ar,esc:es2,pa,aim});
  const by=dr.y-(jf?72:58);rr(g,dr.x-14,by,28,5,2.5,'#1d1a22','#000',.8);rr(g,dr.x-13,by+1,26*Math.max(0,dr.vida/dr.vidaMax),3,1.5,'#7dff8a');};
 // ===== Puertas cerradas (madera con refuerzos de hierro, se agrietan y muestran su vida) =====
 D.puertaCerrada=function(g,x,y,f,fl,sd){const w=84,h=86,ry=y-h+w/2,sh=fl>0?(Math.random()-.5)*2.6:0;

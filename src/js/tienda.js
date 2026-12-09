@@ -24,7 +24,8 @@ T.item=id=>T.items.find(i=>i.id===id)||T.extra[id];
 T.cuenta=id=>C.estado.deco.filter(d=>d.t===id).length;
 T.tab=0;T.sel=-1;
 // Cuadrícula 3×3 de objetos (tocar = ver ficha) y ficha abajo con COMPRAR/VENDER grandes.
-T.lista=()=>T.items.filter(it=>!!it.pared===(T.tab===1));
+T.lista=()=>T.tab===2?[]:T.items.filter(it=>!!it.pared===(T.tab===1)); // pestaña 2 = MASCOTAS (aparte de la decoración)
+T.bGato={x:50,y:516,w:260,h:48};
 T.card=i=>({x:24+(i%3)*106,y:152+Math.floor(i/3)*96,w:100,h:90});
 T.bCerrar={x:110,y:582,w:140,h:32};T.bCo={x:118,y:522,w:118,h:40};T.bVe={x:242,y:522,w:84,h:40};
 T.abrir=()=>{T.abierta=true;T.sel=-1;CONF.k=null;};T.cerrar=()=>{T.abierta=false;};
@@ -76,7 +77,8 @@ T.vender=function(id){const E=C.estado,it=T.item(id);let k=-1;for(let j=E.deco.l
  if(k<0){aviso={txt:'No tienes '+it.n+' colocado',t:1.4};return;}const v=Math.floor(it.p*.8);E.deco.splice(k,1);E.oro+=v;MAPA=D.mapa(Q);C.guardar();aviso={txt:it.n+' vendido (+'+v+')',t:1.6};};
 T.tocar=function(x,y){const p={x,y};
  if(dentro(p,T.bCerrar)||x<10||x>350||y<30||y>630){T.cerrar();return;}
- pestanasR(2,118).forEach((b,i)=>{if(dentro(p,b)&&T.tab!==i){T.tab=i;T.sel=-1;}});
+ if(T.tab===2&&dentro(p,T.bGato)){GA.comprar();return;}
+ pestanasR(3,118).forEach((b,i)=>{if(dentro(p,b)&&T.tab!==i){T.tab=i;T.sel=-1;}});
  const L=T.lista();L.forEach((it,i)=>{if(dentro(p,T.card(i)))T.sel=T.sel===i?-1:i;});
  const it=L[T.sel];if(!it)return;
  if(dentro(p,T.bCo))T.comprar(T.items.indexOf(it));
@@ -93,7 +95,8 @@ T.dibujar=function(g,t){const E=C.estado,L=T.lista(),n=E.deco.length;
  UI.caja(g,{x:24,y:84,w:110,h:26},'oscura',13);D.moneda(g,42,97,1.6);fx(g,String(E.oro),56,102,'#ffe27a',14,'left');
  fx(g,'DECORACIÓN',146,95,'#6a4a2a',9,'left','rgba(0,0,0,0)',FT2);fx(g,n+' / 40',336,95,n>=40?'#b0281e':'#4a2c14',10,'right','rgba(0,0,0,0)');
  UI.barra(g,146,100,190,8,n/40,n>=36?'#ff7a5a':'#e0b040','#3a2f24');
- pestanas(g,['SUELO','PARED'],T.tab,118);
+ pestanas(g,['SUELO','PARED','MASCOTAS'],T.tab,118);
+ if(T.tab===2){T.dibGato(g,t);botonX(g,T.bCerrar);avisoPanel(g);return;}
  L.forEach((it,i)=>{const c=T.card(i),on=T.sel===i,ok=E.oro>=it.p,k=T.cuenta(it.id);
   UI.caja(g,c,on?'oro':'clara',10);if(on){g.beginPath();g.roundRect(c.x-2,c.y-2,c.w+4,c.h+4,12);g.strokeStyle='#d9a21b';g.lineWidth=2.5;g.stroke();}
   T.prev(g,it,{x:c.x+6,y:c.y+6,w:c.w-12,h:52},.85,t);
@@ -110,3 +113,15 @@ T.dibujar=function(g,t){const E=C.estado,L=T.lista(),n=E.deco.length;
   btn(g,T.bCo,{txt:'COMPRAR',sub:' ',on:ok&&n<40,col:['#8fd86a','#4f9a32','#2f6a1e'],subf:(g,x,y,w,h)=>{D.moneda(g,x+w/2-12,y+h/2+8,1);fx(g,String(it.p),x+w/2-4,y+h/2+12,'#fff6c8',10,'left');}});
   btn(g,T.bVe,{txt:'VENDER',sub:'+'+v,on:k>0,conf:confOn('vend'),col:['#d96a5a','#9a2f26','#4a110e']});}
  botonX(g,T.bCerrar);avisoPanel(g);};
+// Pestaña MASCOTAS: el gato negro (muy caro, una sola vez)
+T.dibGato=function(g,t){const E=C.estado,c=C.gato.costo,tiene=!!E.gato,ok=E.oro>=c;
+ const s={x:24,y:152,w:312,h:150};piedra(g,s,10);g.save();g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,10);g.clip();
+ const lg=g.createRadialGradient(180,s.y+110,4,180,s.y+110,140);lg.addColorStop(0,'rgba(125,255,138,.18)');lg.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=lg;g.fillRect(s.x,s.y,s.w,s.h);
+ GA.prev(g,180,s.y+122,3,t);g.restore();g.strokeStyle='#241309';g.lineWidth=2;g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,10);g.stroke();
+ fx(g,'GATO NEGRO',180,s.y+24,'#d8ffe0',17,'center','rgba(10,20,12,.95)',FT2);
+ const r={x:24,y:310,w:312,h:196};UI.caja(g,r,'clara',12);
+ [['ORO x2','cada héroe vencido da el doble de oro','#8f640c'],['BUSCA COSAS','monedas y pociones; a veces gemas o pociones raras','#2f6a34'],['AURA','se sienta y cura +'+C.gato.aura.cura+'/s a su sala unos segundos','#2f8a5a'],['CAZA','de vez en cuando salta sobre un héroe','#9a2f26'],['TRANQUILO','los héroes lo ignoran','#5a3a7a']].forEach(([a,b,col],i)=>{const y=r.y+24+i*36;
+  g.beginPath();g.arc(r.x+18,y-4,5,0,7);g.fillStyle=col;g.fill();fx(g,a,r.x+30,y,'#4a2c14',11,'left','rgba(0,0,0,0)',FT2);fx(g,b,r.x+30,y+14,'#6a4a2a',9,'left','rgba(0,0,0,0)');});
+ if(tiene)btn(g,T.bGato,{txt:'YA VIVE EN TU MAZMORRA',on:false});
+ else btn(g,T.bGato,{txt:'ADOPTAR',sub:' ',on:ok,conf:confOn('gato'),col:['#8fd86a','#4f9a32','#2f6a1e'],subf:(g,x,y,w,h)=>{D.moneda(g,x+w/2-22,y+h/2+9,1.1);fx(g,String(c),x+w/2-12,y+h/2+13,ok?'#fff6c8':'#e8d8d0',11,'left');}});
+ if(!tiene&&!ok)fx(g,'Te faltan '+(c-E.oro)+' de oro',180,578,'#b0281e',10,'center','rgba(0,0,0,0)');};

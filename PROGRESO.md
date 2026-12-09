@@ -686,3 +686,12 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 ## Arreglo: fruta del árbol y lag (hecho)
 - Bug (usuario): al acercarse al árbol el juego se rompía. Causa: al rehacer las super mejoras se borró ARB.comer sin querer. Restaurado.
 - Lag (usuario: quitar lo que dé lag): sin halo ni rayos de luz grandes, lianas y espíritus sin degradados, la mitad de brillos de flores, y tronco + copa unidos en una sola imagen (sin balanceo). Dibujo del árbol: 4 ms → 1,4 ms por cuadro.
+
+## Menú, Conquista, lanza que apunta, gato negro (hecho)
+- Menú (usuario: muy lleno y al deslizar se tocaban cosas): secciones 4 por fila más compactas; con un panel abierto el toque vale al SOLTAR sin arrastrar; el menú se desplaza arrastrando si no cabe.
+- Conquista más fuerte (usuario): héroes de nivel 8 / 12 / 16 (antes 3 / 6 / 9).
+- Recarga de Conquista (usuario): cuenta oleadas SUPERADAS (C.gem.cqN); perder no la descarga; llena se queda llena hasta jugarla.
+- Esbirro lancero controlado (y super lancero): la lanza apunta y pincha en línea hacia donde miras.
+- Tienda: pestaña nueva MASCOTAS separada de la decoración (SUELO / PARED / MASCOTAS).
+- GATO NEGRO (gato.js, GA), idea del usuario: mismo estilo, ojos verdes que brillan como los esqueletos, collar rojo con cascabel; camina, se sienta, parpadea, se lame la pata, se estira, olfatea, salta y menea la cola. Oro x2; busca objetos; a veces salta sobre un héroe; aura que cura +3/s a su sala unos segundos.
+- Sugerencias de Claude (no aprobadas): precio 60.000 oro; busca cada 18-30 s; hallazgos 45% oro (25+6/oleada), 25% poción, 15% poción naranja, 9% gema roja, 4,5% poción maldita, 1,5% poción del tiempo; aura 7 s cada 35-55 s; salto cada ~9 s con 35% de probabilidad.
