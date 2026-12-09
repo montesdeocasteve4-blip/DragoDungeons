@@ -595,3 +595,8 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 ## Combo más fácil + sala de entrenamiento decorada
 - Combo garras→mordida: tocar la bola de fuego (sin mantener) MIENTRAS suenan las garras deja el combo en cola y la mordida sale sola al terminarlas (TS.encola/TS.cmbQ). Sigue valiendo el toque hasta 1.3 s después.
 - Entrenamiento (D.entrenoDeco, estático en D.mapa): tatamis con marco rojo y blanco pintado en la arena, círculo de arena rastrillado con quemaduras y zarpazos junto al dummy, rack de armas, estandartes, repisa de peluches de héroe, barriles, pacas, banco, tablero de RÉCORD (muestra el mejor DPS) y braseros con brillo titilante.
+
+## Mordida más potente
+- Nueva secuencia (1.85 s): se agacha → ABSORBE (0.3-1.05 s) a todo héroe en 230 px: remolino de energía en el piso y rayas en espiral, los apila frente a la boca (quedan aturdidos y reciben algo de daño) → se lanza → CIERRA la mandíbula (1.25 s) con golpe final x6.5 del lanzallamas (antes x4.2), más empuje y sacudida. No arrastra al dummy ni al peluche del entrenamiento, pero sí los daña.
+- Cabeza menos transparente (se ve sólida) y cuello más marcado.
+- La bolita de la mordida en el botón de garra se ve GRIS mientras está en cooldown.
