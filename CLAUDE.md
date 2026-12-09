@@ -46,4 +46,4 @@ Cada vez que se crea un héroe nuevo hay que hacer SIEMPRE: 1) su forma ESBIRRO 
 ## Artifact (usar siempre el mismo)
 - URL: https://claude.ai/artifact/Lvd4oMo6GeSQhkF6K39PAJ (slug a15a47cf-4cd2-423f-a106-ae3cbceed513)
 - Actualizar sobre esa URL (edit/publish con su slug); nunca crear otro.
-- Publicar una sola vez por tarea, ya probado. Si no se puede actualizar, avisar antes de crear uno nuevo.
+- Publicar ÚNICAMENTE al final de todo el trabajo pedido, o cuando el usuario lo pida. Nunca una vez por tarea. Si no se puede actualizar, avisar antes de crear uno nuevo.
