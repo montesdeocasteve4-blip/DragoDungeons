@@ -289,7 +289,7 @@ D.mapa=function(q){
   if(R()<.55)D.piedra(g,R,x0+2,y+1,x1-x0-4,h-2,45,7);else{const m=x0+(x1-x0)*(.38+R()*.24);D.piedra(g,R,x0+2,y+1,m-x0-3,h-2,45,7);D.piedra(g,R,m+1,y+1,x1-m-3,h-2,45,7);}y+=h;}
  for(let x=-20;x<M.w;){const w=42+R()*18;D.piedra(g,R,x+1,B+3,w-2,30,45,7);D.piedra(g,R,x+1-w*.5,B+33,w-2,30,40,7);x+=w;}
 
- if(C.estado.ent)D.salaLateral(g,C.estado.ent,true); // sala de entrenamiento
+ if(C.estado.ent){D.salaLateral(g,C.estado.ent,true);D.entrenoDeco(g,C.estado.ent);} // sala de entrenamiento
  if(C.estado.rit)D.salaLateral(g,C.estado.rit,true); // ritual de almas: mismo cuarto lateral, sin celdas ni alfombra
  for(const c of C.estado.cal)D.salaLateral(g,c); // calabozos: cuartos propios pegados a los lados de la sala elegida
  // sombras interiores (profundidad de los muros)

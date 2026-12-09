@@ -591,3 +591,7 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Sala de entrenamiento más ancha (C.ent.w=448, alto hasta 520 si hay sitio; el mundo se ensancha acorde). C.calGeo la trata aparte.
 - Dos zonas separadas por una línea pintada: PRUEBA DE DAÑO (dummy, al fondo) y ARENA DEL PELUCHE (hacia la puerta). El dummy solo recibe daño desde su zona y el peluche desde la arena.
 - El peluche esquiva más cuantos más logros llevas: huye de ti si te acercas y, al apuntarle, salta de lado (probabilidad y frecuencia suben con el nivel).
+
+## Combo más fácil + sala de entrenamiento decorada
+- Combo garras→mordida: tocar la bola de fuego (sin mantener) MIENTRAS suenan las garras deja el combo en cola y la mordida sale sola al terminarlas (TS.encola/TS.cmbQ). Sigue valiendo el toque hasta 1.3 s después.
+- Entrenamiento (D.entrenoDeco, estático en D.mapa): tatamis con marco rojo y blanco pintado en la arena, círculo de arena rastrillado con quemaduras y zarpazos junto al dummy, rack de armas, estandartes, repisa de peluches de héroe, barriles, pacas, banco, tablero de RÉCORD (muestra el mejor DPS) y braseros con brillo titilante.
