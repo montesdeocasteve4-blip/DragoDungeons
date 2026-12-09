@@ -732,3 +732,12 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Usuario: que al tocar un cuerpo el juego venda reclutar al esbirro como lo mejor, no como simple decoración.
 - Panel del cuerpo nuevo (Claude): "NUEVO ESBIRRO"; tarjeta grande verde con borde dorado que brilla, cinta ★ MEJOR OPCIÓN, retrato animado del esqueleto con aro verde, VIDA y DAÑO reales y 3 ventajas (pelea o guarda una sala, sube de nivel, oficia el ritual); botón grande RECLUTAR. La decoración queda como fila pequeña y apagada ("no pelea") y pide doble toque.
 - El botón que aparece junto al cuerpo dice RECLUTAR; al reclutar: "¡Esbirro reclutado! Ponlo a pelear desde el ALMACÉN".
+
+## Evento: El Bufón (hecho)
+- Usuario: evento de un bufón que se teletransporta y hace bromas, difícil de matar pero con poca vida, mismo estilo de dibujo. (Original: bufón medieval, no un personaje con derechos.)
+- Hecho (bufon.js, BU), desde la oleada 6: traje partido morado/amarillo, gorro de 3 puntas con cascabeles, gorguera, zapatos enroscados; mismo cuerpo chibi.
+- Poca vida (55% de un soldado), pero al recibir un golpe se esfuma en confeti y reaparece cerca de su objetivo (enfriamiento 1.6 s, aro lila = invulnerable un instante). Nunca pasa por puertas: salta a tu sala.
+- Bromas: TARTA (poco daño y 3 manchas de crema en los bordes de la pantalla), CAJA SORPRESA (zona roja que crece y salta un muñeco que empuja), ROBO (te quita 4% del oro y hace malabares; si lo atrapas te lo devuelve x2), SEÑUELOS (bajo 60% de vida crea 2 copias falsas que revientan al tocarlas). Globos con chistes.
+- Si no lo atrapas en 40 s se va riendo (con lo robado). Premio al atraparlo: 15 + 3 por oleada de oro.
+- En la colección de EVENTOS sale con su retrato; se puede forzar en el modo TEST.
+- Rendimiento revisado (Claude): Conquista nivel 4, Bufón y presentación a 60 fps en la prueba.

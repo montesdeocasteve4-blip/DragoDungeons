@@ -142,7 +142,7 @@ MN.tocarBes=function(p){if(dentro(p,MN.bCerrar)||p.x<10||p.x>350||p.y<30||p.y>63
 MN.dibEvs=function(g,t){marco(g,{x:12,y:46,w:336,h:584},'EVENTOS','Descubre cada evento la primera vez que ocurre');
  fx(g,'Descubiertos '+MN.cuenta('v')+' de '+MN.total('v'),180,102,'#5a4528',10,'center','rgba(255,240,200,0)');
  EV.lista.slice(MN.pg*6,MN.pg*6+6).forEach((e,i)=>{const b={x:24,y:114+i*66,w:312,h:60},ok=MN.sabe('v',e.id),n=MN.d().b['v:'+e.id]||0;MN.tarjeta(g,b,ok?null:['#4a4452','#2c2832','#17141c']);
-  piedra(g,{x:b.x+6,y:b.y+6,w:48,h:48},9);if(ok){g.save();g.translate(b.x+30,b.y+30);g.scale(1.9,1.9);HUDIC.ev(g,0,0);g.restore();}else fx(g,'?',b.x+30,b.y+39,'#6a6078',26,'center','rgba(0,0,0,.6)',FT2);
+  piedra(g,{x:b.x+6,y:b.y+6,w:48,h:48},9);if(ok){g.save();g.translate(b.x+30,b.y+30);g.scale(1.9,1.9);if(e.ic)e.ic(g);else HUDIC.ev(g,0,0);g.restore();}else fx(g,'?',b.x+30,b.y+39,'#6a6078',26,'center','rgba(0,0,0,.6)',FT2);
   fx(g,ok?e.nombre.replace(/[¡!]/g,''):'???',b.x+62,b.y+22,ok?'#fff':'#9a90a8',14,'left','rgba(20,8,2,.9)',FT2);
   g.font='9px '+FT;if(ok){MN.wrap(g,e.desc||'',238).slice(0,1).forEach(ln=>fx(g,ln,b.x+62,b.y+37,'#f0dfb8',9,'left','rgba(20,8,2,.75)'));fx(g,'Visto '+n+(n===1?' vez':' veces'),b.x+62,b.y+51,'#ffcf6a',9,'left','rgba(20,8,2,.8)');}
   else{fx(g,'Aún no ha ocurrido',b.x+62,b.y+37,'#8a8098',9,'left','rgba(0,0,0,.6)');fx(g,'Puede pasar desde la oleada '+e.desde,b.x+62,b.y+51,'#a89cc0',9,'left','rgba(0,0,0,.6)');}});

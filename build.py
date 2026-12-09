@@ -1,6 +1,6 @@
 import pathlib
 r=pathlib.Path(__file__).parent/'src'
-orden=['config','dibujo','esqueleto','dragon','controles','botones','habilidades','heroe','tienda','esbirros','paneles','dungeon','mascota','gato','entreno','arbol','misiones','pruebas','eventos','asedio','presenta','menu','audio','juego']
+orden=['config','dibujo','esqueleto','dragon','controles','botones','habilidades','heroe','tienda','esbirros','paneles','dungeon','mascota','gato','entreno','arbol','misiones','pruebas','eventos','asedio','bufon','presenta','menu','audio','juego']
 js='\n'.join((r/'js'/f'{n}.js').read_text() for n in orden)
 import base64
 def fnt(n,f):return "@font-face{font-family:'%s';src:url(data:font/ttf;base64,%s) format('truetype');font-display:block}"%(n,base64.b64encode((r/'fonts'/f).read_bytes()).decode())

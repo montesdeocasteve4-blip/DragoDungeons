@@ -16,6 +16,8 @@ const EV={
     S.alarma&&S.alarma();}},
   {id:'jugador',nombre:'The player',desde:25,desc:'Esquiva, dash y pociones',ok:()=>true, // un solo héroe-jugador: esquiva, hace dash y se cura (inventario limitado)
    inicia:()=>{hs.push(Heroe(C.estado.oleada,hs.length,'jugador'));S.alarma&&S.alarma();}},
+  {id:'bufon',nombre:'¡El Bufón!',desde:6,desc:'Se teletransporta y gasta bromas',ok:()=>true,ic:g=>BU.icono(g), // bufon.js
+   inicia:()=>{BU.fx=[];BU.crema=0;hs.push(BU.nuevo());aviso={txt:'¡Ha llegado el Bufón! Atrápalo si puedes',t:3};S.alarma&&S.alarma();}},
   {id:'asedio',nombre:'¡Tortuga de asedio!',desde:18,desc:'Caja con ruedas: arqueros y espadachines dentro',ok:()=>true, // asedio.js
    inicia:()=>{hs.push(AS.nueva());aviso={txt:'¡Una tortuga de asedio entra en tu mazmorra!',t:2.6};S.alarma&&S.alarma();}}
  ],
