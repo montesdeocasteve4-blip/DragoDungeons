@@ -607,3 +607,5 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Probado con héroes caminando de verdad: los 6 recibieron el golpe.
 
 - Mordida: quitada la bola/halo naranja gigante alrededor de la cabeza y del punto de la boca.
+
+- Mordida: boca rehecha (paladar y garganta oscuros con surcos y brasas al fondo, lengua rosada con surco y brillo dentro de la mandíbula que se mueve al abrir). Aspiración orgánica: 30 hebras con ancho, velocidad y ondulación propios + motas, sin arcos perfectos; hilos ondulantes y tirones al arrastrar.

@@ -76,10 +76,10 @@ TS.paso={
   if(t<1.05){const w=TS.apunta(d),k=Math.min(1,dt*10);f.vx+=(w.x-f.vx)*k;f.vy+=(w.y-f.vy)*k;const l=Math.hypot(f.vx,f.vy)||1;f.vx/=l;f.vy/=l;if(Math.abs(f.vx)>.2)d.face=f.vx>0?1:-1;} // la boca sigue al enemigo más cercano
   const fxp=d.x+f.vx*62,fyp=d.y-16+f.vy*44;f.cap=f.cap||[];
   if(t>.3&&t<1.25){d.pecho=Math.min(1,(t-.3)/.3);TS.sacude(.05);}else if(t>=1.25&&t<1.45)d.pecho=Math.max(0,1-(t-1.25)/.2);
-  if(t>.28&&t<1.05){const u=Math.min(1,(t-.3)/.4),sp=(240+460*u)*dt;
+  if(t>.28&&t<1.05){const u=Math.min(1,(t-.3)/.4);
    for(const h of TS.vivos(d)){if(h.tipo==='dummy'||h===ENT.pl||f.cap.includes(h))continue;const dx=h.x-d.x,dy=h.y-d.y,l=Math.hypot(dx,dy)||1,cos=(dx*f.vx+dy*f.vy)/l;if((l<270&&cos>.3)||l<100)f.cap.push(h);} // en el cono (270 px) o pegado a ti
    let i=0;f.cap=f.cap.filter(h=>!h.muerto&&h.vida>0);
-   for(const h of f.cap){i++;const tx=fxp+Math.cos(i*2.4)*(8+(i%3)*7),ty=fyp+Math.sin(i*2.4)*(5+(i%2)*5),dx=tx-h.x,dy=ty-h.y,l=Math.hypot(dx,dy);
+   for(const h of f.cap){i++;const sp=(240+460*u)*dt*(1+.45*Math.sin(t*11+i*1.9)),tx=fxp+Math.cos(i*2.4)*(8+(i%3)*7),ty=fyp+Math.sin(i*2.4)*(5+(i%2)*5),dx=tx-h.x,dy=ty-h.y,l=Math.hypot(dx,dy);
     if(l>3)TS.mueve(h,h.x+dx/l*Math.min(l,sp),h.y+dy/l*Math.min(l,sp));
     h.stun=Math.max(h.stun||0,.4);h.est='persigue';h.t=0;h.kx=h.ky=0;h.dano(TD()*.4*dt,true);h.suc=1;}} // atrapados: no atacan, no se resisten y reciben algo de daño
   if(t>1.05&&t<1.25){for(const h of f.cap){if(h.muerto||h.vida<=0)continue;h.stun=Math.max(h.stun||0,.4);h.x+=(fxp-h.x)*Math.min(1,dt*14);h.y+=(fyp-h.y)*Math.min(1,dt*14);}} // la mordida cae sobre ellos: se juntan del todo
@@ -155,12 +155,15 @@ TS.pinta={
    g.restore();}
   // ASPIRACIÓN: embudo de energía en cono frente a la boca (arcos que se cierran hacia ella y rayas de viento) + hilos que jalan a cada atrapado
   if(Tn>.3&&Tn<1.25){const u=Math.min(1,(Tn-.3)/.2),out=Tn>1.05?Math.max(0,1-(Tn-1.05)/.2):1,mx=d.x+v.x*58,my=d.y-16+v.y*42,L0=270,A0=.62;g.save();g.globalAlpha=fa*u*out;g.globalCompositeOperation='lighter';
-   for(let i=0;i<5;i++){const p=((Tn*1.5+i/5)%1),R=L0*(1-p)+10,al=.15+.7*p;g.strokeStyle='rgba(255,'+(170+p*70|0)+',90,'+al+')';g.lineWidth=2+3.4*p;g.beginPath();g.ellipse(mx,my,R,R*.78,a,-A0*(1-p*.4),A0*(1-p*.4));g.stroke();} // arcos que viajan hacia la boca
-   for(let i=0;i<22;i++){const p=((Tn*1.9+i*.211)%1),an=a+((i*.137)%1-.5)*2*A0*(1-p*.5),R=L0*(1-p)+8,x1=mx+Math.cos(an)*R,y1=my+Math.sin(an)*R*.78,x0=mx+Math.cos(an)*(R+26),y0=my+Math.sin(an)*(R+26)*.78;
-    g.strokeStyle='rgba(255,236,190,'+(.15+.6*p)+')';g.lineWidth=1.2+1.8*p;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();} // rayas de viento
+   const nz=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);},A1=A0*(1+.18*Math.sin(Tn*5.3)); // corrientes de aire irregulares (cada una con su ancho, velocidad y ondulación): nada de arcos perfectos
+   for(let i=0;i<30;i++){const sp=.8+nz(i)*1.1,p0=(Tn*sp+nz(i+50))%1,off=(nz(i+9)-.5)*2,ph=nz(i+30)*6.28,wb=14+nz(i+70)*26,cu=(nz(i+3)-.5)*.9;
+    g.beginPath();for(let q=0;q<=7;q++){const p=p0-q*.035;if(p<0)break;const e=Math.pow(1-p,1.25),R=L0*e+8,an=a+off*A1*(.35+.65*e)+cu*(1-p)*(1-p)+Math.sin(Tn*4+ph+p*5)*.1*(1-p),wob=Math.sin(Tn*7+ph+p*9)*wb*(1-p)*.3;
+     const px=mx+Math.cos(an)*R-Math.sin(an)*wob,py=my+(Math.sin(an)*R+Math.cos(an)*wob)*.8;q?g.lineTo(px,py):g.moveTo(px,py);}
+    g.strokeStyle='rgba(255,'+(190+nz(i+5)*50|0)+','+(110+nz(i+8)*80|0)+','+(.12+.6*p0)+')';g.lineWidth=.8+2.8*p0*(.6+nz(i+11)*.6);g.stroke();} // hebras que se curvan, ondulan y se aprietan hacia la boca
+   for(let i=0;i<12;i++){const p=(Tn*(1.2+nz(i+90))+nz(i+95))%1,e=Math.pow(1-p,1.3),an=a+(nz(i+97)-.5)*2*A1,R=L0*e+6;g.fillStyle='rgba(255,226,170,'+(.2+.5*p)+')';g.beginPath();g.arc(mx+Math.cos(an)*R,my+Math.sin(an)*R*.8,1+1.8*p,0,7);g.fill();} // motas de polvo y brasas
    for(const h of f.cap||[]){if(h.muerto||h.vida<=0)continue;const hx0=h.x,hy0=h.y-14,dx=mx-hx0,dy=my-hy0,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,fl=((Tn*3)%1);
     for(let k=0;k<3;k++){const p=(fl+k/3)%1,qx=hx0+dx*p,qy=hy0+dy*p;g.strokeStyle='rgba(255,200,110,'+(.7*(1-p))+')';g.lineWidth=2.6*(1-p)+.6;g.beginPath();g.moveTo(qx-ux*14,qy-uy*14);g.lineTo(qx,qy);g.stroke();} // chispas que viajan del enemigo a la boca
-    g.strokeStyle='rgba(255,150,60,.55)';g.lineWidth=3;g.beginPath();g.moveTo(hx0,hy0);g.quadraticCurveTo((hx0+mx)/2-uy*12*Math.sin(Tn*20),(hy0+my)/2+ux*12*Math.sin(Tn*20),mx,my);g.stroke(); // hilo
+    g.strokeStyle='rgba(255,150,60,.5)';g.lineWidth=2.6;g.beginPath();g.moveTo(hx0,hy0);for(let q=1;q<=6;q++){const p=q/6,w=Math.sin(Tn*17+q*2.3+hx0*.05)*9*(1-p)*p*4;g.lineTo(hx0+dx*p-uy*w,hy0+dy*p+ux*w);}g.stroke(); // hilo que ondula
     g.strokeStyle='rgba(255,236,190,.6)';g.lineWidth=1.6;g.beginPath();g.ellipse(h.x,h.y+2,14+3*Math.sin(Tn*18),6,0,0,7);g.stroke();
     g.strokeStyle='rgba(255,236,190,.5)';g.lineWidth=2;for(let k=0;k<2;k++){g.beginPath();g.moveTo(h.x-ux*(16+k*8),h.y-14-uy*(16+k*8)+k*5-3);g.lineTo(h.x-ux*(34+k*10),h.y-14-uy*(34+k*10)+k*5-3);g.stroke();}} // estelas: lo arrastran hacia la boca
    g.restore();}
@@ -180,14 +183,23 @@ TS.pinta={
   // cuernos: dos largos hacia atrás, uno pequeño sobre el ojo
   for(const[x0,y0,cx,cy,ex,ey]of[[-14,-28,-34,-60,-56,-62],[2,-33,-14,-68,-30,-80]]){g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(cx,cy,ex,ey);g.quadraticCurveTo(cx+10,cy+16,x0+16,y0+3);g.closePath();g.fillStyle=HC;g.fill();ol(1.8);g.strokeStyle=HD;g.lineWidth=1.2;g.stroke();}
   g.beginPath();g.moveTo(20,-31);g.quadraticCurveTo(30,-46,44,-47);g.quadraticCurveTo(38,-37,36,-26);g.closePath();g.fillStyle=HC;g.fill();ol(1.6);
+  // interior de la boca: paladar y garganta oscuros (entre el hocico y la mandíbula que se abre), con brillo de brasas al fondo
+  if(open>.04){const th=open*.56,cs=Math.cos(th),sn=Math.sin(th),J=(px,py)=>[-8+px*cs-py*sn,6+px*sn+py*cs],j1=J(-6,-2),j2=J(72,-1),j3=J(30,-2);
+   g.beginPath();g.moveTo(-4,7);g.lineTo(68,3);g.quadraticCurveTo(74,2,j2[0],j2[1]);g.lineTo(j1[0],j1[1]);g.closePath();
+   const cg=g.createLinearGradient(0,0,70,0);cg.addColorStop(0,'#1d0505');cg.addColorStop(.35,'#4a0f0c');cg.addColorStop(1,'#7a1c14');g.fillStyle=cg;g.fill();
+   g.strokeStyle='rgba(150,40,34,.85)';g.lineWidth=1.3;g.beginPath();for(let k=0;k<4;k++){const x=14+k*12;g.moveTo(x,7-k*.9);g.quadraticCurveTo(x+3,7+open*3.4,x+7,6.4-k*.9);}g.stroke(); // surcos del paladar
+   const tg=g.createRadialGradient(4,j1[1]-3,1,4,j1[1]-3,26);tg.addColorStop(0,'rgba(255,150,60,'+(.5*open)+')');tg.addColorStop(1,'rgba(255,100,30,0)');g.fillStyle=tg;g.beginPath();g.arc(4,j1[1]-3,26,0,7);g.fill();} // brasas en la garganta
   // mandíbula inferior pesada con púas en la barbilla
   g.save();g.translate(-8,6);g.rotate(open*.56);g.beginPath();g.moveTo(-14,-3);g.quadraticCurveTo(-20,16,2,19);g.lineTo(44,16);g.quadraticCurveTo(66,13,74,-1);g.lineTo(4,0);g.closePath();g.fillStyle='#cf3c16';g.fill();ol(2.2);
   g.fillStyle=HC;for(const x of[18,34,50]){g.beginPath();g.moveTo(x-5,17);g.lineTo(x+1,28+W1*.2);g.lineTo(x+5,16);g.closePath();g.fill();g.strokeStyle=HD;g.lineWidth=1.2;g.stroke();}
   g.fillStyle='#a31e22';g.beginPath();g.ellipse(34,-2,22,3.4,0,Math.PI,0);g.fill();
+  if(open>.04){const th2=2+9*open,w3=Math.sin(t*6)*1.4*open; // lengua: ancha en la base, punta redondeada que se mueve un poco, con surco central y brillo
+   g.beginPath();g.moveTo(2,-1);g.bezierCurveTo(8,-th2*.95,30,-th2*1.1+w3,48,-th2*.6+w3);g.bezierCurveTo(58,-th2*.35+w3*1.4,60,-1,50,-.6);g.lineTo(2,-1);g.closePath();
+   const lg=g.createLinearGradient(0,-th2,0,0);lg.addColorStop(0,'#f08a86');lg.addColorStop(1,'#b83a3c');g.fillStyle=lg;g.fill();g.strokeStyle='#6e1218';g.lineWidth=1.4;g.stroke();
+   g.strokeStyle='rgba(110,18,24,.6)';g.lineWidth=1.1;g.beginPath();g.moveTo(10,-th2*.35);g.quadraticCurveTo(30,-th2*.55+w3*.5,48,-th2*.3+w3);g.stroke();
+   g.fillStyle='rgba(255,230,220,.45)';g.beginPath();g.ellipse(24,-th2*.8,9,1.3,0,0,7);g.fill();}
   for(const[x,L3,w]of[[70,13,5.5],[55,10,5],[42,7,4],[30,6,3.5],[18,5,3.2],[8,4,3]]){g.fillStyle='#fff6df';g.beginPath();g.moveTo(x-w,.8);g.quadraticCurveTo(x-w*.6,-L3*.55,x+.5,-L3);g.quadraticCurveTo(x+w*.5,-L3*.5,x+w,.6);g.closePath();g.fill();g.strokeStyle=HD;g.lineWidth=1.1;g.stroke();}
   g.restore();
-  // interior de la boca con brasas
-  if(open>.08){g.beginPath();g.moveTo(-2,6);g.lineTo(72,3);g.lineTo(68+open*12,4+open*31);g.quadraticCurveTo(26,4+open*36,-4,6+open*9);g.closePath();g.fillStyle='#3a0806';g.fill();g.fillStyle='rgba(255,122,42,.55)';g.beginPath();g.ellipse(34,10+open*10,20*open+4,5+open*7,0,0,7);g.fill();}
   // cráneo y hocico
   g.beginPath();g.moveTo(-28,-2);g.bezierCurveTo(-30,-24,-14,-36,2,-35);g.bezierCurveTo(12,-34,16,-32,22,-29);g.bezierCurveTo(32,-25,40,-22,52,-21);g.bezierCurveTo(66,-20,76,-17,78,-9);g.bezierCurveTo(78,-2,74,3,66,4);g.lineTo(-2,8);g.bezierCurveTo(-18,8,-28,4,-28,-2);g.closePath();
   g.fillStyle=gr;g.fill();ol(2.4);
