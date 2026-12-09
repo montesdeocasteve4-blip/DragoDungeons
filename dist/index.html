@@ -1747,7 +1747,7 @@ T.dibujar=function(g,t){const E=C.estado,L=T.lista(),n=E.deco.length;
 T.dibGato=function(g,t){const E=C.estado,c=C.gato.costo,tiene=!!E.gato,ok=E.oro>=c;
  const s={x:24,y:152,w:312,h:150};piedra(g,s,10);g.save();g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,10);g.clip();
  const lg=g.createRadialGradient(180,s.y+110,4,180,s.y+110,140);lg.addColorStop(0,'rgba(125,255,138,.18)');lg.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=lg;g.fillRect(s.x,s.y,s.w,s.h);
- GA.prev(g,175,s.y+134,2.2,t);g.restore();g.strokeStyle='#241309';g.lineWidth=2;g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,10);g.stroke();
+ GA.prev(g,175,s.y+138,1.95,t);g.restore();g.strokeStyle='#241309';g.lineWidth=2;g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,10);g.stroke();
  fx(g,'GATO NEGRO',180,s.y+24,'#d8ffe0',17,'center','rgba(10,20,12,.95)',FT2);
  const r={x:24,y:310,w:312,h:196};UI.caja(g,r,'clara',12);
  [['ORO x2','cada héroe vencido da el doble de oro','#8f640c'],['BUSCA COSAS','monedas y pociones; a veces gemas o pociones raras','#2f6a34'],['AURA','se sienta y cura +'+C.gato.aura.cura+'/s a su sala unos segundos','#2f8a5a'],['CAZA','de vez en cuando salta sobre un héroe','#9a2f26'],['TRANQUILO','los héroes lo ignoran','#5a3a7a']].forEach(([a,b,col],i)=>{const y=r.y+24+i*36;
@@ -3037,50 +3037,85 @@ GA.llama=function(g,x,y,s,t,a){g.save();g.translate(x,y);g.scale(s,s);g.globalCo
  g.restore();};
 GA.pata=function(g,P,w,col){const C=GA.C;g.lineCap='round';g.lineJoin='round';for(const[c,lw]of[[C.O,w+2.6],[col,w]]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.stroke();}
  const e=P[P.length-1];g.fillStyle=col;g.strokeStyle=C.O;g.lineWidth=1.3;g.beginPath();g.ellipse(e[0]+1,e[1]-1,w*.75,w*.5,0,0,7);g.fill();g.stroke();};
-// ojos serios: GA.ojoV 0 = mirada fría, 1 = cazador, 2 = sombra
-GA.ojoV=0;
-GA.ojo=function(g,ex,ey,r,t,fu){const C=GA.C,v=GA.ojoV,pl=.5+.5*Math.sin(t*1.3+ex*.3);
- g.save();g.globalCompositeOperation='lighter';const R=(v===2?4.5:5.5)*r*fu*(.9+.2*pl),hg=g.createRadialGradient(ex,ey,0,ex,ey,R);hg.addColorStop(0,'rgba(125,255,138,'+(v===2?.6:.45)+')');hg.addColorStop(1,'rgba(125,255,138,0)');g.fillStyle=hg;g.beginPath();g.arc(ex,ey,R,0,7);g.fill();g.restore();
+// ===== CARA (3/4 de lado, mira a la derecha) =====
+// Ideas tomadas de gatos de anime/cine: párpado de arriba pesado y recto que cae fuerte hacia la nariz (mirada seria),
+// sombra del párpado sobre el iris, pupila rasgada fina, un solo brillo; silueta negra separada con luz de borde fría (azul-violeta),
+// orejas altas con mechón en la punta, mejillas con pelo en picos, hocico marcado. La marca de la frente es una runa propia.
+GA.cara=function(g){ // perfil del cráneo (cabeza + hocico + mejillas)
+ g.beginPath();g.moveTo(-6.6,5.6);g.bezierCurveTo(-9.4,1,-8.4,-6,-3.4,-7.8);g.bezierCurveTo(.6,-9.2,5,-7.6,7.2,-4.8);
+ g.bezierCurveTo(8.6,-3.2,10.4,-1.8,12.4,-.4);g.quadraticCurveTo(13.8,.6,13.1,1.9);g.quadraticCurveTo(12.6,3,11.2,3.4);
+ g.quadraticCurveTo(10.8,5.4,8.6,6);g.quadraticCurveTo(6.4,6.8,4.6,6.4);
+ g.lineTo(3.2,8.6);g.lineTo(1.6,6.8);g.lineTo(-.4,9);g.lineTo(-1.8,6.9);g.lineTo(-4,8.4);g.lineTo(-4.6,6.4);g.closePath();};
+GA.oreja=function(g,x0,y0,x1,y1,x2,y2,col,inn,t){const C=GA.C;
+ g.fillStyle=col;g.strokeStyle=C.O;g.lineWidth=1.5;g.lineJoin='round';g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(x0-.6,(y0+y1)/2,x1,y1);g.quadraticCurveTo((x1+x2)/2+1.4,(y1+y2)/2,x2,y2);g.closePath();g.fill();g.stroke();
+ if(inn){const ig=g.createLinearGradient(x1,y1,x1,y0);ig.addColorStop(0,'#2a1a30');ig.addColorStop(1,'#6a4470');g.fillStyle=ig;g.beginPath();g.moveTo(x0+1.4,y0-.6);g.quadraticCurveTo(x0+.8,(y0+y1)/2,x1+.6,y1+3);g.quadraticCurveTo((x1+x2)/2+.6,(y1+y2)/2,x2-1.6,y2-.2);g.closePath();g.fill();
+  g.strokeStyle='rgba(210,200,235,.55)';g.lineWidth=.45;g.lineCap='round';for(const[k,l]of[[.25,4.4],[.5,5.4],[.75,3.8]]){const bx=x0+(x2-x0)*k,by=y0+(y2-y0)*k;g.beginPath();g.moveTo(bx,by);g.quadraticCurveTo(bx-.4,by-l*.6,bx+(x1-bx)*.25,by-l);g.stroke();}
+  g.strokeStyle='rgba(150,150,235,.7)';g.lineWidth=.7;g.beginPath();g.moveTo(x0+.3,y0-1.2);g.quadraticCurveTo(x0-.3,(y0+y1)/2,x1,y1+.6);g.stroke();}
+ // mechón en la punta
+ g.strokeStyle=C.O;g.lineWidth=1.1;g.lineCap='round';const w=Math.sin(t*2.2+x1)*.4;g.beginPath();g.moveTo(x1,y1+.6);g.quadraticCurveTo(x1+.2,y1-1.6,x1+.9+w,y1-3.2);g.stroke();};
+// ojo: (ex,ey) centro, r tamaño, a = abierto 0..1, fu = fuerza del brillo (aura)
+GA.ojo=function(g,ex,ey,r,t,a,fu){const C=GA.C,au=fu>1;
  g.save();g.translate(ex,ey);g.scale(r,r);
- const iris=(rr)=>{const ig=g.createRadialGradient(0,0,.1,0,0,rr);ig.addColorStop(0,'#f0ffe0');ig.addColorStop(.35,'#b6ff9a');ig.addColorStop(.7,C.V);ig.addColorStop(1,'#118034');return ig;};
- if(v===0){ // MIRADA FRÍA: ojo redondo cortado por un párpado recto inclinado hacia la nariz
-  g.fillStyle='#021006';g.beginPath();g.ellipse(0,.2,3,2.5,0,0,7);g.fill();
-  g.save();g.beginPath();g.moveTo(-4,-.9);g.lineTo(4,.1);g.lineTo(4,4);g.lineTo(-4,4);g.closePath();g.clip();
-  g.fillStyle=iris(2.5);g.beginPath();g.ellipse(0,.3,2.5,2,0,0,7);g.fill();
-  g.fillStyle='#010804';g.beginPath();g.ellipse(.3,.5,.36,1.7,0,0,7);g.fill();g.restore();
-  g.strokeStyle='#000';g.lineWidth=1.1;g.lineCap='round';g.beginPath();g.moveTo(-3.2,-1);g.lineTo(3.3,0);g.stroke();
-  g.fillStyle='#fff';g.beginPath();g.arc(-1,-.1,.42,0,7);g.fill();
- }else if(v===1){ // CAZADOR: almendra estrecha y rasgada, ceja de pelo oscura encima
-  const al=()=>{g.beginPath();g.moveTo(-3.2,-1.2);g.quadraticCurveTo(-.3,-2,3.2,.4);g.quadraticCurveTo(0,1.8,-3.2,-1.2);g.closePath();};
-  g.fillStyle='#021006';g.lineWidth=1.6;g.strokeStyle='#000';al();g.stroke();g.fill();
-  g.save();al();g.clip();g.fillStyle=iris(2.2);g.beginPath();g.ellipse(.2,-.1,2.3,1.6,0,0,7);g.fill();
-  g.fillStyle='#010804';g.beginPath();g.ellipse(.4,-.1,.3,1.4,0,0,7);g.fill();g.restore();
-  g.fillStyle=C.O;g.beginPath();g.moveTo(-3.8,-1.6);g.quadraticCurveTo(-.5,-3.4,3.8,-.6);g.lineTo(3.4,.1);g.quadraticCurveTo(-.4,-2.2,-3.8,-1.6);g.closePath();g.fill();
-  g.fillStyle='#fff';g.beginPath();g.arc(-1.2,-.7,.36,0,7);g.fill();
- }else{ // SOMBRA: solo una rendija de luz afilada, sin pupila, que entrecierra
-  const h=.75+.25*pl;g.fillStyle='#000';g.beginPath();g.moveTo(-3.6,-1.3);g.lineTo(3.6,.3);g.lineTo(-.4,1.4*h+.3);g.closePath();g.fill();
-  g.save();g.globalCompositeOperation='lighter';g.fillStyle=iris(2.6);g.beginPath();g.moveTo(-3,-.9);g.lineTo(3.1,.25);g.lineTo(-.5,1.1*h);g.closePath();g.fill();
-  g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.moveTo(-2,-.55);g.lineTo(2,.2);g.lineTo(-.6,.45*h);g.closePath();g.fill();g.restore();
- }
+ // halo verde suave (más fuerte en el aura)
+ g.save();g.globalCompositeOperation='lighter';const R=(4.6+.5*Math.sin(t*1.6))*fu,hg=g.createRadialGradient(.4,0,0,.4,0,R);hg.addColorStop(0,'rgba(125,255,138,'+(.35*Math.max(a,.3)*fu)+')');hg.addColorStop(1,'rgba(125,255,138,0)');g.fillStyle=hg;g.beginPath();g.arc(.4,0,R,0,7);g.fill();g.restore();
+ // forma: esquina de atrás, arco de arriba casi recto que cae fuerte hacia la nariz; abajo, curva suave
+ const top=-.6-2.0*a,ojo=()=>{g.beginPath();g.moveTo(-3,-.5);g.bezierCurveTo(-2.2,top,.2,top-.2,1.6,top+.5);g.quadraticCurveTo(2.6,-.6,3.4,.5);g.bezierCurveTo(2.2,2.2,-1.4,2.2,-3,-.5);g.closePath();};
+ if(a>.08){
+  g.fillStyle='#03140a';ojo();g.fill();g.save();ojo();g.clip();
+  // iris: abajo claro, arriba más oscuro (luz desde abajo, como en el anime)
+  const ig=g.createLinearGradient(0,-2.4,0,2);ig.addColorStop(0,'#0e6a2c');ig.addColorStop(.45,C.V);ig.addColorStop(.85,au?'#f2ffd8':'#c9ff9e');ig.addColorStop(1,au?'#ffffff':'#e8ffd0');g.fillStyle=ig;g.beginPath();g.arc(.5,.2,2.25,0,7);g.fill();
+  g.strokeStyle='rgba(0,40,14,.8)';g.lineWidth=.35;g.beginPath();g.arc(.5,.2,2.2,0,7);g.stroke();
+  // rayitas del iris
+  g.strokeStyle='rgba(230,255,210,.35)';g.lineWidth=.18;for(let i=0;i<10;i++){const an=i/10*6.28;g.beginPath();g.moveTo(.5+Math.cos(an)*.6,.2+Math.sin(an)*.6);g.lineTo(.5+Math.cos(an)*1.9,.2+Math.sin(an)*1.9);g.stroke();}
+  // pupila rasgada (en el aura se vuelve luz)
+  const pw=.34+.06*Math.sin(t*.7);g.fillStyle=au?'rgba(3,30,10,.35)':'#020b05';g.beginPath();g.moveTo(.55,-2.6);g.quadraticCurveTo(.55+pw*1.8,.2,.55,2.6);g.quadraticCurveTo(.55-pw*1.8,.2,.55,-2.6);g.fill();
+  // sombra del párpado sobre el iris
+  const sg=g.createLinearGradient(0,top-.2,0,top+1.6);sg.addColorStop(0,'rgba(2,10,6,.85)');sg.addColorStop(1,'rgba(2,10,6,0)');g.fillStyle=sg;g.fillRect(-3.5,top-1,7.5,2.8);
+  // brillo
+  g.fillStyle='#fff';g.beginPath();g.ellipse(-.5,-.3,.55,.42,-.4,0,7);g.fill();g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(1.6,1.1,.22,0,7);g.fill();
+  g.restore();
+  // línea de pestañas: gruesa arriba, con rabillo hacia atrás; fina abajo
+  g.strokeStyle=C.O;g.lineCap='round';g.lineJoin='round';g.lineWidth=1.05;g.beginPath();g.moveTo(-3.8,-.2-.7*a);g.lineTo(-3,-.5);g.bezierCurveTo(-2.2,top,.2,top-.2,1.6,top+.5);g.quadraticCurveTo(2.6,-.6,3.5,.5);g.stroke();
+  g.lineWidth=.45;g.beginPath();g.moveTo(-2.8,-.3);g.bezierCurveTo(-1.4,2,2.2,2.2,3.4,.5);g.stroke();
+ }else{ // cerrado: línea seria con rabillo
+  g.strokeStyle=C.O;g.lineCap='round';g.lineWidth=1.05;g.beginPath();g.moveTo(-3.8,-.8);g.lineTo(-3,-.4);g.quadraticCurveTo(0,1.1,3.4,.4);g.stroke();
+  g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(125,255,138,.35)';g.lineWidth=.5;g.beginPath();g.moveTo(-2.6,-.1);g.quadraticCurveTo(0,1.3,3,.6);g.stroke();g.restore();}
  g.restore();};
-GA.cabeza=function(g,hx,hy,rot,o){const C=GA.C,t=o.t,cerr=o.parp>0||(o.st==='lame'&&Math.sin(t*6)>0),fu=o.st==='aura'?1.6:1;g.save();g.translate(hx,hy);g.rotate(rot||0);
+GA.cabeza=function(g,hx,hy,rot,o){const C=GA.C,t=o.t,fu=o.st==='aura'?1.5:1;
+ // apertura del ojo: parpadeo, lamerse (ojos cerrados de gusto), olfatear (entrecerrados)
+ const lam=o.st==='lame'&&Math.sin(t*6)>-.3,a=o.parp>0||lam?0:o.st==='olfatea'?.55:o.st==='sienta'?.8:1;
+ g.save();g.translate(hx,hy);g.rotate(rot||0);g.scale(1.12,1.12);
  // oreja de atrás
- g.fillStyle=C.F;g.strokeStyle=C.O;g.lineWidth=1.5;g.beginPath();g.moveTo(2,-5);g.lineTo(5.5,-17);g.lineTo(8,-4);g.closePath();g.fill();g.stroke();
- // cráneo con mejilla de pelo
- let gr=g.createRadialGradient(-3,-4,1,0,0,9);gr.addColorStop(0,C.L);gr.addColorStop(1,C.B);g.fillStyle=gr;g.beginPath();g.moveTo(-6.5,2);g.bezierCurveTo(-8.5,-5,-4,-8.5,1,-8);g.bezierCurveTo(6,-7.5,8.5,-4,9,-1);
- g.bezierCurveTo(12.5,0,12.5,3.5,10,4.6);g.bezierCurveTo(7,6.2,3,5.6,0,6);g.lineTo(-4,7.4);g.lineTo(-4.4,5);g.lineTo(-8,5.6);g.closePath();g.fill();g.strokeStyle=C.O;g.lineWidth=1.6;g.stroke();
- // oreja de delante, alta, con interior y mechón
- g.fillStyle=C.B;g.beginPath();g.moveTo(-5,-5);g.lineTo(-3.2,-19);g.lineTo(2.4,-7.4);g.closePath();g.fill();g.stroke();g.fillStyle='#5a3a5e';g.beginPath();g.moveTo(-3.6,-6.4);g.lineTo(-3,-16);g.lineTo(.8,-7.6);g.closePath();g.fill();
- g.strokeStyle='rgba(200,190,220,.5)';g.lineWidth=.6;g.beginPath();g.moveTo(-3.2,-7);g.lineTo(-2.6,-12);g.moveTo(-2,-7.4);g.lineTo(-1.6,-11);g.stroke();
- // luna creciente en la frente
- g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(125,255,138,'+(.55+.25*Math.sin(t*2.5))*fu*.7+')';g.beginPath();g.arc(1.4,-5.2,2,0,7);g.arc(2.2,-5.8,1.7,0,7,true);g.fill('evenodd');g.restore();
- // nariz, boca y bigotes
- g.fillStyle='#3a2a3e';g.beginPath();g.moveTo(11.2,1.2);g.lineTo(12.4,1.4);g.lineTo(11.6,2.4);g.closePath();g.fill();
- g.strokeStyle=C.O;g.lineWidth=.8;g.beginPath();g.moveTo(11.4,2.6);g.quadraticCurveTo(10.6,3.8,9.4,3.6);g.stroke();
- g.strokeStyle='rgba(215,220,240,.6)';g.lineWidth=.5;for(const d of[-1,0,1]){g.beginPath();g.moveTo(9.6,3);g.quadraticCurveTo(13,2.6+d,17,1.8+d*2.2);g.stroke();}
- // ojos almendrados que brillan (verde de los esqueletos) con pupila rasgada
- for(const[ex,ey,r]of[[4.6,-1.6,1],[9,-1.8,.62]]){if(cerr){g.strokeStyle=C.V;g.lineWidth=1;g.beginPath();g.moveTo(ex-2.4*r,ey);g.quadraticCurveTo(ex,ey+1*r,ex+2.4*r,ey-.4);g.stroke();continue;}
-  GA.ojo(g,ex,ey,r,t,fu);}
+ GA.oreja(g,3.4,-6.6,7.4,-17.2,8.8,-4.2,C.F,false,t);
+ // cráneo: luz de borde fría arriba-izquierda, cuerpo con degradado, contorno
+ g.save();GA.cara(g);g.clip();g.fillStyle='#55528a';g.fill();g.translate(.7,.9);GA.cara(g);const gr=g.createRadialGradient(-2,-5,1,1,-1,11);gr.addColorStop(0,C.L);gr.addColorStop(.55,C.B);gr.addColorStop(1,C.F);g.fillStyle=gr;g.fill();g.restore();
+ g.save();GA.cara(g);g.clip();
+ // hocico un poco más claro y sombra bajo la mandíbula
+ g.fillStyle='rgba(120,110,160,.18)';g.beginPath();g.ellipse(10.4,1.6,3.4,2.4,.2,0,7);g.fill();
+ g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(2,7.8,8,2.8,0,0,7);g.fill();
+ // pelo de la mejilla
+ g.strokeStyle='rgba(150,140,200,.35)';g.lineWidth=.45;g.lineCap='round';for(const[x,y]of[[-4.6,3.4],[-2.6,4.4],[-.6,4.8],[1.6,5]]){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x-.2,y+1.4,x-.8,y+2.4);g.stroke();}
+ // ceja: arista oscura sobre el ojo, cae hacia la nariz; con luz fría encima
+ g.fillStyle='rgba(4,3,8,.55)';g.beginPath();g.moveTo(.6,-5.2);g.quadraticCurveTo(4.6,-5.4,8.4,-2.6);g.lineTo(8,-1.6);g.quadraticCurveTo(4.4,-4,1,-3.6);g.closePath();g.fill();
+ g.strokeStyle='rgba(140,140,230,.55)';g.lineWidth=.5;g.beginPath();g.moveTo(.8,-5.4);g.quadraticCurveTo(4.6,-5.7,8.4,-2.8);g.stroke();
+ g.restore();
+ g.strokeStyle=C.O;g.lineWidth=1.6;g.lineJoin='round';GA.cara(g);g.stroke();
+ // oreja de delante (alta, interior violeta y mechones)
+ GA.oreja(g,-5.6,-5.4,-3.2,-19.4,2.2,-7.8,C.B,true,t);
+ // runa de la frente (marca propia: rombo con dos puntos), late despacio
+ g.save();g.globalCompositeOperation='lighter';const ra=(.45+.25*Math.sin(t*2.1))*fu;g.fillStyle='rgba(125,255,138,'+ra+')';g.beginPath();g.moveTo(2,-7.6);g.lineTo(2.8,-6);g.lineTo(2,-4.6);g.lineTo(1.2,-6);g.closePath();g.fill();
+ g.beginPath();g.arc(.2,-5.4,.38,0,7);g.arc(3.8,-5.4,.38,0,7);g.fill();g.restore();
+ // ojos: el lejano (pequeño, junto al puente de la nariz) y el cercano
+ GA.ojo(g,9.4,-1.3,.5,t,a,fu);GA.ojo(g,4.2,-1.4,.95,t,a,fu);
+ // bigotes de la ceja
+ g.strokeStyle='rgba(225,228,245,.55)';g.lineWidth=.35;g.beginPath();g.moveTo(5.4,-4.6);g.quadraticCurveTo(6,-7.4,8.6,-9.2);g.moveTo(6.6,-4.2);g.quadraticCurveTo(7.6,-6.4,10.2,-7.4);g.stroke();
+ // nariz con brillo, línea del labio y barbilla
+ g.fillStyle='#2b2030';g.strokeStyle=C.O;g.lineWidth=.6;g.beginPath();g.moveTo(12.2,.1);g.quadraticCurveTo(13.6,.3,13.3,1.3);g.quadraticCurveTo(12.7,2,12,1.4);g.closePath();g.fill();g.stroke();
+ g.fillStyle='rgba(200,190,240,.6)';g.beginPath();g.arc(12.7,.5,.3,0,7);g.fill();
+ g.strokeStyle=C.O;g.lineWidth=.7;g.lineCap='round';g.beginPath();g.moveTo(12.4,1.7);g.lineTo(12.2,2.6);g.quadraticCurveTo(11.4,3.3,10.2,3);g.stroke();
+ // bigotes: largos y finos, se mueven un poco; puntas que brillan
+ const bw=Math.sin(t*1.8)*.5;for(const[d,l]of[[-1,8.6],[0,9.6],[1,8.2]]){g.strokeStyle='rgba(225,228,245,.6)';g.lineWidth=.42;g.beginPath();g.moveTo(10.8,2.4+d*.4);g.quadraticCurveTo(14.5,1.8+d*.9+bw*.5,10.8+l,1.2+d*2.4+bw);g.stroke();
+  g.fillStyle='rgba(150,255,160,.6)';g.beginPath();g.arc(10.8+l,1.2+d*2.4+bw,.32,0,7);g.fill();}
  g.restore();};
 GA.collar=function(g,x,y,a,t){g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#d9a21b';g.strokeStyle='#6a440a';g.lineWidth=1;g.beginPath();g.roundRect(-1.8,-5,3.6,10,1.6);g.fill();g.stroke();
  g.translate(2.6,3.8);g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(90,255,150,'+(.3+.2*Math.sin(t*3))+')';g.beginPath();g.arc(0,0,4,0,7);g.fill();g.restore();
