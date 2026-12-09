@@ -722,3 +722,8 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Nivel 4: 6 escuderos + super arquero + 2 arqueros + 2 lanceros (nivel 18), puertas 240, premio 10 gemas + cuerpo. Aviso al aparecer: "¡Sus escuderos le protegen! Rómpelos primero".
 - Intro propia (Claude): noche de luna llena; el arquero en una colina dispara 3 flechas de luz que se clavan en la puerta; consejo "Rompe a los escuderos".
 - Checklist: esbirro (C.esbirroJA, ráfaga de 3), esqueleto con arco rúnico, cadáver en 4 etapas, preso (vel x1.5), almacén, bestiario y Datos. C.esA = tipos con arco.
+
+## Presentación de partida nueva (hecho)
+- Usuario: intro para partidas nuevas, no tanto tutorial (un poquito sí), una presentación para que el héroe no llegue de la nada; detalles visuales, fácil de entender, sin estorbar ni lag.
+- Hecho por Claude (presenta.js, PRE): 5 escenas con fundidos, franjas de cine, subtítulos y puntos de progreso. 1) montaña de noche: el dragoncito busca hogar y entra a una cueva; 2) mazmorra: se sienta sobre su montaña de oro (caen monedas, brillos, antorchas); 3) el reino al atardecer: el brillo del oro atrae a los héroes, que marchan hacia la mazmorra; 4) "DEFIENDE TU MAZMORRA": 3 tarjetas animadas (moverse, fuego, reclutar caídos); 5) título DRAGO DUNGEONS con rugido y "Toca para jugar".
+- Toque = siguiente escena; botón SALTAR arriba a la derecha. Solo una vez por partida (C.gem.pre, guardado por slot); se repite en AJUSTES › Presentación › VER. Solo dibuja durante la presentación (no corre el juego). El aro del dragón se oculta en estas escenas (d.sinAro).

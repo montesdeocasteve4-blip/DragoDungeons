@@ -157,9 +157,9 @@ MN.bFor=i=>({x:234,y:300+i*70+18,w:90,h:34});
 MN.bTest={x:40,y:200,w:280,h:42};
 MN.dibAj=function(g,t){marco(g,{x:12,y:46,w:336,h:584},'AJUSTES','Cosas que no son del juego');
  pestanas(g,['GENERAL','MODO TEST'],MN.tab,82);
- if(MN.tab===0){const F=[['Sonido','Música y efectos',S.mute?'ACTIVAR':'SILENCIAR',S.mute?['#7ad04a','#3f8a24','#1a4a10']:null],['Partidas','Cambiar entre tus 3 guardados','ABRIR',null]];
+ if(MN.tab===0){const F=[['Sonido','Música y efectos',S.mute?'ACTIVAR':'SILENCIAR',S.mute?['#7ad04a','#3f8a24','#1a4a10']:null],['Partidas','Cambiar entre tus 3 guardados','ABRIR',null],['Presentación','Ver otra vez la historia del dragón','VER',null]];
   F.forEach((f,i)=>{const b={x:24,y:122+i*74,w:312,h:66};MN.tarjeta(g,b);fx(g,f[0],b.x+14,b.y+26,'#fff',14,'left','rgba(20,8,2,.9)',FT2);fx(g,f[1],b.x+14,b.y+44,'#f0dfb8',9,'left','rgba(20,8,2,.8)');btn(g,MN.bAcc(i),{txt:f[2],col:f[3]||undefined});});
-  fx(g,'Los eventos y el modo TEST están en la pestaña MODO TEST',180,290,'#5a4528',9,'center','rgba(255,240,200,0)');}
+  fx(g,'Los eventos y el modo TEST están en la pestaña MODO TEST',180,366,'#5a4528',9,'center','rgba(255,240,200,0)');}
  else{const on=TS.activo();const b={x:24,y:118,w:312,h:132};MN.tarjeta(g,b,on?['#3f6a3a','#244a22','#102a10']:null);
   fx(g,on?'MODO TEST ACTIVO':'MODO TEST',b.x+14,b.y+28,on?'#b8ffb0':'#fff',15,'left','rgba(20,8,2,.9)',FT2);
   g.font='9px '+FT;MN.wrap(g,'Una sala grande donde los héroes van directo a ti. Sirve para probar habilidades y eventos. No guarda tu partida.',284).forEach((ln,j)=>fx(g,ln,b.x+14,b.y+46+j*12,'#f0dfb8',9,'left','rgba(20,8,2,.8)'));
@@ -170,7 +170,7 @@ MN.dibAj=function(g,t){marco(g,{x:12,y:46,w:336,h:584},'AJUSTES','Cosas que no s
  botonX(g,MN.bCerrar);avisoPanel(g,566);};
 MN.tocarAj=function(p){if(dentro(p,MN.bCerrar)||p.x<10||p.x>350||p.y<30||p.y>630){MN.cerrar();return;}
  const tb=pestanasR(2,82);for(let i=0;i<2;i++)if(dentro(p,tb[i])){MN.tab=i;return;}
- if(MN.tab===0){if(dentro(p,MN.bAcc(0))){S.silencio();return;}if(dentro(p,MN.bAcc(1))){MN.cerrar();DM.abrir();DM.pg=true;return;}}
+ if(MN.tab===0){if(dentro(p,MN.bAcc(0))){S.silencio();return;}if(dentro(p,MN.bAcc(1))){MN.cerrar();DM.abrir();DM.pg=true;return;}if(dentro(p,MN.bAcc(2))){if(C.modo!=='normal'||hs.some(h=>!h.muerto)){aviso={txt:'Termina la oleada primero',t:2};return;}MN.cerrar();PRE.empezar();return;}}
  else{if(dentro(p,MN.bTest)){MN.cerrar();if(TS.activo())TS.salir();else TS.entrar();return;}
   EV.lista.forEach((e,i)=>{if(dentro(p,MN.bFor(i))){if(!TS.activo()){aviso={txt:'Entra al modo TEST para forzar eventos',t:2};return;}if(EV.forzar(e.id)){MN.cerrar();aviso={txt:'Evento: '+e.nombre.replace(/[¡!]/g,''),t:2};}}});}};
 

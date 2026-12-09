@@ -25,6 +25,7 @@ IN.tocaPanel=function(p){S.click();
  const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*C.W/r.width,y:(e.clientY-r.top)*C.H/r.height};};
  const en=(p,b)=>Math.hypot(p.x-b.x,p.y-b.y)<b.r+10;
  cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=pos(e);IN.tap=true;S.init();
+  if(est==='pre'){PRE.toque(p);return;} // presentación de partida nueva
   const pan=T.abierta||EQ.abierto||MO.abierto||CA.abierto||DM.abierto||MN.v||GE.abierto||ST.abierto||RI.abierto||SK.abierto||MA.abierto||ARB.abierto||MI.abierto||CU.abierto!==null; // con un panel abierto, la esquina de arriba a la derecha es su X (no el botón de sonido)
   if(!pan&&dentro(p,S.bMute)){S.silencio();return;}
   if(pan){IN._pd={x:p.x,y:p.y,id:e.pointerId,drag:false,sc:MN.sc||0};return;} // con un panel abierto, el toque vale al SOLTAR sin arrastrar (arrastrar desplaza el menú)

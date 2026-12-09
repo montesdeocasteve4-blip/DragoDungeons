@@ -11,7 +11,7 @@ function drawDragon(ctx, d) {
     // glowing ring under your feet
     const ring = .55 + Math.sin(d.t * 4) * .2;
     ctx.fillStyle = 'rgba(90,255,140,.16)'; ctx.strokeStyle = `rgba(110,255,150,${ring})`; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(0, 13, 18, 6.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (!d.sinAro) { ctx.beginPath(); ctx.ellipse(0, 13, 18, 6.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); } // sinAro: escenas de historia
     // shadow
     ctx.fillStyle = 'rgba(0,0,0,.35)';
     ctx.beginPath(); ctx.ellipse(0, 13, 14, 4.5, 0, 0, Math.PI * 2); ctx.fill();
