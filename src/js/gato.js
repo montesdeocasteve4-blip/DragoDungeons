@@ -130,25 +130,25 @@ GA.cuerpo=function(g,o){const C=GA.C,st=o.st,t=o.t,mv=o.mov,ph=t*9;g.lineJoin='r
  // cola baja, en curva, con el gancho arriba
  GA.cola(g,sal?[-20,-20,-28,-21,-34,-20,-40,-21,-44,-22,-46,-25]:est?[-20,-21,-25,-30,-22,-38,-17,-42,-14,-44,-12,-41]:[-20,-19,-29,-17,-33,-8+sw,-31,-3,-29,2,-26,0],t);
  // patas lejanas
- if(sal){GA.pata(g,[[-14,-15],[-23,-11],[-31,-9]],3.4,C.F);GA.pata(g,[[11,-16],[19,-13],[26,-11]],3,C.F);}
- else if(est){GA.pata(g,[[-14,-15],[-19,-7],[-16,0]],3.6,C.F);GA.pata(g,[[12,-13+u*4],[21,-3],[27,0]],3,C.F);}
- else{GA.pata(g,[[-14,-15],[-19+a2*.4,-7],[-15+a2,0]],3.6,C.F);GA.pata(g,[[11,-15],[12+a2*.3,-7],[11+a2,0]],3,C.F);}
+ if(sal){GA.pata(g,[[-14,-15],[-23,-11],[-31,-9]],3.4,C.F);GA.pata(g,[[11,-16],[19,-13],[26,-11]],3.4,C.F);}
+ else if(est){GA.pata(g,[[-14,-15],[-19,-7],[-16,0]],4,C.F);GA.pata(g,[[12,-13+u*4],[21,-3],[27,0]],3.4,C.F);}
+ else{GA.pata(g,[[-14,-15],[-19+a2*.4,-7],[-15+a2,0]],4,C.F);GA.pata(g,[[11,-15],[12+a2*.3,-7],[11+a2,0]],3.4,C.F);}
  g.save();if(est){g.translate(-14,-12);g.rotate(.28*u);g.translate(14,12);}
  // torso flaco: lomo arqueado (más alto en la cadera), pecho hondo con pelo hirsuto, barriga metida
- GA.pelaje(g,()=>{g.moveTo(-21,-18);g.bezierCurveTo(-18,-25,-10,-26.5,-3,-24.4);g.bezierCurveTo(3,-23,9,-24,13,-25);g.quadraticCurveTo(19,-24,19,-18.6);
-  GA.picos(g,[[17.6,-17],[19,-15.2],[16.8,-14.4],[17.4,-12.2],[14.6,-12.6],[13,-10.8]]);g.bezierCurveTo(9,-12.6,4,-14.6,-2,-13.6);
-  GA.picos(g,[[-3.4,-11.8],[-5,-13.2],[-6.8,-11.4],[-8.4,-12.6]]);g.bezierCurveTo(-13,-11,-18,-11.4,-21.4,-14.2);g.closePath();});
+ GA.pelaje(g,()=>{g.moveTo(-21.6,-18);g.bezierCurveTo(-18.6,-26,-10,-27.6,-3,-25.6);g.bezierCurveTo(3,-24.4,9,-25,13,-26);g.quadraticCurveTo(19.6,-25,19.6,-18.6);
+  GA.picos(g,[[18.2,-16.8],[19.6,-14.8],[17.4,-13.8],[18,-11.4],[15,-11.6],[13.4,-9.6]]);g.bezierCurveTo(9,-10.8,4,-12.4,-2,-11.6);
+  GA.picos(g,[[-3.4,-9.8],[-5,-11.2],[-6.8,-9.4],[-8.4,-10.6]]);g.bezierCurveTo(-13,-9,-18.6,-9.6,-22,-13.6);g.closePath();});
  g.save();g.beginPath();g.rect(10,-26,12,16);g.clip();GA.mancha(g,16.4,-17,.9);g.restore();
- GA.pelaje(g,()=>{g.ellipse(-14,-15.6,6.6,6,.25,0,7);},1.5); // anca
+ GA.pelaje(g,()=>{g.ellipse(-14,-15.4,7.3,6.7,.25,0,7);},1.5); // anca
  // espinazo marcado
  g.strokeStyle='rgba(93,95,153,.35)';g.lineWidth=.5;for(let i=0;i<4;i++){const x=-8+i*4;g.beginPath();g.moveTo(x,-24.2+Math.abs(x+3)*.04);g.lineTo(x+1,-22.8);g.stroke();}
  // patas cercanas
- if(sal){GA.pata(g,[[-12,-13],[-21,-9],[-29,-6]],4,C.B);GA.pata(g,[[14,-15],[22,-11],[30,-9]],3.4,C.B);}
- else if(est){GA.pata(g,[[-12,-13],[-16,-6],[-12,0]],4,C.B);GA.pata(g,[[15,-13+u*4],[24,-3],[31,0]],3.4,C.B);}
- else{GA.pata(g,[[-12,-13],[-17+a1*.4,-6],[-13+a1,0]],4,C.B);GA.pata(g,[[15,-15],[15.6+a1*.3,-7],[15+a1,0]],3.4,C.B);}
+ if(sal){GA.pata(g,[[-12,-13],[-21,-9],[-29,-6]],4.5,C.B);GA.pata(g,[[14,-15],[22,-11],[30,-9]],3.8,C.B);}
+ else if(est){GA.pata(g,[[-12,-13],[-16,-6],[-12,0]],4.5,C.B);GA.pata(g,[[15,-13+u*4],[24,-3],[31,0]],3.8,C.B);}
+ else{GA.pata(g,[[-12,-13],[-17+a1*.4,-6],[-13+a1,0]],4.5,C.B);GA.pata(g,[[15,-15],[15.6+a1*.3,-7],[15+a1,0]],3.8,C.B);}
  // cuello con pelo erizado y cabeza
  const hx=olf?25:est?26:21,hy=olf?-18+Math.sin(t*14)*.5:est?-19:-33;
- for(const[c,lw]of[[C.O,9.6],[C.B,7.4]]){g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.beginPath();g.moveTo(12,-21);g.lineTo(hx-3,hy+3);g.stroke();}
+ for(const[c,lw]of[[C.O,10.4],[C.B,8.2]]){g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.beginPath();g.moveTo(12,-21);g.lineTo(hx-3,hy+3);g.stroke();}
  const nx=(12+hx-3)/2,ny=(-21+hy+3)/2;g.fillStyle=C.B;g.strokeStyle=C.O;g.lineWidth=1.1;g.beginPath();g.moveTo(nx-4,ny-1);g.lineTo(nx-6.4,ny-3.4);g.lineTo(nx-3.4,ny-3.2);g.lineTo(nx-4,ny-6);g.lineTo(nx-1,ny-3.6);g.closePath();g.fill();g.stroke();
  GA.cabeza(g,hx,hy,olf?.5:est?.3:sal?-.15:0,o);
  g.restore();g.restore();};
