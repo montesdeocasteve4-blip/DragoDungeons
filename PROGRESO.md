@@ -714,3 +714,11 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Almacén: ficha oscura con retrato y stats; sin elegir muestra almas y gemas.
 - Datos: 4 fichas con icono y filas agrupadas en tarjetas.
 - Ritual sin construir: escena con almas girando y botón CONSTRUIR EN SALAS. Ritual, Mochila y Mascotas con tarjetas oscuras.
+
+## Conquista nivel 4: SUPER ARQUERO (hecho)
+- Usuario: nivel nuevo con un super arquero defendido por varios escuderos que intentan que no reciba daño; animación propia; forma esbirro y todo lo del héroe nuevo.
+- Héroe 'jefeA' (C.jefeA): capa y capucha esmeralda con filo dorado, diadema y gema turquesa, pluma blanca, ARCO RÚNICO de plata. Animación propia: al tensar aparecen 3 flechas de luz en abanico y runas girando; al soltar, onda y estela. Dispara ráfagas de 3 flechas de luz.
+- Escuderos: rodean al super arquero en arco (muro de escudos) entre él y el enemigo; el más cercano se lleva el 80% de cada golpe (lazo azul y burbuja al protegerlo). El arquero no se adelanta a sus escuderos.
+- Nivel 4: 6 escuderos + super arquero + 2 arqueros + 2 lanceros (nivel 18), puertas 240, premio 10 gemas + cuerpo. Aviso al aparecer: "¡Sus escuderos le protegen! Rómpelos primero".
+- Intro propia (Claude): noche de luna llena; el arquero en una colina dispara 3 flechas de luz que se clavan en la puerta; consejo "Rompe a los escuderos".
+- Checklist: esbirro (C.esbirroJA, ráfaga de 3), esqueleto con arco rúnico, cadáver en 4 etapas, preso (vel x1.5), almacén, bestiario y Datos. C.esA = tipos con arco.

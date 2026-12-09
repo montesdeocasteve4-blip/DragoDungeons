@@ -584,7 +584,7 @@ D.destello=function(g,x,y,k,w,h,fn,t){const sc=g.getTransform().a,W=Math.ceil(w*
  c.setTransform(k*sc,0,0,k*sc,W/2,H/2);fn(c);
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=Math.floor(t*24)%2?'rgba(255,255,255,.85)':'rgba(255,70,50,.6)';c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
  g.drawImage(o,0,0,W,H,x-w*k/2,y-h*k/2,w*k,h*k);};
-function dibH(t){return t==='jugador'?drawJugador:t==='jefeE'?drawJefeEscudero:t==='jefeL'?drawJefeLancero:t==='escudo'?drawEscudero:t==='jefe'?drawJefe:t==='lanza'?drawLancero:t==='arquero'?drawArquero:drawSoldier;}
+function dibH(t){return t==='jugador'?drawJugador:t==='jefeE'?drawJefeEscudero:t==='jefeL'?drawJefeLancero:t==='jefeA'?drawJefeArquero:t==='escudo'?drawEscudero:t==='jefe'?drawJefe:t==='lanza'?drawLancero:t==='arquero'?drawArquero:drawSoldier;}
 // Escudero: mismo cuerpo chibi que soldado, lancero y arquero (cabeza grande, ojo, mejilla), con túnica naranja, gorro de cuero con banda de acero, escudo redondo y daga.
 // Ataque: ALZA = sube el escudo y se cubre (la daga se echa atrás); TAJO = asoma la daga con una puñalada rápida; RECUPERA = baja el escudo.
 function drawEscudero(ctx,h){
@@ -637,11 +637,13 @@ function drawArquero(ctx,h){
  ctx.fillStyle='#f2c8a0';ctx.beginPath();ctx.arc(0,-10,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#a86f48';ctx.lineWidth=.9;ctx.stroke();
  ctx.fillStyle='rgba(255,120,120,.4)';ctx.beginPath();ctx.ellipse(3,-8,1.6,1,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#1b1b1b';ctx.fillRect(2,-10,1.6,2);
- // gorro verde puntiagudo con pluma
+ if(!h.capucha){ // gorro verde puntiagudo con pluma
  ctx.beginPath();ctx.moveTo(-6,-12);ctx.quadraticCurveTo(-4,-19,3,-20);ctx.quadraticCurveTo(8,-21,10,-17);ctx.quadraticCurveTo(4,-17,5.6,-12);ctx.closePath();ctx.fillStyle='#3f8a3a';ctx.fill();ctx.strokeStyle='#235a1e';ctx.lineWidth=1;ctx.stroke();
  ctx.beginPath();ctx.ellipse(0,-12,6.6,1.6,0,0,Math.PI*2);ctx.fillStyle='#2f7a2c';ctx.fill();ctx.stroke();
  ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.ellipse(-2,-16,1.6,.8,-.4,0,Math.PI*2);ctx.fill();
  ctx.beginPath();ctx.moveTo(1,-18);ctx.quadraticCurveTo(-3,-26,-8,-22);ctx.quadraticCurveTo(-4,-22,1,-18);ctx.fillStyle='#e8364f';ctx.fill();ctx.strokeStyle='#8f1e30';ctx.lineWidth=.7;ctx.stroke(); // pluma
+ }
+ if(h.sinArco){ctx.restore();return;}
  // arco grande al frente
  const Q=C.arquero;let p=0,arrow=false;if(h.state==='windup'){p=Math.min(1,h.st/Q.alza);arrow=true;}
  ctx.save();ctx.translate(5,-3);ctx.lineCap='round';
@@ -651,7 +653,41 @@ function drawArquero(ctx,h){
  if(arrow){ctx.strokeStyle='#7a5230';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(mx,0);ctx.lineTo(mx+16,0);ctx.stroke();ctx.fillStyle='#e8eef4';ctx.beginPath();ctx.moveTo(mx+15,-2.2);ctx.lineTo(mx+20,0);ctx.lineTo(mx+15,2.2);ctx.fill();ctx.fillStyle='#c0392b';ctx.fillRect(mx,-1.8,3,3.6);}
  ctx.fillStyle='#f2c8a0';ctx.beginPath();ctx.arc(mx,0,1.9,0,7);ctx.fill();ctx.beginPath();ctx.arc(ex-2,0,1.9,0,7);ctx.fill();ctx.restore();
  ctx.restore();}
-D.flecha=function(g,f){if(f.daga){g.save();g.translate(f.x,f.y-14);g.rotate(f.t*26);g.fillStyle='#e8eef4';g.strokeStyle='#6f7a86';g.lineWidth=.8;g.beginPath();g.moveTo(-1.6,-1);g.lineTo(8,0);g.lineTo(-1.6,1);g.closePath();g.fill();g.stroke();g.fillStyle='#d4a020';g.fillRect(-2.6,-3,1.6,6);g.fillStyle='#2f8f7a';g.fillRect(-6,-1,3.4,2);g.restore();return;}const a=Math.atan2(f.vy,f.vx);g.save();g.translate(f.x,f.y-14);g.rotate(a);g.strokeStyle='#7a5230';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(-9,0);g.lineTo(7,0);g.stroke();g.fillStyle='#e8eef4';g.beginPath();g.moveTo(6,-2.6);g.lineTo(12,0);g.lineTo(6,2.6);g.closePath();g.fill();g.strokeStyle='#6f7a86';g.lineWidth=.7;g.stroke();g.fillStyle='#c0392b';g.fillRect(-10,-2,4,4);g.restore();};
+// SUPER ARQUERO (nivel 4 de la Conquista): el arquero en versión épica: capa y capucha esmeralda con filo dorado, diadema con gema turquesa, pluma blanca larga y un ARCO RÚNICO de plata.
+// Animación propia: ALZA = levanta el arco, aparecen 3 flechas de luz en abanico y runas que giran; TAJO = suelta con destello y onda; RECUPERA = baja el arco.
+function drawJefeArquero(ctx,h){
+ const moving=Math.hypot(h.vx,h.vy)>8,bob=moving?Math.abs(Math.sin(h.t*10))*1.5:0,sw=Math.sin(h.t*6)*.8,st=h.st||0,Q=C.jefeA;
+ const tr=()=>{ctx.translate(h.x,h.y);ctx.scale(h.face,1);ctx.translate(0,-bob);};
+ ctx.save();tr();ctx.beginPath();ctx.moveTo(-5,-7);ctx.lineTo(5,-7);ctx.lineTo(9+sw,10.5);ctx.lineTo(4,8.5);ctx.lineTo(0,12);ctx.lineTo(-5,8.5);ctx.lineTo(-9-sw,10.5);ctx.closePath();
+ ctx.fillStyle='#1f6a4a';ctx.fill();ctx.strokeStyle='#0b3324';ctx.lineWidth=1;ctx.stroke();ctx.strokeStyle='#e0c060';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(9+sw,10.5);ctx.lineTo(4,8.5);ctx.lineTo(0,12);ctx.lineTo(-5,8.5);ctx.lineTo(-9-sw,10.5);ctx.stroke(); // capa esmeralda con filo dorado
+ ctx.beginPath();ctx.ellipse(-1.2,-11,7.4,7.3,0,0,7);ctx.fillStyle='#237a55';ctx.fill();ctx.strokeStyle='#0b3324';ctx.lineWidth=1;ctx.stroke();ctx.restore(); // capucha (parte de atrás)
+ const p=Object.create(h);p.sinArco=true;p.capucha=true;drawArquero(ctx,p);
+ ctx.save();tr();
+ ctx.beginPath();ctx.moveTo(-6,-4.5);ctx.lineTo(6,-4.5);ctx.lineTo(5,5);ctx.lineTo(0,7.5);ctx.lineTo(-5,5);ctx.closePath();ctx.fillStyle='#237a55';ctx.fill();ctx.strokeStyle='#0b3324';ctx.lineWidth=.9;ctx.stroke(); // tabardo esmeralda
+ ctx.strokeStyle='#e0c060';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-5,5);ctx.lineTo(0,7.5);ctx.lineTo(5,5);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(0,-2.6);ctx.lineTo(2,.2);ctx.lineTo(0,3);ctx.lineTo(-2,.2);ctx.closePath();ctx.fillStyle='#5ff0d0';ctx.fill();ctx.strokeStyle='#1a7a6a';ctx.lineWidth=.6;ctx.stroke(); // gema del pecho
+ ctx.beginPath();ctx.ellipse(5.8,-4.2,3.4,2.6,-.3,0,7);ctx.fillStyle='#cfd8e0';ctx.fill();ctx.strokeStyle='#4a5560';ctx.lineWidth=.9;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.ellipse(5,-5,1.2,.6,-.3,0,7);ctx.fill(); // hombrera de plata
+ ctx.beginPath();ctx.arc(0,-10.4,5.7,Math.PI*1.02,Math.PI*1.98);ctx.strokeStyle='#237a55';ctx.lineWidth=2.8;ctx.stroke();ctx.beginPath();ctx.arc(0,-10.4,4.5,Math.PI*1.08,Math.PI*1.92);ctx.strokeStyle='#e0c060';ctx.lineWidth=.8;ctx.stroke(); // borde de la capucha y diadema
+ ctx.beginPath();ctx.moveTo(-4,-15.4);ctx.quadraticCurveTo(-8,-17,-11.5,-14.5+sw*.6);ctx.quadraticCurveTo(-8,-13.6,-6.4,-11.4);ctx.closePath();ctx.fillStyle='#237a55';ctx.fill();ctx.strokeStyle='#0b3324';ctx.lineWidth=.8;ctx.stroke(); // punta de la capucha
+ ctx.beginPath();ctx.moveTo(2.8,-15.9);ctx.lineTo(4,-14.6);ctx.lineTo(2.8,-13.3);ctx.lineTo(1.6,-14.6);ctx.closePath();ctx.fillStyle='#5ff0d0';ctx.fill(); // gema de la diadema
+ ctx.beginPath();ctx.moveTo(-2.4,-15.6);ctx.quadraticCurveTo(-5,-23,-10.5,-22.5+sw*.6);ctx.quadraticCurveTo(-6,-20.5,-3.6,-15.2);ctx.closePath();ctx.fillStyle='#f4f6fa';ctx.fill();ctx.strokeStyle='#8a94a4';ctx.lineWidth=.7;ctx.stroke();ctx.strokeStyle='#b8c0cc';ctx.beginPath();ctx.moveTo(-3,-15.6);ctx.quadraticCurveTo(-5.6,-21.4,-9.6,-22+sw*.6);ctx.stroke(); // pluma blanca
+ // ARCO RÚNICO
+ let pr=0,ang=0,arr=false,boom=0;if(h.state==='windup'){pr=Math.min(1,st/Q.alza);ang=-.1*pr;arr=true;}else if(h.state==='swing'){boom=Math.min(1,st/Q.tajo);ang=-.1;}else if(h.state==='recover'){ang=-.1*(1-Math.min(1,st/Q.recupera));}
+ ctx.translate(5,-3);ctx.rotate(ang);ctx.lineCap='round';const R=15,A=1.05,ex=-2+R*Math.cos(A),ey=R*Math.sin(A),mx=ex-12*pr+(h.state==='swing'?2.5:0);
+ if(pr>0||boom>0){ctx.save();ctx.globalCompositeOperation='lighter';const gl=ctx.createRadialGradient(mx+10,0,1,mx+10,0,20);gl.addColorStop(0,'rgba(95,240,208,'+(.55*Math.max(pr,1-boom))+')');gl.addColorStop(1,'rgba(95,240,208,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(mx+10,0,20,0,7);ctx.fill();ctx.restore();} // resplandor turquesa
+ ctx.strokeStyle='#3a4450';ctx.lineWidth=4;ctx.beginPath();ctx.arc(-2,0,R,-A,A);ctx.stroke();ctx.strokeStyle='#cfd8e0';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(-2,0,R,-A,A);ctx.stroke(); // palas de plata
+ ctx.strokeStyle='#5ff0d0';ctx.lineWidth=.8;for(const s of[-1,1]){ctx.beginPath();ctx.arc(-2,0,R,s*.35,s*.75,s<0);ctx.stroke();} // runas grabadas
+ for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(ex,s*ey);ctx.quadraticCurveTo(ex+4,s*(ey+1),ex+3,s*(ey+4));ctx.strokeStyle='#e0c060';ctx.lineWidth=1.6;ctx.stroke();} // puntas doradas curvas
+ ctx.strokeStyle=pr>0?'#bffff0':'#f4ecd0';ctx.lineWidth=pr>0?1.2:.9;ctx.beginPath();ctx.moveTo(ex,-ey);ctx.lineTo(mx,0);ctx.lineTo(ex,ey);ctx.stroke(); // cuerda (brilla al tensar)
+ ctx.fillStyle='#3b2b22';ctx.fillRect(10.6,-2.6,3.2,5.2);ctx.beginPath();ctx.arc(12.2,0,1.5,0,7);ctx.fillStyle='#5ff0d0';ctx.fill(); // empuñadura con gema
+ if(arr){ctx.save();ctx.globalCompositeOperation='lighter';for(const da of[-.16,0,.16]){ctx.save();ctx.translate(mx,0);ctx.rotate(da*pr);ctx.strokeStyle='rgba(95,240,208,'+(.45*pr)+')';ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(20,0);ctx.stroke();ctx.strokeStyle='rgba(230,255,250,'+(.4+.6*pr)+')';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(20,0);ctx.stroke();ctx.fillStyle='rgba(200,255,245,'+pr+')';ctx.beginPath();ctx.moveTo(19,-2.4);ctx.lineTo(25,0);ctx.lineTo(19,2.4);ctx.closePath();ctx.fill();ctx.restore();} // 3 flechas de luz en abanico
+  for(let i=0;i<3;i++){const a2=st*5+i*2.09;ctx.fillStyle='rgba(150,255,230,'+(.8*pr)+')';ctx.beginPath();ctx.arc(4+Math.cos(a2)*14,Math.sin(a2)*14,1.4,0,7);ctx.fill();} // runas girando
+  ctx.restore();}
+ if(boom>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(140,255,225,'+(1-boom)+')';ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(16,0,4+boom*14,6+boom*16,0,0,7);ctx.stroke();ctx.strokeStyle='rgba(230,255,250,'+(1-boom)*.8+')';ctx.lineWidth=1.6;for(const yy of[-4,0,4]){ctx.beginPath();ctx.moveTo(18+boom*8,yy);ctx.lineTo(30+boom*14,yy*1.4);ctx.stroke();}ctx.restore();} // suelta: onda y estela
+ ctx.fillStyle='#f2c8a0';ctx.beginPath();ctx.arc(mx,0,1.9,0,7);ctx.fill();ctx.beginPath();ctx.arc(12.2,2.8,1.9,0,7);ctx.fill(); // manos
+ ctx.restore();}
+D.flecha=function(g,f){if(f.luz){const a=Math.atan2(f.vy,f.vx);g.save();g.translate(f.x,f.y-14);g.rotate(a);g.globalCompositeOperation='lighter';g.lineCap='round';g.strokeStyle='rgba(60,220,190,.35)';g.lineWidth=6;g.beginPath();g.moveTo(-16,0);g.lineTo(8,0);g.stroke();g.strokeStyle='rgba(120,255,225,.8)';g.lineWidth=2.4;g.beginPath();g.moveTo(-11,0);g.lineTo(8,0);g.stroke();g.strokeStyle='#eafffa';g.lineWidth=1;g.beginPath();g.moveTo(-6,0);g.lineTo(9,0);g.stroke();g.fillStyle='#eafffa';g.beginPath();g.moveTo(7,-3);g.lineTo(14,0);g.lineTo(7,3);g.closePath();g.fill();g.restore();return;} // flecha de luz del super arquero
+ if(f.daga){g.save();g.translate(f.x,f.y-14);g.rotate(f.t*26);g.fillStyle='#e8eef4';g.strokeStyle='#6f7a86';g.lineWidth=.8;g.beginPath();g.moveTo(-1.6,-1);g.lineTo(8,0);g.lineTo(-1.6,1);g.closePath();g.fill();g.stroke();g.fillStyle='#d4a020';g.fillRect(-2.6,-3,1.6,6);g.fillStyle='#2f8f7a';g.fillRect(-6,-1,3.4,2);g.restore();return;}const a=Math.atan2(f.vy,f.vx);g.save();g.translate(f.x,f.y-14);g.rotate(a);g.strokeStyle='#7a5230';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(-9,0);g.lineTo(7,0);g.stroke();g.fillStyle='#e8eef4';g.beginPath();g.moveTo(6,-2.6);g.lineTo(12,0);g.lineTo(6,2.6);g.closePath();g.fill();g.strokeStyle='#6f7a86';g.lineWidth=.7;g.stroke();g.fillStyle='#c0392b';g.fillRect(-10,-2,4,4);g.restore();};
 // Héroe jefe: el soldado raso en versión épica (capa roja, hombreras y yelmo dorados con cuernos, penacho grande). Se dibuja con k mayor (C.jefe.k).
 function drawJefe(ctx,h){
  const moving=Math.hypot(h.vx,h.vy)>8,bob=moving?Math.abs(Math.sin(h.t*10))*1.5:0,sw=Math.sin(h.t*6)*.8;

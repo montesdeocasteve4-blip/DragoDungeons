@@ -2,10 +2,10 @@
 // Los héroes avanzan sala por sala rompiendo puertas. Controlas a un esbirro de la sala donde pelean; en la última sala, al dragón (con mini intro de jefe).
 // No toca tu progreso real, salvo el cuerpo del héroe jefe (una sola vez). Gemas rojas al vencer; la tienda vende poción maldita y veneno.
 const DG={total:0,kd:1,home:{x:0,y:0},ti:0,tiMax:8.4,tj:0,tjMax:4.4,fh:null,jefeVisto:false,gemas:5,nivel:3,jefeNuevo:false};
-DG.niveles=[{n:'NIVEL 1',t:'HÉROE JEFE',jefe:'jefe',niv:8,hp:120,g:['soldado','escudo','lanza','arquero','soldado','lanza','arquero','soldado','lanza','arquero','jefe']},{n:'NIVEL 2',t:'JEFE ESCUDERO',jefe:'jefeE',niv:12,hp:160,g:['jefeE','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero']},{n:'NIVEL 3',t:'SUPER LANCERO',jefe:'jefeL',niv:16,hp:200,gem:8,elite:true,g:['jefeL','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza']}]; // el jefe va delante y, detrás, los arqueros
+DG.niveles=[{n:'NIVEL 1',t:'HÉROE JEFE',jefe:'jefe',niv:8,hp:120,g:['soldado','escudo','lanza','arquero','soldado','lanza','arquero','soldado','lanza','arquero','jefe']},{n:'NIVEL 2',t:'JEFE ESCUDERO',jefe:'jefeE',niv:12,hp:160,g:['jefeE','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero']},{n:'NIVEL 3',t:'SUPER LANCERO',jefe:'jefeL',niv:16,hp:200,gem:8,elite:true,g:['jefeL','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza']},{n:'NIVEL 4',t:'SUPER ARQUERO',jefe:'jefeA',niv:18,hp:240,gem:10,g:['escudo','escudo','escudo','jefeA','escudo','escudo','escudo','arquero','lanza','arquero','lanza']}]; // el jefe va delante y, detrás, los arqueros
 DG.mapa=0;DG.grupo=DG.niveles[0].g;
 DG.activo=()=>C.modo==='conquista';
-DG.elite=h=>{const q=DG.niveles[DG.mapa];if(DG.activo()&&q.elite&&h.tipo==='lanza'){h.vida=h.vidaMax=Math.round(h.vidaMax*1.7);h.dm*=1.5;h.elite=1;}return h;}; // nivel 3: lanceros de élite (más vida y daño, aura dorada)
+DG.elite=h=>{const q=DG.niveles[DG.mapa];if(DG.activo()&&q.elite&&h.tipo==='lanza'){h.vida=h.vidaMax=Math.round(h.vidaMax*1.7);h.dm*=1.5;h.elite=1;}if(h.tipo==='jefeA')aviso={txt:'¡Sus escuderos le protegen! Rómpelos primero',t:3.2};return h;}; // nivel 3: lanceros de élite (más vida y daño, aura dorada)
 // Disponibilidad: se desbloquea en la oleada C.cq.desde; tras jugarla se recarga al superar C.cq.cada oleadas (C.gem.cqN); solo se entra sin héroes vivos (entre oleadas).
 C.cq={desde:8,cada:5};
 DG.desbl=()=>Math.max(C.gem.maxOla||0,C.estado.oleada)>=C.cq.desde||MN.cq().v+MN.cq().d>0;
@@ -43,7 +43,7 @@ DG.victoria=function(){est='victoria';C.gem.cqW=Math.max(C.gem.cqW|0,DG.mapa+1);
 DG.melee=function(dt){const E=dr.ce?dr.ce.E:C.esbirro,v=C.prisBono().vel;dr.at=(dr.at||0)+dt;dr.ast=dr.ast||'idle';
  if(dr.ast==='idle'){if(IN.fire&&dr.at>=.1){dr.ast='alza';dr.at=0;}}
  else if(dr.ast==='alza'){if(dr.at>=.12/v){dr.ast='tajo';dr.at=0;S.golpe2&&S.golpe2();
-   if(dr.ce&&dr.ce.arq)flechas.push({ally:true,x:dr.x+dr.face*12,y:dr.y,vx:dr.dirX*300,vy:dr.dirY*300,t:0,d:E.dano*(dr.mult||1),sa:C.salaDe(dr.y)});else
+   if(dr.ce&&dr.ce.arq){const n=E.rafaga||1,a0=Math.atan2(dr.dirY,dr.dirX);for(let j=0;j<n;j++){const an=a0+(j-(n-1)/2)*.14;flechas.push({ally:true,luz:n>1,x:dr.x+dr.face*12,y:dr.y,vx:Math.cos(an)*300,vy:Math.sin(an)*300,t:0,d:E.dano*(dr.mult||1),sa:C.salaDe(dr.y)});}}else
    if(dr.ce&&dr.ce.lanza){const ux=dr.dirX||dr.face,uy=dr.dirY||0,ul=Math.hypot(ux,uy)||1,L=(E.alcance||60)+34; // lancero: pincha en línea hacia donde miras
     for(const h of hs){if(h.muerto||!DG.misma(h,dr))continue;const rx=h.x-dr.x,ry=h.y-dr.y,al=(rx*ux+ry*uy)/ul,sd=Math.abs(-rx*uy+ry*ux)/ul;if(al>-6&&al<L&&sd<24){h.dano(E.dano*(dr.mult||1));empuja(h,dr.x,dr.y,140);}}}
    else for(const h of hs){if(h.muerto)continue;const dx=h.x-dr.x,dy=h.y-dr.y;if(DG.misma(h,dr)&&Math.hypot(dx,dy)<70&&dx*dr.face>-14){h.dano(E.dano*(dr.mult||1));empuja(h,dr.x,dr.y,120);}}}}
@@ -147,7 +147,7 @@ DG.entrada=function(g,x,y,t){g.save();g.translate(x,y);g.lineJoin='round';const 
  for(const s of[-1,1]){const bx=s*62;g.fillStyle='#8f1e30';g.beginPath();g.moveTo(bx-9,-122);g.lineTo(bx+9,-122);g.lineTo(bx+9,-62);g.lineTo(bx,-70);g.lineTo(bx-9,-62);g.closePath();g.fill();g.strokeStyle='#4f0f1c';g.lineWidth=1.4;g.stroke();g.fillStyle='#f6c93c';g.beginPath();g.arc(bx,-100,5,0,7);g.fill();g.strokeStyle='#8f640c';g.stroke();
   const fl=1+Math.sin(t*12+s)*.15,tx=s*44;g.fillStyle='#5a3a22';g.fillRect(tx-2.5,-34,5,16);g.strokeStyle=O;g.lineWidth=1;g.strokeRect(tx-2.5,-34,5,16);g.fillStyle='#ff8a2a';g.beginPath();g.ellipse(tx,-40,5.5*fl,9*fl,0,0,7);g.fill();g.fillStyle='#ffe27a';g.beginPath();g.ellipse(tx,-38,2.6*fl,5*fl,0,0,7);g.fill();}
  g.restore();};
-DG.introDibujar=function(g,tt){if(DG.mapa===1)return DG.intro2(g,tt);if(DG.mapa===2)return DG.intro3(g,tt);const W=C.W,H=C.H,pan=Math.min(1,Math.max(0,(tt-3)/2.4)),ease=pan*pan*(3-2*pan);
+DG.introDibujar=function(g,tt){if(DG.mapa===1)return DG.intro2(g,tt);if(DG.mapa===2)return DG.intro3(g,tt);if(DG.mapa===3)return DG.intro4(g,tt);const W=C.W,H=C.H,pan=Math.min(1,Math.max(0,(tt-3)/2.4)),ease=pan*pan*(3-2*pan);
  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#1b2438');gr.addColorStop(.42,'#3a4a4a');gr.addColorStop(1,'#1d2a1c');g.fillStyle=gr;g.fillRect(0,0,W,H);
  g.fillStyle='#e8e4c8';g.beginPath();g.arc(70,92,22,0,7);g.fill();g.fillStyle='#1b2438';g.beginPath();g.arc(79,87,19,0,7);g.fill();
  g.save();g.translate(-ease*190,0);
@@ -219,6 +219,40 @@ DG.intro3=function(g,tt){const W=C.W,H=C.H,zm=Math.min(1,Math.max(0,(tt-4.6)/2.4
  const tx=tt<3?'Desde las montañas, el super lancero…':tt<5.8?'…divisa la mazmorra del dragón a lo lejos':'¡Al ataque!';g.strokeText(tx,W/2,H-62);g.fillText(tx,W/2,H-62);
  g.font='11px '+FT;g.fillStyle='#cfc7b4';if(tt>1)g.fillText('Toca para saltar',W/2,H-18);
  if(tt>DG.tiMax-.7){g.fillStyle='rgba(0,0,0,'+Math.min(1,(tt-(DG.tiMax-.7))/.7)+')';g.fillRect(0,0,W,H);}};
+// Intro del nivel 4: noche de luna llena. El super arquero, en lo alto de una colina, tensa su arco rúnico y dispara 3 flechas de luz que cruzan el cielo y se clavan en la puerta de la mazmorra; delante, sus escuderos forman un muro de escudos.
+DG.intro4=function(g,tt){const W=C.W,H=C.H,pan=Math.min(1,Math.max(0,(tt-3)/2.2)),ease=pan*pan*(3-2*pan),Q=C.jefeA;
+ let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#08141e');gr.addColorStop(.45,'#163a44');gr.addColorStop(.62,'#2a5a5a');gr.addColorStop(1,'#0e1a1c');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ for(let i=0;i<22;i++){const sx=(i*67)%W,sy=40+((i*41)%220),a=.3+.35*Math.sin(tt*2+i*1.7);g.fillStyle='rgba(220,255,250,'+a+')';g.fillRect(sx,sy,1.6,1.6);} // estrellas
+ g.save();g.translate(-ease*70,0);{const mg=g.createRadialGradient(150,250,40,150,250,140);mg.addColorStop(0,'rgba(200,255,240,.35)');mg.addColorStop(1,'rgba(200,255,240,0)');g.fillStyle=mg;g.fillRect(0,100,W,300);
+  g.fillStyle='#e8f4ec';g.beginPath();g.arc(150,250,74,0,7);g.fill();g.fillStyle='rgba(150,190,180,.35)';for(const[x,y,r]of[[124,232,13],[176,270,9],[168,222,6],[132,282,7]]){g.beginPath();g.arc(x,y,r,0,7);g.fill();}}g.restore(); // luna llena
+ g.save();g.translate(-ease*190,0);
+ g.fillStyle='#10262a';g.beginPath();g.moveTo(-100,380);for(let i=0;i<=10;i++)g.lineTo(-100+i*70,352+((i*31)%4)*10);g.lineTo(W+500,380);g.lineTo(W+500,H);g.lineTo(-100,H);g.closePath();g.fill(); // colinas lejanas
+ g.fillStyle='#162e2c';g.fillRect(-100,400,W+600,H);
+ g.fillStyle='#2e3e36';g.beginPath();g.moveTo(-100,452);g.lineTo(W+400,436);g.lineTo(W+400,500);g.lineTo(-100,516);g.closePath();g.fill();g.strokeStyle='#14201c';g.lineWidth=2;g.stroke(); // camino
+ g.fillStyle='#1c3832';g.beginPath();g.moveTo(10,470);g.quadraticCurveTo(40,404,120,398);g.quadraticCurveTo(196,402,226,470);g.closePath();g.fill();g.strokeStyle='#0c1c18';g.lineWidth=2;g.stroke(); // la colina del arquero
+ g.fillStyle='rgba(200,255,240,.12)';g.beginPath();g.moveTo(60,420);g.quadraticCurveTo(110,400,150,404);g.quadraticCurveTo(110,410,70,428);g.closePath();g.fill();
+ DG.entrada(g,430,446,tt);
+ const sh=tt>=2.8?Math.min(1,(tt-2.8)/.9):0,hit=tt>=3.7; // flechas de luz: salen a los 2.8 s y se clavan en la puerta
+ const bx=120+30,by=398-34,tx=420,ty=410;
+ if(sh>0){g.save();g.globalCompositeOperation='lighter';g.lineCap='round';for(let j=-1;j<=1;j++){const ex=tx+j*8,ey=ty+j*10,x=bx+(ex-bx)*sh,y=by+(ey-by)*sh-Math.sin(sh*Math.PI)*60,an=Math.atan2((ey-by)-Math.cos(sh*Math.PI)*60*Math.PI*.25,ex-bx);
+   g.strokeStyle='rgba(95,240,208,.35)';g.lineWidth=7;g.beginPath();g.moveTo(x-Math.cos(an)*26,y-Math.sin(an)*26);g.lineTo(x,y);g.stroke();g.strokeStyle='#eafffa';g.lineWidth=2;g.beginPath();g.moveTo(x-Math.cos(an)*14,y-Math.sin(an)*14);g.lineTo(x+Math.cos(an)*4,y+Math.sin(an)*4);g.stroke();}
+  if(hit){const q=Math.min(1,(tt-3.7)/.6);g.fillStyle='rgba(160,255,230,'+(1-q)*.7+')';g.beginPath();g.arc(tx,ty,10+q*50,0,7);g.fill();g.strokeStyle='rgba(200,255,240,'+(1-q)+')';g.lineWidth=3;g.beginPath();g.arc(tx,ty,14+q*70,0,7);g.stroke();}g.restore();}
+ const marcha=Math.max(0,tt-5.4);let ie=0,io=0;
+ const lst=DG.grupo.map((tp,i)=>{const jf=tp==='jefeA',es=tp==='escudo';let fx2,fy;if(jf){fx2=120;fy=400;}else if(es){fx2=64+ie*34;fy=490+(ie%2)*8;ie++;}else{fx2=10+io*30;fy=446+(io%2)*10;io++;}
+  const arr=jf?1:Math.min(1,Math.max(0,(tt-i*.08)/1.6));let x=fx2-260*(1-arr*(2-arr))+marcha*(jf?70:90),y=fy;if(jf&&marcha>0){y=Math.min(470,fy+marcha*50);}
+  const mov=(!jf&&arr<1)||marcha>0;let state='walk',st=0;
+  if(jf&&!mov){if(tt>1.2&&tt<2.8){state='windup';st=Math.min(Q.alza,(tt-1.2)/1.6*Q.alza);}else if(tt>=2.8&&tt<2.8+Q.tajo){state='swing';st=tt-2.8;}else if(tt>=2.8+Q.tajo&&tt<3.5){state='recover';st=tt-2.8-Q.tajo;}}
+  else if(es&&!mov&&tt>1.4){state='windup';st=Math.min(.3,(tt-1.4)*.4);} // muro de escudos
+  return{y:jf?y-60:y,f:()=>{const k=jf?2.4:1.55;g.save();g.translate(x,y-12*k);g.scale(k,k);dibH(tp)(g,{x:0,y:0,face:1,vx:mov?20:0,vy:0,t:tt+i,state,st});g.restore();}};});
+ lst.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+ g.restore();
+ for(let i=0;i<12;i++){const u=(tt*.12+i*.083)%1,ex=(i*71)%W+Math.sin(tt+i)*8,ey=H-90-u*300;g.fillStyle='rgba(150,255,220,'+(Math.sin(u*Math.PI)*.6)+')';g.fillRect(ex,ey,2,2);} // luciérnagas
+ const bar=Math.min(1,tt/.6)*46;g.fillStyle='#000';g.fillRect(0,0,W,bar);g.fillRect(0,H-bar,W,bar);
+ g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='rgba(0,0,0,.8)';g.lineWidth=4;g.font='17px '+FT;
+ const tx2=tt<2.8?'Bajo la luna, el super arquero apunta…':tt<5.4?'…y sus escuderos le cubren':'¡Al ataque!';g.strokeText(tx2,W/2,H-62);g.fillText(tx2,W/2,H-62);
+ if(tt>5.4){g.font='12px '+FT;g.fillStyle='#8ff5dc';g.strokeText('Rompe a los escuderos: se llevan sus golpes',W/2,H-40);g.fillText('Rompe a los escuderos: se llevan sus golpes',W/2,H-40);}
+ g.font='11px '+FT;g.fillStyle='#cfc7b4';if(tt>1)g.fillText('Toca para saltar',W/2,H-18);
+ if(tt>DG.tiMax-.7){g.fillStyle='rgba(0,0,0,'+Math.min(1,(tt-(DG.tiMax-.7))/.7)+')';g.fillRect(0,0,W,H);}};
 // ===== Intro del jefe final (el dragón despierta) =====
 DG.jefeDibujar=function(g,tt){const W=C.W,H=C.H,T=DG.tjMax,sal=Math.min(1,Math.max(0,(T-tt)/.5)),ent=Math.min(1,tt/.5),px=(DG.home.x-cam.x)*C.zoom,py=(DG.home.y-16-cam.y)*C.zoom;
  // foco: todo oscuro menos tu dragón
@@ -247,7 +281,7 @@ DG.jefeDibujar=function(g,tt){const W=C.W,H=C.H,T=DG.tjMax,sal=Math.min(1,Math.m
    fx(g,n,b.x+10,b.y+19,'#ffcf6a',10,'left','rgba(0,0,0,0)');fx(g,String(v),b.x+b.w-10,b.y+20,'#fff',14,'right','rgba(40,6,6,.95)',FT2);});g.restore();}}};
 DG.finDibujar=function(g){const v=est==='victoria';if(!v)return panelFin(g,{cq:1,ola:Math.max(0,(DG.grupo||[]).length-hs.filter(h=>!h.muerto).length-cola)+' / '+(DG.grupo||[]).length,gem:DG.total||0});g.fillStyle='rgba(20,16,28,.72)';g.fillRect(0,0,C.W,C.H);g.textAlign='center';g.fillStyle=v?'#ffe27a':'#fff';
  g.font='30px '+FT;g.fillText(v?'¡MAZMORRA DEFENDIDA!':'EL DRAGÓN HA CAÍDO',C.W/2,270);g.font='16px '+FT;g.fillStyle='#fff';
- if(v){g.fillStyle='#ffd8dc';D.gema(g,C.W/2-48,314,1.3);g.fillText('+'+DG.total+' gemas rojas',C.W/2+8,320);if(DG.jefeNuevo){g.fillStyle='#ffe27a';g.fillText(({jefeE:'¡Cayó el jefe escudero! Su cuerpo te espera',jefeL:'¡Cayó el super lancero! Su cuerpo te espera'}[DG.jefeNuevo]||'¡Cayó el héroe jefe! Su cuerpo te espera'),C.W/2,358);g.fillText('en tu mazmorra',C.W/2,380);}if(DG.nuevaTienda){g.fillStyle='#ffd8dc';g.fillText('¡Tienda de gemas desbloqueada!',C.W/2,DG.jefeNuevo?412:358);}}
+ if(v){g.fillStyle='#ffd8dc';D.gema(g,C.W/2-48,314,1.3);g.fillText('+'+DG.total+' gemas rojas',C.W/2+8,320);if(DG.jefeNuevo){g.fillStyle='#ffe27a';g.fillText(({jefeE:'¡Cayó el jefe escudero! Su cuerpo te espera',jefeL:'¡Cayó el super lancero! Su cuerpo te espera',jefeA:'¡Cayó el super arquero! Su cuerpo te espera'}[DG.jefeNuevo]||'¡Cayó el héroe jefe! Su cuerpo te espera'),C.W/2,358);g.fillText('en tu mazmorra',C.W/2,380);}if(DG.nuevaTienda){g.fillStyle='#ffd8dc';g.fillText('¡Tienda de gemas desbloqueada!',C.W/2,DG.jefeNuevo?412:358);}}
  else{g.fillText('Los héroes saquearon tu tesoro',C.W/2,320);}
  g.fillStyle='#fff';if(t-tFin>3)g.fillText('Toca para volver a tu mazmorra',C.W/2,450);};
 // ===== Panel de modos =====
