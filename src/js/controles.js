@@ -7,8 +7,9 @@ IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:
  const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*C.W/r.width,y:(e.clientY-r.top)*C.H/r.height};};
  const en=(p,b)=>Math.hypot(p.x-b.x,p.y-b.y)<b.r+10;
  cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=pos(e);IN.tap=true;S.init();
-  if(dentro(p,S.bMute)){S.silencio();return;}
-  if(T.abierta||EQ.abierto||MO.abierto||CA.abierto||DM.abierto||MN.v||GE.abierto||ST.abierto||RI.abierto||SK.abierto||MA.abierto||ARB.abierto||MI.abierto||CU.abierto!==null)S.click();
+  const pan=T.abierta||EQ.abierto||MO.abierto||CA.abierto||DM.abierto||MN.v||GE.abierto||ST.abierto||RI.abierto||SK.abierto||MA.abierto||ARB.abierto||MI.abierto||CU.abierto!==null; // con un panel abierto, la esquina de arriba a la derecha es su X (no el botón de sonido)
+  if(!pan&&dentro(p,S.bMute)){S.silencio();return;}
+  if(pan)S.click();
   if(MN.volv()&&dentro(p,MN.bVolver)){MN.volver();return;}
   if(MN.v){MN.tocar(p.x,p.y);return;}
   if(ST.abierto){ST.tocar(p.x,p.y);return;}

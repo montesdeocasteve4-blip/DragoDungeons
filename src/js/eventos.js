@@ -1,10 +1,10 @@
 // ===== EVENTOS ALEATORIOS (entre oleadas) =====
-// Cada evento es una entrada de EV.lista: {id, nombre, desde (oleada mínima), prob (0-1), ok() (¿se puede dar?), inicia() (lo ejecuta)}.
+// Cada evento es una entrada de EV.lista: {id, nombre, desde (oleada mínima), ok() (¿se puede dar?), inicia() (lo ejecuta)}.
 // Al terminar una oleada (oleadaNueva) EV.sortea() prueba los eventos en orden; si sale uno, tras 2 s se ejecuta y ESA es la oleada siguiente (no llegan héroes normales; sin recompensas extras por ahora).
 // Para añadir un evento: una entrada más en EV.lista.
 const EV={
  lista:[
-  {id:'emboscada',nombre:'¡Emboscada!',desde:2,prob:.2,desc:'Soldados salen por sorpresa',
+  {id:'emboscada',nombre:'¡Emboscada!',desde:2,desc:'Soldados salen por sorpresa',
    ok:()=>C.estado.salas>1||TS.activo(), // necesita al menos una sala además de la de entrada (la del Héroe)
    inicia:()=>{ // 2 soldados en cada sala menos la del fondo (la del dragón/jefe)
     const s=C.sala;let n=0;
@@ -14,16 +14,19 @@ const EV={
      for(let j=0;j<2;j++){const h=Heroe(C.estado.oleada,hs.length,'soldado');h.emb=true;h.x=s.x+60+Math.random()*(s.w-120);h.y=y0+30+Math.random()*Math.max(10,y1-y0-80);EV.cola.push({t:.3+Math.random()*3.4,h});n++;}
     }
     S.alarma&&S.alarma();}},
-  {id:'jugador',nombre:'The player',desde:25,prob:.15,desc:'Esquiva, dash y pociones',ok:()=>true, // un solo héroe-jugador: esquiva, hace dash y se cura (inventario limitado)
-   inicia:()=>{hs.push(Heroe(C.estado.oleada,hs.length,'jugador'));S.alarma&&S.alarma();}}
+  {id:'jugador',nombre:'The player',desde:25,desc:'Esquiva, dash y pociones',ok:()=>true, // un solo héroe-jugador: esquiva, hace dash y se cura (inventario limitado)
+   inicia:()=>{hs.push(Heroe(C.estado.oleada,hs.length,'jugador'));S.alarma&&S.alarma();}},
+  {id:'asedio',nombre:'¡Tortuga de asedio!',desde:18,desc:'Caja con ruedas: arqueros y espadachines dentro',ok:()=>true, // asedio.js
+   inicia:()=>{hs.push(AS.nueva());aviso={txt:'¡Una tortuga de asedio entra en tu mazmorra!',t:2.6};S.alarma&&S.alarma();}}
  ],
+ prob:.3, // 30% de que haya evento tras una oleada; si sale, se elige uno al azar entre los posibles (mismas probabilidades)
  quedan:()=>hs.filter(h=>h.emb&&!h.muerto).length+EV.cola.length, // emboscadores vivos: mientras haya, se muestra el aviso
  cola:[], // emboscadores que aún no han llegado: entran uno a uno con tiempos desiguales
  forzar:function(id){const e=EV.lista.find(q=>q.id===id);if(!e||!TS.activo()||!e.ok())return false;EV.pend={e,t:.4};return true;}, // solo en modo test
  pend:null, // evento ya elegido que espera su retraso (2 s tras terminar la oleada anterior)
  sortea:function(forzar){if(DG.activo())return false;const o=C.estado.oleada;
   if(forzar){const e=EV.lista.find(q=>q.id===forzar);if(!e||!e.ok())return false;EV.pend={e,t:2};return e.id;}
-  let r=Math.random();for(const e of EV.lista){if(o<e.desde||!e.ok())continue;if(r<e.prob){EV.pend={e,t:2};return e.id;}r-=e.prob;} // un solo dado: cada evento ocupa su tramo (sin prioridad entre ellos)
+  const L=EV.lista.filter(e=>o>=e.desde&&e.ok());if(!L.length||Math.random()>=EV.prob)return false;const e=L[Math.floor(Math.random()*L.length)];EV.pend={e,t:2};return e.id; // 30% de evento; se reparten por igual
   return false;},
  tick:function(dt){for(const c of EV.cola)c.t-=dt;if(EV.cola.some(c=>c.t<=0)){for(const c of EV.cola)if(c.t<=0)hs.push(c.h);EV.cola=EV.cola.filter(c=>c.t>0);}const q=EV.pend;if(!q)return;q.t-=dt;if(q.t<=0){EV.pend=null;MN.visto('v',q.e.id);q.e.inicia();}} // se llama cada cuadro de juego
 };

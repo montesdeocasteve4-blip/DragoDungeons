@@ -52,7 +52,7 @@ TS.combo=(d,f)=>{if(f.n<3||!C.hab('mordida')||dr.esb||dr.espec)return;TS.cmb=1.3
 TS.encola=()=>{if(!C.hab('mordida')||dr.esb||dr.espec||(TS.cd.mor||0)>0||!TS.fx.some(f=>f.k==='gar'))return false;TS.cmbQ=true;return true;}; // toque de bola MIENTRAS suenan las garras: el combo queda listo y se lanza al terminar // tras las 3 garras se abre 1.3 s de combo: toca (sin mantener) el botón de la bola de fuego para la MORDIDA
 TS.morder=d=>{if(!(TS.cmb>0)||!C.hab('mordida')||(TS.cd.mor||0)>0||dr.esb||dr.espec)return false;TS.cmb=0;let b=null,bd=1e9;for(const h of TS.vivos(d)){const l=Math.hypot(h.x-d.x,h.y-d.y);if(l<bd){bd=l;b=h;}}let vx,vy;if(b){const l=bd||1;vx=(b.x-d.x)/l;vy=(b.y-d.y)/l;}else{const v=TS.dir(d);vx=v.x;vy=v.y;}if(Math.abs(vx)>.2)d.face=vx>0?1:-1;TS.cd.mor=10;TS.fx.push({k:'mor',t:0,max:1.85,vx,vy,sala:C.salaDe(d.y)});S.ale&&S.ale();return true;};
 TS.mueve=(h,x,y)=>{const ya=h.y,s=C.sala;h.x=Math.max(s.x+14,Math.min(s.x+s.w-14,x));h.y=Math.max(s.y+24,Math.min(s.y+s.h-12,y));C.chocar(h,ya);};
-TS.largo=(f,x,y,a,max)=>{const s=C.sala;let L=0;while(L<max){const px=x+Math.cos(a)*(L+8),py=y+Math.sin(a)*(L+8)*.8;if(px<s.x+4||px>s.x+s.w-4||py<s.y+16||C.salaDe(py+14)!==f.sala)break;L+=8;}return Math.max(40,L);};
+TS.largo=(f,x,y,a,max)=>{const s=C.sala;let L=0;while(L<max){const px=x+Math.cos(a)*(L+8),py=y+Math.sin(a)*(L+8)*.8;if(px<s.x+4||px>s.x+s.w-4||py<s.y+16||py>s.y+s.h-4||C.enMuro(px,py+14))break;L+=8;}return Math.max(40,L);};
 TS.paso={
  // TORNADO: fijo; atrae a todos al centro, los levanta y los hace girar; al terminar los lanza hacia afuera
  // GARRAS: tres zarpazos cortos con la pata delantera; cada uno da un pasito
@@ -66,7 +66,7 @@ TS.paso={
   const TE=2.3;f.hh=[];if(f.t<TE){f.ex=ox+bx*f.L;f.ey=oy+by*f.L;}else{d.furia=0;d.pecho=0;}
   if(f.t>=.65&&!f.on){f.on=1;f.hit=new Set();S.cargaFin&&S.cargaFin();S.boom&&S.boom();}
   if(f.on&&f.t<TE){TS.sacude(.1);f.sn=(f.sn||0)-dt;if(f.sn<=0){f.sn=.3;if(S.ctx)S.ruidoFx(.4,1500,500,.4,'bandpass',.7);}
-   for(const h of TS.vivos(d)){const rx=h.x-ox,ry=h.y-12-oy,along=rx*bx+ry*by,side=-rx*by+ry*bx;if(along>0&&along<f.L&&Math.abs(side)<44){
+   for(const h of ENT.lista(hs).filter(h=>!h.muerto&&h.vida>0)){const rx=h.x-ox,ry=h.y-12-oy,along=rx*bx+ry*by,side=-rx*by+ry*bx;if(along>0&&along<f.L&&Math.abs(side)<44){
     f.hh.push([h.x,h.y-18]);h.dano(TD()*3.6*dt,true);h.kb=Math.max(h.kb||0,.12);h.kx=bx*300;h.ky=by*230;
     if(!f.hit.has(h)){f.hit.add(h);h.dano(TD()*1.2);h.kx=bx*560;h.ky=by*420;h.kb=.3;}}}}
   if(!f.bl&&f.t>=TE){f.bl=1;TS.sacude(.55);S.boom&&S.boom();S.choque&&S.choque();

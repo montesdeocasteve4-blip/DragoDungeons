@@ -1,5 +1,5 @@
 // Paneles nuevos: marco de madera común, ESQUELETOS (ordenar esbirros por sala) y MOCHILA (guardar/colocar objetos de la tienda).
-function marco(g,b,titulo,sub){let gr;const x=b.x,y=b.y,w=b.w,h=b.h;
+function marco(g,b,titulo,sub){let gr;const x=b.x,y=b.y,w=b.w,h=b.h;marco.u={x,y,w,h}; // el botón X de este panel irá en su esquina superior derecha
  g.beginPath();g.roundRect(x,y,w,h,16);gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'#7a4b2a');gr.addColorStop(1,'#4d2f18');g.fillStyle=gr;g.fill();g.strokeStyle='#241309';g.lineWidth=3;g.stroke();
  g.strokeStyle='rgba(255,220,150,.25)';g.lineWidth=1.5;g.beginPath();g.roundRect(x+3,y+3,w-6,h-6,14);g.stroke();
  g.beginPath();g.roundRect(x+8,y+30,w-16,h-38,10);gr=g.createLinearGradient(0,y+30,0,y+h-8);gr.addColorStop(0,'#ecdcb2');gr.addColorStop(1,'#d9c58f');g.fillStyle=gr;g.fill();g.strokeStyle='#3a2210';g.lineWidth=2;g.stroke();
@@ -10,9 +10,11 @@ function marco(g,b,titulo,sub){let gr;const x=b.x,y=b.y,w=b.w,h=b.h;
  g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='rgba(60,10,8,.9)';g.lineWidth=4;g.font='19px '+FT2;g.strokeText(titulo,cx,ty+24);g.fillText(titulo,cx,ty+24);
  g.font='10px '+FT;g.fillStyle='#ffe9b8';g.fillText(sub,cx,ty+38);}
 // Botón de cerrar con una X dibujada.
-function botonX(g,b,col){g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.fillStyle=col||'#d9a21b';g.fill();g.strokeStyle='#8f640c';g.lineWidth=2;g.stroke();
- g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.roundRect(b.x+3,b.y+3,b.w-6,7,4);g.fill();
- const cx=b.x+b.w/2,cy=b.y+b.h/2;g.strokeStyle='#2a1a05';g.lineWidth=3.2;g.lineCap='round';g.beginPath();g.moveTo(cx-7,cy-7);g.lineTo(cx+7,cy+7);g.moveTo(cx+7,cy-7);g.lineTo(cx-7,cy+7);g.stroke();}
+function botonX(g,b,col){const u=marco.u;if(u){b.x=u.x+u.w-34;b.y=u.y-14;b.w=b.h=40;} // siempre en la esquina superior derecha del marco (también mueve la zona de toque)
+ const cx=b.x+b.w/2,cy=b.y+b.h/2,r=15;g.save();g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(cx+1,cy+2.5,r,0,7);g.fill();
+ const gr=g.createLinearGradient(0,cy-r,0,cy+r);gr.addColorStop(0,col||'#f2c230');gr.addColorStop(1,'#c4861a');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.strokeStyle='#6a440a';g.lineWidth=2.4;g.stroke();
+ g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(cx-3,cy-7,8,3.6,-.3,0,7);g.fill();
+ g.strokeStyle='#2a1a05';g.lineWidth=3.4;g.lineCap='round';g.beginPath();g.moveTo(cx-5.5,cy-5.5);g.lineTo(cx+5.5,cy+5.5);g.moveTo(cx+5.5,cy-5.5);g.lineTo(cx-5.5,cy+5.5);g.stroke();g.restore();}
 // Íconos pequeños del HUD (arriba): esqueleto y mochila.
 const HUDIC={
  st:(g,x,y)=>{g.save();g.translate(x,y);g.fillStyle='#ffe9b8';for(const[i,h]of[[-6,6],[-1,11],[4,16]]){g.beginPath();g.roundRect(i-2,8-h,4.4,h,1.2);g.fill();}g.strokeStyle='#5a3414';g.lineWidth=1.2;g.beginPath();g.moveTo(-9,9);g.lineTo(9,9);g.stroke();g.restore();},

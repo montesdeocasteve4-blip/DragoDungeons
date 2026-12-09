@@ -1,8 +1,8 @@
 // Modo Conquista: UNA super oleada contra tu mazmorra (tu mapa, tus salas, esbirros y calabozos) con todas las puertas cerradas.
 // Los héroes avanzan sala por sala rompiendo puertas. Controlas a un esbirro de la sala donde pelean; en la última sala, al dragón (con mini intro de jefe).
 // No toca tu progreso real, salvo el cuerpo del héroe jefe (una sola vez). Gemas rojas al vencer; la tienda vende poción maldita y veneno.
-const DG={total:0,kd:1,home:{x:0,y:0},ti:0,tiMax:8.4,tj:0,tjMax:3.6,fh:null,jefeVisto:false,gemas:5,nivel:3,jefeNuevo:false};
-DG.niveles=[{n:'NIVEL 1',t:'HÉROE JEFE',jefe:'jefe',niv:3,hp:400,g:['soldado','escudo','lanza','arquero','soldado','lanza','arquero','soldado','lanza','arquero','jefe']},{n:'NIVEL 2',t:'JEFE ESCUDERO',jefe:'jefeE',niv:6,hp:600,g:['jefeE','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero']},{n:'NIVEL 3',t:'SUPER LANCERO',jefe:'jefeL',niv:9,hp:800,gem:8,elite:true,g:['jefeL','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza']}]; // el jefe va delante y, detrás, los arqueros
+const DG={total:0,kd:1,home:{x:0,y:0},ti:0,tiMax:8.4,tj:0,tjMax:4.4,fh:null,jefeVisto:false,gemas:5,nivel:3,jefeNuevo:false};
+DG.niveles=[{n:'NIVEL 1',t:'HÉROE JEFE',jefe:'jefe',niv:3,hp:120,g:['soldado','escudo','lanza','arquero','soldado','lanza','arquero','soldado','lanza','arquero','jefe']},{n:'NIVEL 2',t:'JEFE ESCUDERO',jefe:'jefeE',niv:6,hp:160,g:['jefeE','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero']},{n:'NIVEL 3',t:'SUPER LANCERO',jefe:'jefeL',niv:9,hp:200,gem:8,elite:true,g:['jefeL','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza']}]; // el jefe va delante y, detrás, los arqueros
 DG.mapa=0;DG.grupo=DG.niveles[0].g;
 DG.activo=()=>C.modo==='conquista';
 DG.elite=h=>{const q=DG.niveles[DG.mapa];if(DG.activo()&&q.elite&&h.tipo==='lanza'){h.vida=h.vidaMax=Math.round(h.vidaMax*1.7);h.dm*=1.5;h.elite=1;}return h;}; // nivel 3: lanceros de élite (más vida y daño, aura dorada)
@@ -217,10 +217,31 @@ DG.intro3=function(g,tt){const W=C.W,H=C.H,zm=Math.min(1,Math.max(0,(tt-4.6)/2.4
  g.font='11px '+FT;g.fillStyle='#cfc7b4';if(tt>1)g.fillText('Toca para saltar',W/2,H-18);
  if(tt>DG.tiMax-.7){g.fillStyle='rgba(0,0,0,'+Math.min(1,(tt-(DG.tiMax-.7))/.7)+')';g.fillRect(0,0,W,H);}};
 // ===== Intro del jefe final (el dragón despierta) =====
-DG.jefeDibujar=function(g,tt){const W=C.W,H=C.H,bar=Math.min(1,tt/.5)*60,sal=Math.min(1,Math.max(0,(3.3-tt)/.4));g.fillStyle='#000';g.fillRect(0,0,W,bar*sal);g.fillRect(0,H-bar*sal,W,bar*sal);
- if(tt>1.4&&tt<1.65){g.fillStyle='rgba(255,255,255,'+(1-(tt-1.4)/.25)*.55+')';g.fillRect(0,0,W,H);}
- if(tt>1.5){const a=Math.min(1,(tt-1.5)/.5)*sal,sc=1+Math.max(0,1.9-tt)*.5;g.save();g.globalAlpha=a*.7;g.fillStyle='#000';g.fillRect(0,H*.5-44,W,92);g.globalAlpha=a;g.translate(W/2,H*.5+6);g.scale(sc,sc);g.textAlign='center';g.font='38px '+FT;g.lineWidth=7;g.strokeStyle='#2a0508';g.fillStyle='#ff4a3a';g.strokeText('DRAGÓN',0,0);g.fillText('DRAGÓN',0,0);
-  g.font='13px '+FT;g.lineWidth=4;g.fillStyle='#ffe2b0';g.strokeText('Guardián de la mazmorra',0,22);g.fillText('Guardián de la mazmorra',0,22);g.restore();}};
+DG.jefeDibujar=function(g,tt){const W=C.W,H=C.H,T=DG.tjMax,sal=Math.min(1,Math.max(0,(T-tt)/.5)),ent=Math.min(1,tt/.5),px=(DG.home.x-cam.x)*C.zoom,py=(DG.home.y-16-cam.y)*C.zoom;
+ // foco: todo oscuro menos tu dragón
+ {const r=150+Math.sin(tt*3)*6,gr=g.createRadialGradient(px,py,r*.35,px,py,r*1.6);gr.addColorStop(0,'rgba(10,4,6,0)');gr.addColorStop(1,'rgba(10,4,6,'+(.78*ent*sal)+')');g.fillStyle=gr;g.fillRect(0,0,W,H);}
+ // brasas que suben alrededor
+ g.save();g.globalCompositeOperation='lighter';for(let i=0;i<26;i++){const u=(tt*.45+i*.137)%1,x=px+Math.sin(i*2.3+tt*.8)*(60+i*4),y=py+60-u*260,a=Math.sin(u*Math.PI)*ent*sal;g.fillStyle='rgba(255,'+(120+i*4)+',60,'+a*.8+')';g.beginPath();g.arc(x,y,1.4+(i%3)*.7,0,7);g.fill();}
+ // rugido: destello y ondas de choque
+ if(tt>1.4){const q=tt-1.4;if(q<.25){g.fillStyle='rgba(255,240,220,'+(1-q/.25)*.6+')';g.fillRect(0,0,W,H);}
+  for(let k=0;k<3;k++){const v=q-k*.22;if(v<0||v>1)continue;g.strokeStyle='rgba(255,170,80,'+(1-v)*.8+')';g.lineWidth=6*(1-v)+1;g.beginPath();g.ellipse(px,py,30+v*260,(30+v*260)*.6,0,0,7);g.stroke();}}
+ g.restore();
+ // franjas de cine
+ const bar=ent*62*sal;g.fillStyle='#000';g.fillRect(0,0,W,bar);g.fillRect(0,H-bar,W,bar);
+ // cinta del nombre: entra en diagonal desde la izquierda
+ if(tt>1.55){const e=Math.min(1,(tt-1.55)/.35),ee=1-Math.pow(1-e,3),ox=(1-ee)*-W*1.2+(1-sal)*W*1.2,cy=H*.7;
+  g.save();g.translate(ox,0);g.translate(W/2,cy);g.rotate(-.06);
+  g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.moveTo(-W*.6,-38);g.lineTo(W*.6,-46);g.lineTo(W*.6,46);g.lineTo(-W*.6,52);g.closePath();g.fill();
+  let gr=g.createLinearGradient(0,-34,0,34);gr.addColorStop(0,'#c4453a');gr.addColorStop(1,'#6a1a18');g.fillStyle=gr;g.beginPath();g.moveTo(-W*.6,-32);g.lineTo(W*.6,-38);g.lineTo(W*.6,36);g.lineTo(-W*.6,42);g.closePath();g.fill();
+  g.strokeStyle='#f2c230';g.lineWidth=2;g.beginPath();g.moveTo(-W*.6,-26);g.lineTo(W*.6,-32);g.moveTo(-W*.6,36);g.lineTo(W*.6,30);g.stroke();
+  // letras que caen una a una
+  const N='DRAGÓN';g.font='42px '+FT2;g.textAlign='center';g.lineJoin='round';const ws=[...N].map(c=>g.measureText(c).width),tot=ws.reduce((a,b)=>a+b,0)+(N.length-1)*3;let x=-tot/2;
+  [...N].forEach((c,i)=>{const lt=tt-1.75-i*.07,k=lt<0?0:Math.min(1,lt/.16),sc=k<1?2.4-1.4*k:1;x+=ws[i]/2;if(k>0){g.save();g.translate(x,10);g.scale(sc,sc);g.globalAlpha=Math.min(1,k*1.5);g.lineWidth=8;g.strokeStyle='#2a0508';g.strokeText(c,0,0);g.fillStyle='#ffd35c';g.fillText(c,0,0);g.fillStyle='rgba(255,255,255,.35)';g.fillText(c,0,-2);g.restore();}x+=ws[i]/2+3;});
+  if(tt>2.3){const a=Math.min(1,(tt-2.3)/.3);g.globalAlpha=a;fx(g,'GUARDIÁN DE LA MAZMORRA',0,30,'#ffe9b8',11,'center','rgba(40,6,6,.95)');}
+  g.restore();
+  // fichas: vida y daño
+  if(tt>2.5){const a=Math.min(1,(tt-2.5)/.3)*sal;g.save();g.globalAlpha=a;[['VIDA',Math.round(dr.vidaMax)],['DAÑO','x'+(dr.mult||1).toFixed(1)]].forEach(([n,v],i)=>{const b={x:W/2-118+i*124,y:cy+58,w:112,h:30};g.fillStyle='rgba(20,10,12,.85)';g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.fill();g.strokeStyle='#f2c230';g.lineWidth=1.6;g.stroke();
+   fx(g,n,b.x+10,b.y+19,'#ffcf6a',10,'left','rgba(0,0,0,0)');fx(g,String(v),b.x+b.w-10,b.y+20,'#fff',14,'right','rgba(40,6,6,.95)',FT2);});g.restore();}}};
 DG.finDibujar=function(g){const v=est==='victoria';if(!v)return panelFin(g,{cq:1,ola:Math.max(0,(DG.grupo||[]).length-hs.filter(h=>!h.muerto).length-cola)+' / '+(DG.grupo||[]).length,gem:DG.total||0});g.fillStyle='rgba(20,16,28,.72)';g.fillRect(0,0,C.W,C.H);g.textAlign='center';g.fillStyle=v?'#ffe27a':'#fff';
  g.font='30px '+FT;g.fillText(v?'¡MAZMORRA DEFENDIDA!':'EL DRAGÓN HA CAÍDO',C.W/2,270);g.font='16px '+FT;g.fillStyle='#fff';
  if(v){g.fillStyle='#ffd8dc';D.gema(g,C.W/2-48,314,1.3);g.fillText('+'+DG.total+' gemas rojas',C.W/2+8,320);if(DG.jefeNuevo){g.fillStyle='#ffe27a';g.fillText(({jefeE:'¡Cayó el jefe escudero! Su cuerpo te espera',jefeL:'¡Cayó el super lancero! Su cuerpo te espera'}[DG.jefeNuevo]||'¡Cayó el héroe jefe! Su cuerpo te espera'),C.W/2,358);g.fillText('en tu mazmorra',C.W/2,380);}if(DG.nuevaTienda){g.fillStyle='#ffd8dc';g.fillText('¡Tienda de gemas desbloqueada!',C.W/2,DG.jefeNuevo?412:358);}}

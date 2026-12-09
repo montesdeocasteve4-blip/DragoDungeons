@@ -672,3 +672,13 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Puertas de Conquista (usuario): menos vida (400/600/800). Cola: 3 golpean la puerta y los demás esperan detrás en filas.
 - HUD: el botón ESQUELETO/ENCARCELAR baja bajo CONQUISTA para no chocar con la misión.
 - Super lancero preso: daño x1.5 (usuario aceptó reutilizar el daño).
+
+## Super mejora única del árbol, Tortuga de asedio, presentación del dragón, X arriba (hecho)
+- Idea del usuario: el árbol tiene UNA super mejora general (sube todo) por rango de oleadas; la siguiente se abre al llegar al siguiente rango. Sugerencia de Claude: cada 10 oleadas, precio 6000 x1.6 por rango; cada rango: fruta x0.95 de tiempo, +2 vida por fruta, +1 cura/s en su sala, comer cura +10%.
+- Árbol más natural (usuario: se veía raro): copa en 8 macizos grandes al final de las ramas con huecos, sombra por debajo, hojitas con luz, verdes menos azulados, grietas en la corteza. Mismo estilo y brillos.
+- Puertas de Conquista solo de efecto visual (usuario): 120/160/200 de vida.
+- Eventos (usuario): 30% de que haya evento tras una oleada; si sale, se elige uno al azar entre los posibles (mismas probabilidades).
+- TORTUGA DE ASEDIO (asedio.js, AS), idea del usuario (ariete con otro nombre), desde la oleada 18: caja de madera con ruedas, banderín azul, techo de pieles, 3 troneras con arqueros (disparan cada ~3 s), 2 espadachines al frente que pinchan y empujan. Al romperse salen 3 arqueros y 2 soldados al 60% de vida y vuelan tablas. Números de Claude: vida 7 soldados, vel 20.
+- Super rayo (Aliento antiguo) cruza el arco abierto entre salas.
+- X de todos los paneles en la esquina superior derecha del marco (botonX lo coloca solo); con panel abierto esa esquina no silencia el sonido.
+- Presentación del dragón en Conquista: foco oscuro alrededor, brasas, rugido con ondas, cinta roja que entra en diagonal, letras de DRAGÓN que caen una a una y fichas de VIDA y DAÑO.
