@@ -65,7 +65,7 @@ C.cargar=function(){C.estado=C.estadoNuevo();
 try{const g=JSON.parse(localStorage.getItem(KS(SLOT))||'{}');if(g.salas)C.estado.salas=Math.min(5,g.salas);C.estado.oro=g.oro||0;C.estado.ts=g.ts||0;C.estado.oleada=g.oleada||1;C.estado.deco=Array.isArray(g.deco)?g.deco:[];C.estado.cuerpos=Array.isArray(g.cuerpos)?g.cuerpos:[];C.estado.esb=Math.min(C.cuerpo.esbirros,g.esb||0);C.estado.ord=Array.isArray(g.ord)?g.ord.slice(0,C.estado.esb):[];while(C.estado.ord.length<C.estado.esb)C.estado.ord.push(-1);C.estado.inv=Array.isArray(g.inv)?g.inv:[];C.estado.tip=Array.isArray(g.tip)?g.tip.slice(0,C.estado.esb):[];while(C.estado.tip.length<C.estado.esb)C.estado.tip.push('soldado');{const v=g.v;C.estado.cal=v===4&&Array.isArray(g.cal)?g.cal.filter((c,i,a)=>c&&Number.isInteger(c.r)&&c.r>=0&&c.r<C.estado.salas&&(c.s===0||c.s===1)&&a.findIndex(d=>d&&d.r===c.r&&d.s===c.s)===i).slice(0,C.prision.max):[];
  if(v===3&&g.cal>0){C.estado.oro+=[0,120,360,760][Math.min(3,g.cal)];for(const o of C.estado.deco.concat(C.estado.cuerpos))o.y-=g.cal*352;}}
  C.estado.pris=Array.isArray(g.pris)?g.v===4?g.pris.slice(0,C.estado.cal.length*3):[]:[];
- {const E=C.estado,n=Math.max(E.esb,E.tip.length),fx=q=>({t:q.t==='lanza'||q.t==='arquero'||q.t==='jefe'||q.t==='jefeE'||q.t==='escudo'?q.t:'soldado',nv:Math.max(1,q.nv|0),as:Math.max(0,q.as|0),lk:!!q.lk}); // almacén de esqueletos, ritual de almas y niveles
+ {const E=C.estado,n=Math.max(E.esb,E.tip.length),fx=q=>({t:q.t==='lanza'||q.t==='arquero'||q.t==='jefe'||q.t==='jefeE'||q.t==='jefeL'||q.t==='escudo'?q.t:'soldado',nv:Math.max(1,q.nv|0),as:Math.max(0,q.as|0),lk:!!q.lk}); // almacén de esqueletos, ritual de almas y niveles
   E.sk=Array.isArray(g.sk)?g.sk.filter(q=>q&&q.t).slice(0,C.alma.almacen).map(fx):[];E.alm=Math.max(0,g.alm|0);
   E.niv=[];E.asc=[];for(let i=0;i<n;i++){E.niv.push(Math.max(1,(g.niv&&g.niv[i])|0));E.asc.push(Math.max(0,(g.asc&&g.asc[i])|0));}E.lk=[];for(let i=0;i<n;i++)E.lk.push(!!(g.lk&&g.lk[i]));
   const r=g.rit;{const e=g.ent;E.ent=e&&typeof e==='object'&&(e.s===0||e.s===1)&&e.r>=0&&e.r<E.salas&&!E.cal.some(q=>q.r===e.r&&q.s===e.s)?{r:e.r|0,s:e.s,n:Math.max(0,Math.min(C.ent.max,e.n|0)),mx:Math.max(0,+e.mx||0)}:null;}
@@ -76,7 +76,7 @@ try{const g=JSON.parse(localStorage.getItem(KS(SLOT))||'{}');if(g.salas)C.estado
 };C.cargar();
 C.guardar=()=>{if(C.modo!=='normal')return;C.estado.ts=Date.now();try{localStorage.setItem(KS(SLOT),JSON.stringify(C.estado));}catch(e){}}; // el Dungeon nunca toca tu progreso real
 // Gemas rojas (se ganan en el Dungeon; valen en ambos mapas): guardado aparte
-C.gem={n:0,desbl:false,pm:0,ve:0,jefe:false,jefeE:false}; // gemas rojas (se ganan en la Conquista): guardado aparte. pm = pociones malditas, ve = venenos, jefe = ya conseguiste al héroe jefe
+C.gem={n:0,desbl:false,pm:0,ve:0,jefe:false,jefeE:false,jefeL:false}; // gemas rojas (se ganan en la Conquista): guardado aparte. pm = pociones malditas, ve = venenos, jefe = ya conseguiste al héroe jefe
 try{const q=JSON.parse(localStorage.getItem(KG(SLOT))||'{}');Object.assign(C.gem,q);
  if(q.orbe||q.orbeD||q.orbeV||q.vidaN){const sv=n=>{let c=1,t=1;for(let i=2;i<=n;i++){c+=i<=3?(i===2?1:2):2+Math.floor((i-1)/10);t+=c;}return n>0?t:0;}; // los orbes se quitaron: se devuelven sus gemas
   C.gem.n+=(q.orbe||q.orbeD?1:0)+(q.vidaN>0?sv(q.vidaN):(q.orbe||q.orbeV?20:0));for(const k of['orbe','orbeD','orbeV','vidaN','mejor'])delete C.gem[k];localStorage.setItem(KG(SLOT),JSON.stringify(C.gem));}}catch(e){}
@@ -87,15 +87,17 @@ C.puertas=[]; // puertas cerradas en los muros divisores (solo en la Conquista):
 // Habilidades que se desbloquean por oleada (la más alta alcanzada, C.gem.maxOla). En la Conquista todas están disponibles.
 C.desbl={dash:3,aleteo:5,canon:10,garra:7,mordida:12,aliento:15};C.desblN={aleteo:'DASH x2',dash:'DASH',canon:'BOLA DE FUEGO',garra:'GARRAS',mordida:'MORDIDA',aliento:'ALIENTO ANTIGUO'};
 C.hab=k=>DG.activo()||C.modo==='test'||Math.max(C.gem.maxOla||0,C.estado.oleada)>=C.desbl[k];
-C.esJ=t=>t==='jefe'||t==='jefeE'; // tipos de jefe (grandes, inamovibles)
+C.esJ=t=>t==='jefe'||t==='jefeE'||t==='jefeL'; // tipos de jefe (grandes, inamovibles)
 C.jefeE={vida:1450,subeVida:0,subeDano:0,vel:56,r:16,dano:7,alcance:66,alza:.35,tajo:.12,recupera:.6,pausa:.6,k:2.1,guardia:70}; // JEFE ESCUDERO (nivel 2): muchísima vida, golpea menos que el jefe; se planta delante de sus arqueros
+C.jefeL={front:true,vida:1100,subeVida:0,subeDano:0,vel:66,r:16,dano:26,alcance:132,alza:.42,tajo:.15,recupera:.55,pausa:.5,k:2.1,ancho:26}; // SUPER LANCERO (nivel 3): lanza legendaria de mucho alcance; su estocada ATRAVIESA en línea (dragón y esbirros) y pega muy fuerte
+C.esbirroJL={vida:200,vel:64,dano:24,alcance:84,alza:.45,tajo:.14,recupera:.7,pausa:.7}; // el super lancero ya esqueleto: largo alcance y mucho daño
 C.esbirroJE={vida:420,vel:52,dano:9,alcance:56,alza:.4,tajo:.12,recupera:.7,pausa:.7}; // el jefe escudero ya esqueleto: mucha vida, poco daño
 C.jefe={vida:600,subeVida:.1,vel:88,r:16,dano:10,alcance:74,alza:.3,tajo:.1,recupera:.5,pausa:.55,k:2.1}; // héroe jefe: más lento, grande y fuerte
 C.jugador={vida:300,subeVida:.1,vel:72,r:12,dano:6,alcance:62,alza:.3,tajo:.12,recupera:.35,pausa:.5,k:1.7,dashVel:560,dashDur:.17,dashCd:2,dashGap:.2,lanzaCd:3.5,reac:.14,curaP:30,velMult:1.7,velDur:4}; // héroe-evento 'El jugador': esquiva (dash/pasos laterales), bebe pociones; poco daño, mucha habilidad
 C.arquero={vida:70,subeVida:.1,vel:56,r:12,dano:7,alcance:230,huye:140,alza:.55,tajo:.1,recupera:.6,pausa:1,k:1.7,flecha:300}; // arquero: dispara desde lejos y se aleja si te acercas
 C.escudero={vida:170,subeVida:.1,vel:50,r:13,dano:6,alcance:56,alza:.3,tajo:.12,recupera:.6,pausa:.55,k:1.7,guardia:62}; // Escudero: más vida y menos daño; se planta entre el enemigo y los arqueros
 C.esbirroE={vida:78,vel:58,dano:7,alcance:46,alza:.35,tajo:.12,recupera:.6,pausa:.6}; // el Escudero ya esqueleto
-C.prisTxt=t=>t==='arquero'?['vel x'+C.prision.vel,0]:t==='jefe'?['daño x2',1]:t==='jefeE'?['vida x1.5',2]:t==='lanza'?['daño x'+C.prision.dano,1]:t==='escudo'?['vida x'+C.prision.vida,2]:['oro x'+C.prision.oro,3]; // texto y color de lo que da cada preso
+C.prisTxt=t=>t==='arquero'?['vel x'+C.prision.vel,0]:t==='jefe'?['daño x2',1]:t==='jefeE'?['vida x1.5',2]:t==='jefeL'?['vel x1.5',0]:t==='lanza'?['daño x'+C.prision.dano,1]:t==='escudo'?['vida x'+C.prision.vida,2]:['oro x'+C.prision.oro,3]; // texto y color de lo que da cada preso
 C.dashE={vel:520,dur:.11,cd:1.3,dano:16,empuje:380,alcance:30}; // dash del esbirro: más corto que el del dragón
 C.esbirroA={huye:130,vida:50,vel:70,dano:9,alcance:210,alza:.5,tajo:.1,recupera:.6,pausa:.9}; // el arquero ya esqueleto: dispara flechas a los héroes
 C.esbirroJ={vida:150,vel:70,dano:16,alcance:56,alza:.4,tajo:.12,recupera:.7,pausa:.7}; // el jefe ya esqueleto
@@ -124,7 +126,7 @@ C.limita=function(e,R,pa){const Z=C.zonas(R),dentro=(x,y)=>Z.some(z=>x>=z.xl&&x<
  let bx=e.x,by=e.y,bd=1e18; // si no hay posición válida anterior (p.ej. se movió el cuarto): al punto transitable más cercano
  for(const z of Z){const x=Math.max(z.xl,Math.min(z.xr,e.x)),y=Math.max(z.yt,Math.min(z.yb,e.y)),d=(x-e.x)*(x-e.x)+(y-e.y)*(y-e.y);if(d<bd){bd=d;bx=x;by=y;}}
  e.x=bx;e.y=by;};
-C.prisBono=()=>{let dano=1,oro=1,vel=1,vida=1;for(const p of C.estado.pris){if(p.t==='escudo')vida*=C.prision.vida;else if(p.t==='arquero')vel*=C.prision.vel;else if(p.t==='jefe')dano*=2;else if(p.t==='jefeE')vida*=1.5;else if(p.t==='lanza')dano*=C.prision.dano;else oro*=C.prision.oro;}return{dano,oro,vel,vida};}; // bonos de presos (se multiplican)
+C.prisBono=()=>{let dano=1,oro=1,vel=1,vida=1;for(const p of C.estado.pris){if(p.t==='escudo')vida*=C.prision.vida;else if(p.t==='arquero')vel*=C.prision.vel;else if(p.t==='jefe')dano*=2;else if(p.t==='jefeE')vida*=1.5;else if(p.t==='jefeL')vel*=1.5;else if(p.t==='lanza')dano*=C.prision.dano;else oro*=C.prision.oro;}return{dano,oro,vel,vida};}; // bonos de presos (se multiplican)
 C.bonoEsb=u=>{let n=0;const sa=C.salaDe(u.y);for(const e of C.esbVivos)if(e!==u&&!e.muerto&&!e.ctl&&!(e.desp>0)&&C.salaDe(e.y)===sa)n++;return (1+C.bono*n)*C.prisBono().dano*(u.lv||(u.ce&&u.ce.lv)||1)*ENT.mult(u.y);};
 // Esbirros activos = arrays paralelos ord/tip/niv/asc. Estos dos ayudantes los mantienen sincronizados.
 C.esbQuita=i=>{const E=C.estado,r={t:E.tip[i]||'soldado',nv:E.niv[i]||1,as:E.asc[i]||0,lk:!!E.lk[i]};E.ord.splice(i,1);E.tip.splice(i,1);E.niv.splice(i,1);E.asc.splice(i,1);E.lk.splice(i,1);E.esb--;return r;};
@@ -694,6 +696,7 @@ function drawLancero(ctx, h) {
     // eye
     ctx.fillStyle = '#1b1b1b'; ctx.fillRect(2, -10, 1.6, 2);
     // spear arm: thrust (empuje) depends on attack phase
+    if (h.sinLanza) { ctx.restore(); return; } // el super lancero dibuja su propia lanza
     const Q = C.lancero;
     let off = 0, ang = h.aim == null ? -0.1 : h.aim; // la lanza apunta al enemigo (h.aim)
     if (h.state === 'windup') off = -6 * Math.min(1, h.st / Q.alza);
@@ -727,7 +730,7 @@ D.destello=function(g,x,y,k,w,h,fn,t){const sc=g.getTransform().a,W=Math.ceil(w*
  c.setTransform(k*sc,0,0,k*sc,W/2,H/2);fn(c);
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=Math.floor(t*24)%2?'rgba(255,255,255,.85)':'rgba(255,70,50,.6)';c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
  g.drawImage(o,0,0,W,H,x-w*k/2,y-h*k/2,w*k,h*k);};
-function dibH(t){return t==='jugador'?drawJugador:t==='jefeE'?drawJefeEscudero:t==='escudo'?drawEscudero:t==='jefe'?drawJefe:t==='lanza'?drawLancero:t==='arquero'?drawArquero:drawSoldier;}
+function dibH(t){return t==='jugador'?drawJugador:t==='jefeE'?drawJefeEscudero:t==='jefeL'?drawJefeLancero:t==='escudo'?drawEscudero:t==='jefe'?drawJefe:t==='lanza'?drawLancero:t==='arquero'?drawArquero:drawSoldier;}
 // Escudero: mismo cuerpo chibi que soldado, lancero y arquero (cabeza grande, ojo, mejilla), con túnica naranja, gorro de cuero con banda de acero, escudo redondo y daga.
 // Ataque: ALZA = sube el escudo y se cubre (la daga se echa atrás); TAJO = asoma la daga con una puñalada rápida; RECUPERA = baja el escudo.
 function drawEscudero(ctx,h){
@@ -810,6 +813,37 @@ function drawJefe(ctx,h){
  ctx.beginPath();ctx.ellipse(-2,-21.4,5,2.6,-.5,0,7);ctx.fillStyle='#ff3f5e';ctx.fill();ctx.strokeStyle='#8f1e30';ctx.lineWidth=.9;ctx.stroke(); // penacho
  ctx.restore();}
 // Jefe escudero (nivel 2): el Escudero en versión épica y más grande (k=2.1): capa azul acero, yelmo de acero con cresta, hombreras plateadas con filo dorado, emblema dorado en el pecho y escudo con aro dorado, pincho y gema.
+// SUPER LANCERO (nivel 3 de la Conquista): el lancero con capa morada, armadura dorada, yelmo con cresta y una LANZA LEGENDARIA (asta dorada, alas y hoja de energía azul).
+function drawJefeLancero(ctx,h){
+ const moving=Math.hypot(h.vx,h.vy)>8,bob=moving?Math.abs(Math.sin(h.t*10))*1.5:0,sw=Math.sin(h.t*6)*.8;
+ const tr=()=>{ctx.translate(h.x,h.y);ctx.scale(h.face,1);ctx.translate(0,-bob);};
+ ctx.save();tr();ctx.beginPath();ctx.moveTo(-5,-7);ctx.lineTo(5,-7);ctx.lineTo(9+sw,10);ctx.lineTo(4,8);ctx.lineTo(0,11.5);ctx.lineTo(-5,8);ctx.lineTo(-9-sw,10);ctx.closePath();
+ ctx.fillStyle='#4a2a6a';ctx.fill();ctx.strokeStyle='#22103a';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(-4,-6,2,10);ctx.restore(); // capa morada
+ const p=Object.create(h);p.sinLanza=true;drawLancero(ctx,p);
+ ctx.save();tr();
+ ctx.beginPath();ctx.roundRect(-5.6,-4.6,11.2,7.4,2.6);ctx.fillStyle='#e0a824';ctx.fill();ctx.strokeStyle='#8f640c';ctx.lineWidth=.9;ctx.stroke(); // peto dorado
+ ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(-4.2,-3.8,2,4);ctx.fillStyle='#3a8cf0';ctx.beginPath();ctx.moveTo(0,-3.4);ctx.lineTo(1.8,-.6);ctx.lineTo(0,1.8);ctx.lineTo(-1.8,-.6);ctx.closePath();ctx.fill();ctx.strokeStyle='#14447f';ctx.lineWidth=.6;ctx.stroke(); // gema azul
+ for(const sx of[-6.6,6.6]){ctx.beginPath();ctx.arc(sx,-4.4,3.2,0,7);ctx.fillStyle='#e0a824';ctx.fill();ctx.strokeStyle='#8f640c';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse(sx-.8,-5.4,1.1,.6,-.4,0,7);ctx.fill();} // hombreras
+ ctx.beginPath();ctx.arc(0,-12.4,6.2,Math.PI,0);ctx.fillStyle='#e0a824';ctx.fill();ctx.strokeStyle='#8f640c';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#b8860f';ctx.fillRect(-6.2,-12.8,12.4,1.9); // yelmo dorado
+ ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse(-2.2,-16,2,.9,-.4,0,7);ctx.fill();
+ ctx.beginPath();ctx.moveTo(-3,-17.8);ctx.lineTo(0,-24.5);ctx.lineTo(3,-17.8);ctx.closePath();ctx.fillStyle='#f6d060';ctx.fill();ctx.strokeStyle='#8f640c';ctx.lineWidth=.8;ctx.stroke(); // cresta en punta
+ ctx.beginPath();ctx.moveTo(-.6,-22);ctx.quadraticCurveTo(-6,-30,-14,-24+sw);ctx.quadraticCurveTo(-7,-24,-1.5,-19);ctx.closePath();ctx.fillStyle='#8a4ad0';ctx.fill();ctx.strokeStyle='#3a1a6a';ctx.lineWidth=.8;ctx.stroke(); // penacho morado
+ // LANZA LEGENDARIA
+ const Q=C.jefeL,st=h.st||0;let off=0,ang=h.aim==null?-0.1:h.aim;
+ if(h.state==='windup')off=-8*Math.min(1,st/Q.alza);else if(h.state==='swing')off=-8+20*Math.min(1,st/Q.tajo);else if(h.state==='recover')off=12-12*Math.min(1,st/Q.recupera);else if(moving)ang+=Math.sin(h.t*10)*.05;
+ ctx.translate(4,1);ctx.rotate(ang);ctx.translate(off,0);
+ ctx.fillStyle='#d4a020';ctx.fillRect(-10,-1.4,50,2.8);ctx.strokeStyle='#8f640c';ctx.lineWidth=.7;ctx.strokeRect(-10,-1.4,50,2.8); // asta dorada
+ ctx.fillStyle='#5a3a1c';for(const x of[-2,8,18])ctx.fillRect(x,-1.6,2.2,3.2); // tiras de cuero
+ ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-9,-1.1,48,.8);
+ ctx.beginPath();ctx.arc(-10.5,0,2,0,7);ctx.fillStyle='#e0a824';ctx.fill();ctx.strokeStyle='#8f640c';ctx.stroke(); // regatón
+ ctx.fillStyle='#c0392b';ctx.beginPath();ctx.moveTo(35,1);ctx.quadraticCurveTo(33,7+sw,30,9);ctx.lineTo(33,9);ctx.quadraticCurveTo(36,6,37,1);ctx.closePath();ctx.fill(); // cinta roja
+ for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(38,0);ctx.lineTo(36,s*6.5);ctx.lineTo(41.5,s*2.2);ctx.closePath();ctx.fillStyle='#e0a824';ctx.fill();ctx.strokeStyle='#8f640c';ctx.lineWidth=.7;ctx.stroke();} // alas de la guarda
+ ctx.save();ctx.globalCompositeOperation='lighter';const gl=ctx.createRadialGradient(48,0,1,48,0,11);gl.addColorStop(0,'rgba(120,190,255,.7)');gl.addColorStop(1,'rgba(60,140,255,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.ellipse(48,0,12,7,0,0,7);ctx.fill();ctx.restore(); // brillo de energía
+ ctx.beginPath();ctx.moveTo(40,0);ctx.quadraticCurveTo(44,-4.4,49,-2.6);ctx.lineTo(57,0);ctx.lineTo(49,2.6);ctx.quadraticCurveTo(44,4.4,40,0);ctx.closePath();ctx.fillStyle='#eaf6ff';ctx.fill();ctx.strokeStyle='#2a6ad0';ctx.lineWidth=.9;ctx.stroke(); // hoja
+ ctx.strokeStyle='#7ab8ff';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(42,0);ctx.lineTo(55,0);ctx.stroke();
+ ctx.fillStyle='#f2c8a0';ctx.fillRect(-1.5,-2,4,4); // mano
+ if(h.state==='swing'){ctx.strokeStyle='rgba(200,235,255,.8)';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(14-off,0);ctx.lineTo(36-off,0);ctx.moveTo(18-off,-3.5);ctx.lineTo(38-off,-3.5);ctx.moveTo(18-off,3.5);ctx.lineTo(38-off,3.5);ctx.stroke();}
+ ctx.restore();}
 function drawJefeEscudero(ctx,h){
  const moving=Math.hypot(h.vx,h.vy)>8,bob=moving?Math.abs(Math.sin(h.t*10))*1.5:0,sw=Math.sin(h.t*6)*.8,st=h.st||0;
  let up=0;if(h.state==='windup')up=Math.min(1,st/.3);else if(h.state==='swing')up=1;else if(h.state==='recover')up=1-Math.min(1,st/.6);
@@ -837,11 +871,11 @@ D.heroe=function(g,h){ // h.est del juego → fase del soldado; los pies quedan 
  p.state={persigue:'walk',alza:'windup',tajo:'swing',recupera:'recover'}[h.est];p.st=h.t;
  if(h.flash>0)D.destello(g,h.x+(Math.random()-.5)*3,h.y-12*k,k,jf?150:100,jf?110:70,c=>dib(c,p),h.t);
  else{ // sprite en caché por pose (tipo, estado, fase de la animación, aim): se dibuja una vez y luego solo drawImage
-  const Z=Math.max(1,Math.min(3,Math.round(g.getTransform().a*k*2)/2)),N=h.tipo==='jefe'||h.tipo==='jefeE'?32:16,P=N===32?Math.PI:Math.PI/5,mov=!!h.mov,w=p.state==='walk';
+  const Z=Math.max(1,Math.min(3,Math.round(g.getTransform().a*k*2)/2)),N=C.esJ(h.tipo)?32:16,P=N===32?Math.PI:Math.PI/5,mov=!!h.mov,w=p.state==='walk';
   const b=w?(mov?Math.floor((((h.t%P)+P)%P)/P*N):0):Math.max(-13,Math.min(40,Math.floor(h.t*25))),aim=h.aim==null?'n':Math.round(h.aim*8),key=h.tipo+'|'+p.state+'|'+mov+'|'+b+'|'+aim+'|'+Z+(h.pot?'|'+h.pot.full+h.pot.p30+h.pot.vel+(h.pot.rev||0):''),M=D._hs=D._hs||{};let c=M[key];
-  if(!c){const W=78,H=64,tt=w?(b+.5)*P/N:(b+.5)/25;c=document.createElement('canvas');c.width=Math.ceil(W*Z);c.height=Math.ceil(H*Z);const q=c.getContext('2d');q.scale(Z,Z);q.translate(20,32);
+  if(!c){const W=h.tipo==='jefeL'?100:78,H=64,tt=w?(b+.5)*P/N:(b+.5)/25;c=document.createElement('canvas');c.width=Math.ceil(W*Z);c.height=Math.ceil(H*Z);const q=c.getContext('2d');q.scale(Z,Z);q.translate(20,32);
    const pp=Object.create(h);pp.x=0;pp.y=0;pp.face=1;pp.vx=mov?20:0;pp.vy=0;pp.state=p.state;pp.t=tt;pp.st=tt;pp.aim=h.aim==null?null:aim/8;dib(q,pp);M[key]=c;}
-  g.save();g.translate(h.x,h.y-12*k);g.scale(h.face*k,k);g.drawImage(c,-20,-32,78,64);g.restore();}
+  g.save();g.translate(h.x,h.y-12*k);g.scale(h.face*k,k);g.drawImage(c,-20,-32,h.tipo==='jefeL'?100:78,64);g.restore();}
 };
 D.mira=function(g,d){ // flechita tenue: hacia dónde dispara
  g.save();g.translate(d.x+d.dirX*52,d.y-12+d.dirY*34);g.rotate(Math.atan2(d.dirY,d.dirX));g.globalAlpha=.55;g.fillStyle='#fff3c8';g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1.2;
@@ -970,8 +1004,8 @@ D.craneo=function(g,x,y,r,vivo){
  g.strokeStyle='rgba(44,38,28,.45)';g.lineWidth=.7;g.beginPath();for(const x of[-2.2,0,2.2]){g.moveTo(x,5.6);g.lineTo(x,6.6);}g.stroke();
  g.restore();};
 // Esqueleto de pie (coordenadas del soldado: pies en y=12). o: st=paso, a=ángulo de la espada (null = sin espada), vivo=ojos verdes, ropa=0 nada | 1 túnica y casco | 2 restos de tela.
-D.esqHuesos=function(g,o){const st=o.st||0,lzT=!!o.lanza,arT=!!o.arq,JE=!!(o.jefe&&o.esc); // JE = jefe escudero (azul y acero, nada de amarillo)
- if(o.jefe){g.beginPath();g.moveTo(-5,-9);g.lineTo(5,-9);g.lineTo(9,9);g.lineTo(5,6);g.lineTo(1,10.5);g.lineTo(-3,6);g.lineTo(-9,9);g.closePath();g.fillStyle=JE?'#2b4f80':'#7a1a2a';g.fill();g.strokeStyle=JE?'#10233f':'#3f0c16';g.lineWidth=1;g.stroke();} // jirones de su capa
+D.esqHuesos=function(g,o){const st=o.st||0,lzT=!!o.lanza,arT=!!o.arq,JE=!!(o.jefe&&o.esc),JL=!!(o.jefe&&o.lanza); // JE = jefe escudero (azul y acero); JL = super lancero (morado y oro, lanza de energía)
+ if(o.jefe){g.beginPath();g.moveTo(-5,-9);g.lineTo(5,-9);g.lineTo(9,9);g.lineTo(5,6);g.lineTo(1,10.5);g.lineTo(-3,6);g.lineTo(-9,9);g.closePath();g.fillStyle=JE?'#2b4f80':JL?'#4a2a6a':'#7a1a2a';g.fill();g.strokeStyle=JE?'#10233f':JL?'#22103a':'#3f0c16';g.lineWidth=1;g.stroke();} // jirones de su capa
  hueso(g,-2,5,-3+st,11.5,2.2);hueso(g,2,5,3-st,11.5,2.2);elip(g,-3+st,12,2.6,1.4,HU.b,HU.l,1.1);elip(g,3-st,12,2.6,1.4,HU.b,HU.l,1.1);
  elip(g,0,4.5,5,2.4,HU.b,HU.l,1.3);
  rr(g,-5.5,-9,11,13,4,HU.s,HU.l,1.4);g.strokeStyle=HU.l;g.lineWidth=1;for(let i=0;i<3;i++){g.beginPath();g.moveTo(-4.2,-5.6+i*3.4);g.lineTo(4.2,-5.6+i*3.4);g.stroke();}
@@ -981,7 +1015,8 @@ D.esqHuesos=function(g,o){const st=o.st||0,lzT=!!o.lanza,arT=!!o.arq,JE=!!(o.jef
  hueso(g,-5,-7,-9,0,2);elip(g,-9.4,1,1.6,1.6,HU.b,HU.l,1);
  const lz=!!o.lanza,a=lz?(o.aim==null?-.15:o.aim):(o.a==null?1.3:o.a),hx=5+Math.cos(a)*4,hy=-6+Math.sin(a)*4;
  hueso(g,5,-7,hx,hy,2);
- if(lz){g.save();g.translate(hx,hy);g.rotate(a);g.translate(o.off||0,0);rr(g,-6,-1,36,2,1,'#7a5230','#4a2f18',.8);g.fillStyle='#4f7f3a';g.fillRect(25,-2.2,2.4,4.4);g.fillStyle='#e8eef4';g.beginPath();g.moveTo(30,-2.6);g.lineTo(39,0);g.lineTo(30,2.6);g.closePath();g.fill();g.strokeStyle='#6f7a86';g.lineWidth=.7;g.stroke();g.restore();} // lanza
+ if(lz&&JL){g.save();g.translate(hx,hy);g.rotate(a);g.translate(o.off||0,0);rr(g,-10,-1.3,50,2.6,1,'#d4a020','#8f640c',.8);for(const s of[-1,1]){g.beginPath();g.moveTo(38,0);g.lineTo(36,s*6);g.lineTo(41,s*2);g.closePath();g.fillStyle='#e0a824';g.fill();}g.beginPath();g.moveTo(40,0);g.quadraticCurveTo(44,-4.2,49,-2.4);g.lineTo(56,0);g.lineTo(49,2.4);g.quadraticCurveTo(44,4.2,40,0);g.closePath();g.fillStyle='#eaf6ff';g.fill();g.strokeStyle='#2a6ad0';g.lineWidth=.9;g.stroke();g.restore();} // lanza legendaria
+ else if(lz){g.save();g.translate(hx,hy);g.rotate(a);g.translate(o.off||0,0);rr(g,-6,-1,36,2,1,'#7a5230','#4a2f18',.8);g.fillStyle='#4f7f3a';g.fillRect(25,-2.2,2.4,4.4);g.fillStyle='#e8eef4';g.beginPath();g.moveTo(30,-2.6);g.lineTo(39,0);g.lineTo(30,2.6);g.closePath();g.fill();g.strokeStyle='#6f7a86';g.lineWidth=.7;g.stroke();g.restore();} // lanza
  else if(o.arq){const pull=o.pull||0;g.save();g.translate(hx+3,hy);g.lineCap='round';g.strokeStyle='#4a2f18';g.lineWidth=3.2;g.beginPath();g.arc(-2,0,11,-1.1,1.1);g.stroke();g.strokeStyle='#a87a42';g.lineWidth=1.8;g.beginPath();g.arc(-2,0,11,-1.1,1.1);g.stroke();const ex=-2+11*Math.cos(1.1),ey=11*Math.sin(1.1),mx=ex-8*pull;g.strokeStyle='#f4ecd0';g.lineWidth=.8;g.beginPath();g.moveTo(ex,-ey);g.lineTo(mx,0);g.lineTo(ex,ey);g.stroke();if(pull){g.strokeStyle='#7a5230';g.lineWidth=1.2;g.beginPath();g.moveTo(mx,0);g.lineTo(mx+14,0);g.stroke();g.fillStyle='#e8eef4';g.beginPath();g.moveTo(mx+13,-2);g.lineTo(mx+18,0);g.lineTo(mx+13,2);g.fill();}g.restore();}
  else if(o.a!=null&&!o.esc){g.save();g.translate(hx,hy);g.rotate(a);g.lineCap='round';g.strokeStyle=HU.casO;g.lineWidth=4;g.beginPath();g.moveTo(0,0);g.lineTo(13,0);g.stroke();g.strokeStyle='#b4a89a';g.lineWidth=2.2;g.beginPath();g.moveTo(0,0);g.lineTo(13,0);g.stroke();
   g.strokeStyle='#5a3a1c';g.lineWidth=3;g.beginPath();g.moveTo(1,-3);g.lineTo(1,3);g.stroke();g.restore();}
@@ -991,17 +1026,18 @@ D.esqHuesos=function(g,o){const st=o.st||0,lzT=!!o.lanza,arT=!!o.arq,JE=!!(o.jef
  if(o.esc&&!o.ropa&&o.vivo){g.fillStyle=JE?'#3a5f8a':'#d9772a';g.beginPath();g.moveTo(-4,-8.5);g.lineTo(4,-8.5);g.lineTo(2.4,-4.6);g.lineTo(-2.4,-3.6);g.closePath();g.fill();g.strokeStyle=JE?'#14284a':'#8f4a12';g.lineWidth=.8;g.stroke();} // jirón naranja de su túnica
  if(o.esc&&(o.vivo||o.ropa===1)){g.beginPath();g.moveTo(-1.5,-22.6);g.quadraticCurveTo(-3.5,-30,-9,-27.5);g.quadraticCurveTo(-5,-27,-1.5,-24);g.fillStyle=JE?'#3a8cf0':'#f0a030';g.fill();g.strokeStyle=JE?'#14447f':'#9a5a10';g.lineWidth=.7;g.stroke();} // solo la pluma naranja (azul en el jefe escudero) (sin casco)
  if(lzT&&o.ropa!==1){g.fillStyle='#4f7f3a';g.beginPath();g.moveTo(-4,-8.5);g.lineTo(4,-8.5);g.lineTo(2,-5);g.lineTo(-2,-4);g.closePath();g.fill();g.strokeStyle='#2f5a24';g.lineWidth=.8;g.stroke();} // jirón verde de su túnica
- if(lzT){g.fillStyle='#f0b030';g.beginPath();g.ellipse(-2,-23.4,3.6,1.7,-.5,0,7);g.fill();g.strokeStyle='#9a6a14';g.lineWidth=.8;g.stroke();} // el penacho dorado sobrevive
+ if(lzT){g.fillStyle=JL?'#8a4ad0':'#f0b030';g.beginPath();g.ellipse(-2,-23.4,3.6,1.7,-.5,0,7);g.fill();g.strokeStyle='#9a6a14';g.lineWidth=.8;g.stroke();} // el penacho dorado sobrevive
  if(JE){elip(g,-6.8,-8,2.8,2.4,'#c4ced8','#5b6a7a',.9);elip(g,6.8,-8,2.8,2.4,'#c4ced8','#5b6a7a',.9);}
+ else if(JL){elip(g,-6.8,-8,2.6,2.2,'#e0a824','#8f640c',.9);elip(g,6.8,-8,2.6,2.2,'#e0a824','#8f640c',.9);g.beginPath();g.moveTo(-3,-22.4);g.lineTo(0,-28.6);g.lineTo(3,-22.4);g.closePath();g.fillStyle='#e0a824';g.fill();g.strokeStyle='#8f640c';g.lineWidth=.9;g.stroke();} // hombreras y cresta dorada
  else if(o.jefe){elip(g,-6.8,-8,2.6,2.2,'#e0a824','#8f640c',.9);elip(g,6.8,-8,2.6,2.2,'#e0a824','#8f640c',.9);g.beginPath();g.moveTo(-6,-21);g.lineTo(-6.6,-26.4);g.lineTo(-3,-23.6);g.lineTo(0,-28);g.lineTo(3,-23.6);g.lineTo(6.6,-26.4);g.lineTo(6,-21);g.closePath();g.fillStyle='#e0a824';g.fill();g.strokeStyle='#8f640c';g.lineWidth=.9;g.stroke();} // hombreras y corona
  if(JE&&o.ropa===1){g.beginPath();g.arc(0,-17.6,7.4,Math.PI,0);g.closePath();g.fillStyle='#aeb9c4';g.fill();g.strokeStyle='#4a5560';g.lineWidth=1.3;g.stroke();} // yelmo de acero
- if(o.ropa===1&&!o.esc){g.beginPath();g.arc(0,-17.6,7.4,Math.PI,0);g.closePath();g.fillStyle=HU.cas;g.fill();g.strokeStyle=HU.casO;g.lineWidth=1.3;g.stroke();}
+ if(o.ropa===1&&!o.esc){g.beginPath();g.arc(0,-17.6,7.4,Math.PI,0);g.closePath();g.fillStyle=JL?'#e0a824':HU.cas;g.fill();g.strokeStyle=JL?'#8f640c':HU.casO;g.lineWidth=1.3;g.stroke();}
  if(arT){g.beginPath();g.moveTo(-1.5,-22.6);g.quadraticCurveTo(-5,-30,-10,-26);g.quadraticCurveTo(-5,-26.4,-1.5,-22.6);g.fillStyle='#e8364f';g.fill();g.strokeStyle='#8f1e30';g.lineWidth=.8;g.stroke();}}; // pluma roja: distingue al arquero
 // Cuerpo caído: misma pose que el soldado al caer (tendido de lado). etapa 0: soldado; 1: esqueleto con túnica y casco; 2: restos de tela; 3: solo huesos.
 D.cadaver=function(g,c,etapa){const k=C.heroe.k*(C.esJ(c.t)?1.25:1),f=c.f||1;
  g.save();g.translate(c.x,c.y-6*k);g.scale(k*f,k);g.rotate(Math.PI/2);
  if(etapa===0)dibH(c.t)(g,{x:0,y:0,face:1,vx:0,vy:0,t:0,state:'walk',st:0});
- else{g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,12,10,3.5,0,0,7);g.fill();D.esqHuesos(g,{ropa:etapa===1?1:etapa===2?2:0,lanza:c.t==='lanza',jefe:C.esJ(c.t),arq:c.t==='arquero',esc:c.t==='escudo'||c.t==='jefeE',off:-15});}
+ else{g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,12,10,3.5,0,0,7);g.fill();D.esqHuesos(g,{ropa:etapa===1?1:etapa===2?2:0,lanza:(c.t==='lanza'||c.t==='jefeL'),jefe:C.esJ(c.t),arq:c.t==='arquero',esc:c.t==='escudo'||c.t==='jefeE',off:-15});}
  g.restore();};
 // Esbirro: esqueleto de pie. e.est: 'sigue' | 'alza' | 'tajo' | 'recupera'
 D.esbirro=function(g,e){const k=e.k||1.55,mov=e.mov,bob=mov?Math.abs(Math.sin(e.t*10))*1.4:(Math.sin(e.t*3+(e.idx||0))*.5+.5)*.9,st=mov?Math.sin(e.t*10)*2:0;
@@ -1507,11 +1543,11 @@ const Rol={R:380,
 // Micro-retroceso seco al recibir un golpe (velocidad px/s, se amortigua rápido en cada unidad; máx 200).
 function empuja(u,sx,sy,m){if(!u||u.espec||u.inv>0)return;const dx=u.x-sx,dy=u.y-sy,l=Math.hypot(dx,dy)||1;u.kx=(u.kx||0)+dx/l*m;u.ky=(u.ky||0)+dy/l*m*.8;const v=Math.hypot(u.kx,u.ky);if(v>200){u.kx*=200/v;u.ky*=200/v;}}
 function Heroe(oleada,i,tipo){
- const E=tipo==='jugador'?C.jugador:tipo==='escudo'?C.escudero:tipo==='jefeE'?C.jefeE:tipo==='jefe'?C.jefe:tipo==='lanza'?C.lancero:tipo==='arquero'?C.arquero:C.heroe,s=C.sala,vida=Math.round(E.vida*(1+E.subeVida*((oleada||1)-1))),dm=1+(E.subeDano===undefined?E.subeVida:E.subeDano)*((oleada||1)-1); // cada oleada: +10% de vida Y de daño
+ const E=tipo==='jugador'?C.jugador:tipo==='escudo'?C.escudero:tipo==='jefeE'?C.jefeE:tipo==='jefeL'?C.jefeL:tipo==='jefe'?C.jefe:tipo==='lanza'?C.lancero:tipo==='arquero'?C.arquero:C.heroe,s=C.sala,vida=Math.round(E.vida*(1+E.subeVida*((oleada||1)-1))),dm=1+(E.subeDano===undefined?E.subeVida:E.subeDano)*((oleada||1)-1); // cada oleada: +10% de vida Y de daño
  const h={dm,tipo:tipo||'soldado',x:s.x+s.w/2+((i||0)%3-1)*36,y:s.y+40,vida,vidaMax:vida,est:'persigue',t:0,flash:0,mov:false,face:-1,kx:0,ky:0,muerto:false,pu:null,huT:0,stT:0,slot:((i||0)%3-1)*14};
  h.fc=0;h.dano=(d,cont)=>{h.vida-=d;if(!cont){h.flash=.15;S.golpe();}else if(h.fc<=0){h.flash=.1;h.fc=.4;}}; // fuego continuo: parpadeo espaciado (si no, redibujaba el soldado cada cuadro = lag)
  h.actualizar=function(dt,dr0,fx,es){
-  h.fc=Math.max(0,h.fc-dt);let dr=dr0,sh=C.salaDe(h.y);
+  h.fc=Math.max(0,h.fc-dt);if(h.lz>0)h.lz-=dt;let dr=dr0,sh=C.salaDe(h.y);
   if(es&&es.length){let best=Math.hypot(dr0.x-h.x,dr0.y-h.y)+(C.salaDe(dr0.y)===sh?0:999);for(const e of es){if(e.muerto||e.ctl||e.desp>0)continue;const q=Math.hypot(e.x-h.x,e.y-h.y)+(C.salaDe(e.y)===sh?0:999);if(q<best-20){best=q;dr=e;}}} // ataca al más cercano: dragón o esbirro
   h.flash=Math.max(0,h.flash-dt);h.t+=dt;h.mov=false;const yAntes=h.y;
   const cx=s.x+s.w/2,a=C.salaDe(h.y),b=C.salaDe(dr.y);let mx=dr.x,my=dr.y,cerrada=false;
@@ -1546,6 +1582,9 @@ function Heroe(oleada,i,tipo){
    if(h.t>=E.alza){h.est='tajo';h.t=0; // el golpe cae al empezar el tajo: alcanza lo que esté delante
     if(h.pu){if(h.pu.hp>0){const sd=!DG.defiende(h.pk);h.pu.sd=sd;h.pu.hp-=E.dano*h.dm*(C.esJ(h.tipo)?2:1)*(sd?3:1);h.pu.fl=.2;S.choque();}h.pu=null;}
     else if(E.flecha){if(a===b){const l=Math.hypot(dx,dy)||1;flechas.push({x:h.x+h.face*12,y:h.y,vx:dx/l*E.flecha,vy:dy/l*E.flecha,t:0,d:E.dano*h.dm,sa:a});}}
+    else if(h.tipo==='jefeL'){const an=h.aim||0,ux=h.face*Math.cos(an),uy=Math.sin(an);h.lz=.32;S.choque&&S.choque(); // estocada perforante: todo lo que esté en la línea de la lanza
+     for(const u of[dr0,...(es||[])]){if(!u||u.muerto||u.espec||u.desp>0||u.ctl&&u!==dr0||!DG.misma(h,u))continue;const rx=u.x-h.x,ry=(u.y-12)-(h.y-12),al=rx*ux+ry*uy,pe=Math.abs(-rx*uy+ry*ux);
+      if(al>-8&&al<E.alcance+34&&pe<E.ancho){u.dano(E.dano*h.dm);empuja(u,h.x,h.y,180);fx(u.x,u.y-20);}}}
     else if(DG.misma(h,dr)&&Math.hypot(dx,dy)<E.alcance+C.dragon.r*.5&&dx*h.face>-12){dr.dano(E.dano*h.dm);empuja(dr,h.x,h.y,C.esJ(h.tipo)?150:E.dano>16?120:100);fx(dr.x,dr.y-20);}}
   }else if(h.est==='tajo'){if(h.t>=E.tajo){h.est='recupera';h.t=0;}}
   else if(h.est==='recupera'){if(h.t>=E.recupera){h.est='persigue';h.t=0;}}
@@ -1554,9 +1593,14 @@ function Heroe(oleada,i,tipo){
   const x0=h.x,y0=h.y;h.x=Math.max(s.x+E.r,Math.min(s.x+s.w-E.r,h.x));h.y=Math.max(s.y+E.r+10,Math.min(s.y+s.h-E.r,h.y));C.chocar(h,yAntes);Pos.piso(h,yAntes);
   if(h.slam>0){h.slam-=dt;if((Math.abs(h.x-x0)>.5||Math.abs(h.y-y0)>.5)&&Math.hypot(h.kx,h.ky)>90){const v=Math.hypot(h.kx,h.ky);h.slam=0;h.dano(C.aleteo.choque*Math.max(.7,Math.min(1.5,v/420))*(h.slamM||1));h.est='persigue';h.t=-C.aleteo.aturdeChoque;h.kx=h.ky=0;S.choque();}} // Aleteo: si el viento lo estrella contra un muro, daño extra y aturdido más tiempo
  };
- h.dibujar=function(g){if(h.muerto)return;if(h.alz>.5){g.save();g.translate(0,-h.alz);D.heroe(g,h);g.restore();}else D.heroe(g,h);
+ h.dibujar=function(g){if(h.muerto)return;
+  if(h.elite){g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(h.x,h.y+4,2,h.x,h.y+4,22);gl.addColorStop(0,'rgba(255,200,80,.45)');gl.addColorStop(1,'rgba(255,170,40,0)');g.fillStyle=gl;g.beginPath();g.ellipse(h.x,h.y+4,22,9,0,0,7);g.fill();g.restore();} // lancero de élite: aura dorada a los pies
+  if(h.alz>.5){g.save();g.translate(0,-h.alz);D.heroe(g,h);g.restore();}else D.heroe(g,h);
   if(h.carga){g.save();g.translate(h.x+(h.face>0?-13:13),h.y-20);g.fillStyle='#8a5a2a';g.beginPath();g.arc(0,0,7.5,0,7);g.fill();g.strokeStyle='#4a2f18';g.lineWidth=1.5;g.stroke();D.moneda(g,0,-1,1.2);g.restore();}
-  const jf=C.esJ(h.tipo),w=jf?46:28,y0=jf?h.y-84:h.y-60;rr(g,h.x-w/2,y0,w,jf?7:5,2.5,'#1d1a22','#000',.8);rr(g,h.x-w/2+1,y0+1,(w-2)*Math.max(0,h.vida/h.vidaMax),jf?5:3,1.5,jf?'#e0a824':C.col.heroe);}; // mini barra sobre la cabeza
+  if(h.lz>0&&h.tipo==='jefeL'){const an=h.aim||0,ux=h.face*Math.cos(an),uy=Math.sin(an),q=h.lz/.32,L=(C.jefeL.alcance+34)*(1.15-q*.4),ox=h.x+ux*40,oy=h.y-14+uy*40;g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
+   g.strokeStyle='rgba(90,170,255,'+(.55*q)+')';g.lineWidth=16*q+2;g.beginPath();g.moveTo(ox,oy);g.lineTo(ox+ux*L,oy+uy*L);g.stroke();g.strokeStyle='rgba(235,248,255,'+(.9*q)+')';g.lineWidth=4*q+1;g.beginPath();g.moveTo(ox,oy);g.lineTo(ox+ux*L,oy+uy*L);g.stroke();
+   g.fillStyle='rgba(200,235,255,'+q+')';g.beginPath();g.moveTo(ox+ux*(L+14),oy+uy*(L+14));g.lineTo(ox+ux*L-uy*8,oy+uy*L+ux*8);g.lineTo(ox+ux*L+uy*8,oy+uy*L-ux*8);g.closePath();g.fill();g.restore();} // la estocada se ve como una lanza de energía
+  const jf=C.esJ(h.tipo),w=jf?46:28,y0=jf?h.y-84:h.y-60;rr(g,h.x-w/2,y0,w,jf?7:5,2.5,'#1d1a22','#000',.8);rr(g,h.x-w/2+1,y0+1,(w-2)*Math.max(0,h.vida/h.vidaMax),jf?5:3,1.5,jf||h.elite?'#e0a824':C.col.heroe);}; // mini barra sobre la cabeza
  MN.visto('h',h.tipo);if(tipo==='jugador')JU.ajusta(h);
  return h;
 }
@@ -1730,7 +1774,7 @@ CU.dibujar=function(g,t){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
  g.beginPath();g.roundRect(60,184,240,96,12);g.strokeStyle='#241309';g.lineWidth=2.5;g.stroke();
  const E=C.estado,ok2=E.sk.length<C.alma.almacen;
  for(const[b,ok,tit,l1,l2,dib]of[[CU.bDeco,true,'DECORACIÓN','Solo su cabeza','como adorno',g=>{g.translate(0,10);D.craneo(g,0,-4,15);}],
-   [CU.bRec,ok2,'ESQUELETO','Se guarda en el panel','ALMACÉN ('+E.sk.length+'/'+C.alma.almacen+')',g=>{g.translate(0,26);g.scale(2,2);D.esqHuesos(g,{vivo:true,a:-.35,lanza:c.t==='lanza',jefe:C.esJ(c.t),arq:c.t==='arquero',esc:c.t==='escudo'||c.t==='jefeE'});}]]){
+   [CU.bRec,ok2,'ESQUELETO','Se guarda en el panel','ALMACÉN ('+E.sk.length+'/'+C.alma.almacen+')',g=>{g.translate(0,26);g.scale(2,2);D.esqHuesos(g,{vivo:true,a:-.35,lanza:(c.t==='lanza'||c.t==='jefeL'),jefe:C.esJ(c.t),arq:c.t==='arquero',esc:c.t==='escudo'||c.t==='jefeE'});}]]){
   const bx=b.x+(b===CU.bRec?4:0),bw=b.w-4;
   g.beginPath();g.roundRect(bx,b.y,bw,b.h,12);let gr=g.createLinearGradient(0,b.y,0,b.y+b.h);gr.addColorStop(0,ok?'#f8eed0':'#d7ccb0');gr.addColorStop(1,ok?'#eadbb0':'#c0b595');g.fillStyle=gr;g.fill();g.strokeStyle=ok?'#7a5a34':'#8a8068';g.lineWidth=2.5;g.stroke();
   g.save();g.beginPath();g.roundRect(bx+10,b.y+10,bw-20,78,9);g.fillStyle='#3a3441';g.fill();g.clip();
@@ -1743,8 +1787,8 @@ CU.dibujar=function(g,t){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
   g.fillStyle=ok?'#2a1a05':'#e8dfc8';g.font='9px '+FT;g.fillText(ok?'ELEGIR':'SIN LUGAR',bx+bw/2,b.y+154.5);}
  boton(g,CU.bCerrar,'CERRAR','#d9a21b','#8f640c',true);};
 // Esbirro: esqueleto aliado. Sigue al dragón y ataca al soldado más cercano de su sala.
-function Esbirro(i){const tp=C.estado.tip[i]||'soldado';MN.visto('e',tp);const E=tp==='lanza'?C.esbirroL:tp==='jefeE'?C.esbirroJE:tp==='jefe'?C.esbirroJ:tp==='arquero'?C.esbirroA:tp==='escudo'?C.esbirroE:C.esbirro,s=C.sala;
- const e={E,arq:tp==='arquero',esc:tp==='escudo'||tp==='jefeE'||tp==='jefeE',jefe:C.esJ(tp)||tp==='jefeE',k:tp==='jefe'||tp==='jefeE'?1.9:1.55,ctl:false,lanza:tp==='lanza',x:dr.x+(i%2?-1:1)*(34+i*10),y:dr.y+14,lv:C.lvMult(C.estado.niv[i]||1,C.estado.asc[i]),vida:Math.round(E.vida*C.lvMult(C.estado.niv[i]||1)*C.prisBono().vida),vidaMax:Math.round(E.vida*C.lvMult(C.estado.niv[i]||1)*C.prisBono().vida),est:'sigue',t:0,face:1,flash:0,mov:false,muerto:false,idx:i,kx:0,ky:0,huT:0,stT:0};
+function Esbirro(i){const tp=C.estado.tip[i]||'soldado';MN.visto('e',tp);const E=tp==='lanza'?C.esbirroL:tp==='jefeE'?C.esbirroJE:tp==='jefeL'?C.esbirroJL:tp==='jefe'?C.esbirroJ:tp==='arquero'?C.esbirroA:tp==='escudo'?C.esbirroE:C.esbirro,s=C.sala;
+ const e={E,arq:tp==='arquero',esc:tp==='escudo'||tp==='jefeE'||tp==='jefeE',jefe:C.esJ(tp)||tp==='jefeE',k:C.esJ(tp)?1.9:1.55,ctl:false,lanza:tp==='lanza'||tp==='jefeL',x:dr.x+(i%2?-1:1)*(34+i*10),y:dr.y+14,lv:C.lvMult(C.estado.niv[i]||1,C.estado.asc[i]),vida:Math.round(E.vida*C.lvMult(C.estado.niv[i]||1)*C.prisBono().vida),vidaMax:Math.round(E.vida*C.lvMult(C.estado.niv[i]||1)*C.prisBono().vida),est:'sigue',t:0,face:1,flash:0,mov:false,muerto:false,idx:i,kx:0,ky:0,huT:0,stT:0};
  e.dano=d=>{if(e.desp>0)return;e.vida-=d;e.flash=.15;S.golpe();};
  e.actualizar=function(dt,dr,hs,fx){if(e.muerto||e.ctl)return;e.flash=Math.max(0,e.flash-dt);e.t+=dt;e.mov=false;const yA=e.y,sa=C.salaDe(e.y),so=CU.salaOrden(i);
   if(e.desp>0){e.desp-=dt;if(e.desp<=0){e.desp=0;e.est='sigue';e.t=0;}return;} // despertando: aún no pelea
@@ -1846,8 +1890,8 @@ UI.ayuda=function(g,y,filas,titulo,x0){const h=26+filas.length*14;g.beginPath();
  fx(g,titulo||'¿CÓMO FUNCIONA?',36,y+18,'#6a4a2a',10,'left',null,FT2);filas.forEach((r,i)=>{fx(g,r[0],36,y+34+i*14,'#4a2c14',9,'left','rgba(255,240,200,0)',FT2);fx(g,r[1],x0||124,y+34+i*14,'#6a4a2a',9,'left','rgba(255,240,200,0)');});return h;};
 UI.barra=function(g,x,y,w,h,f,col,fondo){g.beginPath();g.roundRect(x,y,w,h,h/2);g.fillStyle=fondo||'#2a2430';g.fill();if(f>0){g.beginPath();g.roundRect(x+1,y+1,Math.max(h-2,(w-2)*Math.min(1,f)),h-2,(h-2)/2);g.fillStyle=col||'#7dff8a';g.fill();}};
 UI.vacio=function(g,b,l1,l2){UI.caja(g,b,'hueco');fx(g,l1,b.x+b.w/2,b.y+b.h/2-(l2?4:-4),'#6a4a2a',10,'center','rgba(255,240,200,0)');if(l2)fx(g,l2,b.x+b.w/2,b.y+b.h/2+12,'#8a7a5a',9,'center','rgba(255,240,200,0)');};
-UI.NOM={soldado:'Soldado',lanza:'Lancero',arquero:'Arquero',escudo:'Escudero',jefe:'Jefe',jefeE:'Jefe escudero'};
-UI.esq=(g,t,x,y,k,a)=>{g.save();g.translate(x,y);g.scale(k,k);D.esqHuesos(g,{vivo:true,a:a===undefined?-.35:a,lanza:t==='lanza',jefe:C.esJ(t),arq:t==='arquero',esc:t==='escudo'||t==='jefeE'});g.restore();};
+UI.NOM={soldado:'Soldado',lanza:'Lancero',arquero:'Arquero',escudo:'Escudero',jefe:'Jefe',jefeE:'Jefe escudero',jefeL:'Super lancero'};
+UI.esq=(g,t,x,y,k,a)=>{g.save();g.translate(x,y);g.scale(k,k);D.esqHuesos(g,{vivo:true,a:a===undefined?-.35:a,lanza:(t==='lanza'||t==='jefeL'),jefe:C.esJ(t),arq:t==='arquero',esc:t==='escudo'||t==='jefeE'});g.restore();};
 // Botón de juego. o={txt,sub,col:[claro,oscuro,borde],on,conf}. conf=true → rojo "¿SEGURO?" (pide un segundo toque).
 function btn(g,b,o){const on=o.on!==false,c=o.conf?['#ec5a50','#9a1f19','#4a0e0a']:on?(o.col||['#f2c230','#c4860f','#6a440a']):['#8a8596','#625e72','#3a3644'];
  g.save();g.beginPath();g.roundRect(b.x,b.y+2,b.w,b.h,10);g.fillStyle='rgba(0,0,0,.35)';g.fill();
@@ -1987,7 +2031,7 @@ PR.hacer=function(a){const E=C.estado,pm=C.gem.pm,ve=C.gem.ve,n=E.pris.length;
  else if(conf2('lib'+PR.sel,'Toca otra vez para liberar al preso')){E.pris.splice(PR.sel,1);C.guardar();aviso={txt:'Preso liberado',t:1.4};}
  if(C.gem.pm<pm)PR.fx.push({k:0,t:performance.now()});if(C.gem.ve<ve)PR.fx.push({k:1,t:performance.now()});
  if(E.pris.length<n&&a!=='mal')PR.sel=null;};
-PR.NOM={lanza:'Lancero',arquero:'Arquero',escudo:'Escudero',jefe:'Jefe',jefeE:'Jefe escudero',soldado:'Soldado'};
+PR.NOM={lanza:'Lancero',arquero:'Arquero',escudo:'Escudero',jefe:'Jefe',jefeE:'Jefe escudero',jefeL:'Super lancero',soldado:'Soldado'};
 PR.paso=(g,x,y,n,txt,on)=>{g.beginPath();g.arc(x+9,y-4,9,0,7);g.fillStyle=on?'#d9a21b':'#b4ac98';g.fill();g.strokeStyle=on?'#6a440a':'#8a8270';g.lineWidth=1.6;g.stroke();fx(g,String(n),x+9,y,on?'#2a1a05':'#6a6272',12,'center','rgba(0,0,0,0)',FT2);fx(g,txt,x+24,y,on?'#4a2c14':'#8a7a5a',11,'left','rgba(255,240,200,0)',FT2);};
 PR.dibujar=function(g,t){const E=C.estado,B=C.prisBono(),cap=E.cal.length*3,now=performance.now();
  if(PR.sel!==null&&!E.pris[PR.sel])PR.sel=null;
@@ -2005,7 +2049,7 @@ PR.dibujar=function(g,t){const E=C.estado,B=C.prisBono(),cap=E.cal.length*3,now=
  PR.paso(g,24,176,1,E.esb?'ELIGE UN ESBIRRO':'NO TIENES ESBIRROS',uso<0&&E.esb>0);
  fx(g,E.esb+'/'+CU.cupo(),336,176,'#8a7a5a',10,'right','rgba(255,240,200,0)');
  if(!E.esb)fx(g,'Recluta héroes caídos para tener esbirros',180,208,'#8a7a5a',10,'center','rgba(255,240,200,0)');
- for(let k=0;k<E.esb;k++){const b=PR.esb(k),sel=esb===k,lk=E.lk[k];g.save();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,7);g.fillStyle=sel?'#4a4258':'#3a3441';g.fill();g.clip();g.translate(b.x+b.w/2,b.y+b.h/2+7);g.scale(.8,.8);D.esqHuesos(g,{vivo:true,a:-.35,lanza:E.tip[k]==='lanza',jefe:C.esJ(E.tip[k]),arq:E.tip[k]==='arquero',esc:E.tip[k]==='escudo'||E.tip[k]==='jefeE'});g.restore();
+ for(let k=0;k<E.esb;k++){const b=PR.esb(k),sel=esb===k,lk=E.lk[k];g.save();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,7);g.fillStyle=sel?'#4a4258':'#3a3441';g.fill();g.clip();g.translate(b.x+b.w/2,b.y+b.h/2+7);g.scale(.8,.8);D.esqHuesos(g,{vivo:true,a:-.35,lanza:(E.tip[k]==='lanza'||E.tip[k]==='jefeL'),jefe:C.esJ(E.tip[k]),arq:E.tip[k]==='arquero',esc:E.tip[k]==='escudo'||E.tip[k]==='jefeE'});g.restore();
   g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,7);g.strokeStyle=sel?'#ffd35c':'#241309';g.lineWidth=sel?3.4:1.6;g.stroke();
   if(lk)fx(g,'candado',b.x+b.w/2,b.y+b.h-3,'#ffd35c',6.5,'center');}
  // PASO 2: celdas
@@ -2140,7 +2184,7 @@ ST.filas=function(){const E=C.estado,m=dr.mult||1,B=C.prisBono(),f=n=>(Math.roun
   ['MAZMORRA'],
   ['Salas / calabozos',E.salas+' / '+E.cal.length],
   ...(E.ent?[['Entrenamiento','x'+(1+C.ent.paso*E.ent.n).toFixed(1)+'  ('+E.ent.n+'/'+C.ent.max+')','#ffb35a'],['Mejor DPS',String(Math.round(E.ent.mx||0))]]:[]),
-  ['Esbirros',E.esb+' / '+CU.cupo()+'  (S'+cnt('soldado')+' L'+cnt('lanza')+' A'+cnt('arquero')+' J'+(cnt('jefe')+cnt('jefeE'))+')'],
+  ['Esbirros',E.esb+' / '+CU.cupo()+'  (S'+cnt('soldado')+' L'+cnt('lanza')+' A'+cnt('arquero')+' J'+(cnt('jefe')+cnt('jefeE')+cnt('jefeL'))+')'],
   ['Presos',E.pris.length+' / '+cap],
   ['Almas / ritual',E.alm+' / '+(E.rit?'nivel '+(E.rit.n+1)+', '+E.rit.sk.length+' oficiantes':'sin ritual')],
   ['Almacén',E.sk.length+' guardados'],
@@ -2150,7 +2194,7 @@ ST.filas=function(){const E=C.estado,m=dr.mult||1,B=C.prisBono(),f=n=>(Math.roun
   ['GEMAS ROJAS'],
   ['Gemas',C.gem.n,'#ff8a9a'],
   ['Pociones malditas / venenos',C.gem.pm+' / '+C.gem.ve],
-  ['Héroe jefe',C.gem.jefe?'conseguido':'pendiente'],['Jefe escudero',C.gem.jefeE?'conseguido':'pendiente']];
+  ['Héroe jefe',C.gem.jefe?'conseguido':'pendiente'],['Jefe escudero',C.gem.jefeE?'conseguido':'pendiente'],['Super lancero',C.gem.jefeL?'conseguido':'pendiente']];
  if(DG.activo())r.splice(13,0,['CONQUISTA'],['Héroes vivos',hs.filter(h=>!h.muerto).length+cola],['Puertas rotas',C.puertas.filter(p=>p.hp<=0).length+' / '+C.puertas.length]);
  return r;};
 // pestañas: TÚ (tú + daño) · MAZMORRA (oro, mazmorra, conquista) · GEMAS. Arriba, 4 fichas con lo más importante.
@@ -2307,7 +2351,7 @@ SK.rec=function(it){const E=C.estado,n=r=>{if(r){r.as=r.as|0;r.nv=r.nv||1;}retur
 SK.card=k=>({x:24+(k%5)*63,y:118+Math.floor(k/5)*60,w:58,h:56});
 SK.pgB=d=>({x:d<0?252:296,y:302,w:40,h:20});
 SK.igual=(a,b)=>!!a&&!!b&&a.loc===b.loc&&a.i===b.i;
-SK.base=t=>t==='escudo'?C.esbirroE:t==='lanza'?C.esbirroL:t==='jefe'?C.esbirroJ:t==='jefeE'?C.esbirroJE:t==='arquero'?C.esbirroA:C.esbirro;
+SK.base=t=>t==='escudo'?C.esbirroE:t==='lanza'?C.esbirroL:t==='jefe'?C.esbirroJ:t==='jefeE'?C.esbirroJE:t==='jefeL'?C.esbirroJL:t==='arquero'?C.esbirroA:C.esbirro;
 SK.refresca=function(it){if(it.loc!=='es')return;const e=es[it.i],E=C.estado;if(!e)return;const f=e.vida/e.vidaMax;e.petM=1;e.lv=C.lvMult(E.niv[it.i]||1,E.asc[it.i]);e.vidaMax=Math.round(e.E.vida*e.lv);e.vida=Math.max(1,Math.round(e.vidaMax*f));};
 SK.nivel=function(){const E=C.estado,it=SK.sel,r=it&&SK.rec(it);if(!r)return;const tope=C.tope(r.as);
  if(r.nv<tope){const c=C.alma.costoNivel(r.nv);if(E.alm<c){aviso={txt:'Te faltan almas: '+(c-E.alm),t:1.8};return;}E.alm-=c;r.nv++;SK.refresca(it);C.guardar();S.sala();aviso={txt:'¡Nivel '+r.nv+'!',t:1.6};return;}
@@ -2353,7 +2397,7 @@ SK.tocar=function(x,y){const p={x,y},L=SK.items();
  if(L.length>SK.VIS){if(dentro(p,SK.pgB(-1))&&SK.pg>0){SK.pg--;return;}if(dentro(p,SK.pgB(1))&&(SK.pg+1)*SK.VIS<L.length){SK.pg++;return;}}
  for(let k=0;k<SK.VIS;k++){const it=L[SK.pg*SK.VIS+k];if(it&&dentro(p,SK.card(k))){SK.sel=SK.igual(SK.sel,it)?null:it;return;}}
  if(y<328)SK.sel=null;};
-SK.nombre=t=>t==='escudo'?'Escudero':t==='lanza'?'Lancero':t==='arquero'?'Arquero':t==='jefe'?'Jefe':t==='jefeE'?'Jefe escudero':'Soldado';
+SK.nombre=t=>t==='escudo'?'Escudero':t==='lanza'?'Lancero':t==='arquero'?'Arquero':t==='jefe'?'Jefe':t==='jefeE'?'Jefe escudero':t==='jefeL'?'Super lancero':'Soldado';
 SK.lugar=function(it){const E=C.estado;if(it.loc==='ri')return['EN EL RITUAL','#b58aff'];if(it.loc==='sk')return['EN EL ALMACÉN','#c9bb90'];const o=E.ord[it.i];return[o===-1?'SIGUE AL DRAGÓN':'PELEA EN SALA '+(o+1),'#7dff8a'];};
 SK.dibujar=function(g,t){const E=C.estado,L=SK.items(),T0=SK.todos(),cn=f=>T0.filter(it=>it.loc===f).length;g.fillStyle='rgba(10,8,14,.86)';g.fillRect(0,0,C.W,C.H);
  marco(g,{x:12,y:46,w:336,h:584},'ALMACÉN','Esqueletos '+T0.length+' · guardados '+E.sk.length+'/'+C.alma.almacen+' · almas '+E.alm);
@@ -2363,7 +2407,7 @@ SK.dibujar=function(g,t){const E=C.estado,L=SK.items(),T0=SK.todos(),cn=f=>T0.fi
   const r=SK.rec(it),sel=SK.igual(SK.sel,it);
   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.fillStyle=it.loc==='ri'?'#2b2438':'#3a3441';g.fill();
   g.save();g.clip();const lg=g.createRadialGradient(c.x+c.w/2,c.y+30,2,c.x+c.w/2,c.y+30,40);lg.addColorStop(0,it.loc==='ri'?'rgba(120,240,220,.3)':'rgba(125,255,138,.2)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(c.x,c.y,c.w,c.h);
-  g.translate(c.x+c.w/2-2,c.y+c.h/2+6+(sel?Math.sin(t*8)*-1:0));g.scale(1.15,1.15);D.esqHuesos(g,it.loc==='ri'?{vivo:true,a:-1.95,ropa:r.t==='lanza'||r.t==='arquero'?1:0}:{vivo:true,a:-.35,lanza:r.t==='lanza',jefe:C.esJ(r.t),arq:r.t==='arquero',esc:r.t==='escudo'||r.t==='jefeE'});g.restore();
+  g.translate(c.x+c.w/2-2,c.y+c.h/2+6+(sel?Math.sin(t*8)*-1:0));g.scale(1.15,1.15);D.esqHuesos(g,it.loc==='ri'?{vivo:true,a:-1.95,ropa:r.t==='lanza'||r.t==='arquero'?1:0}:{vivo:true,a:-.35,lanza:(r.t==='lanza'||r.t==='jefeL'),jefe:C.esJ(r.t),arq:r.t==='arquero',esc:r.t==='escudo'||r.t==='jefeE'});g.restore();
   g.beginPath();g.roundRect(c.x,c.y,c.w,c.h,9);g.strokeStyle=sel?'#ffd35c':'#241309';g.lineWidth=sel?3.4:1.8;g.stroke();
   fx(g,'Nv'+r.nv,c.x+c.w-4,c.y+c.h-5,'#fff',10,'right');if(r.lk)candado(g,c.x+c.w-11,c.y+11,.8,'#ffd35c');
   for(let a=0;a<r.as;a++){g.fillStyle='#ffd35c';g.beginPath();g.arc(c.x+8+a*7,c.y+8,2.8,0,7);g.fill();g.strokeStyle='#8f640c';g.lineWidth=1;g.stroke();}
@@ -2380,7 +2424,7 @@ SK.dibujar=function(g,t){const E=C.estado,L=SK.items(),T0=SK.todos(),cn=f=>T0.fi
  const tope=C.tope(r.as),lleno=r.nv>=tope,asc=lleno?C.alma.ascenso(r.as):null,cn2=lleno?0:C.alma.costoNivel(r.nv),B=SK.base(r.t),m=C.lvMult(r.nv,r.as);
  // retrato
  const pb={x:28,y:338,w:92,h:92};piedra(g,pb,10);g.save();g.beginPath();g.roundRect(pb.x,pb.y,pb.w,pb.h,10);g.clip();const lg=g.createRadialGradient(pb.x+46,pb.y+50,2,pb.x+46,pb.y+50,60);lg.addColorStop(0,it.loc==='ri'?'rgba(120,240,220,.4)':'rgba(125,255,138,.3)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(pb.x,pb.y,pb.w,pb.h);
- g.translate(pb.x+46,pb.y+56);g.scale(2.2,2.2);D.esqHuesos(g,it.loc==='ri'?{vivo:true,a:-1.95+Math.sin(t*2.4)*.2,ropa:r.t==='lanza'||r.t==='arquero'?1:0}:{vivo:true,a:-.35+Math.sin(t*2)*.1,lanza:r.t==='lanza',jefe:C.esJ(r.t),arq:r.t==='arquero',esc:r.t==='escudo'||r.t==='jefeE'});g.restore();
+ g.translate(pb.x+46,pb.y+56);g.scale(2.2,2.2);D.esqHuesos(g,it.loc==='ri'?{vivo:true,a:-1.95+Math.sin(t*2.4)*.2,ropa:r.t==='lanza'||r.t==='arquero'?1:0}:{vivo:true,a:-.35+Math.sin(t*2)*.1,lanza:(r.t==='lanza'||r.t==='jefeL'),jefe:C.esJ(r.t),arq:r.t==='arquero',esc:r.t==='escudo'||r.t==='jefeE'});g.restore();
  g.beginPath();g.roundRect(pb.x,pb.y,pb.w,pb.h,10);g.strokeStyle='#241309';g.lineWidth=2.2;g.stroke();
  {const q=SK.bLock;g.beginPath();g.roundRect(q.x,q.y,q.w,q.h,7);g.fillStyle=r.lk?'#d9a21b':'rgba(20,14,24,.75)';g.fill();g.strokeStyle=r.lk?'#8f640c':'#5a4a6a';g.lineWidth=1.6;g.stroke();candado(g,q.x+q.w/2,q.y+q.h/2+1,1.1,r.lk?'#2a1a05':'#cfcad8',!r.lk);}
  const[lug,lc]=SK.lugar(it);fx(g,lug,74,pb.y+pb.h+14,'#4a2c14',9,'center','rgba(255,240,200,0)');
@@ -2411,9 +2455,10 @@ SK.dibujar=function(g,t){const E=C.estado,L=SK.items(),T0=SK.todos(),cn=f=>T0.fi
 // Los héroes avanzan sala por sala rompiendo puertas. Controlas a un esbirro de la sala donde pelean; en la última sala, al dragón (con mini intro de jefe).
 // No toca tu progreso real, salvo el cuerpo del héroe jefe (una sola vez). Gemas rojas al vencer; la tienda vende poción maldita y veneno.
 const DG={total:0,kd:1,home:{x:0,y:0},ti:0,tiMax:8.4,tj:0,tjMax:3.6,fh:null,jefeVisto:false,gemas:5,nivel:3,jefeNuevo:false};
-DG.niveles=[{n:'NIVEL 1',t:'HÉROE JEFE',jefe:'jefe',niv:3,hp:600,g:['soldado','escudo','lanza','arquero','soldado','lanza','arquero','soldado','lanza','arquero','jefe']},{n:'NIVEL 2',t:'JEFE ESCUDERO',jefe:'jefeE',niv:6,hp:900,g:['jefeE','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero']}]; // el jefe va delante y, detrás, los arqueros
+DG.niveles=[{n:'NIVEL 1',t:'HÉROE JEFE',jefe:'jefe',niv:3,hp:600,g:['soldado','escudo','lanza','arquero','soldado','lanza','arquero','soldado','lanza','arquero','jefe']},{n:'NIVEL 2',t:'JEFE ESCUDERO',jefe:'jefeE',niv:6,hp:900,g:['jefeE','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero']},{n:'NIVEL 3',t:'SUPER LANCERO',jefe:'jefeL',niv:9,hp:1200,gem:8,elite:true,g:['jefeL','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza']}]; // el jefe va delante y, detrás, los arqueros
 DG.mapa=0;DG.grupo=DG.niveles[0].g;
 DG.activo=()=>C.modo==='conquista';
+DG.elite=h=>{const q=DG.niveles[DG.mapa];if(DG.activo()&&q.elite&&h.tipo==='lanza'){h.vida=h.vidaMax=Math.round(h.vidaMax*1.7);h.dm*=1.5;h.elite=1;}return h;}; // nivel 3: lanceros de élite (más vida y daño, aura dorada)
 // Disponibilidad: se desbloquea en la oleada C.cq.desde; tras jugarla se recarga C.cq.cada oleadas (C.gem.cqProx); solo se entra sin héroes vivos (entre oleadas).
 C.cq={desde:8,cada:5};
 DG.desbl=()=>Math.max(C.gem.maxOla||0,C.estado.oleada)>=C.cq.desde||MN.cq().v+MN.cq().d>0;
@@ -2424,7 +2469,7 @@ DG.motivo=()=>!DG.desbl()?'se desbloquea en la oleada '+C.cq.desde:DG.faltan()>0
 DG.esbJ=()=>!!(typeof dr!=='undefined'&&dr&&dr.esb&&!dr.espec); // botones de esbirro (espada) en vez de los del dragón
 DG.sacude=()=>est==='jefe'&&DG.tj>1.3&&DG.tj<2.9?(Math.random()-.5)*7:TS.sac>0?(Math.random()-.5)*TS.sac*12:0;
 DG.misma=(a,b)=>!DG.activo()||C.salaDe(a.y)===C.salaDe(b.y); // en la Conquista nadie golpea a través de una puerta cerrada
-DG.preparar=function(){DG.nivel=DG.niveles[DG.mapa].niv;const hp=DG.niveles[DG.mapa].hp;C.puertas=C.divs.map(()=>({hp,max:hp,fl:0}));dr.espec=true;dr.ce=null;DG.home={x:dr.x,y:dr.y};cola=DG.grupo.length;sp=1;DG.jefeVisto=false;DG.total=0;DG.fh=null;DG.jefeNuevo=false;};
+DG.preparar=function(){DG.nivel=DG.niveles[DG.mapa].niv;DG.gemas=DG.niveles[DG.mapa].gem||5;const hp=DG.niveles[DG.mapa].hp;C.puertas=C.divs.map(()=>({hp,max:hp,fl:0}));dr.espec=true;dr.ce=null;DG.home={x:dr.x,y:dr.y};cola=DG.grupo.length;sp=1;DG.jefeVisto=false;DG.total=0;DG.fh=null;DG.jefeNuevo=false;};
 DG.reparte=function(){const E=C.estado,n=E.salas,cnt=r=>E.ord.filter(o=>o===r).length;
  for(let i=E.esb-1;i>=0;i--){if(E.ord[i]>0&&E.ord[i]<n)continue; // ord 0 y -1 = sala del dragón: se reparten por las otras
   if(n<2){E.ord.splice(i,1);E.tip.splice(i,1);E.niv.splice(i,1);E.asc.splice(i,1);E.lk.splice(i,1);E.esb--;continue;} // una sola sala: el dragón pelea solo
@@ -2603,7 +2648,7 @@ DG.jefeDibujar=function(g,tt){const W=C.W,H=C.H,bar=Math.min(1,tt/.5)*60,sal=Mat
   g.font='13px '+FT;g.lineWidth=4;g.fillStyle='#ffe2b0';g.strokeText('Guardián de la mazmorra',0,22);g.fillText('Guardián de la mazmorra',0,22);g.restore();}};
 DG.finDibujar=function(g){const v=est==='victoria';g.fillStyle='rgba(20,16,28,.72)';g.fillRect(0,0,C.W,C.H);g.textAlign='center';g.fillStyle=v?'#ffe27a':'#fff';
  g.font='30px '+FT;g.fillText(v?'¡MAZMORRA DEFENDIDA!':'EL DRAGÓN HA CAÍDO',C.W/2,270);g.font='16px '+FT;g.fillStyle='#fff';
- if(v){g.fillStyle='#ffd8dc';D.gema(g,C.W/2-48,314,1.3);g.fillText('+'+DG.total+' gemas rojas',C.W/2+8,320);if(DG.jefeNuevo){g.fillStyle='#ffe27a';g.fillText(DG.jefeNuevo==='jefeE'?'¡Cayó el jefe escudero! Su cuerpo te espera':'¡Cayó el héroe jefe! Su cuerpo te espera',C.W/2,358);g.fillText('en tu mazmorra',C.W/2,380);}if(DG.nuevaTienda){g.fillStyle='#ffd8dc';g.fillText('¡Tienda de gemas desbloqueada!',C.W/2,DG.jefeNuevo?412:358);}}
+ if(v){g.fillStyle='#ffd8dc';D.gema(g,C.W/2-48,314,1.3);g.fillText('+'+DG.total+' gemas rojas',C.W/2+8,320);if(DG.jefeNuevo){g.fillStyle='#ffe27a';g.fillText(({jefeE:'¡Cayó el jefe escudero! Su cuerpo te espera',jefeL:'¡Cayó el super lancero! Su cuerpo te espera'}[DG.jefeNuevo]||'¡Cayó el héroe jefe! Su cuerpo te espera'),C.W/2,358);g.fillText('en tu mazmorra',C.W/2,380);}if(DG.nuevaTienda){g.fillStyle='#ffd8dc';g.fillText('¡Tienda de gemas desbloqueada!',C.W/2,DG.jefeNuevo?412:358);}}
  else{g.fillText('Los héroes saquearon tu tesoro',C.W/2,320);}
  g.fillStyle='#fff';if(t-tFin>3)g.fillText('Toca para volver a tu mazmorra',C.W/2,450);};
 // ===== Panel de modos =====
@@ -2629,7 +2674,7 @@ DM.tocar=function(x,y){const p={x,y};if(dentro(p,DM.bCerrar)||x<10||x>350||y<30|
  if(!DG.activo())pestanasR(DG.niveles.length,200).forEach((b,i)=>{if(dentro(p,b)&&DG.mapa!==i){DG.mapa=i;CONF.k=null;}});
  if(dentro(p,DM.bAccion)){if(DG.activo()){if(conf2('cqs','Toca otra vez: sales SIN terminar'))DG.salir();}else if(!DG.lista()||!DG.libre())aviso={txt:'Conquista: '+DG.motivo(),t:2};else if(conf2('cqe','Toca otra vez para empezar la Conquista'))DG.entrar();}};
 // Panel MODOS: pestañas de nivel, ficha del jefe con premio, pasos numerados, marcador y botón grande (doble toque).
-DM.dibujar=function(g,t){const E=C.estado,dun=DG.activo(),q=DG.niveles[DG.mapa],n2=DG.mapa===1,got=n2?C.gem.jefeE:C.gem.jefe,ok=dun||(DG.lista()&&DG.libre());
+DM.dibujar=function(g,t){const E=C.estado,dun=DG.activo(),q=DG.niveles[DG.mapa],n2=DG.mapa===1,got=!!C.gem[q.jefe],ok=dun||(DG.lista()&&DG.libre());
  g.fillStyle='rgba(10,8,14,.84)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:578},'CONQUISTA',dun?'Estás en plena Conquista':'Asalta tu propia mazmorra');
  if(DM.pg){g.beginPath();g.roundRect(28,90,304,380,12);g.fillStyle='#2a1c2e';g.fill();DM.dibujarPg(g,t);btn(g,DM.bPart,{txt:'VOLVER',col:['#9a8ab0','#6a5a88','#2a1f44']});botonX(g,DM.bCerrar);avisoPanel(g);return;}
  // escena: noche, bosque y la entrada de tu mazmorra; los héroes marchan hacia ella
@@ -2651,7 +2696,7 @@ DM.dibujar=function(g,t){const E=C.estado,dun=DG.activo(),q=DG.niveles[DG.mapa],
  fx(g,q.t,148,A.y+22,'#ffd8dc',13,'left',null,FT2);
  [['Héroes',q.g.length+' (nivel '+q.niv+')'],['Puertas',q.hp+' de vida c/u'],['Tú tienes',E.esb+' esbirro'+(E.esb===1?'':'s')]].forEach((r,i)=>{fx(g,r[0],148,A.y+42+i*16,'#bfb0c8',9,'left');fx(g,r[1],326,A.y+42+i*16,'#f4e6e8',10,'right');});
  g.beginPath();g.roundRect(144,A.y+88,184,28,9);g.fillStyle='rgba(255,255,255,.07)';g.fill();fx(g,'PREMIO',152,A.y+106,'#ffe27a',8,'left',null,FT2);
- D.gema(g,202,A.y+101,.8);fx(g,'+'+DG.gemas,212,A.y+106,'#ff9aa8',11,'left');
+ D.gema(g,202,A.y+101,.8);fx(g,'+'+(q.gem||5),212,A.y+106,'#ff9aa8',11,'left');
  fx(g,got?'jefe: ya es tuyo':'+ cuerpo del jefe',322,A.y+106,got?'#9adf8a':'#ffe27a',8.5,'right');
  // cómo se juega (3 pasos)
  UI.titulo(g,24,380,'CÓMO SE JUEGA');
@@ -3366,6 +3411,7 @@ MN.tipos=[ // id = tipo de héroe/esbirro del juego. h/e = config del héroe / d
  {id:'arquero',n:'Arquero',d:'Dispara flechas desde lejos y busca un ángulo libre.',h:()=>C.arquero,e:()=>C.esbirroA,ef:{arq:true}},
  {id:'escudo',n:'Escudero',d:'Mucha vida. Se planta entre el enemigo y sus arqueros.',h:()=>C.escudero,e:()=>C.esbirroE,ef:{esc:true}},
  {id:'jefe',n:'Héroe jefe',d:'Grande y fuerte. Aparece cada tanto en la Conquista.',h:()=>C.jefe,e:()=>C.esbirroJ,ef:{jefe:true},k:2.1},
+ {id:'jefeL',n:'Super lancero',d:'Lanza legendaria: su estocada atraviesa todo en línea. Dirige lanceros de élite.',h:()=>C.jefeL,e:()=>C.esbirroJL,ef:{jefe:true,lanza:true},k:2.1},
  {id:'jefeE',n:'Jefe escudero',d:'Enorme y muy resistente. Protege a sus arqueros.',h:()=>C.jefeE,e:()=>C.esbirroJE,ef:{jefe:true,esc:true},k:2.1},
  {id:'jugador',n:'The player',d:'Esquiva, hace dash, lanza dagas, se cura y aprende de tus ataques.',h:()=>C.jugador,e:null}
 ];
@@ -3753,7 +3799,7 @@ function actualizar(dt){TS.tick(dt,dr);if(!DG.activo()&&(CU.ajT=(CU.ajT||0)+dt)>
  else if(dr.esb){IN.aleteo=IN.canon=IN.canonSuelta=false;IN.nu=null;DG.melee(dt);}
  else{S.llamas(dr.firing);L.actualizar(dt,dr,ENT.lista(hs),IN.fire&&!K.cargando,chispa);if(IN.aleteo){IN.aleteo=false;A.usar();}A.actualizar(dt,dr,ENT.lista(hs),chispa);if(IN.canon){IN.canon=false;IN.cT=performance.now();K.usar();}if(IN.canonSuelta){IN.canonSuelta=false;const toque=performance.now()-(IN.cT||0)<C.canon.min*1000;if(toque&&(TS.morder(dr)||TS.encola())){K.cargando=false;K.t=0;S.cargaFin&&S.cargaFin();}else K.soltar(dr);}K.actualizar(dt,dr,ENT.lista(hs),chispa);if(IN.nu){TS.usarId(IN.nu);IN.nu=null;}}
  EV.tick(dt);ENT.tick(dt);
- if(cola>0&&!MN.tutPausa()){sp-=dt;if(sp<=0){hs.push(DG.activo()?Heroe(DG.nivel,hs.length,DG.grupo[hs.length]):Heroe(C.estado.oleada,hs.length,tipoHeroe()));cola--;sp=DG.activo()?1.1:1.6;}}
+ if(cola>0&&!MN.tutPausa()){sp-=dt;if(sp<=0){hs.push(DG.activo()?DG.elite(Heroe(DG.nivel,hs.length,DG.grupo[hs.length])):Heroe(C.estado.oleada,hs.length,tipoHeroe()));cola--;sp=DG.activo()?1.1:1.6;}}
  for(const e of es)e.actualizar(dt,dr,hs,chispa);
  PET.tick(dt);
  Rol.asigna();

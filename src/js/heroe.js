@@ -20,11 +20,11 @@ const Rol={R:380,
 // Micro-retroceso seco al recibir un golpe (velocidad px/s, se amortigua rápido en cada unidad; máx 200).
 function empuja(u,sx,sy,m){if(!u||u.espec||u.inv>0)return;const dx=u.x-sx,dy=u.y-sy,l=Math.hypot(dx,dy)||1;u.kx=(u.kx||0)+dx/l*m;u.ky=(u.ky||0)+dy/l*m*.8;const v=Math.hypot(u.kx,u.ky);if(v>200){u.kx*=200/v;u.ky*=200/v;}}
 function Heroe(oleada,i,tipo){
- const E=tipo==='jugador'?C.jugador:tipo==='escudo'?C.escudero:tipo==='jefeE'?C.jefeE:tipo==='jefe'?C.jefe:tipo==='lanza'?C.lancero:tipo==='arquero'?C.arquero:C.heroe,s=C.sala,vida=Math.round(E.vida*(1+E.subeVida*((oleada||1)-1))),dm=1+(E.subeDano===undefined?E.subeVida:E.subeDano)*((oleada||1)-1); // cada oleada: +10% de vida Y de daño
+ const E=tipo==='jugador'?C.jugador:tipo==='escudo'?C.escudero:tipo==='jefeE'?C.jefeE:tipo==='jefeL'?C.jefeL:tipo==='jefe'?C.jefe:tipo==='lanza'?C.lancero:tipo==='arquero'?C.arquero:C.heroe,s=C.sala,vida=Math.round(E.vida*(1+E.subeVida*((oleada||1)-1))),dm=1+(E.subeDano===undefined?E.subeVida:E.subeDano)*((oleada||1)-1); // cada oleada: +10% de vida Y de daño
  const h={dm,tipo:tipo||'soldado',x:s.x+s.w/2+((i||0)%3-1)*36,y:s.y+40,vida,vidaMax:vida,est:'persigue',t:0,flash:0,mov:false,face:-1,kx:0,ky:0,muerto:false,pu:null,huT:0,stT:0,slot:((i||0)%3-1)*14};
  h.fc=0;h.dano=(d,cont)=>{h.vida-=d;if(!cont){h.flash=.15;S.golpe();}else if(h.fc<=0){h.flash=.1;h.fc=.4;}}; // fuego continuo: parpadeo espaciado (si no, redibujaba el soldado cada cuadro = lag)
  h.actualizar=function(dt,dr0,fx,es){
-  h.fc=Math.max(0,h.fc-dt);let dr=dr0,sh=C.salaDe(h.y);
+  h.fc=Math.max(0,h.fc-dt);if(h.lz>0)h.lz-=dt;let dr=dr0,sh=C.salaDe(h.y);
   if(es&&es.length){let best=Math.hypot(dr0.x-h.x,dr0.y-h.y)+(C.salaDe(dr0.y)===sh?0:999);for(const e of es){if(e.muerto||e.ctl||e.desp>0)continue;const q=Math.hypot(e.x-h.x,e.y-h.y)+(C.salaDe(e.y)===sh?0:999);if(q<best-20){best=q;dr=e;}}} // ataca al más cercano: dragón o esbirro
   h.flash=Math.max(0,h.flash-dt);h.t+=dt;h.mov=false;const yAntes=h.y;
   const cx=s.x+s.w/2,a=C.salaDe(h.y),b=C.salaDe(dr.y);let mx=dr.x,my=dr.y,cerrada=false;
@@ -59,6 +59,9 @@ function Heroe(oleada,i,tipo){
    if(h.t>=E.alza){h.est='tajo';h.t=0; // el golpe cae al empezar el tajo: alcanza lo que esté delante
     if(h.pu){if(h.pu.hp>0){const sd=!DG.defiende(h.pk);h.pu.sd=sd;h.pu.hp-=E.dano*h.dm*(C.esJ(h.tipo)?2:1)*(sd?3:1);h.pu.fl=.2;S.choque();}h.pu=null;}
     else if(E.flecha){if(a===b){const l=Math.hypot(dx,dy)||1;flechas.push({x:h.x+h.face*12,y:h.y,vx:dx/l*E.flecha,vy:dy/l*E.flecha,t:0,d:E.dano*h.dm,sa:a});}}
+    else if(h.tipo==='jefeL'){const an=h.aim||0,ux=h.face*Math.cos(an),uy=Math.sin(an);h.lz=.32;S.choque&&S.choque(); // estocada perforante: todo lo que esté en la línea de la lanza
+     for(const u of[dr0,...(es||[])]){if(!u||u.muerto||u.espec||u.desp>0||u.ctl&&u!==dr0||!DG.misma(h,u))continue;const rx=u.x-h.x,ry=(u.y-12)-(h.y-12),al=rx*ux+ry*uy,pe=Math.abs(-rx*uy+ry*ux);
+      if(al>-8&&al<E.alcance+34&&pe<E.ancho){u.dano(E.dano*h.dm);empuja(u,h.x,h.y,180);fx(u.x,u.y-20);}}}
     else if(DG.misma(h,dr)&&Math.hypot(dx,dy)<E.alcance+C.dragon.r*.5&&dx*h.face>-12){dr.dano(E.dano*h.dm);empuja(dr,h.x,h.y,C.esJ(h.tipo)?150:E.dano>16?120:100);fx(dr.x,dr.y-20);}}
   }else if(h.est==='tajo'){if(h.t>=E.tajo){h.est='recupera';h.t=0;}}
   else if(h.est==='recupera'){if(h.t>=E.recupera){h.est='persigue';h.t=0;}}
@@ -67,9 +70,14 @@ function Heroe(oleada,i,tipo){
   const x0=h.x,y0=h.y;h.x=Math.max(s.x+E.r,Math.min(s.x+s.w-E.r,h.x));h.y=Math.max(s.y+E.r+10,Math.min(s.y+s.h-E.r,h.y));C.chocar(h,yAntes);Pos.piso(h,yAntes);
   if(h.slam>0){h.slam-=dt;if((Math.abs(h.x-x0)>.5||Math.abs(h.y-y0)>.5)&&Math.hypot(h.kx,h.ky)>90){const v=Math.hypot(h.kx,h.ky);h.slam=0;h.dano(C.aleteo.choque*Math.max(.7,Math.min(1.5,v/420))*(h.slamM||1));h.est='persigue';h.t=-C.aleteo.aturdeChoque;h.kx=h.ky=0;S.choque();}} // Aleteo: si el viento lo estrella contra un muro, daño extra y aturdido más tiempo
  };
- h.dibujar=function(g){if(h.muerto)return;if(h.alz>.5){g.save();g.translate(0,-h.alz);D.heroe(g,h);g.restore();}else D.heroe(g,h);
+ h.dibujar=function(g){if(h.muerto)return;
+  if(h.elite){g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(h.x,h.y+4,2,h.x,h.y+4,22);gl.addColorStop(0,'rgba(255,200,80,.45)');gl.addColorStop(1,'rgba(255,170,40,0)');g.fillStyle=gl;g.beginPath();g.ellipse(h.x,h.y+4,22,9,0,0,7);g.fill();g.restore();} // lancero de élite: aura dorada a los pies
+  if(h.alz>.5){g.save();g.translate(0,-h.alz);D.heroe(g,h);g.restore();}else D.heroe(g,h);
   if(h.carga){g.save();g.translate(h.x+(h.face>0?-13:13),h.y-20);g.fillStyle='#8a5a2a';g.beginPath();g.arc(0,0,7.5,0,7);g.fill();g.strokeStyle='#4a2f18';g.lineWidth=1.5;g.stroke();D.moneda(g,0,-1,1.2);g.restore();}
-  const jf=C.esJ(h.tipo),w=jf?46:28,y0=jf?h.y-84:h.y-60;rr(g,h.x-w/2,y0,w,jf?7:5,2.5,'#1d1a22','#000',.8);rr(g,h.x-w/2+1,y0+1,(w-2)*Math.max(0,h.vida/h.vidaMax),jf?5:3,1.5,jf?'#e0a824':C.col.heroe);}; // mini barra sobre la cabeza
+  if(h.lz>0&&h.tipo==='jefeL'){const an=h.aim||0,ux=h.face*Math.cos(an),uy=Math.sin(an),q=h.lz/.32,L=(C.jefeL.alcance+34)*(1.15-q*.4),ox=h.x+ux*40,oy=h.y-14+uy*40;g.save();g.globalCompositeOperation='lighter';g.lineCap='round';
+   g.strokeStyle='rgba(90,170,255,'+(.55*q)+')';g.lineWidth=16*q+2;g.beginPath();g.moveTo(ox,oy);g.lineTo(ox+ux*L,oy+uy*L);g.stroke();g.strokeStyle='rgba(235,248,255,'+(.9*q)+')';g.lineWidth=4*q+1;g.beginPath();g.moveTo(ox,oy);g.lineTo(ox+ux*L,oy+uy*L);g.stroke();
+   g.fillStyle='rgba(200,235,255,'+q+')';g.beginPath();g.moveTo(ox+ux*(L+14),oy+uy*(L+14));g.lineTo(ox+ux*L-uy*8,oy+uy*L+ux*8);g.lineTo(ox+ux*L+uy*8,oy+uy*L-ux*8);g.closePath();g.fill();g.restore();} // la estocada se ve como una lanza de energía
+  const jf=C.esJ(h.tipo),w=jf?46:28,y0=jf?h.y-84:h.y-60;rr(g,h.x-w/2,y0,w,jf?7:5,2.5,'#1d1a22','#000',.8);rr(g,h.x-w/2+1,y0+1,(w-2)*Math.max(0,h.vida/h.vidaMax),jf?5:3,1.5,jf||h.elite?'#e0a824':C.col.heroe);}; // mini barra sobre la cabeza
  MN.visto('h',h.tipo);if(tipo==='jugador')JU.ajusta(h);
  return h;
 }

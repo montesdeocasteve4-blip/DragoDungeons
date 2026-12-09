@@ -617,3 +617,12 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Reglas (C.cq en dungeon.js): se desbloquea en la oleada 8 (aviso "¡CONQUISTA desbloqueada!"; quien ya la jugó la conserva); tras entrar se recarga 5 oleadas (C.gem.cqProx); solo se entra sin héroes vivos. Con la Conquista lista, la pausa entre oleadas dura 6 s (antes 3).
 - Panel rediseñado: escena de noche con la entrada de tu mazmorra y héroes marchando, pestañas de nivel, ficha del jefe con premio, 3 pasos, marcador y botón principal que dice por qué no está disponible si aún no se puede.
 - Los avisos centrales bajaron un poco (y=142) para no tapar el botón.
+
+## Conquista nivel 3: SUPER LANCERO (hecho)
+- Idea del usuario: jefe "super lancero" con la skin del lancero muy mejorada y una lanza notablemente más fuerte; compañeros, todos lanceros y más poderosos.
+- Jefe jefeL (C.jefeL): armadura y casco dorados, capa y penacho morados, lanza legendaria dorada con brillo azul. Su estocada atraviesa todo en línea (lanza de energía azul).
+- Nivel 3: jefe + 10 lanceros de élite (aura dorada, barra dorada, vida x1.7, daño x1.5). Premio 8 gemas.
+- Las tres formas: esbirro (C.esbirroJL), cadáver con ropa dorada/lanza legendaria, preso (vel x1.5). Bestiario, almacén y stats.
+- Arreglado: los héroes no se veían en Conquista (línea de dibujo comentada por error).
+- Sugerencias de Claude (no aprobadas): valores (vida 1100, daño 26, alcance 132), élite x1.7/x1.5, 8 gemas, preso vel x1.5.
+- Sugerencias de Claude (ideas de salas, no aprobadas): forja/armería, enfermería, biblioteca de hechizos, cripta de almas, sala de trampas, bóveda del tesoro, nido de crías, altar de gemas.

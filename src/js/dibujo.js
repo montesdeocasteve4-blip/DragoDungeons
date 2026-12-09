@@ -549,6 +549,7 @@ function drawLancero(ctx, h) {
     // eye
     ctx.fillStyle = '#1b1b1b'; ctx.fillRect(2, -10, 1.6, 2);
     // spear arm: thrust (empuje) depends on attack phase
+    if (h.sinLanza) { ctx.restore(); return; } // el super lancero dibuja su propia lanza
     const Q = C.lancero;
     let off = 0, ang = h.aim == null ? -0.1 : h.aim; // la lanza apunta al enemigo (h.aim)
     if (h.state === 'windup') off = -6 * Math.min(1, h.st / Q.alza);
@@ -582,7 +583,7 @@ D.destello=function(g,x,y,k,w,h,fn,t){const sc=g.getTransform().a,W=Math.ceil(w*
  c.setTransform(k*sc,0,0,k*sc,W/2,H/2);fn(c);
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=Math.floor(t*24)%2?'rgba(255,255,255,.85)':'rgba(255,70,50,.6)';c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
  g.drawImage(o,0,0,W,H,x-w*k/2,y-h*k/2,w*k,h*k);};
-function dibH(t){return t==='jugador'?drawJugador:t==='jefeE'?drawJefeEscudero:t==='escudo'?drawEscudero:t==='jefe'?drawJefe:t==='lanza'?drawLancero:t==='arquero'?drawArquero:drawSoldier;}
+function dibH(t){return t==='jugador'?drawJugador:t==='jefeE'?drawJefeEscudero:t==='jefeL'?drawJefeLancero:t==='escudo'?drawEscudero:t==='jefe'?drawJefe:t==='lanza'?drawLancero:t==='arquero'?drawArquero:drawSoldier;}
 // Escudero: mismo cuerpo chibi que soldado, lancero y arquero (cabeza grande, ojo, mejilla), con túnica naranja, gorro de cuero con banda de acero, escudo redondo y daga.
 // Ataque: ALZA = sube el escudo y se cubre (la daga se echa atrás); TAJO = asoma la daga con una puñalada rápida; RECUPERA = baja el escudo.
 function drawEscudero(ctx,h){
@@ -665,6 +666,37 @@ function drawJefe(ctx,h){
  ctx.beginPath();ctx.ellipse(-2,-21.4,5,2.6,-.5,0,7);ctx.fillStyle='#ff3f5e';ctx.fill();ctx.strokeStyle='#8f1e30';ctx.lineWidth=.9;ctx.stroke(); // penacho
  ctx.restore();}
 // Jefe escudero (nivel 2): el Escudero en versión épica y más grande (k=2.1): capa azul acero, yelmo de acero con cresta, hombreras plateadas con filo dorado, emblema dorado en el pecho y escudo con aro dorado, pincho y gema.
+// SUPER LANCERO (nivel 3 de la Conquista): el lancero con capa morada, armadura dorada, yelmo con cresta y una LANZA LEGENDARIA (asta dorada, alas y hoja de energía azul).
+function drawJefeLancero(ctx,h){
+ const moving=Math.hypot(h.vx,h.vy)>8,bob=moving?Math.abs(Math.sin(h.t*10))*1.5:0,sw=Math.sin(h.t*6)*.8;
+ const tr=()=>{ctx.translate(h.x,h.y);ctx.scale(h.face,1);ctx.translate(0,-bob);};
+ ctx.save();tr();ctx.beginPath();ctx.moveTo(-5,-7);ctx.lineTo(5,-7);ctx.lineTo(9+sw,10);ctx.lineTo(4,8);ctx.lineTo(0,11.5);ctx.lineTo(-5,8);ctx.lineTo(-9-sw,10);ctx.closePath();
+ ctx.fillStyle='#4a2a6a';ctx.fill();ctx.strokeStyle='#22103a';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(-4,-6,2,10);ctx.restore(); // capa morada
+ const p=Object.create(h);p.sinLanza=true;drawLancero(ctx,p);
+ ctx.save();tr();
+ ctx.beginPath();ctx.roundRect(-5.6,-4.6,11.2,7.4,2.6);ctx.fillStyle='#e0a824';ctx.fill();ctx.strokeStyle='#8f640c';ctx.lineWidth=.9;ctx.stroke(); // peto dorado
+ ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(-4.2,-3.8,2,4);ctx.fillStyle='#3a8cf0';ctx.beginPath();ctx.moveTo(0,-3.4);ctx.lineTo(1.8,-.6);ctx.lineTo(0,1.8);ctx.lineTo(-1.8,-.6);ctx.closePath();ctx.fill();ctx.strokeStyle='#14447f';ctx.lineWidth=.6;ctx.stroke(); // gema azul
+ for(const sx of[-6.6,6.6]){ctx.beginPath();ctx.arc(sx,-4.4,3.2,0,7);ctx.fillStyle='#e0a824';ctx.fill();ctx.strokeStyle='#8f640c';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse(sx-.8,-5.4,1.1,.6,-.4,0,7);ctx.fill();} // hombreras
+ ctx.beginPath();ctx.arc(0,-12.4,6.2,Math.PI,0);ctx.fillStyle='#e0a824';ctx.fill();ctx.strokeStyle='#8f640c';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#b8860f';ctx.fillRect(-6.2,-12.8,12.4,1.9); // yelmo dorado
+ ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.ellipse(-2.2,-16,2,.9,-.4,0,7);ctx.fill();
+ ctx.beginPath();ctx.moveTo(-3,-17.8);ctx.lineTo(0,-24.5);ctx.lineTo(3,-17.8);ctx.closePath();ctx.fillStyle='#f6d060';ctx.fill();ctx.strokeStyle='#8f640c';ctx.lineWidth=.8;ctx.stroke(); // cresta en punta
+ ctx.beginPath();ctx.moveTo(-.6,-22);ctx.quadraticCurveTo(-6,-30,-14,-24+sw);ctx.quadraticCurveTo(-7,-24,-1.5,-19);ctx.closePath();ctx.fillStyle='#8a4ad0';ctx.fill();ctx.strokeStyle='#3a1a6a';ctx.lineWidth=.8;ctx.stroke(); // penacho morado
+ // LANZA LEGENDARIA
+ const Q=C.jefeL,st=h.st||0;let off=0,ang=h.aim==null?-0.1:h.aim;
+ if(h.state==='windup')off=-8*Math.min(1,st/Q.alza);else if(h.state==='swing')off=-8+20*Math.min(1,st/Q.tajo);else if(h.state==='recover')off=12-12*Math.min(1,st/Q.recupera);else if(moving)ang+=Math.sin(h.t*10)*.05;
+ ctx.translate(4,1);ctx.rotate(ang);ctx.translate(off,0);
+ ctx.fillStyle='#d4a020';ctx.fillRect(-10,-1.4,50,2.8);ctx.strokeStyle='#8f640c';ctx.lineWidth=.7;ctx.strokeRect(-10,-1.4,50,2.8); // asta dorada
+ ctx.fillStyle='#5a3a1c';for(const x of[-2,8,18])ctx.fillRect(x,-1.6,2.2,3.2); // tiras de cuero
+ ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-9,-1.1,48,.8);
+ ctx.beginPath();ctx.arc(-10.5,0,2,0,7);ctx.fillStyle='#e0a824';ctx.fill();ctx.strokeStyle='#8f640c';ctx.stroke(); // regatón
+ ctx.fillStyle='#c0392b';ctx.beginPath();ctx.moveTo(35,1);ctx.quadraticCurveTo(33,7+sw,30,9);ctx.lineTo(33,9);ctx.quadraticCurveTo(36,6,37,1);ctx.closePath();ctx.fill(); // cinta roja
+ for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(38,0);ctx.lineTo(36,s*6.5);ctx.lineTo(41.5,s*2.2);ctx.closePath();ctx.fillStyle='#e0a824';ctx.fill();ctx.strokeStyle='#8f640c';ctx.lineWidth=.7;ctx.stroke();} // alas de la guarda
+ ctx.save();ctx.globalCompositeOperation='lighter';const gl=ctx.createRadialGradient(48,0,1,48,0,11);gl.addColorStop(0,'rgba(120,190,255,.7)');gl.addColorStop(1,'rgba(60,140,255,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.ellipse(48,0,12,7,0,0,7);ctx.fill();ctx.restore(); // brillo de energía
+ ctx.beginPath();ctx.moveTo(40,0);ctx.quadraticCurveTo(44,-4.4,49,-2.6);ctx.lineTo(57,0);ctx.lineTo(49,2.6);ctx.quadraticCurveTo(44,4.4,40,0);ctx.closePath();ctx.fillStyle='#eaf6ff';ctx.fill();ctx.strokeStyle='#2a6ad0';ctx.lineWidth=.9;ctx.stroke(); // hoja
+ ctx.strokeStyle='#7ab8ff';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(42,0);ctx.lineTo(55,0);ctx.stroke();
+ ctx.fillStyle='#f2c8a0';ctx.fillRect(-1.5,-2,4,4); // mano
+ if(h.state==='swing'){ctx.strokeStyle='rgba(200,235,255,.8)';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(14-off,0);ctx.lineTo(36-off,0);ctx.moveTo(18-off,-3.5);ctx.lineTo(38-off,-3.5);ctx.moveTo(18-off,3.5);ctx.lineTo(38-off,3.5);ctx.stroke();}
+ ctx.restore();}
 function drawJefeEscudero(ctx,h){
  const moving=Math.hypot(h.vx,h.vy)>8,bob=moving?Math.abs(Math.sin(h.t*10))*1.5:0,sw=Math.sin(h.t*6)*.8,st=h.st||0;
  let up=0;if(h.state==='windup')up=Math.min(1,st/.3);else if(h.state==='swing')up=1;else if(h.state==='recover')up=1-Math.min(1,st/.6);
@@ -692,11 +724,11 @@ D.heroe=function(g,h){ // h.est del juego → fase del soldado; los pies quedan 
  p.state={persigue:'walk',alza:'windup',tajo:'swing',recupera:'recover'}[h.est];p.st=h.t;
  if(h.flash>0)D.destello(g,h.x+(Math.random()-.5)*3,h.y-12*k,k,jf?150:100,jf?110:70,c=>dib(c,p),h.t);
  else{ // sprite en caché por pose (tipo, estado, fase de la animación, aim): se dibuja una vez y luego solo drawImage
-  const Z=Math.max(1,Math.min(3,Math.round(g.getTransform().a*k*2)/2)),N=h.tipo==='jefe'||h.tipo==='jefeE'?32:16,P=N===32?Math.PI:Math.PI/5,mov=!!h.mov,w=p.state==='walk';
+  const Z=Math.max(1,Math.min(3,Math.round(g.getTransform().a*k*2)/2)),N=C.esJ(h.tipo)?32:16,P=N===32?Math.PI:Math.PI/5,mov=!!h.mov,w=p.state==='walk';
   const b=w?(mov?Math.floor((((h.t%P)+P)%P)/P*N):0):Math.max(-13,Math.min(40,Math.floor(h.t*25))),aim=h.aim==null?'n':Math.round(h.aim*8),key=h.tipo+'|'+p.state+'|'+mov+'|'+b+'|'+aim+'|'+Z+(h.pot?'|'+h.pot.full+h.pot.p30+h.pot.vel+(h.pot.rev||0):''),M=D._hs=D._hs||{};let c=M[key];
-  if(!c){const W=78,H=64,tt=w?(b+.5)*P/N:(b+.5)/25;c=document.createElement('canvas');c.width=Math.ceil(W*Z);c.height=Math.ceil(H*Z);const q=c.getContext('2d');q.scale(Z,Z);q.translate(20,32);
+  if(!c){const W=h.tipo==='jefeL'?100:78,H=64,tt=w?(b+.5)*P/N:(b+.5)/25;c=document.createElement('canvas');c.width=Math.ceil(W*Z);c.height=Math.ceil(H*Z);const q=c.getContext('2d');q.scale(Z,Z);q.translate(20,32);
    const pp=Object.create(h);pp.x=0;pp.y=0;pp.face=1;pp.vx=mov?20:0;pp.vy=0;pp.state=p.state;pp.t=tt;pp.st=tt;pp.aim=h.aim==null?null:aim/8;dib(q,pp);M[key]=c;}
-  g.save();g.translate(h.x,h.y-12*k);g.scale(h.face*k,k);g.drawImage(c,-20,-32,78,64);g.restore();}
+  g.save();g.translate(h.x,h.y-12*k);g.scale(h.face*k,k);g.drawImage(c,-20,-32,h.tipo==='jefeL'?100:78,64);g.restore();}
 };
 D.mira=function(g,d){ // flechita tenue: hacia dónde dispara
  g.save();g.translate(d.x+d.dirX*52,d.y-12+d.dirY*34);g.rotate(Math.atan2(d.dirY,d.dirX));g.globalAlpha=.55;g.fillStyle='#fff3c8';g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1.2;

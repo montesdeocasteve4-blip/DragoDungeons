@@ -2,9 +2,10 @@
 // Los héroes avanzan sala por sala rompiendo puertas. Controlas a un esbirro de la sala donde pelean; en la última sala, al dragón (con mini intro de jefe).
 // No toca tu progreso real, salvo el cuerpo del héroe jefe (una sola vez). Gemas rojas al vencer; la tienda vende poción maldita y veneno.
 const DG={total:0,kd:1,home:{x:0,y:0},ti:0,tiMax:8.4,tj:0,tjMax:3.6,fh:null,jefeVisto:false,gemas:5,nivel:3,jefeNuevo:false};
-DG.niveles=[{n:'NIVEL 1',t:'HÉROE JEFE',jefe:'jefe',niv:3,hp:600,g:['soldado','escudo','lanza','arquero','soldado','lanza','arquero','soldado','lanza','arquero','jefe']},{n:'NIVEL 2',t:'JEFE ESCUDERO',jefe:'jefeE',niv:6,hp:900,g:['jefeE','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero']}]; // el jefe va delante y, detrás, los arqueros
+DG.niveles=[{n:'NIVEL 1',t:'HÉROE JEFE',jefe:'jefe',niv:3,hp:600,g:['soldado','escudo','lanza','arquero','soldado','lanza','arquero','soldado','lanza','arquero','jefe']},{n:'NIVEL 2',t:'JEFE ESCUDERO',jefe:'jefeE',niv:6,hp:900,g:['jefeE','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero','arquero']},{n:'NIVEL 3',t:'SUPER LANCERO',jefe:'jefeL',niv:9,hp:1200,gem:8,elite:true,g:['jefeL','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza','lanza']}]; // el jefe va delante y, detrás, los arqueros
 DG.mapa=0;DG.grupo=DG.niveles[0].g;
 DG.activo=()=>C.modo==='conquista';
+DG.elite=h=>{const q=DG.niveles[DG.mapa];if(DG.activo()&&q.elite&&h.tipo==='lanza'){h.vida=h.vidaMax=Math.round(h.vidaMax*1.7);h.dm*=1.5;h.elite=1;}return h;}; // nivel 3: lanceros de élite (más vida y daño, aura dorada)
 // Disponibilidad: se desbloquea en la oleada C.cq.desde; tras jugarla se recarga C.cq.cada oleadas (C.gem.cqProx); solo se entra sin héroes vivos (entre oleadas).
 C.cq={desde:8,cada:5};
 DG.desbl=()=>Math.max(C.gem.maxOla||0,C.estado.oleada)>=C.cq.desde||MN.cq().v+MN.cq().d>0;
@@ -15,7 +16,7 @@ DG.motivo=()=>!DG.desbl()?'se desbloquea en la oleada '+C.cq.desde:DG.faltan()>0
 DG.esbJ=()=>!!(typeof dr!=='undefined'&&dr&&dr.esb&&!dr.espec); // botones de esbirro (espada) en vez de los del dragón
 DG.sacude=()=>est==='jefe'&&DG.tj>1.3&&DG.tj<2.9?(Math.random()-.5)*7:TS.sac>0?(Math.random()-.5)*TS.sac*12:0;
 DG.misma=(a,b)=>!DG.activo()||C.salaDe(a.y)===C.salaDe(b.y); // en la Conquista nadie golpea a través de una puerta cerrada
-DG.preparar=function(){DG.nivel=DG.niveles[DG.mapa].niv;const hp=DG.niveles[DG.mapa].hp;C.puertas=C.divs.map(()=>({hp,max:hp,fl:0}));dr.espec=true;dr.ce=null;DG.home={x:dr.x,y:dr.y};cola=DG.grupo.length;sp=1;DG.jefeVisto=false;DG.total=0;DG.fh=null;DG.jefeNuevo=false;};
+DG.preparar=function(){DG.nivel=DG.niveles[DG.mapa].niv;DG.gemas=DG.niveles[DG.mapa].gem||5;const hp=DG.niveles[DG.mapa].hp;C.puertas=C.divs.map(()=>({hp,max:hp,fl:0}));dr.espec=true;dr.ce=null;DG.home={x:dr.x,y:dr.y};cola=DG.grupo.length;sp=1;DG.jefeVisto=false;DG.total=0;DG.fh=null;DG.jefeNuevo=false;};
 DG.reparte=function(){const E=C.estado,n=E.salas,cnt=r=>E.ord.filter(o=>o===r).length;
  for(let i=E.esb-1;i>=0;i--){if(E.ord[i]>0&&E.ord[i]<n)continue; // ord 0 y -1 = sala del dragón: se reparten por las otras
   if(n<2){E.ord.splice(i,1);E.tip.splice(i,1);E.niv.splice(i,1);E.asc.splice(i,1);E.lk.splice(i,1);E.esb--;continue;} // una sola sala: el dragón pelea solo
@@ -194,7 +195,7 @@ DG.jefeDibujar=function(g,tt){const W=C.W,H=C.H,bar=Math.min(1,tt/.5)*60,sal=Mat
   g.font='13px '+FT;g.lineWidth=4;g.fillStyle='#ffe2b0';g.strokeText('Guardián de la mazmorra',0,22);g.fillText('Guardián de la mazmorra',0,22);g.restore();}};
 DG.finDibujar=function(g){const v=est==='victoria';g.fillStyle='rgba(20,16,28,.72)';g.fillRect(0,0,C.W,C.H);g.textAlign='center';g.fillStyle=v?'#ffe27a':'#fff';
  g.font='30px '+FT;g.fillText(v?'¡MAZMORRA DEFENDIDA!':'EL DRAGÓN HA CAÍDO',C.W/2,270);g.font='16px '+FT;g.fillStyle='#fff';
- if(v){g.fillStyle='#ffd8dc';D.gema(g,C.W/2-48,314,1.3);g.fillText('+'+DG.total+' gemas rojas',C.W/2+8,320);if(DG.jefeNuevo){g.fillStyle='#ffe27a';g.fillText(DG.jefeNuevo==='jefeE'?'¡Cayó el jefe escudero! Su cuerpo te espera':'¡Cayó el héroe jefe! Su cuerpo te espera',C.W/2,358);g.fillText('en tu mazmorra',C.W/2,380);}if(DG.nuevaTienda){g.fillStyle='#ffd8dc';g.fillText('¡Tienda de gemas desbloqueada!',C.W/2,DG.jefeNuevo?412:358);}}
+ if(v){g.fillStyle='#ffd8dc';D.gema(g,C.W/2-48,314,1.3);g.fillText('+'+DG.total+' gemas rojas',C.W/2+8,320);if(DG.jefeNuevo){g.fillStyle='#ffe27a';g.fillText(({jefeE:'¡Cayó el jefe escudero! Su cuerpo te espera',jefeL:'¡Cayó el super lancero! Su cuerpo te espera'}[DG.jefeNuevo]||'¡Cayó el héroe jefe! Su cuerpo te espera'),C.W/2,358);g.fillText('en tu mazmorra',C.W/2,380);}if(DG.nuevaTienda){g.fillStyle='#ffd8dc';g.fillText('¡Tienda de gemas desbloqueada!',C.W/2,DG.jefeNuevo?412:358);}}
  else{g.fillText('Los héroes saquearon tu tesoro',C.W/2,320);}
  g.fillStyle='#fff';if(t-tFin>3)g.fillText('Toca para volver a tu mazmorra',C.W/2,450);};
 // ===== Panel de modos =====
@@ -220,7 +221,7 @@ DM.tocar=function(x,y){const p={x,y};if(dentro(p,DM.bCerrar)||x<10||x>350||y<30|
  if(!DG.activo())pestanasR(DG.niveles.length,200).forEach((b,i)=>{if(dentro(p,b)&&DG.mapa!==i){DG.mapa=i;CONF.k=null;}});
  if(dentro(p,DM.bAccion)){if(DG.activo()){if(conf2('cqs','Toca otra vez: sales SIN terminar'))DG.salir();}else if(!DG.lista()||!DG.libre())aviso={txt:'Conquista: '+DG.motivo(),t:2};else if(conf2('cqe','Toca otra vez para empezar la Conquista'))DG.entrar();}};
 // Panel MODOS: pestañas de nivel, ficha del jefe con premio, pasos numerados, marcador y botón grande (doble toque).
-DM.dibujar=function(g,t){const E=C.estado,dun=DG.activo(),q=DG.niveles[DG.mapa],n2=DG.mapa===1,got=n2?C.gem.jefeE:C.gem.jefe,ok=dun||(DG.lista()&&DG.libre());
+DM.dibujar=function(g,t){const E=C.estado,dun=DG.activo(),q=DG.niveles[DG.mapa],n2=DG.mapa===1,got=!!C.gem[q.jefe],ok=dun||(DG.lista()&&DG.libre());
  g.fillStyle='rgba(10,8,14,.84)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:578},'CONQUISTA',dun?'Estás en plena Conquista':'Asalta tu propia mazmorra');
  if(DM.pg){g.beginPath();g.roundRect(28,90,304,380,12);g.fillStyle='#2a1c2e';g.fill();DM.dibujarPg(g,t);btn(g,DM.bPart,{txt:'VOLVER',col:['#9a8ab0','#6a5a88','#2a1f44']});botonX(g,DM.bCerrar);avisoPanel(g);return;}
  // escena: noche, bosque y la entrada de tu mazmorra; los héroes marchan hacia ella
@@ -242,7 +243,7 @@ DM.dibujar=function(g,t){const E=C.estado,dun=DG.activo(),q=DG.niveles[DG.mapa],
  fx(g,q.t,148,A.y+22,'#ffd8dc',13,'left',null,FT2);
  [['Héroes',q.g.length+' (nivel '+q.niv+')'],['Puertas',q.hp+' de vida c/u'],['Tú tienes',E.esb+' esbirro'+(E.esb===1?'':'s')]].forEach((r,i)=>{fx(g,r[0],148,A.y+42+i*16,'#bfb0c8',9,'left');fx(g,r[1],326,A.y+42+i*16,'#f4e6e8',10,'right');});
  g.beginPath();g.roundRect(144,A.y+88,184,28,9);g.fillStyle='rgba(255,255,255,.07)';g.fill();fx(g,'PREMIO',152,A.y+106,'#ffe27a',8,'left',null,FT2);
- D.gema(g,202,A.y+101,.8);fx(g,'+'+DG.gemas,212,A.y+106,'#ff9aa8',11,'left');
+ D.gema(g,202,A.y+101,.8);fx(g,'+'+(q.gem||5),212,A.y+106,'#ff9aa8',11,'left');
  fx(g,got?'jefe: ya es tuyo':'+ cuerpo del jefe',322,A.y+106,got?'#9adf8a':'#ffe27a',8.5,'right');
  // cómo se juega (3 pasos)
  UI.titulo(g,24,380,'CÓMO SE JUEGA');
