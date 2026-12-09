@@ -646,3 +646,4 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Curación +10/s (fija) en su cuarto Y en la sala a la que está pegado (dragón y esbirros); HUD "Árbol: +10 vida/s" mientras te cura.
 - Panel: escena nocturna del árbol, tarjetas de vida extra y curación, tarjeta grande con la FRUTA brillando y su valor cuando está lista (o brote creciendo con tiempo y barra), mejoras en cuadrícula 2x2 con niveles.
 - Fruta rediseñada (pedido del usuario: se veía rara): melocotón dorado con rabito, hoja, surco, rubor, brillo y destellos; sin rayos girando.
+- Ajuste (usuario: el árbol se veía medio transparente y la fruta muy fuerte): menos halo, rayos, vetas y brillo de lianas/flores; sin lianas sobre el tronco; fruta más pequeña, colores más suaves y brillo leve.
