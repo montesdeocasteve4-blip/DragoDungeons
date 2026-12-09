@@ -31,12 +31,13 @@ ARB.tick=function(dt){ARB.descubre(dt);const q=ARB.q();ARB.fx.forEach(f=>f.t+=dt
  for(const e of es)if(!e.muerto&&!e.ctl&&e.vida>0&&e.vida<e.vidaMax&&ARB.cubre(q,e)){e.vida=Math.min(e.vidaMax,e.vida+hp);curo=true;}
  if(curo&&ARB.cT>=1){ARB.cT=0;if(ARB.curando)txs.push({x:dr.x,y:dr.y-70,t:0,txt:'+'+ARB.cura(q),vida:1});}};
 ARB.rEat=100;ARB.al=1;
-ARB.comer=function(q){const v=q.f;q.f=0;q.p=0;q.b+=v;q.n++;q.g=0;dr.vidaMax=ARB.vmax();dr.vida=q.a?dr.vidaMax:Math.min(dr.vidaMax,dr.vida+v);
+ARB.precio=(id,lv)=>{const M=C.arb.mej[id];return Math.round(M.base*Math.pow(M.sube,lv)/10)*10;}; // sube poco a poco (exponencial)
+ARB.comer=function(q){if(!dr||dr.esb||dr.espec){aviso={txt:'Solo el dragón puede comer la fruta',t:1.8};return;}const v=q.f;q.f=0;q.p=0;q.b+=v;q.n++;q.g=0;dr.vidaMax=ARB.vmax();dr.vida=Math.min(dr.vidaMax,dr.vida+v+dr.vidaMax*Math.min(1,C.arb.alienSube*q.a));
  ARB.fx.push({t:0,x:dr.x,y:dr.y});txs.push({x:dr.x,y:dr.y-86,t:0,txt:'+'+v+' vida máx',vida:1});
  aviso={txt:'¡Fruta divina! Vida máxima +'+v+' → '+Math.round(dr.vidaMax),t:3.4};S.pocion&&S.pocion();S.moneda&&S.moneda();C.guardar();};
 ARB.mejorar=function(id){const q=C.estado.arb,M=C.arb.mej[id];if(!q)return;const lv=ARB.nv(q,id);
  if(lv>=M.max){aviso={txt:M.n+': ya está al máximo',t:1.6};return;}
- const c=M.costo[lv];if(C.estado.oro<c){aviso={txt:'Te falta oro: '+(c-C.estado.oro),t:1.6};return;}
+ const c=ARB.precio(id,lv);if(C.estado.oro<c){aviso={txt:'Te falta oro: '+(c-C.estado.oro),t:1.6};return;}
  C.estado.oro-=c;ARB.setNv(q,id,lv+1);S.sala&&S.sala();C.guardar();aviso={txt:M.n+' nivel '+(lv+1),t:2};};
 // Descubrimiento: avisa una sola vez cuando ya te alcanza para construir cada sala (y marca el Menú con !). "vs" = ya viste esa sala en el panel.
 ARB.nuevas=()=>C.salasExtra.some(o=>{const c=o.costo();return c!==null&&C.estado.oro>=c&&!((MN.d().vs||{})[o.id]);});
@@ -193,15 +194,16 @@ ARB.desc=(q,id)=>{const lv=ARB.nv(q,id),M=C.arb.mej[id],mx=lv>=M.max;
  if(id==='crec')return'Fruta cada '+ARB.mmss(ARB.intervalo(q))+(mx?'':' → '+ARB.mmss(C.arb.interv*Math.pow(C.arb.crecF,q.c+1)));
  if(id==='jugo'){const r=ARB.rango(q),r2=ARB.rango(q,q.j+1);return'Fruta '+r[0]+'-'+r[1]+(mx?' vida máx':' → '+r2[0]+'-'+r2[1]);}
  if(id==='savia')return'Cura '+ARB.cura(q)+'/s'+(mx?'':' → '+ARB.cura(q,q.h+1)+'/s');
- return'Comer fruta te cura todo';};
+ return'Comer cura '+Math.round(Math.min(1,C.arb.alienSube*q.a)*100)+'%'+(mx?'':' → '+Math.round(Math.min(1,C.arb.alienSube*(q.a+1))*100)+'%');};
 ARB.icono=(g,id,x,y)=>{({crec:()=>{g.strokeStyle='#d8fff0';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(x,y+7);g.lineTo(x,y-5);g.moveTo(x,y);g.lineTo(x-6,y-5);g.moveTo(x,y-3);g.lineTo(x+6,y-7);g.stroke();},
  jugo:()=>ARB.fruta(g,x,y+1,.42,performance.now()/1000),savia:()=>MN.corazon(g,x,y+1,1.4,'#7dff8a'),
  alien:()=>{g.strokeStyle='#d8fff0';g.lineWidth=2;g.lineCap='round';for(const a of[-.5,0,.5]){g.beginPath();g.moveTo(x-8,y+a*10);g.bezierCurveTo(x-3,y-4+a*10,x+2,y+4+a*10,x+8,y+a*10);g.stroke();}}})[id]();};
 ARB.tocar=function(x,y){const p={x,y},q=C.estado.arb;if(!q){ARB.cerrar();return;}
  if(dentro(p,CA.bCerrar)||x<10||x>350||y<30||y>630){ARB.cerrar();return;}
- if(C.estado.arb.f<=0&&dentro(p,ARB.bPt)){MI.usar('arb');return;}
+ if(q.f>0&&dentro(p,ARB.bRec)){ARB.comer(q);return;}
+ if(q.f<=0&&dentro(p,ARB.bPt)){MI.usar('arb');return;}
  ARB.ids.forEach((id,i)=>{if(dentro(p,ARB.bBuy(i)))ARB.mejorar(id);});};
-ARB.bPt={x:252,y:318,w:76,h:44}; // poción del tiempo (dentro de la tarjeta de la fruta)
+ARB.bPt={x:252,y:318,w:76,h:44};ARB.bRec={x:252,y:322,w:78,h:38}; // recoger la fruta desde el panel // poción del tiempo (dentro de la tarjeta de la fruta)
 ARB.panel=function(g,t){const q=C.estado.arb;if(!q){ARB.abierto=false;return;}const iv=ARB.intervalo(q),sn=C.estado.salas-q.r;
  g.fillStyle='rgba(10,8,14,.86)';g.fillRect(0,0,C.W,C.H);marco(g,{x:12,y:46,w:336,h:584},'EL ÁRBOL DIVINO','Una fruta cada mucho tiempo · más vida máxima');
  // escena: el árbol de noche en un claro
@@ -220,8 +222,9 @@ ARB.panel=function(g,t){const q=C.estado.arb;if(!q){ARB.abierto=false;return;}co
  if(q.f>0){UI.caja(g,fb,'oro');const gl=.5+.5*Math.sin(t*3);g.save();g.strokeStyle='rgba(255,210,80,'+(.4+.5*gl)+')';g.lineWidth=3;g.beginPath();g.roundRect(fb.x-2,fb.y-2,fb.w+4,fb.h+4,12);g.stroke();g.restore();
   g.save();g.beginPath();g.roundRect(fb.x,fb.y,fb.w,fb.h,10);g.clip();ARB.fruta(g,62,fb.y+36,1.35,t);g.restore();
   fx(g,q.g?'¡FRUTA DE REGALO!':'¡FRUTA LISTA!',104,fb.y+20,'#8f4a04',12,'left','rgba(0,0,0,0)',FT2);
-  fx(g,'+'+q.f+' VIDA MÁXIMA',104,fb.y+42,'#fff',17,'left','rgba(110,50,4,.95)',FT2);
-  fx(g,'Ve al árbol (sala '+sn+') y acércate al tronco',104,fb.y+58,'#7a4a0a',8.5,'left','rgba(0,0,0,0)');}
+  fx(g,'+'+q.f+' VIDA MÁX',104,fb.y+42,'#fff',15,'left','rgba(110,50,4,.95)',FT2);
+  fx(g,'Recógela aquí o en el árbol',104,fb.y+58,'#7a4a0a',8.5,'left','rgba(0,0,0,0)');
+  {const b=ARB.bRec,pu=1+.04*Math.sin(t*6);g.save();g.translate(b.x+b.w/2,b.y+b.h/2);g.scale(pu,pu);g.translate(-b.x-b.w/2,-b.y-b.h/2);btn(g,b,{txt:'RECOGER',sub:'¡cómela!',col:['#7fd08a','#3a9c4a','#1f5a28']});g.restore();}}
  else{UI.caja(g,fb,'clara');const pr=Math.min(1,q.p/iv),bs=.55+.75*pr;
   g.save();g.translate(62,fb.y+40);g.strokeStyle='#2e6a46';g.lineWidth=2;g.beginPath();g.moveTo(0,-26);g.lineTo(0,-8*bs);g.stroke();g.scale(bs,bs);g.fillStyle='#8ff0c8';g.strokeStyle='#0f4a34';g.lineWidth=1.6;g.beginPath();g.ellipse(0,0,7,10,0,0,7);g.fill();g.stroke();g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.ellipse(-2,-3,2,3,0,0,7);g.fill();g.restore();
   fx(g,'FRUTA CRECIENDO',104,fb.y+18,'#4a2c14',10,'left','rgba(0,0,0,0)',FT2);
@@ -231,10 +234,10 @@ ARB.panel=function(g,t){const q=C.estado.arb;if(!q){ARB.abierto=false;return;}co
   const rg=ARB.rango(q);fx(g,'Dará '+rg[0]+'-'+rg[1]+' vida máx · 1 a la vez',104,fb.y+61,'#6a4a2a',8.5,'left','rgba(0,0,0,0)');}
  // mejoras en cuadrícula 2x2
  UI.titulo(g,24,390,'MEJORAS DEL ÁRBOL',null,true,'se pagan con oro');
- ARB.ids.forEach((id,i)=>{const r=ARB.row(i),M=C.arb.mej[id],lv=ARB.nv(q,id),mx=lv>=M.max,c=mx?0:M.costo[lv],ok=!mx&&C.estado.oro>=c;
+ ARB.ids.forEach((id,i)=>{const r=ARB.row(i),M=C.arb.mej[id],lv=ARB.nv(q,id),mx=lv>=M.max,c=mx?0:ARB.precio(id,lv),ok=!mx&&C.estado.oro>=c;
   UI.caja(g,r,mx?'verde':'clara');g.beginPath();g.arc(r.x+20,r.y+20,13,0,7);g.fillStyle='#1d4a3e';g.fill();g.strokeStyle='#5fe0b0';g.lineWidth=1.6;g.stroke();ARB.icono(g,id,r.x+20,r.y+20);
   fx(g,M.n,r.x+38,r.y+17,'#4a2c14',M.n.length>14?8.5:9.5,'left','rgba(0,0,0,0)',FT2);
-  for(let j=0;j<M.max;j++){g.beginPath();g.arc(r.x+42+j*10,r.y+28,3,0,7);g.fillStyle=j<lv?'#f2c230':'rgba(60,45,30,.2)';g.fill();g.strokeStyle=j<lv?'#8f640c':'#9a8a6a';g.lineWidth=1;g.stroke();}
+  fx(g,'Nivel '+lv+(M.max<Infinity?' / '+M.max:''),r.x+38,r.y+31,'#8f640c',9,'left','rgba(0,0,0,0)',FT2);
   fx(g,ARB.desc(q,id),r.x+10,r.y+43,mx?'#2f6a34':'#6a4a2a',8.5,'left','rgba(0,0,0,0)');
   const b=ARB.bBuy(i);if(mx)btn(g,b,{txt:'MÁXIMO',on:false});else{btn(g,b,{txt:'',on:ok});fx(g,'MEJORAR',b.x+10,b.y+14,ok?'#fff':'#cfcad8',9.5,'left');D.moneda(g,b.x+b.w-46,b.y+10,.8);fx(g,c>=10000?Math.round(c/1000)+'k':String(c),b.x+b.w-38,b.y+14,ok?'#fff6c8':'#bdb8c8',10,'left');}});
  botonX(g,CA.bCerrar);avisoPanel(g,566);};

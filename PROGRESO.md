@@ -656,3 +656,9 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Poción del tiempo (C.gem.pt): adelanta 20 min en el Árbol (fruta) o el Ritual (almas). Se usa en el panel de misiones o en el del árbol (doble toque).
 - Contador nuevo de héroes quemados: C.gem.mk.
 - Sugerencias de Claude (no aprobadas): lista y orden de misiones, cantidades y premios.
+
+## Árbol sin fin, compra desde SALAS, Conquista en orden, intro del lancero (hecho)
+- Idea del usuario: recoger la fruta desde el panel (botón RECOGER); mejoras menos fuertes pero muchas/sin fin con precio que sube poco a poco; curación del árbol 3/s y también a esbirros; las filas "PARA CONSTRUIR" de SALAS se compran al tocarlas y luego eliges dónde (PONER AQUÍ); Conquista: hay que ganar el nivel anterior para abrir el siguiente (pestaña con candado y botón BLOQUEADO); intro distinta para el nivel del Super lancero.
+- Intro nivel 3 (DG.intro3): amanecer frío en montañas nevadas, vista desde atrás; el super lancero y sus lanceros bajan por un sendero en zigzag hacia la mazmorra lejana (la misma entrada DG.entrada) y la cámara se acerca a la puerta.
+- Esbirro del Super lancero: ya existía (C.esbirroJL, esqueleto morado y oro con lanza de energía).
+- Sugerencias de Claude (no aprobadas): precios base*sube^nivel (Crecimiento máx 40, Jugosos y Savia sin fin, Aliento máx 20 = +5% de cura al comer por nivel); Savia +1 cura/s por nivel.
