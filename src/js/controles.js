@@ -28,7 +28,7 @@ IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:
   if(MN.toqueHud(p))return;
   if(ENT.toque(p))return;
   if(TS.toque(p))return;
-  if(dentro(p,IN.bModo)){DM.abrir();return;}
+  if(DG.verBoton()&&dentro(p,IN.bModo)){DM.abrir();return;}
   if(C.gem.desbl&&dentro(p,IN.bGem)){GE.abrir();return;}
   {const esb=DG.esbJ(),c=[];{if(C.hab('dash'))c.push(['dash',IN.bDash]);if(!esb){if(C.hab('canon'))c.push(['canon',IN.bCanon]);for(const n of IN.nuevas)if(C.hab(n.k))c.push([n.id,n.b]);}}
    let best=null,bd=1e9;for(const[k,b]of c){const d=Math.hypot(p.x-b.x,p.y-b.y)-b.r;if(d<12&&d<bd){bd=d;best=k;}}

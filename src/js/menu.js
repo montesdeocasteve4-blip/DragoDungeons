@@ -39,7 +39,7 @@ MN.secs=[
  {id:'bestiario',g:2,n:'Bestiario',ic:'be',des:()=>MN.cuenta('h')+MN.cuenta('e')>0,est:()=>(MN.cuenta('h')+MN.cuenta('e'))+' de '+(MN.total('h')+MN.total('e')),nv:()=>MN.cuenta('h')+MN.cuenta('e'),abre:()=>{MN.v='bes';MN.tab=0;MN.pg=0;}},
  {id:'eventos',g:2,n:'Eventos',ic:'ev',des:()=>mOla()>=2||MN.cuenta('v')>0,est:()=>MN.cuenta('v')+' de '+MN.total('v'),nv:()=>MN.cuenta('v'),abre:()=>{MN.v='evs';MN.pg=0;}},
  {id:'mascotas',g:2,n:'Mascotas',ic:'pe',des:()=>C.gem.pets.length>0||!!C.gem.desbl,est:()=>C.gem.petOn?'Equipada':C.gem.pets.length+' tuyas',nv:()=>C.gem.pets.length,cond:()=>C.gem.petOn==='',abre:()=>MA.abrir()},
- {id:'conquista',g:3,n:'Conquista',ic:'sa',des:()=>mOla()>=5||!!C.gem.desbl||MN.cq().v+MN.cq().d>0,est:()=>MN.cq().v+' victorias',abre:()=>DM.abrir()},
+ {id:'conquista',g:3,n:'Conquista',ic:'sa',des:()=>DG.desbl()||!!C.gem.desbl,est:()=>MN.cq().v+' victorias',abre:()=>DM.abrir()},
  {id:'stats',g:3,n:'Datos',ic:'st',des:()=>mOla()>=2,est:()=>'Daño x'+(Math.round((dr.mult||1)*10)/10).toFixed(1),abre:()=>ST.abrir()}
 ];
 MN.sec=id=>MN.secs.find(s=>s.id===id);

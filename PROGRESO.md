@@ -611,3 +611,9 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Mordida: boca rehecha (paladar y garganta oscuros con surcos y brasas al fondo, lengua rosada con surco y brillo dentro de la mandíbula que se mueve al abrir). Aspiración orgánica: 30 hebras con ancho, velocidad y ondulación propios + motas, sin arcos perfectos; hilos ondulantes y tirones al arrastrar.
 
 - Mordida (boca rehecha otra vez): interior recortado a la abertura real entre hocico y mandíbula, borde delantero cóncavo, garganta oscura con brillo de fuego al fondo, paladar con pliegues y sombra, encía bajo los colmillos de abajo, lengua gruesa y redondeada (punta levantada que se mueve, surco y brillos) con sombra en el piso de la boca. Cabeza opaca (sin capas encimadas) y bigotes detrás de la cabeza para no cruzar la boca.
+
+## Conquista: botón, disponibilidad y panel nuevos
+- Botón grande en el HUD (castillo + "CONQUISTA"): rojo con brillo pulsante y "¡LISTA!" cuando se puede entrar; gris con "tras la oleada" o "en N oleadas" (barrita de recarga) si no; dorado "SALIR" dentro de la Conquista. Oculto hasta desbloquearla. Contador de gemas al lado, mismo alto.
+- Reglas (C.cq en dungeon.js): se desbloquea en la oleada 8 (aviso "¡CONQUISTA desbloqueada!"; quien ya la jugó la conserva); tras entrar se recarga 5 oleadas (C.gem.cqProx); solo se entra sin héroes vivos. Con la Conquista lista, la pausa entre oleadas dura 6 s (antes 3).
+- Panel rediseñado: escena de noche con la entrada de tu mazmorra y héroes marchando, pestañas de nivel, ficha del jefe con premio, 3 pasos, marcador y botón principal que dice por qué no está disponible si aún no se puede.
+- Los avisos centrales bajaron un poco (y=142) para no tapar el botón.
