@@ -698,4 +698,5 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 
 ## Gato rediseñado (hecho)
 - Usuario: el gato estaba feo; hacerlo épico, con mucha aura.
-- Sugerencias de Claude (no aprobadas): pantera mística esbelta; luna creciente brillante en la frente; ojos almendrados verdes con pupila rasgada y halo; collar dorado con esmeralda; cola en S con llama espectral verde en la punta; chispas verdes que suben del lomo; en el aura, círculo de runas giratorio, columna de luz y partículas.
+- Sugerencias de Claude (no aprobadas): pantera mística esbelta; luna creciente brillante en la frente; ojos almendrados verdes con pupila rasgada y halo;
+- Ojos (usuario: más misteriosos y épicos): ojo afilado de mirada seria, iris con anillo de runas que gira, pupila que se abre y cierra, estela de luz hacia atrás y destello en estrella (siempre en el aura). collar dorado con esmeralda; cola en S con llama espectral verde en la punta; chispas verdes que suben del lomo; en el aura, círculo de runas giratorio, columna de luz y partículas.

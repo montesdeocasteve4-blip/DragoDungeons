@@ -74,10 +74,26 @@ GA.cabeza=function(g,hx,hy,rot,o){const C=GA.C,t=o.t,cerr=o.parp>0||(o.st==='lam
  g.strokeStyle='rgba(215,220,240,.6)';g.lineWidth=.5;for(const d of[-1,0,1]){g.beginPath();g.moveTo(9.6,3);g.quadraticCurveTo(13,2.6+d,17,1.8+d*2.2);g.stroke();}
  // ojos almendrados que brillan (verde de los esqueletos) con pupila rasgada
  for(const[ex,ey,r]of[[4.6,-1.6,1],[9,-1.8,.62]]){if(cerr){g.strokeStyle=C.V;g.lineWidth=1;g.beginPath();g.moveTo(ex-2.4*r,ey);g.quadraticCurveTo(ex,ey+1*r,ex+2.4*r,ey-.4);g.stroke();continue;}
-  g.save();g.globalCompositeOperation='lighter';const hg=g.createRadialGradient(ex,ey,0,ex,ey,6.5*r*fu);hg.addColorStop(0,'rgba(125,255,138,.55)');hg.addColorStop(1,'rgba(125,255,138,0)');g.fillStyle=hg;g.beginPath();g.arc(ex,ey,6.5*r*fu,0,7);g.fill();g.restore();
-  g.save();g.translate(ex,ey);g.rotate(-.18);g.fillStyle='#05140a';g.beginPath();g.ellipse(0,0,2.9*r,1.95*r,0,0,7);g.fill();
-  const ig=g.createRadialGradient(-.6*r,-.5*r,.2,0,0,2.6*r);ig.addColorStop(0,'#eaffd0');ig.addColorStop(.45,C.V);ig.addColorStop(1,'#1f9a3a');g.fillStyle=ig;g.beginPath();g.ellipse(0,0,2.4*r,1.55*r,0,0,7);g.fill();
-  g.fillStyle='#03100a';g.beginPath();g.ellipse(.2*r,0,.42*r,1.45*r,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(-.9*r,-.6*r,.45,0,7);g.fill();g.restore();}
+  const pl=.5+.5*Math.sin(t*1.7+ex);
+  // estela de luz que se escapa del ojo hacia atrás
+  g.save();g.globalCompositeOperation='lighter';const L=(9+3*pl)*r*fu,ond=Math.sin(t*3+ex)*1.2*r;
+  const sg=g.createLinearGradient(ex,ey,ex-L,ey-2*r);sg.addColorStop(0,'rgba(170,255,180,.75)');sg.addColorStop(1,'rgba(125,255,138,0)');g.fillStyle=sg;
+  g.beginPath();g.moveTo(ex-1.4*r,ey-1.1*r);g.quadraticCurveTo(ex-L*.5,ey-2.2*r+ond,ex-L,ey-2.6*r+ond*1.6);g.quadraticCurveTo(ex-L*.5,ey-.6*r+ond,ex-1.4*r,ey+.5*r);g.closePath();g.fill();
+  const hg=g.createRadialGradient(ex,ey,0,ex,ey,7*r*fu);hg.addColorStop(0,'rgba(125,255,138,.6)');hg.addColorStop(1,'rgba(125,255,138,0)');g.fillStyle=hg;g.beginPath();g.arc(ex,ey,7*r*fu,0,7);g.fill();g.restore();
+  // ojo afilado: párpado de arriba caído hacia la nariz (mirada seria)
+  g.save();g.translate(ex,ey);g.rotate(.12);g.scale(1.15,1.15);const ojo=()=>{g.beginPath();g.moveTo(-2.9*r,-.4*r);g.quadraticCurveTo(-.4*r,-3.4*r,2.9*r,-.2*r);g.quadraticCurveTo(.2*r,3*r,-2.9*r,-.4*r);g.closePath();};
+  g.fillStyle='#020a05';ojo();g.fill();g.save();ojo();g.clip();
+  const ig=g.createRadialGradient(0,-.1*r,.1,0,-.1*r,2.6*r);ig.addColorStop(0,'#f4ffe0');ig.addColorStop(.3,'#b6ff9a');ig.addColorStop(.65,C.V);ig.addColorStop(1,'#0b5a2a');g.fillStyle=ig;g.beginPath();g.arc(0,-.1*r,2.25*r,0,7);g.fill();
+  // anillo de runas finas dentro del iris
+  g.strokeStyle='rgba(240,255,220,.8)';g.lineWidth=.35;g.beginPath();g.arc(0,-.1*r,1.5*r,t*1.5,t*1.5+4.2);g.stroke();
+  // pupila rasgada que se abre y cierra
+  const pw=(.28+.22*pl)*r;g.fillStyle='#010604';g.beginPath();g.moveTo(0,-1.9*r);g.quadraticCurveTo(pw*1.6,-.1*r,0,1.7*r);g.quadraticCurveTo(-pw*1.6,-.1*r,0,-1.9*r);g.fill();
+  g.restore();
+  g.strokeStyle='#000';g.lineWidth=.8;g.beginPath();g.moveTo(-3.1*r,-.35*r);g.quadraticCurveTo(-.4*r,-3.5*r,3.1*r,-.2*r);g.stroke();
+  g.fillStyle='#fff';g.beginPath();g.arc(-.9*r,-1*r,.4,0,7);g.fill();
+  // destello en estrella de vez en cuando (siempre en el aura)
+  const dz=o.st==='aura'?.7+.3*pl:Math.max(0,Math.sin(t*.9+ex)-.85)*6.6;if(dz>0&&r===1){g.globalCompositeOperation='lighter';g.fillStyle='rgba(230,255,220,'+dz+')';const q=3.6*dz;g.beginPath();g.moveTo(1.4,-q-.6);g.lineTo(1.8,-.6-.4);g.lineTo(1.4+q,-.6);g.lineTo(1.8,-.2);g.lineTo(1.4,q-.6);g.lineTo(1,-.2);g.lineTo(1.4-q,-.6);g.lineTo(1,-1);g.closePath();g.fill();}
+  g.restore();}
  g.restore();};
 GA.collar=function(g,x,y,a,t){g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#d9a21b';g.strokeStyle='#6a440a';g.lineWidth=1;g.beginPath();g.roundRect(-1.8,-5,3.6,10,1.6);g.fill();g.stroke();
  g.translate(2.6,3.8);g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(90,255,150,'+(.3+.2*Math.sin(t*3))+')';g.beginPath();g.arc(0,0,4,0,7);g.fill();g.restore();
