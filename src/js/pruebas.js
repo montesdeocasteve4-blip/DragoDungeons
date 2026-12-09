@@ -163,7 +163,7 @@ TS.pinta={
     g.strokeStyle='rgba(255,150,60,.55)';g.lineWidth=3;g.beginPath();g.moveTo(hx0,hy0);g.quadraticCurveTo((hx0+mx)/2-uy*12*Math.sin(Tn*20),(hy0+my)/2+ux*12*Math.sin(Tn*20),mx,my);g.stroke(); // hilo
     g.strokeStyle='rgba(255,236,190,.6)';g.lineWidth=1.6;g.beginPath();g.ellipse(h.x,h.y+2,14+3*Math.sin(Tn*18),6,0,0,7);g.stroke();
     g.strokeStyle='rgba(255,236,190,.5)';g.lineWidth=2;for(let k=0;k<2;k++){g.beginPath();g.moveTo(h.x-ux*(16+k*8),h.y-14-uy*(16+k*8)+k*5-3);g.lineTo(h.x-ux*(34+k*10),h.y-14-uy*(34+k*10)+k*5-3);g.stroke();}} // estelas: lo arrastran hacia la boca
-   const gl=g.createRadialGradient(mx,my,2,mx,my,46+22*u);gl.addColorStop(0,'rgba(255,240,190,.8)');gl.addColorStop(.5,'rgba(255,140,50,.45)');gl.addColorStop(1,'rgba(255,90,30,0)');g.fillStyle=gl;g.beginPath();g.arc(mx,my,46+22*u,0,7);g.fill();g.restore();}
+   g.restore();}
   // cuello: tira gruesa y redondeada de energía
   {g.save();g.globalAlpha=fa*.6;const nk=Math.max(.1,Math.min(1,T/.3)),N=16,pts=[];for(let i=0;i<=N;i++){const q=i/N,u=1-q,cx=ax+(hx-ax)*.5,cy=Math.min(ay,hy)-30;pts.push([u*u*ax+2*u*q*cx+q*q*hx,u*u*ay+2*u*q*cy+q*q*hy+Math.sin(q*5+t*4)*2*(1-q)]);}
    const path=()=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));};
@@ -172,7 +172,6 @@ TS.pinta={
    for(let i=3;i<N-1;i+=3){const p=pts[i],n=pts[i+1],an=Math.atan2(n[1]-p[1],n[0]-p[0])-1.57;g.beginPath();g.moveTo(p[0]-Math.cos(an)*3.5,p[1]-Math.sin(an)*3.5);g.lineTo(p[0]+Math.cos(an)*12*nk,p[1]+Math.sin(an)*12*nk);g.lineTo(p[0]+Math.cos(an)*0+Math.cos(an+1.57)*5,p[1]+Math.sin(an+1.57)*5);g.closePath();g.fillStyle=CR;g.fill();g.strokeStyle=CRD;g.lineWidth=1;g.stroke();}g.restore();}
   // CABEZA: dragón de película (hocico largo, frente con cresta, cuernos hacia atrás, aletas de oreja, mandíbula pesada y colmillos)
   g.translate(hx,hy);g.rotate(a);if(Math.cos(a)<0)g.scale(1,-1);const S0=1.25*Math.min(1,.3+T*2.4);g.scale(S0,S0);g.globalAlpha=fa*.88;
-  g.fillStyle='rgba(255,130,45,.18)';g.beginPath();g.ellipse(20,-8,80,60,0,0,7);g.fill();
   const gr=g.createLinearGradient(-26,-36,62,12);gr.addColorStop(0,'#ffa23c');gr.addColorStop(.55,'#ee5420');gr.addColorStop(1,'#b82b12');
   const ol=(w)=>{g.strokeStyle=DK;g.lineWidth=w||2;g.stroke();g.strokeStyle='rgba(255,238,175,.85)';g.lineWidth=(w||2)*.36;g.stroke();},HC='#ffd990',HD='#b98d4a',W1=Math.sin(t*5)*4,W2=Math.sin(t*4+1.3)*4;
   // aletas de oreja (como las de un dragón nocturno) con espinas

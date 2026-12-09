@@ -605,3 +605,5 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Ahora la boca sigue al enemigo más cercano mientras aspira. Todo héroe en el cono frente a ella (270 px) o pegado a ti queda ATRAPADO (lista f.cap): no ataca, es arrastrado a la boca (cada vez más rápido) y recibe algo de daño. La mordida final golpea a todos los atrapados sin importar cómo se muevan (más a cualquiera a 115 px del punto).
 - Visual: embudo en cono (arcos que se cierran hacia la boca y rayas de viento), hilos y chispas que van de cada atrapado a la boca, aro y estelas en cada uno, resplandor en la boca. Ya no se mueve el dragón al lanzarse (el punto de mordida es fijo).
 - Probado con héroes caminando de verdad: los 6 recibieron el golpe.
+
+- Mordida: quitada la bola/halo naranja gigante alrededor de la cabeza y del punto de la boca.
