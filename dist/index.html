@@ -3130,17 +3130,18 @@ ARB.capas=function(Z){const M=ARB._cap=ARB._cap||{};if(M[Z])return M[Z];
  for(const[o,n]of[[L.medio,16],[L.frente,18]])for(let i=0;i<n;i++){const a=R()*6.283,d=Math.sqrt(R()),x=Math.cos(a)*ARB.RX*.8*d,y=ARB.CY+Math.sin(a)*ARB.RY*.75*d+(o===L.frente?20:0),s=2.6+R()*1.6,g=o.g;
   g.fillStyle='#ffe2f2';g.strokeStyle='#c07aa0';g.lineWidth=.8;for(let p=0;p<5;p++){const q=p*1.2566;g.beginPath();g.ellipse(x+Math.cos(q)*s,y+Math.sin(q)*s,s*.85,s*.55,q,0,7);g.fill();g.stroke();}g.fillStyle='#ffd35a';g.beginPath();g.arc(x,y,s*.5,0,7);g.fill();L.flores.push([x,y,o===L.frente?1:.6]);}
  M[Z]=L;return L;};
-ARB.fruta=function(g,x,y,s,t){const pul=.8+.2*Math.sin(t*3); // fruta divina (también en el panel)
- g.save();g.translate(x,y);g.scale(s,s);g.globalCompositeOperation='lighter';
- let gr=g.createRadialGradient(0,0,2,0,0,40*pul);gr.addColorStop(0,'rgba(255,225,120,.8)');gr.addColorStop(1,'rgba(255,150,80,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,42,0,7);g.fill();
- g.rotate(t*.5);g.fillStyle='rgba(255,235,160,.18)';for(let i=0;i<8;i++){g.rotate(Math.PI/4);g.beginPath();g.moveTo(0,0);g.lineTo(-4,-36);g.lineTo(4,-36);g.closePath();g.fill();}g.restore();
- g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='round';
- g.strokeStyle='#0f4a34';g.lineWidth=1.6;g.fillStyle='#46d9a2';g.beginPath();g.ellipse(8,-15,8,4,-.6,0,7);g.fill();g.stroke();g.beginPath();g.ellipse(-6,-15,6,3,.7,0,7);g.fill();g.stroke();
- g.strokeStyle='#5a3a24';g.lineWidth=2.2;g.beginPath();g.moveTo(0,-11);g.lineTo(1,-17);g.stroke();
- gr=g.createRadialGradient(-4,-4,1,0,0,15);gr.addColorStop(0,'#fff8d0');gr.addColorStop(.45,'#ffc94a');gr.addColorStop(1,'#e0602a');g.fillStyle=gr;g.strokeStyle='#7a3410';g.lineWidth=2;
- g.beginPath();g.moveTo(0,-11);g.bezierCurveTo(10,-14,15,-2,12,6);g.bezierCurveTo(9,14,-9,14,-12,6);g.bezierCurveTo(-15,-2,-10,-14,0,-11);g.closePath();g.fill();g.stroke();
- g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.ellipse(-5,-5,3.6,2.2,-.6,0,7);g.fill();g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.arc(5,4,1.6,0,7);g.fill();
- g.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const a=t*1.8+i*1.2566,r=20+4*Math.sin(t*4+i);g.fillStyle='rgba(255,240,170,.85)';g.beginPath();g.arc(Math.cos(a)*r,Math.sin(a)*r*.8,1.7,0,7);g.fill();}
+ARB.fruta=function(g,x,y,s,t){const pul=.85+.15*Math.sin(t*2.6); // fruta divina: melocotón dorado con hoja (también en el panel)
+ g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='round';g.lineCap='round';
+ g.save();g.globalCompositeOperation='lighter';let gr=g.createRadialGradient(0,0,4,0,0,28*pul);gr.addColorStop(0,'rgba(255,215,120,.55)');gr.addColorStop(1,'rgba(255,170,90,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,30,0,7);g.fill();g.restore(); // brillo suave
+ g.strokeStyle='#5a3a24';g.lineWidth=2.4;g.beginPath();g.moveTo(0,-9);g.quadraticCurveTo(-1,-13,1,-16);g.stroke(); // rabito
+ g.fillStyle='#4cc488';g.strokeStyle='#1b5e40';g.lineWidth=1.4;g.beginPath();g.moveTo(1,-13);g.bezierCurveTo(5,-20,13,-19,16,-15);g.bezierCurveTo(12,-10,5,-10,1,-13);g.closePath();g.fill();g.stroke(); // hoja
+ g.strokeStyle='rgba(27,94,64,.7)';g.lineWidth=1;g.beginPath();g.moveTo(2,-13);g.quadraticCurveTo(9,-15,15,-15);g.stroke();
+ g.beginPath();g.moveTo(0,-9);g.bezierCurveTo(7,-14,15,-6,13,3);g.bezierCurveTo(11,11,5,14,0,13);g.bezierCurveTo(-5,14,-11,11,-13,3);g.bezierCurveTo(-15,-6,-7,-14,0,-9);g.closePath(); // cuerpo
+ gr=g.createRadialGradient(-4,-4,1,0,1,16);gr.addColorStop(0,'#fff6cc');gr.addColorStop(.35,'#ffd35e');gr.addColorStop(.8,'#f59a3c');gr.addColorStop(1,'#d9602e');g.fillStyle=gr;g.fill();g.strokeStyle='#8a3a14';g.lineWidth=1.8;g.stroke();
+ g.save();g.clip();gr=g.createRadialGradient(7,7,0,7,7,10);gr.addColorStop(0,'rgba(255,100,120,.45)');gr.addColorStop(1,'rgba(255,100,120,0)');g.fillStyle=gr;g.fillRect(-14,-10,28,24);g.restore(); // rubor
+ g.strokeStyle='rgba(170,70,30,.45)';g.lineWidth=1.3;g.beginPath();g.moveTo(0,-8);g.bezierCurveTo(3,-3,3,4,1,10);g.stroke(); // surco
+ g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.ellipse(-6,-3,2.6,4,.5,0,7);g.fill();g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(-3,-7,1.1,0,7);g.fill(); // brillo
+ g.globalCompositeOperation='lighter';for(let i=0;i<3;i++){const ph=(t*.7+i/3)%1,a=Math.sin(ph*Math.PI),sx=[-15,16,10][i],sy=[-8,2,-18][i],r=3.5*a;if(r<.3)continue;g.fillStyle='rgba(255,245,200,'+a+')';g.beginPath();g.moveTo(sx,sy-r*1.6);g.lineTo(sx+r*.35,sy-r*.35);g.lineTo(sx+r*1.6,sy);g.lineTo(sx+r*.35,sy+r*.35);g.lineTo(sx,sy+r*1.6);g.lineTo(sx-r*.35,sy+r*.35);g.lineTo(sx-r*1.6,sy);g.lineTo(sx-r*.35,sy-r*.35);g.closePath();g.fill();} // destellos
  g.restore();};
 ARB.arbol=function(g,x,y,k,t,fr,al){ // x,y = base del tronco; fr = valor de la fruta lista (0 = ninguna); al = opacidad de la copa
  al=al===undefined?1:al;const sw=Math.sin(t*.8)*2.2,pul=.75+.25*Math.sin(t*2.2);
@@ -3164,7 +3165,7 @@ ARB.arbol=function(g,x,y,k,t,fr,al){ // x,y = base del tronco; fr = valor de la 
  g.globalAlpha=1;
  // fruta colgando (o brote si aún no hay)
  const vx=52+sw*1.5,vy=ARB.borde(52)-8,fy=vy+30+Math.sin(t*1.6)*2;
- g.strokeStyle='#2e6a46';g.lineWidth=2;g.beginPath();g.moveTo(vx,vy);g.quadraticCurveTo(vx+4,(vy+fy)/2,vx,fy-(fr?14:6));g.stroke();
+ g.strokeStyle='#2e6a46';g.lineWidth=2;g.beginPath();g.moveTo(vx,vy);g.quadraticCurveTo(vx+4,(vy+fy)/2,vx,fy-(fr?16:6));g.stroke();
  if(fr)ARB.fruta(g,vx,fy,1.05,t);else{g.fillStyle='#8ff0c8';g.strokeStyle='#0f4a34';g.lineWidth=1.6;g.beginPath();g.ellipse(vx,fy-2,4.6,6.4,0,0,7);g.fill();g.stroke();g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.ellipse(vx-1.4,fy-4,1.3,2,0,0,7);g.fill();}
  // espíritus que suben y pétalos que caen
  g.save();g.globalCompositeOperation='lighter';for(let i=0;i<11;i++){const ph=(t*.1+i*.091)%1,px=Math.sin(i*2.3+t*.6)*(50+i*11),py=-6-ph*320,a=Math.sin(ph*Math.PI)*.8;gr=g.createRadialGradient(px,py,0,px,py,8);gr.addColorStop(0,'rgba(220,255,240,'+a+')');gr.addColorStop(1,'rgba(120,255,210,0)');g.fillStyle=gr;g.beginPath();g.arc(px,py,8,0,7);g.fill();}g.restore();

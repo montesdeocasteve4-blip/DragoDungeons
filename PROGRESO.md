@@ -645,3 +645,4 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Sala más grande (C.arb.w 420, alto hasta 560). Árbol original nuevo: raíces enormes, tronco con hueco luminoso y vetas de energía, copa de 3 capas con volumen y flores que brillan, lianas de luz, espíritus que suben, pétalos, halo y rayos. Capas estáticas en caché por escala (ARB.capas). Se ordena con los personajes; copa y tronco se vuelven translúcidos si pasas por detrás.
 - Curación +10/s (fija) en su cuarto Y en la sala a la que está pegado (dragón y esbirros); HUD "Árbol: +10 vida/s" mientras te cura.
 - Panel: escena nocturna del árbol, tarjetas de vida extra y curación, tarjeta grande con la FRUTA brillando y su valor cuando está lista (o brote creciendo con tiempo y barra), mejoras en cuadrícula 2x2 con niveles.
+- Fruta rediseñada (pedido del usuario: se veía rara): melocotón dorado con rabito, hoja, surco, rubor, brillo y destellos; sin rayos girando.
