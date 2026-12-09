@@ -626,3 +626,8 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Arreglado: los héroes no se veían en Conquista (línea de dibujo comentada por error).
 - Sugerencias de Claude (no aprobadas): valores (vida 1100, daño 26, alcance 132), élite x1.7/x1.5, 8 gemas, preso vel x1.5.
 - Sugerencias de Claude (ideas de salas, no aprobadas): forja/armería, enfermería, biblioteca de hechizos, cripta de almas, sala de trampas, bóveda del tesoro, nido de crías, altar de gemas.
+
+## Panel de derrota nuevo (hecho)
+- Petición del usuario: mejorar visualmente el panel al perder, inspirado en los paneles existentes.
+- panelFin (paneles.js): marco de madera con cinta roja ("DERROTA" o "EL DRAGÓN HA CAÍDO" en Conquista), escena con el dragón mareado (estrellitas), antorchas y monedas tiradas, tarjetas "CAÍSTE EN / VUELVES A" (o "HÉROES VENCIDOS / GEMAS GANADAS" en Conquista), consejo y botón REINTENTAR / VOLVER A MI MAZMORRA que se activa a los 3 s (barra de espera). Entrada animada.
+- Diseño de la escena y los textos: sugerencia de Claude.

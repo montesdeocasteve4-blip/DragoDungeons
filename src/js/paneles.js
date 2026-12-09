@@ -75,6 +75,32 @@ function pestanas(g,labs,sel,y){pestanasR(labs.length,y).forEach((b,i)=>{const o
 // Casilla oscura de piedra (vista previa / retrato).
 function piedra(g,b,r){g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,r||9);g.fillStyle='#3a3441';g.fill();}
 
+// Panel de DERROTA (mismo estilo que los paneles: marco de madera, cinta roja, tarjetas y botón). o={cq:conquista,ola,vuelve,gem}
+function panelFin(g,o){const e=t-tFin,a=Math.min(1,e/.45),sc=.85+.15*(1-Math.pow(1-a,3));
+ g.fillStyle='rgba(14,8,14,'+(.72*a)+')';g.fillRect(0,0,C.W,C.H);const vg=g.createRadialGradient(180,320,120,180,320,420);vg.addColorStop(0,'rgba(120,10,10,0)');vg.addColorStop(1,'rgba(120,10,10,'+(.35*a)+')');g.fillStyle=vg;g.fillRect(0,0,C.W,C.H);
+ g.save();g.globalAlpha=a;g.translate(180,330);g.scale(sc,sc);g.translate(-180,-330);
+ const b={x:28,y:178,w:304,h:316};marco(g,b,o.cq?'EL DRAGÓN HA CAÍDO':'DERROTA',o.cq?'los héroes saquearon tu tesoro':'los héroes te vencieron');
+ // escena: tu dragón mareado en la mazmorra
+ const s={x:44,y:218,w:272,h:118};piedra(g,s,10);g.save();g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,10);g.clip();
+ let gr=g.createLinearGradient(0,s.y,0,s.y+s.h);gr.addColorStop(0,'#2a2632');gr.addColorStop(1,'#1a1620');g.fillStyle=gr;g.fillRect(s.x,s.y,s.w,s.h);
+ g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=1.5;for(let r=0;r<5;r++)for(let c=-1;c<7;c++){g.beginPath();g.roundRect(s.x+c*46+(r%2)*23,s.y+r*26,44,24,4);g.stroke();}
+ for(const fx0 of[s.x+30,s.x+s.w-30]){const fl=Math.sin(t*9+fx0)*.15+.85,lg=g.createRadialGradient(fx0,s.y+34,2,fx0,s.y+34,46);lg.addColorStop(0,'rgba(255,150,60,'+(.35*fl)+')');lg.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=lg;g.fillRect(fx0-46,s.y-12,92,92);
+  g.fillStyle='#5a3a24';g.fillRect(fx0-2,s.y+36,4,14);g.fillStyle='#ffb040';g.beginPath();g.ellipse(fx0,s.y+30,4*fl,8*fl,0,0,7);g.fill();g.fillStyle='#fff0a0';g.beginPath();g.ellipse(fx0,s.y+32,2,4,0,0,7);g.fill();}
+ g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(180,s.y+98,56,10,0,0,7);g.fill();
+ for(const[mx,my]of[[118,s.y+100],[132,s.y+106],[226,s.y+102],[240,s.y+96],[212,s.y+108]])D.moneda(g,mx,my,1.1);
+ g.save();g.translate(180,s.y+80);g.scale(1.9,1.9);g.rotate(Math.sin(t*1.6)*.05);drawDragon(g,Object.assign(Object.create(dr),{x:0,y:0,vx:0,vy:0,t:t*.4,face:1,dirX:1,dirY:0,firing:false,furia:false,flash:0}));g.restore();
+ for(let i=0;i<3;i++){const an=t*2.4+i*2.09,x=180+Math.cos(an)*24,y=s.y+30+Math.sin(an)*6;g.save();g.translate(x,y);g.rotate(t*3);g.fillStyle='#ffe27a';g.strokeStyle='#8f640c';g.lineWidth=1;g.beginPath();for(let k=0;k<10;k++){const r=k%2?2.4:6,q=k*Math.PI/5;g.lineTo(Math.cos(q)*r,Math.sin(q)*r);}g.closePath();g.fill();g.stroke();g.restore();}
+ g.restore();g.strokeStyle='#241309';g.lineWidth=2;g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,10);g.stroke();
+ // tarjetas
+ const c1={x:44,y:346,w:132,h:62},c2={x:184,y:346,w:132,h:62};UI.caja(g,c1,'roja');UI.caja(g,c2,o.cq?'oro':'verde');
+ fx(g,o.cq?'HÉROES VENCIDOS':'CAÍSTE EN',c1.x+c1.w/2,c1.y+17,'#ffb8b0',10,'center',null,FT2);fx(g,o.cq?o.ola:'OLEADA '+o.ola,c1.x+c1.w/2,c1.y+44,'#fff',17,'center','rgba(60,8,8,.95)',FT2);
+ if(o.cq){fx(g,'GEMAS GANADAS',c2.x+c2.w/2,c2.y+17,'#8f640c',10,'center','rgba(0,0,0,0)',FT2);D.gema(g,c2.x+c2.w/2-22,c2.y+39,null,1.6);fx(g,'+'+o.gem,c2.x+c2.w/2+8,c2.y+45,'#fff',17,'center','rgba(90,50,4,.95)',FT2);}
+ else{fx(g,'VUELVES A',c2.x+c2.w/2,c2.y+17,'#2f6a34',10,'center','rgba(0,0,0,0)',FT2);fx(g,'OLEADA '+o.vuelve,c2.x+c2.w/2,c2.y+44,'#fff',17,'center','rgba(20,60,24,.95)',FT2);}
+ fx(g,o.cq?'Tu progreso real no se pierde.':(o.ola>1?'Retrocedes 2 oleadas; tus salas y esbirros se quedan.':'¡Vuelve a intentarlo!'),180,426,'#6a4a2a',10,'center','rgba(0,0,0,0)');
+ const bb={x:60,y:440,w:240,h:40},lista=e>3;
+ if(lista){const pu=1+Math.sin(t*5)*.025;g.save();g.translate(180,460);g.scale(pu,pu);g.translate(-180,-460);btn(g,bb,o.cq?{txt:'VOLVER A MI MAZMORRA',sub:'toca para continuar',col:['#e6c878','#caa650','#8f640c']}:{txt:'REINTENTAR',sub:'toca para continuar',col:['#e0566a','#a8243a','#4a0a14']});g.restore();}
+ else{btn(g,bb,{txt:'ESPERA UN MOMENTO',on:false});UI.barra(g,bb.x+30,bb.y+bb.h-10,bb.w-60,6,e/3,'#ffe27a');}
+ g.restore();}
 // ===== ESBIRROS (sección del panel SALAS): ordena a tus esbirros. 1 te sigue (fuera del límite) y máximo 2 por sala. =====
 const EQ={abierto:false,sel:null};
 EQ.abrir=()=>{EQ.sel=null;};EQ.cerrar=()=>{EQ.sel=null;};
