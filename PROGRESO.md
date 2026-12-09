@@ -695,3 +695,7 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Tienda: pestaña nueva MASCOTAS separada de la decoración (SUELO / PARED / MASCOTAS).
 - GATO NEGRO (gato.js, GA), idea del usuario: mismo estilo, ojos verdes que brillan como los esqueletos, collar rojo con cascabel; camina, se sienta, parpadea, se lame la pata, se estira, olfatea, salta y menea la cola. Oro x2; busca objetos; a veces salta sobre un héroe; aura que cura +3/s a su sala unos segundos.
 - Sugerencias de Claude (no aprobadas): precio 60.000 oro; busca cada 18-30 s; hallazgos 45% oro (25+6/oleada), 25% poción, 15% poción naranja, 9% gema roja, 4,5% poción maldita, 1,5% poción del tiempo; aura 7 s cada 35-55 s; salto cada ~9 s con 35% de probabilidad.
+
+## Gato rediseñado (hecho)
+- Usuario: el gato estaba feo; hacerlo épico, con mucha aura.
+- Sugerencias de Claude (no aprobadas): pantera mística esbelta; luna creciente brillante en la frente; ojos almendrados verdes con pupila rasgada y halo; collar dorado con esmeralda; cola en S con llama espectral verde en la punta; chispas verdes que suben del lomo; en el aura, círculo de runas giratorio, columna de luz y partículas.

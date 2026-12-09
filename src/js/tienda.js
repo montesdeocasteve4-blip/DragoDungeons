@@ -117,7 +117,7 @@ T.dibujar=function(g,t){const E=C.estado,L=T.lista(),n=E.deco.length;
 T.dibGato=function(g,t){const E=C.estado,c=C.gato.costo,tiene=!!E.gato,ok=E.oro>=c;
  const s={x:24,y:152,w:312,h:150};piedra(g,s,10);g.save();g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,10);g.clip();
  const lg=g.createRadialGradient(180,s.y+110,4,180,s.y+110,140);lg.addColorStop(0,'rgba(125,255,138,.18)');lg.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=lg;g.fillRect(s.x,s.y,s.w,s.h);
- GA.prev(g,180,s.y+122,3,t);g.restore();g.strokeStyle='#241309';g.lineWidth=2;g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,10);g.stroke();
+ GA.prev(g,175,s.y+134,2.2,t);g.restore();g.strokeStyle='#241309';g.lineWidth=2;g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,10);g.stroke();
  fx(g,'GATO NEGRO',180,s.y+24,'#d8ffe0',17,'center','rgba(10,20,12,.95)',FT2);
  const r={x:24,y:310,w:312,h:196};UI.caja(g,r,'clara',12);
  [['ORO x2','cada héroe vencido da el doble de oro','#8f640c'],['BUSCA COSAS','monedas y pociones; a veces gemas o pociones raras','#2f6a34'],['AURA','se sienta y cura +'+C.gato.aura.cura+'/s a su sala unos segundos','#2f8a5a'],['CAZA','de vez en cuando salta sobre un héroe','#9a2f26'],['TRANQUILO','los héroes lo ignoran','#5a3a7a']].forEach(([a,b,col],i)=>{const y=r.y+24+i*36;

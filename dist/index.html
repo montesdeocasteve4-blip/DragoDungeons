@@ -1747,7 +1747,7 @@ T.dibujar=function(g,t){const E=C.estado,L=T.lista(),n=E.deco.length;
 T.dibGato=function(g,t){const E=C.estado,c=C.gato.costo,tiene=!!E.gato,ok=E.oro>=c;
  const s={x:24,y:152,w:312,h:150};piedra(g,s,10);g.save();g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,10);g.clip();
  const lg=g.createRadialGradient(180,s.y+110,4,180,s.y+110,140);lg.addColorStop(0,'rgba(125,255,138,.18)');lg.addColorStop(1,'rgba(0,0,0,.25)');g.fillStyle=lg;g.fillRect(s.x,s.y,s.w,s.h);
- GA.prev(g,180,s.y+122,3,t);g.restore();g.strokeStyle='#241309';g.lineWidth=2;g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,10);g.stroke();
+ GA.prev(g,175,s.y+134,2.2,t);g.restore();g.strokeStyle='#241309';g.lineWidth=2;g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,10);g.stroke();
  fx(g,'GATO NEGRO',180,s.y+24,'#d8ffe0',17,'center','rgba(10,20,12,.95)',FT2);
  const r={x:24,y:310,w:312,h:196};UI.caja(g,r,'clara',12);
  [['ORO x2','cada héroe vencido da el doble de oro','#8f640c'],['BUSCA COSAS','monedas y pociones; a veces gemas o pociones raras','#2f6a34'],['AURA','se sienta y cura +'+C.gato.aura.cura+'/s a su sala unos segundos','#2f8a5a'],['CAZA','de vez en cuando salta sobre un héroe','#9a2f26'],['TRANQUILO','los héroes lo ignoran','#5a3a7a']].forEach(([a,b,col],i)=>{const y=r.y+24+i*36;
@@ -3026,55 +3026,101 @@ GA.tick=function(dt){if(!GA.activa()){GA.p=null;return;}if(!GA.p)GA.p=GA.nuevo()
  if(p.st==='pasea'){const tx=dr.x-(dr.face||1)*70,ty=dr.y+26,d=Math.hypot(tx-p.x,ty-p.y);if(d>60||C.salaDe(ty)!==sala)GA.ir(p,tx,ty,G.vel*(d>200?1.6:1),dt);else if(p.et>1.5){const r=Math.random();p.st=r<.55?'sienta':r<.8?'lame':'estira';p.et=0;}}
  else if(p.st==='sienta'||p.st==='lame'||p.st==='estira'){const lim=p.st==='estira'?1.6:p.st==='lame'?3:4.5,tx=dr.x-(dr.face||1)*70,ty=dr.y+26;if(p.et>lim||Math.hypot(tx-p.x,ty-p.y)>150){p.st='pasea';p.et=0;}}};
 // ===== DIBUJO =====
-// Gato chibi de lado (mira a la derecha, pies en y=0): negro azulado con brillo arriba-izquierda, contorno oscuro del mismo tono,
-// orejas con interior rosado, collar rojo con cascabel dorado y ojos verdes que brillan (como los esqueletos).
-GA.cuerpo=function(g,o){const O='#0c0a12',B='#2a2634',L='#4a4458',st=o.st,t=o.t,mv=o.mov,ph=t*11,sienta=st==='sienta'||st==='lame'||st==='aura';
- const pata=(x,y0,y1,w)=>{g.beginPath();g.roundRect(x-w/2,y0,w,y1-y0,w/2);g.fillStyle=B;g.fill();g.strokeStyle=O;g.lineWidth=1.6;g.stroke();};
- const cola=(x0,y0,pts)=>{g.lineCap='round';g.strokeStyle=O;g.lineWidth=6.4;g.beginPath();g.moveTo(x0,y0);g.bezierCurveTo(...pts);g.stroke();g.strokeStyle=B;g.lineWidth=3.8;g.stroke();};
- const cabeza=(hx,hy,inc)=>{g.save();g.translate(hx,hy);g.rotate(inc||0);
-  for(const[a,b,c]of[[[-6,-4],[-5,-14],[1,-7]],[[0,-7],[6,-14],[6.5,-3]]]){g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineTo(...c);g.closePath();g.fillStyle=B;g.fill();g.strokeStyle=O;g.lineWidth=1.6;g.stroke();g.beginPath();g.moveTo(a[0]*.7+b[0]*.3+.8,a[1]*.7+b[1]*.3);g.lineTo(b[0]*.85+.4,b[1]*.85);g.lineTo(c[0]*.7+b[0]*.3-.6,c[1]*.7+b[1]*.3);g.closePath();g.fillStyle='#e88aa8';g.fill();} // orejas
-  const gr=g.createRadialGradient(-3,-4,1,0,0,9.5);gr.addColorStop(0,L);gr.addColorStop(1,B);g.fillStyle=gr;g.beginPath();g.ellipse(0,0,8.6,7.6,0,0,7);g.fill();g.strokeStyle=O;g.lineWidth=1.7;g.stroke();
-  g.fillStyle=B;g.beginPath();g.ellipse(6.2,1.8,3.6,2.8,0,0,7);g.fill();g.strokeStyle=O;g.lineWidth=1.2;g.stroke(); // hocico
-  g.fillStyle='#e88aa8';g.beginPath();g.moveTo(8.6,.6);g.lineTo(10,.6);g.lineTo(9.3,1.7);g.closePath();g.fill(); // nariz
-  g.strokeStyle='rgba(220,220,235,.55)';g.lineWidth=.6;for(const dy of[-.6,1.2]){g.beginPath();g.moveTo(8,2+dy*.4);g.lineTo(14,1.2+dy*1.6);g.stroke();}
-  const cerr=o.parp>0||st==='lame'&&Math.sin(t*6)>0;
-  for(const[ex,r]of[[1.6,1],[5.6,.8]]){if(cerr){g.strokeStyle='#7dff8a';g.lineWidth=1.1;g.beginPath();g.moveTo(ex-1.6*r,-1.4);g.quadraticCurveTo(ex,-.4,ex+1.6*r,-1.4);g.stroke();continue;}
-   g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(125,255,138,.28)';g.beginPath();g.arc(ex,-1.6,3.4*r,0,7);g.fill();g.restore(); // brillo
-   g.fillStyle='#14110c';g.beginPath();g.ellipse(ex,-1.6,2.3*r,2.6*r,0,0,7);g.fill();g.fillStyle=HU.v;g.beginPath();g.ellipse(ex,-1.6,1.7*r,2.1*r,0,0,7);g.fill();
-   g.fillStyle='#0c2a10';g.beginPath();g.ellipse(ex+.2,-1.6,.45*r,1.6*r,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(ex-.6*r,-2.6,.45,0,7);g.fill();}
-  g.restore();};
- const collar=(x,y,a)=>{g.save();g.translate(x,y);g.rotate(a||0);g.fillStyle='#c4303a';g.beginPath();g.roundRect(-1.6,-4.4,3.4,8.8,1.6);g.fill();g.fillStyle='#f2c230';g.strokeStyle='#8f640c';g.lineWidth=.8;g.beginPath();g.arc(2.4,2.6,2,0,7);g.fill();g.stroke();g.restore();};
- if(sienta){ // sentado: tronco erguido, cola enroscada por delante
-  const sw=Math.sin(t*1.6)*1.5;cola(-5,-2,[-16,-2,-14,6+sw,6,3]);
-  pata(-6,-8,0,5.6);
-  const gr=g.createLinearGradient(-8,-24,8,0);gr.addColorStop(0,L);gr.addColorStop(.5,B);gr.addColorStop(1,'#1c1924');g.fillStyle=gr;g.beginPath();g.ellipse(-1,-10,8.6,11,-.12,0,7);g.fill();g.strokeStyle=O;g.lineWidth=1.7;g.stroke();
-  pata(4,-9,0,4.2);if(st==='lame'){const u=Math.sin(t*6)*.5+.5;g.save();g.translate(7,-10);g.rotate(-1.9+u*.3);pata(0,0,9,4);g.restore();}else pata(7,-9,0,4.2);
-  g.fillStyle=B;g.beginPath();g.ellipse(5,-.3,3,1.6,0,0,7);g.fill();
-  collar(3.5,-17.5,.25);cabeza(5,-24,st==='lame'?.35+Math.sin(t*6)*.08:Math.sin(t*.9)*.06);return;}
- if(st==='estira'){const u=Math.min(1,o.et/.6)*(o.et<1.1?1:Math.max(0,(1.6-o.et)/.5));cola(-12,-12,[-20,-20-u*6,-24,-26,-18,-30]);pata(-9,-12,0,5);pata(-5,-12,0,5);
-  g.fillStyle=B;g.beginPath();g.ellipse(1,-10+u*2,14+u*2,7-u,-.25*u,0,7);g.fill();g.strokeStyle=O;g.lineWidth=1.7;g.stroke();pata(12+u*4,-6,0,4.4);pata(16+u*5,-5,0,4.4);collar(11,-11+u*3,.4);cabeza(17+u*4,-13+u*6,.3*u);return;}
- // de pie / caminando / olfateando / saltando
- const amp=mv?3:0,olf=st==='olfatea',sal=st==='salta';const sw=Math.sin(t*(olf?6:2.2))*(olf?4:2.6);
- cola(-13,-12,sal?[-22,-14,-28,-12,-32,-16]:[-20,-16,-24,-26+sw,-18+sw,-32]);
- const l1=Math.sin(ph)*amp,l2=-l1;
- pata(-10+l1*.6,-10,0+(sal?-3:0),4.6);pata(8+l2*.6,-10,0+(sal?-3:0),4.4); // patas de atrás (lejanas)
- const gr=g.createLinearGradient(-12,-20,12,-4);gr.addColorStop(0,L);gr.addColorStop(.5,B);gr.addColorStop(1,'#1c1924');g.fillStyle=gr;
- g.beginPath();g.ellipse(-1,-12+(mv?Math.abs(Math.sin(ph))*-.8:0),sal?16:14,sal?6:7.4,sal?-.12:0,0,7);g.fill();g.strokeStyle=O;g.lineWidth=1.7;g.stroke();
- g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.ellipse(-4,-16,7,2,-.1,0,7);g.fill();
- pata(-7+l2*.6,-9,0+(sal?-4:0),5);pata(11+l1*.6,-9,0+(sal?-4:0),4.8); // patas de delante (cercanas)
- collar(10,-15,.35);
- cabeza(olf?16:15,olf?-11+Math.sin(t*14)*.6:-20,olf?.55:sal?-.2:0);};
-GA.dibujar=function(g){const p=GA.p;if(!p)return;const k=1.25,t=p.t;
+// Gato negro místico (original, inspirado en gatos "épicos" de fantasía: pantera esbelta, orejas altas, ojos que brillan).
+// De lado, mira a la derecha, pies en y=0. Mismo estilo: formas redondeadas, contorno oscuro del mismo tono, brillo arriba-izquierda.
+// Detalles: luna creciente verde en la frente, collar dorado con esmeralda, llamas espectrales verdes en la punta de la cola y el lomo,
+// luz de borde verde en la espalda. En el AURA: círculo de runas girando bajo él, pilar de luz y ojos más intensos.
+GA.C={O:'#08060d',B:'#1c1826',L:'#3c3652',F:'#120f19',V:'#7dff8a'};
+GA.llama=function(g,x,y,s,t,a){g.save();g.translate(x,y);g.scale(s,s);g.globalCompositeOperation='lighter'; // llama espectral verde (lengüetas que suben)
+ for(let i=0;i<3;i++){const f=Math.sin(t*9+i*2.1),h=7+i*2+f*1.6,w=3.2-i*.7,dx=(i-1)*1.6+Math.sin(t*5+i)*.8;g.fillStyle='rgba('+(110+i*50)+',255,'+(150+i*30)+','+(a*(.35+i*.18))+')';
+  g.beginPath();g.moveTo(dx-w,0);g.quadraticCurveTo(dx-w*.9,-h*.55,dx+Math.sin(t*7+i)*1.4,-h);g.quadraticCurveTo(dx+w*.9,-h*.55,dx+w,0);g.quadraticCurveTo(dx,w*.9,dx-w,0);g.fill();}
+ g.restore();};
+GA.pata=function(g,P,w,col){const C=GA.C;g.lineCap='round';g.lineJoin='round';for(const[c,lw]of[[C.O,w+2.6],[col,w]]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.stroke();}
+ const e=P[P.length-1];g.fillStyle=col;g.strokeStyle=C.O;g.lineWidth=1.3;g.beginPath();g.ellipse(e[0]+1,e[1]-1,w*.75,w*.5,0,0,7);g.fill();g.stroke();};
+GA.cabeza=function(g,hx,hy,rot,o){const C=GA.C,t=o.t,cerr=o.parp>0||(o.st==='lame'&&Math.sin(t*6)>0),fu=o.st==='aura'?1.6:1;g.save();g.translate(hx,hy);g.rotate(rot||0);
+ // oreja de atrás
+ g.fillStyle=C.F;g.strokeStyle=C.O;g.lineWidth=1.5;g.beginPath();g.moveTo(2,-5);g.lineTo(5.5,-17);g.lineTo(8,-4);g.closePath();g.fill();g.stroke();
+ // cráneo con mejilla de pelo
+ let gr=g.createRadialGradient(-3,-4,1,0,0,9);gr.addColorStop(0,C.L);gr.addColorStop(1,C.B);g.fillStyle=gr;g.beginPath();g.moveTo(-6.5,2);g.bezierCurveTo(-8.5,-5,-4,-8.5,1,-8);g.bezierCurveTo(6,-7.5,8.5,-4,9,-1);
+ g.bezierCurveTo(12.5,0,12.5,3.5,10,4.6);g.bezierCurveTo(7,6.2,3,5.6,0,6);g.lineTo(-4,7.4);g.lineTo(-4.4,5);g.lineTo(-8,5.6);g.closePath();g.fill();g.strokeStyle=C.O;g.lineWidth=1.6;g.stroke();
+ // oreja de delante, alta, con interior y mechón
+ g.fillStyle=C.B;g.beginPath();g.moveTo(-5,-5);g.lineTo(-3.2,-19);g.lineTo(2.4,-7.4);g.closePath();g.fill();g.stroke();g.fillStyle='#5a3a5e';g.beginPath();g.moveTo(-3.6,-6.4);g.lineTo(-3,-16);g.lineTo(.8,-7.6);g.closePath();g.fill();
+ g.strokeStyle='rgba(200,190,220,.5)';g.lineWidth=.6;g.beginPath();g.moveTo(-3.2,-7);g.lineTo(-2.6,-12);g.moveTo(-2,-7.4);g.lineTo(-1.6,-11);g.stroke();
+ // luna creciente en la frente
+ g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(125,255,138,'+(.55+.25*Math.sin(t*2.5))*fu*.7+')';g.beginPath();g.arc(1.4,-5.2,2,0,7);g.arc(2.2,-5.8,1.7,0,7,true);g.fill('evenodd');g.restore();
+ // nariz, boca y bigotes
+ g.fillStyle='#3a2a3e';g.beginPath();g.moveTo(11.2,1.2);g.lineTo(12.4,1.4);g.lineTo(11.6,2.4);g.closePath();g.fill();
+ g.strokeStyle=C.O;g.lineWidth=.8;g.beginPath();g.moveTo(11.4,2.6);g.quadraticCurveTo(10.6,3.8,9.4,3.6);g.stroke();
+ g.strokeStyle='rgba(215,220,240,.6)';g.lineWidth=.5;for(const d of[-1,0,1]){g.beginPath();g.moveTo(9.6,3);g.quadraticCurveTo(13,2.6+d,17,1.8+d*2.2);g.stroke();}
+ // ojos almendrados que brillan (verde de los esqueletos) con pupila rasgada
+ for(const[ex,ey,r]of[[4.6,-1.6,1],[9,-1.8,.62]]){if(cerr){g.strokeStyle=C.V;g.lineWidth=1;g.beginPath();g.moveTo(ex-2.4*r,ey);g.quadraticCurveTo(ex,ey+1*r,ex+2.4*r,ey-.4);g.stroke();continue;}
+  g.save();g.globalCompositeOperation='lighter';const hg=g.createRadialGradient(ex,ey,0,ex,ey,6.5*r*fu);hg.addColorStop(0,'rgba(125,255,138,.55)');hg.addColorStop(1,'rgba(125,255,138,0)');g.fillStyle=hg;g.beginPath();g.arc(ex,ey,6.5*r*fu,0,7);g.fill();g.restore();
+  g.save();g.translate(ex,ey);g.rotate(-.18);g.fillStyle='#05140a';g.beginPath();g.ellipse(0,0,2.9*r,1.95*r,0,0,7);g.fill();
+  const ig=g.createRadialGradient(-.6*r,-.5*r,.2,0,0,2.6*r);ig.addColorStop(0,'#eaffd0');ig.addColorStop(.45,C.V);ig.addColorStop(1,'#1f9a3a');g.fillStyle=ig;g.beginPath();g.ellipse(0,0,2.4*r,1.55*r,0,0,7);g.fill();
+  g.fillStyle='#03100a';g.beginPath();g.ellipse(.2*r,0,.42*r,1.45*r,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(-.9*r,-.6*r,.45,0,7);g.fill();g.restore();}
+ g.restore();};
+GA.collar=function(g,x,y,a,t){g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#d9a21b';g.strokeStyle='#6a440a';g.lineWidth=1;g.beginPath();g.roundRect(-1.8,-5,3.6,10,1.6);g.fill();g.stroke();
+ g.translate(2.6,3.8);g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(90,255,150,'+(.3+.2*Math.sin(t*3))+')';g.beginPath();g.arc(0,0,4,0,7);g.fill();g.restore();
+ g.fillStyle='#2fd07a';g.strokeStyle='#0c4a28';g.lineWidth=.9;g.beginPath();g.moveTo(0,-2.4);g.lineTo(1.8,0);g.lineTo(0,2.8);g.lineTo(-1.8,0);g.closePath();g.fill();g.stroke();g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(-.5,-.6,.5,0,7);g.fill();g.restore();};
+GA.wisp=function(g,x,y,t,a){g.save();g.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const ph=(t*.6+i/4+x*.013)%1,px=x+Math.sin(ph*6+i*2)*2.4,py=y-ph*18,r=1.4*(1-ph*.6);g.fillStyle='rgba(140,255,170,'+(a*Math.sin(ph*Math.PI)*.6)+')';g.beginPath();g.arc(px,py,r,0,7);g.fill();}g.restore();}; // chispas espectrales que suben del lomo
+GA.cola=function(g,P,t,a){const C=GA.C;g.lineCap='round';for(const[c,lw]of[[C.O,6.2],[C.B,4]]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.moveTo(P[0],P[1]);g.bezierCurveTo(P[2],P[3],P[4],P[5],P[6],P[7]);g.stroke();}
+ g.strokeStyle='rgba(125,255,138,.22)';g.lineWidth=1.2;g.beginPath();g.moveTo(P[0],P[1]-1.4);g.bezierCurveTo(P[2],P[3]-1.4,P[4],P[5]-1.4,P[6],P[7]-1.4);g.stroke();
+ GA.llama(g,P[6],P[7]+1.5,.85,t,a);};
+GA.cuerpo=function(g,o){const C=GA.C,st=o.st,t=o.t,mv=o.mov,ph=t*10,au=st==='aura'?1:.55;g.lineJoin='round';
+ const cuerpo=(path,rim)=>{const gr=g.createLinearGradient(-14,-30,14,-6);gr.addColorStop(0,C.L);gr.addColorStop(.45,C.B);gr.addColorStop(1,C.F);g.fillStyle=gr;g.beginPath();path();g.fill();g.strokeStyle=C.O;g.lineWidth=1.8;g.stroke();
+  if(rim){g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(125,255,138,'+(.28*au+.1)+')';g.lineWidth=1.3;g.beginPath();rim();g.stroke();g.restore();}};
+ if(st==='sienta'||st==='lame'||st==='aura'){ // sentado como estatua: pecho alto, patas delanteras rectas, cola enroscada delante
+  const sw=Math.sin(t*1.4)*1.2;GA.pata(g,[[2,-18],[3,0]],3.6,C.F);
+  cuerpo(()=>{g.moveTo(-13,0);g.bezierCurveTo(-18,-12,-12,-26,-1,-31);g.lineTo(6,-31);g.bezierCurveTo(11,-26,11,-14,9,0);g.closePath();},()=>{g.moveTo(-13.5,-3);g.bezierCurveTo(-18,-12,-12,-26,-1,-31);});
+  g.fillStyle=C.B;g.strokeStyle=C.O;g.lineWidth=1.6;g.beginPath();g.ellipse(-6,-7,8,7.4,-.2,0,7);g.fill();g.stroke(); // muslo
+  g.fillStyle='rgba(255,255,255,.07)';g.beginPath();g.ellipse(-8,-10,4,3,-.3,0,7);g.fill();
+  GA.cola(g,[-12,-2,-22,0,-12,5,4,3+sw],t,au+.2);
+  if(st==='lame'){const u=Math.sin(t*6)*.5+.5;GA.pata(g,[[7,-18],[11,-24],[12.5,-30+u]],3.8,C.B);}else GA.pata(g,[[7,-18],[7.5,0]],3.8,C.B);
+  GA.collar(g,5,-30,.3,t);
+  GA.cabeza(g,6,-39,st==='lame'?.45+Math.sin(t*6)*.06:st==='aura'?-.08:Math.sin(t*.8)*.05,o);
+  if(st!=='lame')for(const[x,y]of[[-10,-24],[-4,-30]])GA.wisp(g,x,y,t,au); // llamas espectrales del lomo
+  return;}
+ const sal=st==='salta',olf=st==='olfatea',est=st==='estira',u=est?Math.min(1,o.et/.5)*Math.min(1,Math.max(0,(1.6-o.et)/.5)):0;
+ const a1=mv?Math.sin(ph)*5:0,a2=-a1,bob=mv?-Math.abs(Math.cos(ph))*1.2:0;
+ g.save();g.translate(0,bob);if(sal)g.rotate(-.12);
+ const sw=Math.sin(t*(olf?5:2))*2.5;
+ GA.cola(g,sal?[-19,-19,-28,-20,-34,-18,-42,-20]:est?[-19,-19,-24,-30,-20,-40,-14,-44]:[-19,-18,-30,-20,-30,-36+sw,-22,-42+sw],t,au);
+ // patas lejanas
+ if(sal){GA.pata(g,[[-13,-14],[-22,-10],[-30,-8]],3.8,C.F);GA.pata(g,[[12,-15],[20,-12],[27,-10]],3.4,C.F);}
+ else if(est){GA.pata(g,[[-13,-14],[-17,-7],[-15,0]],4,C.F);GA.pata(g,[[13,-12+u*4],[22,-3],[28,0]],3.4,C.F);}
+ else{GA.pata(g,[[-13,-14],[-17+a2*.4,-7],[-14+a2,0]],4,C.F);GA.pata(g,[[12,-14],[13+a2*.3,-7],[12+a2,0]],3.4,C.F);}
+ g.save();if(est){g.translate(-14,-12);g.rotate(.28*u);g.translate(14,12);}
+ cuerpo(()=>{g.moveTo(-19,-19);g.bezierCurveTo(-9,-25,3,-23,11,-25);g.bezierCurveTo(17,-26.5,20,-21,18,-15);g.bezierCurveTo(16,-11,10,-11.5,6,-12.5);g.bezierCurveTo(0,-13.5,-6,-11,-10,-10);g.bezierCurveTo(-17,-8.5,-22.5,-13,-19,-19);g.closePath();},
+  ()=>{g.moveTo(-18,-20);g.bezierCurveTo(-9,-25.5,3,-23.5,11,-25.5);});
+ g.fillStyle=C.B;g.strokeStyle=C.O;g.lineWidth=1.6;g.beginPath();g.ellipse(-13,-14,7,6,.2,0,7);g.fill();g.stroke();g.fillStyle='rgba(255,255,255,.06)';g.beginPath();g.ellipse(-14,-16.5,3.6,2.2,.1,0,7);g.fill(); // anca
+ // patas cercanas
+ if(sal){GA.pata(g,[[-11,-12],[-20,-8],[-28,-5]],4.4,C.B);GA.pata(g,[[14,-14],[22,-10],[30,-8]],3.8,C.B);}
+ else if(est){GA.pata(g,[[-11,-12],[-14,-6],[-11,0]],4.4,C.B);GA.pata(g,[[15,-12+u*4],[24,-3],[31,0]],3.8,C.B);}
+ else{GA.pata(g,[[-11,-12],[-15+a1*.4,-6],[-12+a1,0]],4.4,C.B);GA.pata(g,[[15,-14],[15.5+a1*.3,-7],[15+a1,0]],3.8,C.B);}
+ // cuello, collar y cabeza
+ const hx=olf?25:est?26:21,hy=olf?-18+Math.sin(t*14)*.5:est?-19:-34;for(const[c,lw]of[[C.O,10.4],[C.B,8]]){g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.beginPath();g.moveTo(11,-21);g.lineTo(hx-3,hy+3);g.stroke();}
+ GA.collar(g,(11+hx-3)/2+1,(-21+hy+3)/2,Math.atan2(hy+3+21,hx-14),t);
+ GA.cabeza(g,hx,hy,olf?.5:est?.3:sal?-.15:0,o);
+ if(!est&&!olf)for(const[x,y]of[[-12,-22],[-2,-24],[7,-25]])GA.wisp(g,x,y,t,au); // llamas del lomo
+ g.restore();g.restore();};
+GA.runas=function(g,t,a){g.save();g.globalCompositeOperation='lighter';g.scale(1,.38); // círculo de runas bajo el gato (vista inclinada)
+ g.rotate(t*.6);g.strokeStyle='rgba(125,255,138,'+(.55*a)+')';g.lineWidth=2.2;g.beginPath();g.arc(0,0,44,0,7);g.stroke();g.lineWidth=1.2;g.beginPath();g.arc(0,0,36,0,7);g.stroke();
+ for(let i=0;i<12;i++){g.save();g.rotate(i*Math.PI/6);g.translate(40,0);g.beginPath();if(i%3===0){g.moveTo(-2,-3);g.lineTo(2,0);g.lineTo(-2,3);}else if(i%3===1){g.arc(0,0,2,0,7);}else{g.moveTo(-2.4,0);g.lineTo(2.4,0);g.moveTo(0,-2.4);g.lineTo(0,2.4);}g.stroke();g.restore();}
+ g.rotate(-t*1.4);g.beginPath();for(let i=0;i<6;i++){const a2=i*Math.PI*2/6;g.lineTo(Math.cos(a2)*30,Math.sin(a2)*30);}g.closePath();g.stroke();
+ const gr=g.createRadialGradient(0,0,0,0,0,44);gr.addColorStop(0,'rgba(125,255,138,'+(.25*a)+')');gr.addColorStop(1,'rgba(125,255,138,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,44,0,7);g.fill();g.restore();};
+GA.dibujar=function(g){const p=GA.p;if(!p)return;const k=1.05,t=p.t;
  g.save();g.translate(p.x,p.y);
- if(p.st==='aura'){const u=Math.min(1,p.et/.4)*Math.min(1,(C.gato.aura.dur-p.et)/.4),pu=.6+.4*Math.sin(t*4);g.save();g.globalCompositeOperation='lighter';
-  g.strokeStyle='rgba(125,255,138,'+(.5*u*pu)+')';g.lineWidth=2.5;g.beginPath();g.ellipse(0,0,30+4*pu,10+1.5*pu,0,0,7);g.stroke();g.fillStyle='rgba(125,255,138,'+(.12*u)+')';g.beginPath();g.ellipse(0,0,30,10,0,0,7);g.fill();
-  for(let i=0;i<7;i++){const ph=(t*.6+i/7)%1,x=Math.sin(i*2.4+t)*24,y=-ph*46;g.fillStyle='rgba(170,255,190,'+(u*Math.sin(ph*Math.PI)*.8)+')';g.beginPath();g.arc(x,y,1.8,0,7);g.fill();}g.restore();}
- g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,1,13*k*(p.z>0?.7:1),3.6*k,0,0,7);g.fill();
+ if(p.st==='aura'){const u=Math.min(1,p.et/.4)*Math.min(1,(C.gato.aura.dur-p.et)/.4);GA.runas(g,t,u);
+  g.save();g.globalCompositeOperation='lighter';const pg=g.createLinearGradient(0,-90,0,0);pg.addColorStop(0,'rgba(125,255,138,0)');pg.addColorStop(1,'rgba(125,255,138,'+(.18*u)+')');g.fillStyle=pg;g.fillRect(-22,-90,44,90); // pilar de luz
+  for(let i=0;i<9;i++){const ph=(t*.55+i/9)%1,x=Math.sin(i*2.4+t)*30,y=-ph*70;g.fillStyle='rgba(170,255,190,'+(u*Math.sin(ph*Math.PI)*.85)+')';g.beginPath();g.arc(x,y,1.7,0,7);g.fill();}g.restore();}
+ g.fillStyle='rgba(0,0,0,.32)';g.beginPath();g.ellipse(2,1,22*k*(p.z>0?.7:1),4.6*k,0,0,7);g.fill();
  g.translate(0,-p.z);g.scale(p.face*k,k);GA.cuerpo(g,{st:p.st,t,mov:p.mov,parp:p.parp,et:p.et});g.restore();
  for(const h of GA.hall){const u=h.t/1.2;g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,230,140,'+(1-u)*.8+')';for(let i=0;i<6;i++){const a=i*1.047+u*2,r=8+u*22;g.beginPath();g.arc(h.x+Math.cos(a)*r,h.y-14+Math.sin(a)*r*.6,2,0,7);g.fill();}g.restore();}};
-// vista para la tienda (pasea, se sienta, se lame y se estira en bucle)
-GA.prev=function(g,x,y,k,t){const c=t%10,st=c<3?'pasea':c<5.5?'sienta':c<7.5?'lame':c<8.6?'estira':'olfatea';g.save();g.translate(x,y);g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,1,13*k,3.6*k,0,0,7);g.fill();g.scale(k,k);
- GA.cuerpo(g,{st,t,mov:st==='pasea',parp:(t%3.7)<.14?1:0,et:c-7.5});g.restore();};
+// vista para la tienda (pasea, se sienta, se lame, se estira, olfatea y usa el aura en bucle)
+GA.prev=function(g,x,y,k,t){const c=t%12,st=c<3?'pasea':c<5?'sienta':c<6.8?'lame':c<8.4?'estira':c<9.6?'olfatea':'aura';g.save();g.translate(x,y);
+ if(st==='aura'){g.save();g.scale(k/1.6,k/1.6);GA.runas(g,t,Math.min(1,(c-9.6)/.4));g.restore();}
+ g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(2*k,1,22*k,4.6*k,0,0,7);g.fill();g.scale(k,k);
+ GA.cuerpo(g,{st,t,mov:st==='pasea',parp:(t%3.7)<.14?1:0,et:c-6.8});g.restore();};
 
 // SALA DE ENTRENAMIENTO del dragón (cuarto lateral como el ritual, máx 1; se compra/mueve en el panel SALAS).
 // 1) Dummy: pégale con cualquier habilidad y mide el daño por segundo (DPS).
