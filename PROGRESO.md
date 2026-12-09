@@ -609,3 +609,5 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Mordida: quitada la bola/halo naranja gigante alrededor de la cabeza y del punto de la boca.
 
 - Mordida: boca rehecha (paladar y garganta oscuros con surcos y brasas al fondo, lengua rosada con surco y brillo dentro de la mandíbula que se mueve al abrir). Aspiración orgánica: 30 hebras con ancho, velocidad y ondulación propios + motas, sin arcos perfectos; hilos ondulantes y tirones al arrastrar.
+
+- Mordida (boca rehecha otra vez): interior recortado a la abertura real entre hocico y mandíbula, borde delantero cóncavo, garganta oscura con brillo de fuego al fondo, paladar con pliegues y sombra, encía bajo los colmillos de abajo, lengua gruesa y redondeada (punta levantada que se mueve, surco y brillos) con sombra en el piso de la boca. Cabeza opaca (sin capas encimadas) y bigotes detrás de la cabeza para no cruzar la boca.
