@@ -639,3 +639,9 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Descubrimiento: aviso una vez al poder pagar cada sala ("Menú › Salas"), "!" en MENÚ/Salas hasta que las veas, etiqueta NUEVA en PARA CONSTRUIR, y entrada "Árbol divino" en el menú con "¡Fruta lista!".
 - Arreglo: C.ent/C.arb se definían después de C.cargar (al recargar con sala de entrenamiento se perdía el resto de la carga).
 - Sugerencias de Claude (no aprobadas): intervalo 25 min (x0.85 por nivel de Crecimiento), mejoras Frutos jugosos (+2 vida), Savia (+5 cura/s) y Aliento (comer cura todo), costos en oro.
+
+## Árbol Divino rediseñado (hecho)
+- Petición del usuario: el árbol no gustó; hacerlo frondoso y místico (inspirado en árboles mágicos de películas/anime), ampliar la sala si hace falta, que cure 10/s en la sala donde está, mejorar el panel y mostrar la fruta cuando esté lista.
+- Sala más grande (C.arb.w 420, alto hasta 560). Árbol original nuevo: raíces enormes, tronco con hueco luminoso y vetas de energía, copa de 3 capas con volumen y flores que brillan, lianas de luz, espíritus que suben, pétalos, halo y rayos. Capas estáticas en caché por escala (ARB.capas). Se ordena con los personajes; copa y tronco se vuelven translúcidos si pasas por detrás.
+- Curación +10/s (fija) en su cuarto Y en la sala a la que está pegado (dragón y esbirros); HUD "Árbol: +10 vida/s" mientras te cura.
+- Panel: escena nocturna del árbol, tarjetas de vida extra y curación, tarjeta grande con la FRUTA brillando y su valor cuando está lista (o brote creciendo con tiempo y barra), mejoras en cuadrícula 2x2 con niveles.
