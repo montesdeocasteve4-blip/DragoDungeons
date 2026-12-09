@@ -376,6 +376,7 @@ ST.filas=function(){const E=C.estado,m=dr.mult||1,B=C.prisBono(),f=n=>(Math.roun
   ['MAZMORRA'],
   ['Salas / calabozos',E.salas+' / '+E.cal.length],
   ...(E.arb?[['Árbol divino','+'+E.arb.b+' vida máx ('+E.arb.n+' frutas)','#7fe8c0'],['Curación del árbol','+'+ARB.cura(E.arb)+' por segundo']]:[]),
+  ...(E.ent?[['Daño sala entrenam.','x'+C.ent.sala+' en la sala '+(E.salas-E.ent.r),'#ffb35a']]:[]),
   ...(E.ent?[['Entrenamiento','x'+(1+C.ent.paso*E.ent.n).toFixed(1)+'  ('+E.ent.n+'/'+C.ent.max+')','#ffb35a'],['Mejor DPS',String(Math.round(E.ent.mx||0))]]:[]),
   ['Esbirros',E.esb+' / '+CU.cupo()+'  (S'+cnt('soldado')+' L'+cnt('lanza')+' A'+cnt('arquero')+' J'+(cnt('jefe')+cnt('jefeE')+cnt('jefeL'))+')'],
   ['Presos',E.pris.length+' / '+cap],

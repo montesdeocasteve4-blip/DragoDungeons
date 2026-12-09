@@ -8,12 +8,13 @@ IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:
  const en=(p,b)=>Math.hypot(p.x-b.x,p.y-b.y)<b.r+10;
  cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=pos(e);IN.tap=true;S.init();
   if(dentro(p,S.bMute)){S.silencio();return;}
-  if(T.abierta||EQ.abierto||MO.abierto||CA.abierto||DM.abierto||MN.v||GE.abierto||ST.abierto||RI.abierto||SK.abierto||MA.abierto||ARB.abierto||CU.abierto!==null)S.click();
+  if(T.abierta||EQ.abierto||MO.abierto||CA.abierto||DM.abierto||MN.v||GE.abierto||ST.abierto||RI.abierto||SK.abierto||MA.abierto||ARB.abierto||MI.abierto||CU.abierto!==null)S.click();
   if(MN.volv()&&dentro(p,MN.bVolver)){MN.volver();return;}
   if(MN.v){MN.tocar(p.x,p.y);return;}
   if(ST.abierto){ST.tocar(p.x,p.y);return;}
   if(MA.abierto){MA.tocar(p.x,p.y);return;}
   if(ARB.abierto){ARB.tocar(p.x,p.y);return;}
+  if(MI.abierto){MI.tocar(p.x,p.y);return;}
   if(RI.abierto){RI.tocar(p.x,p.y);return;}
   if(SK.abierto){SK.tocar(p.x,p.y);return;}
   if(T.abierta){T.tocar(p.x,p.y);return;}
@@ -27,6 +28,7 @@ IN.bCal={x:62,y:38,w:32,h:30};IN.bSk={x:98,y:38,w:32,h:30};IN.bMo={x:134,y:38,w:
   if(T.col){IN._cid=e.pointerId;cv.setPointerCapture(e.pointerId);T.toqueCol(p,true);return;}
   if(MN.tutToca(p))return;
   if(MN.toqueHud(p))return;
+  if(MI.toque(p))return;
   if(ENT.toque(p))return;
   if(ARB.toque(p))return;
   if(TS.toque(p))return;

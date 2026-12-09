@@ -41,6 +41,7 @@ MN.secs=[
  {id:'bestiario',g:2,n:'Bestiario',ic:'be',des:()=>MN.cuenta('h')+MN.cuenta('e')>0,est:()=>(MN.cuenta('h')+MN.cuenta('e'))+' de '+(MN.total('h')+MN.total('e')),nv:()=>MN.cuenta('h')+MN.cuenta('e'),abre:()=>{MN.v='bes';MN.tab=0;MN.pg=0;}},
  {id:'eventos',g:2,n:'Eventos',ic:'ev',des:()=>mOla()>=2||MN.cuenta('v')>0,est:()=>MN.cuenta('v')+' de '+MN.total('v'),nv:()=>MN.cuenta('v'),abre:()=>{MN.v='evs';MN.pg=0;}},
  {id:'mascotas',g:2,n:'Mascotas',ic:'pe',des:()=>C.gem.pets.length>0||!!C.gem.desbl,est:()=>C.gem.petOn?'Equipada':C.gem.pets.length+' tuyas',nv:()=>C.gem.pets.length,cond:()=>C.gem.petOn==='',abre:()=>MA.abrir()},
+ {id:'misiones',g:3,n:'Misiones',ic:'mi',des:()=>true,est:()=>MI.fin()?'¡Todas!':'Misión '+(MI.d().i+1)+' de '+MI.lista.length,cond:()=>MI.reclamable(),abre:()=>MI.abrir()},
  {id:'conquista',g:3,n:'Conquista',ic:'sa',des:()=>DG.desbl()||!!C.gem.desbl,est:()=>MN.cq().v+' victorias',abre:()=>DM.abrir()},
  {id:'stats',g:3,n:'Datos',ic:'st',des:()=>mOla()>=2,est:()=>'Daño x'+(Math.round((dr.mult||1)*10)/10).toFixed(1),abre:()=>ST.abrir()}
 ];
@@ -50,8 +51,8 @@ MN.hayAlerta=()=>MN.secs.some(MN.alerta);
 MN.abre=id=>{const s=MN.sec(id);if(!s||!s.des()){aviso={txt:'Aún no lo has desbloqueado',t:1.8};return;}
  MN.v=null;MN.desde=id;if(s.nv)MN.d().v[id]=s.nv();s.abre();};
 MN.cerrar=()=>{MN.v=null;MN.desde=null;};
-MN.volv=()=>MN.desde!==null&&(MN.v==='bes'||MN.v==='evs'||DM.abierto||CA.abierto||SK.abierto||RI.abierto||MO.abierto||MA.abierto||ARB.abierto||ST.abierto);
-MN.volver=()=>{if(DM.abierto)DM.cerrar();if(CA.abierto)CA.cerrar();if(SK.abierto)SK.cerrar();if(RI.abierto)RI.cerrar();if(MO.abierto)MO.cerrar();if(MA.abierto)MA.cerrar();if(ARB.abierto)ARB.cerrar();if(ST.abierto)ST.cerrar();MN.v='hub';MN.desde=null;};
+MN.volv=()=>MN.desde!==null&&(MN.v==='bes'||MN.v==='evs'||DM.abierto||CA.abierto||SK.abierto||RI.abierto||MO.abierto||MA.abierto||ARB.abierto||MI.abierto||ST.abierto);
+MN.volver=()=>{if(DM.abierto)DM.cerrar();if(CA.abierto)CA.cerrar();if(SK.abierto)SK.cerrar();if(RI.abierto)RI.cerrar();if(MO.abierto)MO.cerrar();if(MA.abierto)MA.cerrar();if(ARB.abierto)ARB.cerrar();if(MI.abierto)MI.cerrar();if(ST.abierto)ST.cerrar();MN.v='hub';MN.desde=null;};
 
 // ---------- Utilidades de dibujo ----------
 MN.wrap=(g,txt,w)=>{const ws=txt.split(' '),L=[];let c='';for(const q of ws){const t=c?c+' '+q:q;if(g.measureText(t).width>w&&c){L.push(c);c=q;}else c=t;}if(c)L.push(c);return L;};
@@ -206,8 +207,8 @@ D.selloToca=function(p){if(C.modo!=='normal'||DG.activo()||C.estado.salas>=C.eco
 // TUTORIAL DE ESBIRROS (guardado en C.gem.mn.tut.p): en la oleada C.cuerpo.garantiza el primer soldado vencido SIEMPRE deja cuerpo (una vez).
 // 1 aviso del cuerpo (pausa, toca el cartel para seguir) · 2 espera a que se vuelva esqueleto (juego normal) · 3 reclutar el cuerpo ya esqueleto (pausa)
 // · 4 Almacén → ACTIVAR (pausa) · 5 Esbirros → colocarlo en una sala (pausa). Mientras explica (1,3,4,5) NO avanzan las oleadas.
-MN.tut=()=>{const m=MN.d();m.tut=m.tut||{p:0,hecho:false};return m.tut;};
-MN.tutForza=tipo=>{const E=C.estado,t=MN.tut();return C.modo==='normal'&&!DG.activo()&&tipo==='soldado'&&!t.hecho&&t.p===0&&E.oleada>=C.cuerpo.garantiza&&E.esb===0&&E.sk.length===0;};
+MN.tut=()=>({p:0,hecho:true}); // el tutorial paso a paso se sustituyó por las MISIONES (misiones.js)
+MN.tutForza=tipo=>{const E=C.estado;return C.modo==='normal'&&!DG.activo()&&tipo==='soldado'&&E.oleada>=C.cuerpo.garantiza&&E.esb===0&&E.sk.length===0&&!E.cuerpos.length&&!(E.rit&&E.rit.sk.length);}; // asegura el primer soldado caído (misión: recluta)
 MN.tutInicia=()=>{const t=MN.tut();t.p=1;C.guardarGem();};
 MN.tutPausa=()=>{const t=MN.tut();return !t.hecho&&t.p>=3;}; // el aviso del paso 1 NO detiene el juego
 MN.tutTick=()=>{const t=MN.tut(),E=C.estado;if(t.hecho||t.p===0)return;let c=t.p;

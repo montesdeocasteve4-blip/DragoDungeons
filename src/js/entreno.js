@@ -6,7 +6,7 @@
 const ENT={cd:0,sal:-1,objs:[],reg:[],dps:0,mx:0,dummy:null,pl:null,btn:{x:8,y:186,w:112,h:44},_g:0};
 ENT.q=()=>C.modo==='normal'&&!DG.activo()?C.estado.ent:null;
 ENT.m=q=>1+C.ent.paso*(q?q.n:0); // multiplicador personal
-ENT.mult=y=>{const q=ENT.q();return q&&q.n>0&&ENT.sal>=0&&C.salaDe(y)===ENT.sal?ENT.m(q):1;}; // lo usa C.bonoEsb (dragón y esbirros de tu sala)
+ENT.mult=y=>{const q=ENT.q();let m=q&&q.n>0&&ENT.sal>=0&&C.salaDe(y)===ENT.sal?ENT.m(q):1;if(q&&C.salaDe(y)===C.estado.salas-1-q.r)m*=C.ent.sala;return m;}; // + x1.3 fijo en la sala donde está el entrenamiento // lo usa C.bonoEsb (dragón y esbirros de tu sala)
 ENT.costo=q=>C.ent.gemas[Math.min(q.n,C.ent.gemas.length-1)];
 ENT.lista=h=>ENT.objs.length?h.concat(ENT.objs):h; // héroes + dummy/peluche cuando estás dentro del cuarto
 ENT.dentro=()=>{const q=ENT.q();if(!q||!dr)return false;const g=C.calGeo(q);return dr.x>g.x0&&dr.x<g.x1&&dr.y>g.y0&&dr.y<g.y1;};
@@ -76,7 +76,7 @@ ENT.dibujar=function(g,t){const q=ENT.q();if(!q)return;const o=C.calGeo(q),vw=C.
  if(!ENT.dummy)ENT.dummy=ENT.nuevoDummy(o);const d=ENT.dummy;Object.assign(d,ENT.dummyPos(o));
  ENT.dibDummy(g,d,t);
  {const sx=ENT.split(o),ax=(sx+(o.L?o.x1:o.x0))/2,dx=(sx+(o.L?o.x0:o.x1))/2;g.save();g.strokeStyle='rgba(240,200,120,.55)';g.lineWidth=3;g.setLineDash([10,9]);g.beginPath();g.moveTo(sx,o.y0+28);g.lineTo(sx,o.y1-28);g.stroke();g.restore(); // línea pintada en el piso
- fx(g,'PRUEBA DE DAÑO',dx,o.y0+56,'#ffe9b8',11,'center',null,FT2);fx(g,'ARENA DEL PELUCHE',ax,o.y0+56,'#ffb35a',11,'center',null,FT2);
+ fx(g,'x'+C.ent.sala+' DE DAÑO EN LA SALA '+(C.estado.salas-q.r),(o.x0+o.x1)/2,o.y1-12,'#ffe27a',10,'center',null,FT2);fx(g,'PRUEBA DE DAÑO',dx,o.y0+56,'#ffe9b8',11,'center',null,FT2);fx(g,'ARENA DEL PELUCHE',ax,o.y0+56,'#ffb35a',11,'center',null,FT2);
   fx(g,'RÉCORD',ENT.dummyPos(o).x,o.y0+84,'#ffe9b8',10,'center',null,FT2);fx(g,String(Math.round(Math.max(ENT.mx,C.estado.ent.mx||0))),ENT.dummyPos(o).x,o.y0+104,'#ffe27a',15,'center');ENT.brillo(g,o,t);}
  const pl=ENT.pl;if(pl){D.heroe(g,pl);
   g.save();g.translate(pl.x,pl.y);g.strokeStyle='#e8364f';g.lineWidth=1.6;g.lineCap='round';g.beginPath();g.moveTo(-3,-22);g.lineTo(3,-16);g.moveTo(3,-22);g.lineTo(-3,-16);g.stroke();g.restore(); // puntada de peluche

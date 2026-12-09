@@ -647,3 +647,12 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Panel: escena nocturna del árbol, tarjetas de vida extra y curación, tarjeta grande con la FRUTA brillando y su valor cuando está lista (o brote creciendo con tiempo y barra), mejoras en cuadrícula 2x2 con niveles.
 - Fruta rediseñada (pedido del usuario: se veía rara): melocotón dorado con rabito, hoja, surco, rubor, brillo y destellos; sin rayos girando.
 - Ajuste (usuario: el árbol se veía medio transparente y la fruta muy fuerte): menos halo, rayos, vetas y brillo de lianas/flores; sin lianas sobre el tronco; fruta más pequeña, colores más suaves y brillo leve.
+
+## Misiones, poción del tiempo, entrenamiento x1.3 (hecho)
+- Árbol: se restauró el árbol anterior (al usuario no le gustó con menos brillo); solo la fruta queda suave y un poco transparente.
+- Bestiario: el Super lancero ya estaba (menu.js, id jefeL).
+- Sala de entrenamiento: x1.3 de daño fijo (C.ent.sala) al dragón y esbirros en la sala donde está, además del multiplicador personal. Letrero en la sala y fila en Datos.
+- MISIONES (misiones.js, MI), idea del usuario: guía en orden que sustituye al tutorial paso a paso ("Recluta a un soldado esqueleto", etc.). 28 misiones; algunas se repiten con más cantidad (quemar 10/50/300/1000 héroes, oleadas 3/8/20/30/40, 3/6/10 esbirros, 1/3 conquistas, 1/5 frutas). Premios: oro, gemas y POCIONES DEL TIEMPO (solo en las difíciles: oleada 20, 3 conquistas, oleada 30, 1000 héroes, oleada 40). Tarjeta en pantalla (arriba a la derecha) que se puede ocultar (–) o mostrar (panel: EN PANTALLA SÍ/NO); tocarla reclama o abre el panel. MENÚ › Misiones con "!".
+- Poción del tiempo (C.gem.pt): adelanta 20 min en el Árbol (fruta) o el Ritual (almas). Se usa en el panel de misiones o en el del árbol (doble toque).
+- Contador nuevo de héroes quemados: C.gem.mk.
+- Sugerencias de Claude (no aprobadas): lista y orden de misiones, cantidades y premios.
