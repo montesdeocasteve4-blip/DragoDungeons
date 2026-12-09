@@ -57,6 +57,32 @@ GA.llama=function(g,x,y,s,t,a){g.save();g.translate(x,y);g.scale(s,s);g.globalCo
  g.restore();};
 GA.pata=function(g,P,w,col){const C=GA.C;g.lineCap='round';g.lineJoin='round';for(const[c,lw]of[[C.O,w+2.6],[col,w]]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);g.stroke();}
  const e=P[P.length-1];g.fillStyle=col;g.strokeStyle=C.O;g.lineWidth=1.3;g.beginPath();g.ellipse(e[0]+1,e[1]-1,w*.75,w*.5,0,0,7);g.fill();g.stroke();};
+// ojos serios: GA.ojoV 0 = mirada fría, 1 = cazador, 2 = sombra
+GA.ojoV=0;
+GA.ojo=function(g,ex,ey,r,t,fu){const C=GA.C,v=GA.ojoV,pl=.5+.5*Math.sin(t*1.3+ex*.3);
+ g.save();g.globalCompositeOperation='lighter';const R=(v===2?4.5:5.5)*r*fu*(.9+.2*pl),hg=g.createRadialGradient(ex,ey,0,ex,ey,R);hg.addColorStop(0,'rgba(125,255,138,'+(v===2?.6:.45)+')');hg.addColorStop(1,'rgba(125,255,138,0)');g.fillStyle=hg;g.beginPath();g.arc(ex,ey,R,0,7);g.fill();g.restore();
+ g.save();g.translate(ex,ey);g.scale(r,r);
+ const iris=(rr)=>{const ig=g.createRadialGradient(0,0,.1,0,0,rr);ig.addColorStop(0,'#f0ffe0');ig.addColorStop(.35,'#b6ff9a');ig.addColorStop(.7,C.V);ig.addColorStop(1,'#118034');return ig;};
+ if(v===0){ // MIRADA FRÍA: ojo redondo cortado por un párpado recto inclinado hacia la nariz
+  g.fillStyle='#021006';g.beginPath();g.ellipse(0,.2,3,2.5,0,0,7);g.fill();
+  g.save();g.beginPath();g.moveTo(-4,-.9);g.lineTo(4,.1);g.lineTo(4,4);g.lineTo(-4,4);g.closePath();g.clip();
+  g.fillStyle=iris(2.5);g.beginPath();g.ellipse(0,.3,2.5,2,0,0,7);g.fill();
+  g.fillStyle='#010804';g.beginPath();g.ellipse(.3,.5,.36,1.7,0,0,7);g.fill();g.restore();
+  g.strokeStyle='#000';g.lineWidth=1.1;g.lineCap='round';g.beginPath();g.moveTo(-3.2,-1);g.lineTo(3.3,0);g.stroke();
+  g.fillStyle='#fff';g.beginPath();g.arc(-1,-.1,.42,0,7);g.fill();
+ }else if(v===1){ // CAZADOR: almendra estrecha y rasgada, ceja de pelo oscura encima
+  const al=()=>{g.beginPath();g.moveTo(-3.2,-1.2);g.quadraticCurveTo(-.3,-2,3.2,.4);g.quadraticCurveTo(0,1.8,-3.2,-1.2);g.closePath();};
+  g.fillStyle='#021006';g.lineWidth=1.6;g.strokeStyle='#000';al();g.stroke();g.fill();
+  g.save();al();g.clip();g.fillStyle=iris(2.2);g.beginPath();g.ellipse(.2,-.1,2.3,1.6,0,0,7);g.fill();
+  g.fillStyle='#010804';g.beginPath();g.ellipse(.4,-.1,.3,1.4,0,0,7);g.fill();g.restore();
+  g.fillStyle=C.O;g.beginPath();g.moveTo(-3.8,-1.6);g.quadraticCurveTo(-.5,-3.4,3.8,-.6);g.lineTo(3.4,.1);g.quadraticCurveTo(-.4,-2.2,-3.8,-1.6);g.closePath();g.fill();
+  g.fillStyle='#fff';g.beginPath();g.arc(-1.2,-.7,.36,0,7);g.fill();
+ }else{ // SOMBRA: solo una rendija de luz afilada, sin pupila, que entrecierra
+  const h=.75+.25*pl;g.fillStyle='#000';g.beginPath();g.moveTo(-3.6,-1.3);g.lineTo(3.6,.3);g.lineTo(-.4,1.4*h+.3);g.closePath();g.fill();
+  g.save();g.globalCompositeOperation='lighter';g.fillStyle=iris(2.6);g.beginPath();g.moveTo(-3,-.9);g.lineTo(3.1,.25);g.lineTo(-.5,1.1*h);g.closePath();g.fill();
+  g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.moveTo(-2,-.55);g.lineTo(2,.2);g.lineTo(-.6,.45*h);g.closePath();g.fill();g.restore();
+ }
+ g.restore();};
 GA.cabeza=function(g,hx,hy,rot,o){const C=GA.C,t=o.t,cerr=o.parp>0||(o.st==='lame'&&Math.sin(t*6)>0),fu=o.st==='aura'?1.6:1;g.save();g.translate(hx,hy);g.rotate(rot||0);
  // oreja de atrás
  g.fillStyle=C.F;g.strokeStyle=C.O;g.lineWidth=1.5;g.beginPath();g.moveTo(2,-5);g.lineTo(5.5,-17);g.lineTo(8,-4);g.closePath();g.fill();g.stroke();
@@ -74,18 +100,7 @@ GA.cabeza=function(g,hx,hy,rot,o){const C=GA.C,t=o.t,cerr=o.parp>0||(o.st==='lam
  g.strokeStyle='rgba(215,220,240,.6)';g.lineWidth=.5;for(const d of[-1,0,1]){g.beginPath();g.moveTo(9.6,3);g.quadraticCurveTo(13,2.6+d,17,1.8+d*2.2);g.stroke();}
  // ojos almendrados que brillan (verde de los esqueletos) con pupila rasgada
  for(const[ex,ey,r]of[[4.6,-1.6,1],[9,-1.8,.62]]){if(cerr){g.strokeStyle=C.V;g.lineWidth=1;g.beginPath();g.moveTo(ex-2.4*r,ey);g.quadraticCurveTo(ex,ey+1*r,ex+2.4*r,ey-.4);g.stroke();continue;}
-  const pl=.5+.5*Math.sin(t*1.3+ex*.3);
-  // halo suave que late
-  g.save();g.globalCompositeOperation='lighter';const R=(5.5+1.2*pl)*r*fu,hg=g.createRadialGradient(ex,ey,0,ex,ey,R);hg.addColorStop(0,'rgba(125,255,138,.5)');hg.addColorStop(1,'rgba(125,255,138,0)');g.fillStyle=hg;g.beginPath();g.arc(ex,ey,R,0,7);g.fill();g.restore();
-  // ojo grande y redondeado, todo luz (como los esqueletos), sin blanco
-  g.save();g.translate(ex,ey);g.rotate(-.1);const ojo=()=>{g.beginPath();g.ellipse(0,0,2.6*r,2.1*r,0,0,7);};
-  g.fillStyle='#021006';g.beginPath();g.ellipse(0,0,3.1*r,2.6*r,0,0,7);g.fill();
-  const ig=g.createRadialGradient(0,0,.1,0,0,2.6*r);ig.addColorStop(0,'#ffffff');ig.addColorStop(.25,'#d8ffc8');ig.addColorStop(.6,C.V);ig.addColorStop(1,'#169a40');g.fillStyle=ig;ojo();g.fill();
-  // pupila: rendija fina y oscura, casi invisible por la luz
-  g.fillStyle='rgba(2,20,8,'+(.55-.25*fu/1.6)+')';g.beginPath();g.ellipse(0,0,.32*r,1.7*r,0,0,7);g.fill();
-  // brillo
-  g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(-.9*r,-.8*r,.5*r,0,7);g.fill();
-  g.restore();}
+  GA.ojo(g,ex,ey,r,t,fu);}
  g.restore();};
 GA.collar=function(g,x,y,a,t){g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#d9a21b';g.strokeStyle='#6a440a';g.lineWidth=1;g.beginPath();g.roundRect(-1.8,-5,3.6,10,1.6);g.fill();g.stroke();
  g.translate(2.6,3.8);g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(90,255,150,'+(.3+.2*Math.sin(t*3))+')';g.beginPath();g.arc(0,0,4,0,7);g.fill();g.restore();
