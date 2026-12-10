@@ -18,7 +18,8 @@ SP.boom=function(f,vic){const r=f.ar;SP.l.push({x:f.x,y:f.y-14,t:0,r});const sa=
 SP.tick=dt=>{for(const q of SP.l)q.t+=dt;if(SP.l.length)SP.l=SP.l.filter(q=>q.t<.45);};
 SP.dib=g=>{for(const q of SP.l){const u=q.t/.45;g.save();g.globalCompositeOperation='lighter';const R=q.r*(.35+.65*Math.min(1,u*2.2));g.fillStyle='rgba(110,215,255,'+(.5*(1-u))+')';g.beginPath();g.ellipse(q.x,q.y+10,R,R*.62,0,0,7);g.fill();g.strokeStyle='rgba(220,250,255,'+(1-u)+')';g.lineWidth=2.4*(1-u)+.6;g.stroke();for(let i=0;i<6;i++){const a=i*1.047+u*2,rr2=R*(.3+u*.7);g.fillStyle='rgba(200,240,255,'+(1-u)+')';g.fillRect(q.x+Math.cos(a)*rr2-1.2,q.y+10+Math.sin(a)*rr2*.62-1.2,2.4,2.4);}g.restore();}};
 const Rol={R:380,
- asigna:function(){if(DG.activo()||TS.activo()||!dr)return;if(es.some(e=>!e.muerto&&!e.ctl))return;if(C.estado.oleada<=C.eco.sinRobo){for(const h of hs)if(!h.muerto&&!C.fijo(h.tipo))h.rol='ataca';return;} // primeras oleadas: nadie va a por tu oro
+ asigna:function(){if(DG.activo()||TS.activo()||!dr)return;if(C.oculto()&&C.estado.oleada>C.eco.sinRobo){for(const h of hs)if(!h.muerto&&!C.fijo(h.tipo)&&h.tipo!=='bufon'&&h.rol!=='roba')h.rol='roba';return;} // escondido en una sala lateral: los héroes saquean tu tesoro
+ if(es.some(e=>!e.muerto&&!e.ctl))return;if(C.estado.oleada<=C.eco.sinRobo){for(const h of hs)if(!h.muerto&&!C.fijo(h.tipo))h.rol='ataca';return;} // primeras oleadas: nadie va a por tu oro
  const s=C.sala,T=Pos.tesoro(),def=dr.x>=s.x&&dr.x<=s.x+s.w&&Math.hypot(dr.x-T.x,dr.y-T.y)<Rol.R;let na=0,nr=0;
   for(const h of hs){if(h.muerto||C.fijo(h.tipo))continue;if(h.rol==='ataca')na++;else if(h.rol==='roba')nr++;}
   for(const h of hs){if(h.muerto||C.fijo(h.tipo))continue;if(!def){if(h.rol!=='roba'){h.rol='roba';}}else if(!h.rol){if(na<=nr){h.rol='ataca';na++;}else{h.rol='roba';nr++;}}}},

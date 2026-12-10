@@ -20,6 +20,7 @@ MN.tipos=[ // id = tipo de héroe/esbirro del juego. h/e = config del héroe / d
  {id:'mago',n:'Mago',d:'Aventurero con hechizos: orbes lentos con más daño y un poco de daño en área.',h:()=>C.mago,e:()=>C.esbirroM,ef:{arq:true,mag:true}},
  {id:'jefeA',n:'Super arquero',d:'Arco rúnico: ráfagas de 3 flechas de luz. Sus escuderos se llevan casi todo el daño: rómpelos primero.',h:()=>C.jefeA,e:()=>C.esbirroJA,ef:{jefe:true,arq:true},k:2.1},
  {id:'jefeE',n:'Jefe escudero',d:'Enorme y muy resistente. Protege a sus arqueros.',h:()=>C.jefeE,e:()=>C.esbirroJE,ef:{jefe:true,esc:true},k:2.1},
+ {id:'asedio',n:'Tortuga de asedio',d:'Evento: caja con ruedas con arqueros y espadachines dentro. Lenta y muy resistente; al romperla salen heridos.',h:()=>({vida:Math.round(C.heroe.vida*AS.vidaX),dano:Math.round(C.heroe.dano*AS.danoX),vel:AS.vel}),e:null,dib:(g,t)=>{g.scale(.72,.72);AS.dibujar(g,{x:0,y:16,face:1,t:t,flash:0,rueda:t*6,st:0,sh:[0,0,0],arq:[1,1,1],vida:1,vidaMax:1,muerto:false});}},
  {id:'bufon',n:'El Bufón',d:'Evento: se teletransporta y gasta bromas. Poca vida, pero difícil de atrapar.',h:()=>({vida:Math.round(C.heroe.vida*.55),dano:'bromas',vel:BU.vel}),e:null},
  {id:'jugador',n:'The player',d:'Esquiva, hace dash, lanza dagas, se cura y aprende de tus ataques.',h:()=>C.jugador,e:null}
 ];
@@ -119,7 +120,7 @@ MN.cabecera=function(g,i){const b={x:26,y:82,w:308,h:28};g.beginPath();g.roundRe
 MN.thumb=function(g,b,q,esb,t,ok){piedra(g,b,9);
  if(!ok){fx(g,'?',b.x+b.w/2,b.y+b.h/2+9,'#6a6078',26,'center','rgba(0,0,0,.6)',FT2);return;}
  g.save();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.clip();const k=(q.k||1.7),sc=.5*1.7/k*(q.k?1.1:1);g.translate(b.x+b.w/2,b.y+b.h/2+8);g.scale(sc*1.1,sc*1.1);
- if(esb)D.esbirro(g,Object.assign({x:0,y:14,k:q.k?1.9:1.55,face:1,est:'sigue',mov:false,t:t,idx:0,pa:0,aim:null,desp:0},q.ef||{}));
+ if(q.dib&&!esb)q.dib(g,t);else if(esb)D.esbirro(g,Object.assign({x:0,y:14,k:q.k?1.9:1.55,face:1,est:'sigue',mov:false,t:t,idx:0,pa:0,aim:null,desp:0},q.ef||{}));
  else D.heroe(g,{tipo:q.id,x:0,y:14,vida:1,vidaMax:1,est:'persigue',t:t,flash:0,mov:false,face:1,muerto:false});
  g.restore();};
 MN.bFila=i=>({x:24,y:134+i*60,w:312,h:56});

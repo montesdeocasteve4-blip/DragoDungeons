@@ -93,6 +93,7 @@ C.puertas=[]; // puertas cerradas en los muros divisores (solo en la Conquista):
 // Habilidades que se desbloquean por oleada (la más alta alcanzada, C.gem.maxOla). En la Conquista todas están disponibles.
 C.desbl={dash:3,aleteo:5,canon:10,garra:7,mordida:12,aliento:15};C.desblN={aleteo:'DASH x2',dash:'DASH',canon:'BOLA DE FUEGO',garra:'GARRAS',mordida:'MORDIDA',aliento:'ALIENTO ANTIGUO'};
 C.hab=k=>DG.activo()||C.modo==='test'||Math.max(C.gem.maxOla||0,C.estado.oleada)>=C.desbl[k];
+C.oculto=()=>typeof dr!=='undefined'&&typeof hs!=='undefined'&&dr&&!dr.espec&&!dr.esb&&C.modo==='normal'&&!DG.activo()&&!TS.activo()&&(dr.x<C.sala.x-2||dr.x>C.sala.x+C.sala.w+2)&&hs.some(h=>!h.muerto&&h.tipo!=='bufon'); // el dragón está dentro de una sala lateral (calabozo, ritual, entreno, árbol) con héroes vivos: no puede atacar desde ahí
 C.esJ=t=>t==='jefe'||t==='jefeE'||t==='jefeL'||t==='jefeA';C.esA=t=>t==='arquero'||t==='jefeA'||t==='mago'; // esA: tipos con arco
 C.fijo=t=>C.esJ(t)||t==='asedio'; // inamovibles al separarse (jefes y la tortuga de asedio) // tipos de jefe (grandes, inamovibles)
 C.jefeE={vida:1450,subeVida:0,subeDano:0,vel:56,r:16,dano:7,alcance:66,alza:.35,tajo:.12,recupera:.6,pausa:.6,k:2.1,guardia:70}; // JEFE ESCUDERO (nivel 2): muchísima vida, golpea menos que el jefe; se planta delante de sus arqueros
@@ -1647,7 +1648,8 @@ SP.boom=function(f,vic){const r=f.ar;SP.l.push({x:f.x,y:f.y-14,t:0,r});const sa=
 SP.tick=dt=>{for(const q of SP.l)q.t+=dt;if(SP.l.length)SP.l=SP.l.filter(q=>q.t<.45);};
 SP.dib=g=>{for(const q of SP.l){const u=q.t/.45;g.save();g.globalCompositeOperation='lighter';const R=q.r*(.35+.65*Math.min(1,u*2.2));g.fillStyle='rgba(110,215,255,'+(.5*(1-u))+')';g.beginPath();g.ellipse(q.x,q.y+10,R,R*.62,0,0,7);g.fill();g.strokeStyle='rgba(220,250,255,'+(1-u)+')';g.lineWidth=2.4*(1-u)+.6;g.stroke();for(let i=0;i<6;i++){const a=i*1.047+u*2,rr2=R*(.3+u*.7);g.fillStyle='rgba(200,240,255,'+(1-u)+')';g.fillRect(q.x+Math.cos(a)*rr2-1.2,q.y+10+Math.sin(a)*rr2*.62-1.2,2.4,2.4);}g.restore();}};
 const Rol={R:380,
- asigna:function(){if(DG.activo()||TS.activo()||!dr)return;if(es.some(e=>!e.muerto&&!e.ctl))return;if(C.estado.oleada<=C.eco.sinRobo){for(const h of hs)if(!h.muerto&&!C.fijo(h.tipo))h.rol='ataca';return;} // primeras oleadas: nadie va a por tu oro
+ asigna:function(){if(DG.activo()||TS.activo()||!dr)return;if(C.oculto()&&C.estado.oleada>C.eco.sinRobo){for(const h of hs)if(!h.muerto&&!C.fijo(h.tipo)&&h.tipo!=='bufon'&&h.rol!=='roba')h.rol='roba';return;} // escondido en una sala lateral: los héroes saquean tu tesoro
+ if(es.some(e=>!e.muerto&&!e.ctl))return;if(C.estado.oleada<=C.eco.sinRobo){for(const h of hs)if(!h.muerto&&!C.fijo(h.tipo))h.rol='ataca';return;} // primeras oleadas: nadie va a por tu oro
  const s=C.sala,T=Pos.tesoro(),def=dr.x>=s.x&&dr.x<=s.x+s.w&&Math.hypot(dr.x-T.x,dr.y-T.y)<Rol.R;let na=0,nr=0;
   for(const h of hs){if(h.muerto||C.fijo(h.tipo))continue;if(h.rol==='ataca')na++;else if(h.rol==='roba')nr++;}
   for(const h of hs){if(h.muerto||C.fijo(h.tipo))continue;if(!def){if(h.rol!=='roba'){h.rol='roba';}}else if(!h.rol){if(na<=nr){h.rol='ataca';na++;}else{h.rol='roba';nr++;}}}},
@@ -4244,9 +4246,10 @@ const JU={
 // Caja de madera con ruedas que avanza despacio hacia ti (o el esbirro más cercano). Dentro van 3 arqueros que disparan
 // por troneras (más lento que un arquero normal: poco espacio) y 2 espadachines al frente que pinchan y empujan lo que tengan delante.
 // Al romperla salen los 3 arqueros y los 2 espadachines, heridos (60% de vida). En hs es un "héroe" más con tipo 'asedio' (inamovible).
-const AS={k:1.15,vel:20,pincha:1.1,arqCd:2.9,huecos:[-22,-4,14],herida:.6,fx:[]};
+const AS={k:1.15,vel:20,pincha:1.3,vidaX:5.5,danoX:1,arqCd:2.9,huecos:[-22,-4,14],herida:.6,fx:[]};
 AS.nueva=function(){const o=C.estado.oleada,s=C.sala,E=C.heroe,m=1+E.subeVida*(o-1);
- const h={tipo:'asedio',x:s.x+s.w/2,y:s.y+70,vida:Math.round(E.vida*7*m),dm:m,t:0,flash:0,fc:0,face:1,kx:0,ky:0,muerto:false,rueda:0,pT:.8,st:0,arq:[1.4,2.3,3.2],sh:[0,0,0],est:'persigue',slot:0};
+ MN.visto('h','asedio');
+ const h={tipo:'asedio',x:s.x+s.w/2,y:s.y+70,vida:Math.round(E.vida*AS.vidaX*m),dm:m,t:0,flash:0,fc:0,face:1,kx:0,ky:0,muerto:false,rueda:0,pT:.8,st:0,arq:[1.4,2.3,3.2],sh:[0,0,0],est:'persigue',slot:0};
  h.vidaMax=h.vida;
  h.dano=(d,c)=>{h.vida-=d;if(!c){h.flash=.12;S.golpe&&S.golpe();}else if(h.fc<=0){h.flash=.08;h.fc=.35;}};
  h.actualizar=dt=>AS.mueve(h,dt);h.dibujar=g=>AS.dibujar(g,h);return h;};
@@ -4263,7 +4266,7 @@ AS.mueve=function(h,dt){h.t+=dt;h.flash=Math.max(0,h.flash-dt);h.fc=Math.max(0,h
  if(Math.abs(ob.x-h.x)>10)h.face=ob.x>h.x?1:-1;
  C.chocar(h,yA);const m=40*AS.k;h.x=Math.max(s.x+m,Math.min(s.x+s.w-m,h.x));
  // espadachines: pinchan y empujan todo lo que haya delante
- h.pT-=dt;if(mismo&&d<96&&h.pT<=0){h.pT=AS.pincha;h.st=.3;const ux=(ob.x-h.x)/(d||1),uy=(ob.y-h.y)/(d||1),px=h.x+ux*44,py=h.y-10+uy*40,dn=C.heroe.dano*1.3*h.dm;
+ h.pT-=dt;if(mismo&&d<96&&h.pT<=0){h.pT=AS.pincha;h.st=.3;const ux=(ob.x-h.x)/(d||1),uy=(ob.y-h.y)/(d||1),px=h.x+ux*44,py=h.y-10+uy*40,dn=C.heroe.dano*AS.danoX*h.dm;
   if(!dr.espec&&C.salaDe(dr.y)===a&&Math.hypot(dr.x-px,dr.y-py)<56){dr.dano(dn);empuja(dr,h.x,h.y,240);}
   for(const e of es)if(!e.muerto&&!e.ctl&&!(e.desp>0)&&C.salaDe(e.y)===a&&Math.hypot(e.x-px,e.y-py)<56){e.dano(dn);empuja(e,h.x,h.y,260);}
   S.golpe&&S.golpe();}
@@ -4560,6 +4563,7 @@ MN.tipos=[ // id = tipo de héroe/esbirro del juego. h/e = config del héroe / d
  {id:'mago',n:'Mago',d:'Aventurero con hechizos: orbes lentos con más daño y un poco de daño en área.',h:()=>C.mago,e:()=>C.esbirroM,ef:{arq:true,mag:true}},
  {id:'jefeA',n:'Super arquero',d:'Arco rúnico: ráfagas de 3 flechas de luz. Sus escuderos se llevan casi todo el daño: rómpelos primero.',h:()=>C.jefeA,e:()=>C.esbirroJA,ef:{jefe:true,arq:true},k:2.1},
  {id:'jefeE',n:'Jefe escudero',d:'Enorme y muy resistente. Protege a sus arqueros.',h:()=>C.jefeE,e:()=>C.esbirroJE,ef:{jefe:true,esc:true},k:2.1},
+ {id:'asedio',n:'Tortuga de asedio',d:'Evento: caja con ruedas con arqueros y espadachines dentro. Lenta y muy resistente; al romperla salen heridos.',h:()=>({vida:Math.round(C.heroe.vida*AS.vidaX),dano:Math.round(C.heroe.dano*AS.danoX),vel:AS.vel}),e:null,dib:(g,t)=>{g.scale(.72,.72);AS.dibujar(g,{x:0,y:16,face:1,t:t,flash:0,rueda:t*6,st:0,sh:[0,0,0],arq:[1,1,1],vida:1,vidaMax:1,muerto:false});}},
  {id:'bufon',n:'El Bufón',d:'Evento: se teletransporta y gasta bromas. Poca vida, pero difícil de atrapar.',h:()=>({vida:Math.round(C.heroe.vida*.55),dano:'bromas',vel:BU.vel}),e:null},
  {id:'jugador',n:'The player',d:'Esquiva, hace dash, lanza dagas, se cura y aprende de tus ataques.',h:()=>C.jugador,e:null}
 ];
@@ -4659,7 +4663,7 @@ MN.cabecera=function(g,i){const b={x:26,y:82,w:308,h:28};g.beginPath();g.roundRe
 MN.thumb=function(g,b,q,esb,t,ok){piedra(g,b,9);
  if(!ok){fx(g,'?',b.x+b.w/2,b.y+b.h/2+9,'#6a6078',26,'center','rgba(0,0,0,.6)',FT2);return;}
  g.save();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,9);g.clip();const k=(q.k||1.7),sc=.5*1.7/k*(q.k?1.1:1);g.translate(b.x+b.w/2,b.y+b.h/2+8);g.scale(sc*1.1,sc*1.1);
- if(esb)D.esbirro(g,Object.assign({x:0,y:14,k:q.k?1.9:1.55,face:1,est:'sigue',mov:false,t:t,idx:0,pa:0,aim:null,desp:0},q.ef||{}));
+ if(q.dib&&!esb)q.dib(g,t);else if(esb)D.esbirro(g,Object.assign({x:0,y:14,k:q.k?1.9:1.55,face:1,est:'sigue',mov:false,t:t,idx:0,pa:0,aim:null,desp:0},q.ef||{}));
  else D.heroe(g,{tipo:q.id,x:0,y:14,vida:1,vidaMax:1,est:'persigue',t:t,flash:0,mov:false,face:1,muerto:false});
  g.restore();};
 MN.bFila=i=>({x:24,y:134+i*60,w:312,h:56});
@@ -4948,7 +4952,8 @@ function actualizar(dt){TS.tick(dt,dr);if(!DG.activo()&&(CU.ajT=(CU.ajT||0)+dt)>
  dr.mult=C.bonoEsb(dr);
  if(dr.espec){IN.aleteo=IN.canon=IN.canonSuelta=IN.fire=false;IN.nu=null;S.llamas(false);}
  else if(dr.esb){IN.aleteo=IN.canon=IN.canonSuelta=false;IN.nu=null;DG.melee(dt);}
- else{S.llamas(dr.firing);L.actualizar(dt,dr,ENT.lista(hs),IN.fire&&!K.cargando,chispa);if(IN.aleteo){IN.aleteo=false;A.usar();}A.actualizar(dt,dr,ENT.lista(hs),chispa);if(IN.canon){IN.canon=false;IN.cT=performance.now();K.usar();}if(IN.canonSuelta){IN.canonSuelta=false;const toque=performance.now()-(IN.cT||0)<C.canon.min*1000;if(toque&&(TS.morder(dr)||TS.encola())){K.cargando=false;K.t=0;S.cargaFin&&S.cargaFin();}else K.soltar(dr);}K.actualizar(dt,dr,ENT.lista(hs),chispa);if(IN.nu){TS.usarId(IN.nu);IN.nu=null;}}
+ else{if(C.oculto()){IN.fire=IN.aleteo=IN.canon=IN.canonSuelta=false;IN.nu=null;K.cargando=false;dr.firing=false;if(!(aviso.t>0))aviso={txt:'No puedes atacar escondido en una sala: ¡defiende la mazmorra!',t:1.6};} // arreglo: antes disparaba desde las salas laterales y los héroes solo esperaban
+  S.llamas(dr.firing);L.actualizar(dt,dr,ENT.lista(hs),IN.fire&&!K.cargando,chispa);if(IN.aleteo){IN.aleteo=false;A.usar();}A.actualizar(dt,dr,ENT.lista(hs),chispa);if(IN.canon){IN.canon=false;IN.cT=performance.now();K.usar();}if(IN.canonSuelta){IN.canonSuelta=false;const toque=performance.now()-(IN.cT||0)<C.canon.min*1000;if(toque&&(TS.morder(dr)||TS.encola())){K.cargando=false;K.t=0;S.cargaFin&&S.cargaFin();}else K.soltar(dr);}K.actualizar(dt,dr,ENT.lista(hs),chispa);if(IN.nu){TS.usarId(IN.nu);IN.nu=null;}}
  EV.tick(dt);ENT.tick(dt);ARB.tick(dt);MI.tick(dt);
  if(cola>0&&!MN.tutPausa()){sp-=dt;if(sp<=0){hs.push(DG.activo()?DG.elite(Heroe(DG.nivel,hs.length,DG.grupo[hs.length])):Heroe(C.estado.oleada,hs.length,tipoHeroe()));cola--;sp=DG.activo()?1.1:1.6;}}
  for(const e of es)e.actualizar(dt,dr,hs,chispa);

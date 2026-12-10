@@ -756,3 +756,8 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Reclutar (panel del cuerpo): si hay hueco (1 te sigue + 2 por sala) el esbirro pelea YA en el primer puesto libre; solo va al ALMACÉN si no hay hueco. El botón lo dice.
 - SALAS > ESBIRROS: nueva tira "EN EL ALMACÉN" con los esqueletos guardados: tocas uno y luego un hueco libre y se activa ahí, sin ir al panel ALMACÉN. Con más de 6, flechas ◀ ▶.
 - Sugerencia de Claude: seguir quitando saltos entre paneles donde los haya (decir cuáles).
+
+## Arreglo: esconderse en salas laterales y Tortuga en el bestiario (hecho)
+- Usuario: en una oleada podía esconderse en una sala separada (lateral) y atacar desde ahí mientras los héroes solo esperaban; el ariete debe ir en el bestiario y nerfear su daño y vida.
+- Arreglo (Claude): con héroes vivos, si el dragón está dentro de una sala lateral (C.oculto) no puede atacar (fuego, aleteo, cañón, habilidades) y sale el aviso "No puedes atacar escondido…"; además, pasada la oleada de aprendizaje (C.eco.sinRobo) los héroes se vuelven ladrones y van a saquear tu tesoro, incluso con esbirros vivos. No afecta al modo TEST ni a la Conquista.
+- Tortuga de asedio (el "ariete") en el bestiario de HÉROES con su dibujo, y se descubre al aparecer. Nerf: vida x7→x5.5 (de 840 a 660 en oleada 1), daño de los espadachines x1.3→x1.0, pinchan cada 1.3 s (antes 1.1). Ajustable en AS (asedio.js: vidaX, danoX, pincha).

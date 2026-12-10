@@ -2,9 +2,10 @@
 // Caja de madera con ruedas que avanza despacio hacia ti (o el esbirro más cercano). Dentro van 3 arqueros que disparan
 // por troneras (más lento que un arquero normal: poco espacio) y 2 espadachines al frente que pinchan y empujan lo que tengan delante.
 // Al romperla salen los 3 arqueros y los 2 espadachines, heridos (60% de vida). En hs es un "héroe" más con tipo 'asedio' (inamovible).
-const AS={k:1.15,vel:20,pincha:1.1,arqCd:2.9,huecos:[-22,-4,14],herida:.6,fx:[]};
+const AS={k:1.15,vel:20,pincha:1.3,vidaX:5.5,danoX:1,arqCd:2.9,huecos:[-22,-4,14],herida:.6,fx:[]};
 AS.nueva=function(){const o=C.estado.oleada,s=C.sala,E=C.heroe,m=1+E.subeVida*(o-1);
- const h={tipo:'asedio',x:s.x+s.w/2,y:s.y+70,vida:Math.round(E.vida*7*m),dm:m,t:0,flash:0,fc:0,face:1,kx:0,ky:0,muerto:false,rueda:0,pT:.8,st:0,arq:[1.4,2.3,3.2],sh:[0,0,0],est:'persigue',slot:0};
+ MN.visto('h','asedio');
+ const h={tipo:'asedio',x:s.x+s.w/2,y:s.y+70,vida:Math.round(E.vida*AS.vidaX*m),dm:m,t:0,flash:0,fc:0,face:1,kx:0,ky:0,muerto:false,rueda:0,pT:.8,st:0,arq:[1.4,2.3,3.2],sh:[0,0,0],est:'persigue',slot:0};
  h.vidaMax=h.vida;
  h.dano=(d,c)=>{h.vida-=d;if(!c){h.flash=.12;S.golpe&&S.golpe();}else if(h.fc<=0){h.flash=.08;h.fc=.35;}};
  h.actualizar=dt=>AS.mueve(h,dt);h.dibujar=g=>AS.dibujar(g,h);return h;};
@@ -21,7 +22,7 @@ AS.mueve=function(h,dt){h.t+=dt;h.flash=Math.max(0,h.flash-dt);h.fc=Math.max(0,h
  if(Math.abs(ob.x-h.x)>10)h.face=ob.x>h.x?1:-1;
  C.chocar(h,yA);const m=40*AS.k;h.x=Math.max(s.x+m,Math.min(s.x+s.w-m,h.x));
  // espadachines: pinchan y empujan todo lo que haya delante
- h.pT-=dt;if(mismo&&d<96&&h.pT<=0){h.pT=AS.pincha;h.st=.3;const ux=(ob.x-h.x)/(d||1),uy=(ob.y-h.y)/(d||1),px=h.x+ux*44,py=h.y-10+uy*40,dn=C.heroe.dano*1.3*h.dm;
+ h.pT-=dt;if(mismo&&d<96&&h.pT<=0){h.pT=AS.pincha;h.st=.3;const ux=(ob.x-h.x)/(d||1),uy=(ob.y-h.y)/(d||1),px=h.x+ux*44,py=h.y-10+uy*40,dn=C.heroe.dano*AS.danoX*h.dm;
   if(!dr.espec&&C.salaDe(dr.y)===a&&Math.hypot(dr.x-px,dr.y-py)<56){dr.dano(dn);empuja(dr,h.x,h.y,240);}
   for(const e of es)if(!e.muerto&&!e.ctl&&!(e.desp>0)&&C.salaDe(e.y)===a&&Math.hypot(e.x-px,e.y-py)<56){e.dano(dn);empuja(e,h.x,h.y,260);}
   S.golpe&&S.golpe();}
