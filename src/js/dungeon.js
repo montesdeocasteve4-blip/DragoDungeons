@@ -43,15 +43,15 @@ DG.victoria=function(){est='victoria';C.gem.cqW=Math.max(C.gem.cqW|0,DG.mapa+1);
 DG.melee=function(dt){const E=dr.ce?dr.ce.E:C.esbirro,v=C.prisBono().vel;dr.at=(dr.at||0)+dt;dr.ast=dr.ast||'idle';
  if(dr.ast==='idle'){if(IN.fire&&dr.at>=.1){dr.ast='alza';dr.at=0;}}
  else if(dr.ast==='alza'){if(dr.at>=.12/v){dr.ast='tajo';dr.at=0;S.golpe2&&S.golpe2();
-   if(dr.ce&&dr.ce.arq){const n=E.rafaga||1,a0=Math.atan2(dr.dirY,dr.dirX);for(let j=0;j<n;j++){const an=a0+(j-(n-1)/2)*.14;flechas.push({ally:true,luz:n>1,x:dr.x+dr.face*12,y:dr.y,vx:Math.cos(an)*300,vy:Math.sin(an)*300,t:0,d:E.dano*(dr.mult||1),sa:C.salaDe(dr.y)});}}else
+   if(dr.ce&&dr.ce.arq){const n=E.rafaga||1,a0=Math.atan2(dr.dirY,dr.dirX);for(let j=0;j<n;j++){const an=a0+(j-(n-1)/2)*.14;flechas.push({ally:true,luz:n>1,mag:dr.ce.mag,ar:E.area||0,x:dr.x+dr.face*12,y:dr.y,vx:Math.cos(an)*(dr.ce.mag?230:300),vy:Math.sin(an)*(dr.ce.mag?230:300),t:0,d:E.dano*(dr.mult||1),sa:C.salaDe(dr.y)});}}else
    if(dr.ce&&dr.ce.lanza){const ux=dr.dirX||dr.face,uy=dr.dirY||0,ul=Math.hypot(ux,uy)||1,L=(E.alcance||60)+34; // lancero: pincha en línea hacia donde miras
     for(const h of hs){if(h.muerto||!DG.misma(h,dr))continue;const rx=h.x-dr.x,ry=h.y-dr.y,al=(rx*ux+ry*uy)/ul,sd=Math.abs(-rx*uy+ry*ux)/ul;if(al>-6&&al<L&&sd<24){h.dano(E.dano*(dr.mult||1));empuja(h,dr.x,dr.y,140);}}}
    else for(const h of hs){if(h.muerto)continue;const dx=h.x-dr.x,dy=h.y-dr.y;if(DG.misma(h,dr)&&Math.hypot(dx,dy)<70&&dx*dr.face>-14){h.dano(E.dano*(dr.mult||1));empuja(h,dr.x,dr.y,120);}}}}
  else if(dr.ast==='tajo'){if(dr.at>=.1/v){dr.ast='recupera';dr.at=0;}}
  else if(dr.at>=.2/v){dr.ast='idle';dr.at=0;}};
-DG.dibujarJugador=function(g){const ce=dr.ce,jf=!!(ce&&ce.jefe),lz=!!(ce&&ce.lanza),ar=!!(ce&&ce.arq),es2=!!(ce&&ce.esc),k=jf?1.9:1.55,est2=dr.ast==='alza'||dr.ast==='tajo'||dr.ast==='recupera'?dr.ast:'sigue',mov=Math.hypot(dr.vx,dr.vy)>5,v=C.prisBono().vel,pa=dr.ast==='alza'?Math.min(1,dr.at/(.12/v)):dr.ast==='tajo'?Math.min(1,dr.at/(.1/v)):dr.ast==='recupera'?Math.min(1,dr.at/(.2/v)):0;const aim=lz?Math.max(-1.4,Math.min(1.4,Math.atan2(dr.dirY||0,Math.max(.12,Math.abs(dr.dirX||1))))):undefined; // la lanza apunta a donde miras
+DG.dibujarJugador=function(g){const ce=dr.ce,jf=!!(ce&&ce.jefe),lz=!!(ce&&ce.lanza),ar=!!(ce&&ce.arq),mg=!!(ce&&ce.mag),es2=!!(ce&&ce.esc),k=jf?1.9:1.55,est2=dr.ast==='alza'||dr.ast==='tajo'||dr.ast==='recupera'?dr.ast:'sigue',mov=Math.hypot(dr.vx,dr.vy)>5,v=C.prisBono().vel,pa=dr.ast==='alza'?Math.min(1,dr.at/(.12/v)):dr.ast==='tajo'?Math.min(1,dr.at/(.1/v)):dr.ast==='recupera'?Math.min(1,dr.at/(.2/v)):0;const aim=lz?Math.max(-1.4,Math.min(1.4,Math.atan2(dr.dirY||0,Math.max(.12,Math.abs(dr.dirX||1))))):undefined; // la lanza apunta a donde miras
 
- if(dr.flash>0)D.destello(g,dr.x,dr.y-12*k,k,70,70,c=>D.esbirro(c,{x:0,y:12,k:1,face:dr.face,est:est2,mov,t:dr.t,idx:0,lanza:lz,jefe:jf,arq:ar,esc:es2,pa,aim}),dr.t);else D.esbirro(g,{x:dr.x,y:dr.y,k,face:dr.face,est:est2,mov,t:dr.t,idx:0,lanza:lz,jefe:jf,arq:ar,esc:es2,pa,aim});
+ if(dr.flash>0)D.destello(g,dr.x,dr.y-12*k,k,70,70,c=>D.esbirro(c,{x:0,y:12,k:1,face:dr.face,est:est2,mov,t:dr.t,idx:0,lanza:lz,jefe:jf,arq:ar,mag:mg,esc:es2,pa,aim}),dr.t);else D.esbirro(g,{x:dr.x,y:dr.y,k,face:dr.face,est:est2,mov,t:dr.t,idx:0,lanza:lz,jefe:jf,arq:ar,mag:mg,esc:es2,pa,aim});
  const by=dr.y-(jf?72:58);rr(g,dr.x-14,by,28,5,2.5,'#1d1a22','#000',.8);rr(g,dr.x-13,by+1,26*Math.max(0,dr.vida/dr.vidaMax),3,1.5,'#7dff8a');};
 // ===== Puertas cerradas (madera con refuerzos de hierro, se agrietan y muestran su vida) =====
 D.puertaCerrada=function(g,x,y,f,fl,sd){const w=84,h=86,ry=y-h+w/2,sh=fl>0?(Math.random()-.5)*2.6:0;

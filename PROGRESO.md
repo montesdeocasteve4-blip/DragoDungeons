@@ -741,3 +741,11 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Si no lo atrapas en 40 s se va riendo (con lo robado). Premio al atraparlo: 15 + 3 por oleada de oro.
 - En la colección de EVENTOS sale con su retrato; se puede forzar en el modo TEST.
 - Rendimiento revisado (Claude): Conquista nivel 4, Bufón y presentación a 60 fps en la prueba.
+
+## Héroe nuevo: MAGO (hecho)
+- Usuario: mago que parezca un aventurero con hechizos (no un mago anciano), en la línea de los demás héroes; técnica como el arquero pero más lenta, con más daño y un poco de daño en área.
+- Héroe 'mago' (C.mago, desde la oleada 7, misma probabilidad que los demás): aventurero joven con vincha blanca y gema, pelo castaño revuelto, jubón índigo con ribetes dorados, capita carmesí, libro de hechizos al cinto y bastón con orbe. Animación: alza (el orbe se carga con chispas), tajo (empuja con destello y anillo), recupera.
+- Disparo: orbe lento (210) con 15 de daño (arquero 7), pausa 1.7 s (arquero 1 s), y explosión en área radio 46 con 50% de daño a los vecinos (SP.boom en heroe.js, efecto SP.dib). Se comporta como arquero (retrocede, busca ángulo, los escuderos lo protegen).
+- Checklist: ESBIRRO (C.esbirroM, orbes con área, también controlable en la Conquista), esqueleto con vincha y bastón, cadáver en 4 etapas (túnica índigo), PRESO (daño x1.3), almacén, ritual (ropa), bestiario y Datos (M).
+- C.esA incluye 'mago' (comparte la IA de arquero); lo que se dibuja como arco/bastón lo decide la bandera mag.
+- Sugerencia de Claude: si es muy fuerte o débil, ajustar C.mago.dano/pausa/area en config.js.

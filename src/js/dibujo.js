@@ -584,7 +584,7 @@ D.destello=function(g,x,y,k,w,h,fn,t){const sc=g.getTransform().a,W=Math.ceil(w*
  c.setTransform(k*sc,0,0,k*sc,W/2,H/2);fn(c);
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=Math.floor(t*24)%2?'rgba(255,255,255,.85)':'rgba(255,70,50,.6)';c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
  g.drawImage(o,0,0,W,H,x-w*k/2,y-h*k/2,w*k,h*k);};
-function dibH(t){return t==='jugador'?drawJugador:t==='jefeE'?drawJefeEscudero:t==='jefeL'?drawJefeLancero:t==='jefeA'?drawJefeArquero:t==='escudo'?drawEscudero:t==='jefe'?drawJefe:t==='lanza'?drawLancero:t==='arquero'?drawArquero:drawSoldier;}
+function dibH(t){return t==='jugador'?drawJugador:t==='jefeE'?drawJefeEscudero:t==='jefeL'?drawJefeLancero:t==='jefeA'?drawJefeArquero:t==='mago'?drawMago:t==='escudo'?drawEscudero:t==='jefe'?drawJefe:t==='lanza'?drawLancero:t==='arquero'?drawArquero:drawSoldier;}
 // Escudero: mismo cuerpo chibi que soldado, lancero y arquero (cabeza grande, ojo, mejilla), con túnica naranja, gorro de cuero con banda de acero, escudo redondo y daga.
 // Ataque: ALZA = sube el escudo y se cubre (la daga se echa atrás); TAJO = asoma la daga con una puñalada rápida; RECUPERA = baja el escudo.
 function drawEscudero(ctx,h){
@@ -686,7 +686,43 @@ function drawJefeArquero(ctx,h){
  if(boom>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(140,255,225,'+(1-boom)+')';ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(16,0,4+boom*14,6+boom*16,0,0,7);ctx.stroke();ctx.strokeStyle='rgba(230,255,250,'+(1-boom)*.8+')';ctx.lineWidth=1.6;for(const yy of[-4,0,4]){ctx.beginPath();ctx.moveTo(18+boom*8,yy);ctx.lineTo(30+boom*14,yy*1.4);ctx.stroke();}ctx.restore();} // suelta: onda y estela
  ctx.fillStyle='#f2c8a0';ctx.beginPath();ctx.arc(mx,0,1.9,0,7);ctx.fill();ctx.beginPath();ctx.arc(12.2,2.8,1.9,0,7);ctx.fill(); // manos
  ctx.restore();}
-D.flecha=function(g,f){if(f.luz){const a=Math.atan2(f.vy,f.vx);g.save();g.translate(f.x,f.y-14);g.rotate(a);g.globalCompositeOperation='lighter';g.lineCap='round';g.strokeStyle='rgba(60,220,190,.35)';g.lineWidth=6;g.beginPath();g.moveTo(-16,0);g.lineTo(8,0);g.stroke();g.strokeStyle='rgba(120,255,225,.8)';g.lineWidth=2.4;g.beginPath();g.moveTo(-11,0);g.lineTo(8,0);g.stroke();g.strokeStyle='#eafffa';g.lineWidth=1;g.beginPath();g.moveTo(-6,0);g.lineTo(9,0);g.stroke();g.fillStyle='#eafffa';g.beginPath();g.moveTo(7,-3);g.lineTo(14,0);g.lineTo(7,3);g.closePath();g.fill();g.restore();return;} // flecha de luz del super arquero
+// MAGO (héroe): un aventurero joven con hechizos (no un anciano): vincha blanca con gema, pelo castaño revuelto, jubón índigo con ribetes dorados, capita corta carmesí, brazalete de cuero, libro de hechizos al cinto y un bastón con orbe.
+// Animación: ALZA = levanta el bastón hacia atrás y el orbe se carga (crece, chispas); TAJO = empuja el bastón al frente, destello y anillo; RECUPERA = baja el bastón y el orbe se apaga.
+function drawMago(ctx,h){
+ ctx.save();ctx.translate(h.x,h.y);ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,12,10,3.5,0,0,Math.PI*2);ctx.fill();
+ ctx.scale(h.face,1);const moving=Math.hypot(h.vx,h.vy)>8,bob=moving?Math.abs(Math.sin(h.t*10))*1.5:0,step=moving?Math.sin(h.t*10)*2:0,sw=Math.sin(h.t*6)*.8,st=h.st||0,Q=C.mago;ctx.translate(0,-bob);
+ // capita corta por detrás
+ ctx.beginPath();ctx.moveTo(-5,-6);ctx.lineTo(5,-6);ctx.lineTo(7+sw,7);ctx.lineTo(3,5.5);ctx.lineTo(-1,8);ctx.lineTo(-5,5.5);ctx.lineTo(-8-sw,7);ctx.closePath();ctx.fillStyle='#b0364e';ctx.fill();ctx.strokeStyle='#5a1426';ctx.lineWidth=1;ctx.stroke();
+ ctx.fillStyle='#4a3626';ctx.fillRect(-4+step,6,3,6);ctx.fillRect(1-step,6,3,6);ctx.strokeStyle='#241a10';ctx.lineWidth=.8;ctx.strokeRect(-4+step,6,3,6);ctx.strokeRect(1-step,6,3,6); // botas
+ ctx.fillStyle='#4a55c8';ctx.beginPath();ctx.roundRect(-6,-5,12,13,3);ctx.fill();ctx.strokeStyle='#262a78';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(-4.5,-4,2,6);
+ ctx.fillStyle='#e0c060';ctx.fillRect(-6,3,12,2);ctx.fillRect(-.8,-5,1.6,8); // cinturón y ribete dorado
+ ctx.save();ctx.translate(-5.4,3.4);ctx.rotate(.2);ctx.fillStyle='#7a3a2a';ctx.beginPath();ctx.roundRect(-2.4,-1,4.8,6,1);ctx.fill();ctx.strokeStyle='#3a1a10';ctx.lineWidth=.7;ctx.stroke();ctx.fillStyle='#e0c060';ctx.fillRect(-1.4,.6,2.8,.9);ctx.restore(); // libro de hechizos
+ ctx.fillStyle='#f2c8a0';ctx.beginPath();ctx.arc(0,-10,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#a86f48';ctx.lineWidth=.9;ctx.stroke();
+ ctx.fillStyle='rgba(255,120,120,.4)';ctx.beginPath();ctx.ellipse(3,-8,1.6,1,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#1b1b1b';ctx.fillRect(2,-10,1.6,2);
+ // pelo castaño revuelto + vincha blanca con gema
+ ctx.beginPath();ctx.moveTo(-5.2,-9);ctx.quadraticCurveTo(-6.4,-16.6,0,-16.8);ctx.quadraticCurveTo(5.8,-16.6,5.2,-11.6);ctx.quadraticCurveTo(2,-13.6,-1,-12.6);ctx.quadraticCurveTo(-3.6,-12,-5.2,-9);ctx.closePath();ctx.fillStyle='#6a4426';ctx.fill();ctx.strokeStyle='#3a2410';ctx.lineWidth=.9;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-2,-16.4);ctx.lineTo(-4.4,-20);ctx.lineTo(-.4,-17.4);ctx.lineTo(1.6,-20.8);ctx.lineTo(2.8,-16.8);ctx.closePath();ctx.fillStyle='#6a4426';ctx.fill();ctx.stroke(); // mechones
+ ctx.beginPath();ctx.arc(0,-11.4,5.5,Math.PI*1.08,Math.PI*1.92);ctx.strokeStyle='#f4f6fa';ctx.lineWidth=2;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(2.4,-17.6);ctx.lineTo(4,-16);ctx.lineTo(2.4,-14.4);ctx.lineTo(.8,-16);ctx.closePath();ctx.fillStyle='#6fe0ff';ctx.fill();ctx.strokeStyle='#2a6a8a';ctx.lineWidth=.7;ctx.stroke();
+ // bastón con orbe
+ let p=0,boom=0,ang=-1.25;if(h.state==='windup'){p=Math.min(1,st/Q.alza);ang=-1.25-.55*p;}else if(h.state==='swing'){boom=Math.min(1,st/Q.tajo);ang=-1.8+1.25*boom;}else if(h.state==='recover'){const q=Math.min(1,st/Q.recupera);ang=-.55-.7*q;}else if(moving)ang+=Math.sin(h.t*10)*.06;
+ const pw=h.state==='swing'?1:h.state==='recover'?Math.max(0,1-st/Q.recupera):p;
+ ctx.save();ctx.translate(5,-2);ctx.rotate(ang);ctx.lineCap='round';
+ ctx.strokeStyle='#3a2410';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(21,0);ctx.stroke();ctx.strokeStyle='#9a6a34';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(21,0);ctx.stroke();
+ ctx.strokeStyle='#e0c060';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(18,-3);ctx.quadraticCurveTo(25,0,18,3);ctx.stroke(); // garras doradas que sostienen el orbe
+ const R=3.2+pw*2,gr=ctx.createRadialGradient(24,0,1,24,0,9+pw*9);gr.addColorStop(0,'rgba(120,230,255,'+(.4+.5*pw)+')');gr.addColorStop(1,'rgba(120,230,255,0)');
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=gr;ctx.beginPath();ctx.arc(24,0,9+pw*9,0,7);ctx.fill();
+ if(h.state==='windup')for(let i=0;i<4;i++){const a2=h.st*9+i*1.57,rr=7+pw*5;ctx.fillStyle='rgba(190,245,255,'+(.8*pw)+')';ctx.beginPath();ctx.arc(24+Math.cos(a2)*rr,Math.sin(a2)*rr,1.2,0,7);ctx.fill();} // chispas que giran
+ if(boom>0&&boom<1){ctx.strokeStyle='rgba(200,250,255,'+(1-boom)+')';ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(24,0,6+boom*16,0,7);ctx.stroke();}
+ ctx.restore();
+ ctx.beginPath();ctx.arc(24,0,R,0,7);ctx.fillStyle='#aef0ff';ctx.fill();ctx.strokeStyle='#2a6a8a';ctx.lineWidth=.9;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(23,-1.1,1,0,7);ctx.fill();
+ ctx.restore();
+ ctx.fillStyle='#f2c8a0';ctx.beginPath();ctx.arc(5,-2,1.9,0,7);ctx.fill(); // mano
+ ctx.fillStyle='#8a5a2a';ctx.fillRect(3.2,-4.4,3.6,2);
+ ctx.restore();}
+D.flecha=function(g,f){if(f.mag){const a=Math.atan2(f.vy,f.vx),p=1+.12*Math.sin(f.t*30);g.save();g.translate(f.x,f.y-14);g.globalCompositeOperation='lighter';g.rotate(a);const tr=g.createLinearGradient(-22,0,0,0);tr.addColorStop(0,'rgba(80,190,255,0)');tr.addColorStop(1,'rgba(120,225,255,.6)');g.fillStyle=tr;g.beginPath();g.moveTo(-22,0);g.lineTo(0,-4.6);g.lineTo(0,4.6);g.closePath();g.fill();const rg=g.createRadialGradient(0,0,1,0,0,11*p);rg.addColorStop(0,'rgba(190,245,255,.95)');rg.addColorStop(.45,'rgba(110,215,255,.55)');rg.addColorStop(1,'rgba(80,170,255,0)');g.fillStyle=rg;g.beginPath();g.arc(0,0,11*p,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(0,0,3,0,7);g.fill();g.restore();return;} // orbe del mago
+ if(f.luz){const a=Math.atan2(f.vy,f.vx);g.save();g.translate(f.x,f.y-14);g.rotate(a);g.globalCompositeOperation='lighter';g.lineCap='round';g.strokeStyle='rgba(60,220,190,.35)';g.lineWidth=6;g.beginPath();g.moveTo(-16,0);g.lineTo(8,0);g.stroke();g.strokeStyle='rgba(120,255,225,.8)';g.lineWidth=2.4;g.beginPath();g.moveTo(-11,0);g.lineTo(8,0);g.stroke();g.strokeStyle='#eafffa';g.lineWidth=1;g.beginPath();g.moveTo(-6,0);g.lineTo(9,0);g.stroke();g.fillStyle='#eafffa';g.beginPath();g.moveTo(7,-3);g.lineTo(14,0);g.lineTo(7,3);g.closePath();g.fill();g.restore();return;} // flecha de luz del super arquero
  if(f.daga){g.save();g.translate(f.x,f.y-14);g.rotate(f.t*26);g.fillStyle='#e8eef4';g.strokeStyle='#6f7a86';g.lineWidth=.8;g.beginPath();g.moveTo(-1.6,-1);g.lineTo(8,0);g.lineTo(-1.6,1);g.closePath();g.fill();g.stroke();g.fillStyle='#d4a020';g.fillRect(-2.6,-3,1.6,6);g.fillStyle='#2f8f7a';g.fillRect(-6,-1,3.4,2);g.restore();return;}const a=Math.atan2(f.vy,f.vx);g.save();g.translate(f.x,f.y-14);g.rotate(a);g.strokeStyle='#7a5230';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(-9,0);g.lineTo(7,0);g.stroke();g.fillStyle='#e8eef4';g.beginPath();g.moveTo(6,-2.6);g.lineTo(12,0);g.lineTo(6,2.6);g.closePath();g.fill();g.strokeStyle='#6f7a86';g.lineWidth=.7;g.stroke();g.fillStyle='#c0392b';g.fillRect(-10,-2,4,4);g.restore();};
 // Héroe jefe: el soldado raso en versión épica (capa roja, hombreras y yelmo dorados con cuernos, penacho grande). Se dibuja con k mayor (C.jefe.k).
 function drawJefe(ctx,h){

@@ -17,6 +17,7 @@ MN.tipos=[ // id = tipo de héroe/esbirro del juego. h/e = config del héroe / d
  {id:'escudo',n:'Escudero',d:'Mucha vida. Se planta entre el enemigo y sus arqueros.',h:()=>C.escudero,e:()=>C.esbirroE,ef:{esc:true}},
  {id:'jefe',n:'Héroe jefe',d:'Grande y fuerte. Aparece cada tanto en la Conquista.',h:()=>C.jefe,e:()=>C.esbirroJ,ef:{jefe:true},k:2.1},
  {id:'jefeL',n:'Super lancero',d:'Lanza legendaria: su estocada atraviesa todo en línea. Dirige lanceros de élite.',h:()=>C.jefeL,e:()=>C.esbirroJL,ef:{jefe:true,lanza:true},k:2.1},
+ {id:'mago',n:'Mago',d:'Aventurero con hechizos: orbes lentos con más daño y un poco de daño en área.',h:()=>C.mago,e:()=>C.esbirroM,ef:{arq:true,mag:true}},
  {id:'jefeA',n:'Super arquero',d:'Arco rúnico: ráfagas de 3 flechas de luz. Sus escuderos se llevan casi todo el daño: rómpelos primero.',h:()=>C.jefeA,e:()=>C.esbirroJA,ef:{jefe:true,arq:true},k:2.1},
  {id:'jefeE',n:'Jefe escudero',d:'Enorme y muy resistente. Protege a sus arqueros.',h:()=>C.jefeE,e:()=>C.esbirroJE,ef:{jefe:true,esc:true},k:2.1},
  {id:'jugador',n:'The player',d:'Esquiva, hace dash, lanza dagas, se cura y aprende de tus ataques.',h:()=>C.jugador,e:null}
