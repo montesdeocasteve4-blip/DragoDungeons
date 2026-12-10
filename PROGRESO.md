@@ -749,3 +749,10 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Checklist: ESBIRRO (C.esbirroM, orbes con área, también controlable en la Conquista), esqueleto con vincha y bastón, cadáver en 4 etapas (túnica índigo), PRESO (daño x1.3), almacén, ritual (ropa), bestiario y Datos (M).
 - C.esA incluye 'mago' (comparte la IA de arquero); lo que se dibuja como arco/bastón lo decide la bandera mag.
 - Sugerencia de Claude: si es muy fuerte o débil, ajustar C.mago.dano/pausa/area en config.js.
+
+## Bufón en el bestiario y esbirros más fáciles de poner (hecho)
+- Usuario: añadir al bufón al bestiario; añadir esbirros a las salas debe ser más fácil (hay que cambiar de panel muchas veces); corregir y publicar.
+- Bestiario: El Bufón sale en HÉROES (se descubre la primera vez que aparece, con su retrato y vida/vel).
+- Reclutar (panel del cuerpo): si hay hueco (1 te sigue + 2 por sala) el esbirro pelea YA en el primer puesto libre; solo va al ALMACÉN si no hay hueco. El botón lo dice.
+- SALAS > ESBIRROS: nueva tira "EN EL ALMACÉN" con los esqueletos guardados: tocas uno y luego un hueco libre y se activa ahí, sin ir al panel ALMACÉN. Con más de 6, flechas ◀ ▶.
+- Sugerencia de Claude: seguir quitando saltos entre paneles donde los haya (decir cuáles).

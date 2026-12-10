@@ -584,7 +584,7 @@ D.destello=function(g,x,y,k,w,h,fn,t){const sc=g.getTransform().a,W=Math.ceil(w*
  c.setTransform(k*sc,0,0,k*sc,W/2,H/2);fn(c);
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=Math.floor(t*24)%2?'rgba(255,255,255,.85)':'rgba(255,70,50,.6)';c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
  g.drawImage(o,0,0,W,H,x-w*k/2,y-h*k/2,w*k,h*k);};
-function dibH(t){return t==='jugador'?drawJugador:t==='jefeE'?drawJefeEscudero:t==='jefeL'?drawJefeLancero:t==='jefeA'?drawJefeArquero:t==='mago'?drawMago:t==='escudo'?drawEscudero:t==='jefe'?drawJefe:t==='lanza'?drawLancero:t==='arquero'?drawArquero:drawSoldier;}
+function dibH(t){return t==='jugador'?drawJugador:t==='jefeE'?drawJefeEscudero:t==='jefeL'?drawJefeLancero:t==='jefeA'?drawJefeArquero:t==='mago'?drawMago:t==='bufon'?drawBufon:t==='escudo'?drawEscudero:t==='jefe'?drawJefe:t==='lanza'?drawLancero:t==='arquero'?drawArquero:drawSoldier;}
 // Escudero: mismo cuerpo chibi que soldado, lancero y arquero (cabeza grande, ojo, mejilla), con túnica naranja, gorro de cuero con banda de acero, escudo redondo y daga.
 // Ataque: ALZA = sube el escudo y se cubre (la daga se echa atrás); TAJO = asoma la daga con una puñalada rápida; RECUPERA = baja el escudo.
 function drawEscudero(ctx,h){
@@ -686,6 +686,7 @@ function drawJefeArquero(ctx,h){
  if(boom>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(140,255,225,'+(1-boom)+')';ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(16,0,4+boom*14,6+boom*16,0,0,7);ctx.stroke();ctx.strokeStyle='rgba(230,255,250,'+(1-boom)*.8+')';ctx.lineWidth=1.6;for(const yy of[-4,0,4]){ctx.beginPath();ctx.moveTo(18+boom*8,yy);ctx.lineTo(30+boom*14,yy*1.4);ctx.stroke();}ctx.restore();} // suelta: onda y estela
  ctx.fillStyle='#f2c8a0';ctx.beginPath();ctx.arc(mx,0,1.9,0,7);ctx.fill();ctx.beginPath();ctx.arc(12.2,2.8,1.9,0,7);ctx.fill(); // manos
  ctx.restore();}
+function drawBufon(ctx,h){ctx.save();ctx.translate(h.x,h.y);ctx.scale(h.face,1);BU.cuerpo(ctx,{t:h.t,mov:Math.hypot(h.vx,h.vy)>8,ac:'pasea',st:0,tp:0});ctx.restore();} // bufón (bufon.js) para el bestiario
 // MAGO (héroe): un aventurero joven con hechizos (no un anciano): vincha blanca con gema, pelo castaño revuelto, jubón índigo con ribetes dorados, capita corta carmesí, brazalete de cuero, libro de hechizos al cinto y un bastón con orbe.
 // Animación: ALZA = levanta el bastón hacia atrás y el orbe se carga (crece, chispas); TAJO = empuja el bastón al frente, destello y anillo; RECUPERA = baja el bastón y el orbe se apaga.
 function drawMago(ctx,h){

@@ -10,6 +10,7 @@ const BU={k:1.7,vel:84,tpCd:1.6,inv:.35,vidaT:40,fx:[],crema:0,
 BU.nuevo=function(falso,x,y){const o=C.estado.oleada,s=C.sala,m=1+.1*(o-1),v=falso?1:Math.round(C.heroe.vida*.55*m);
  const h={tipo:'bufon',falso:!!falso,x:x||s.x+s.w/2,y:y||s.y+60,vida:v,vidaMax:v,dm:m,t:0,flash:0,fc:0,face:1,kx:0,ky:0,muerto:false,est:'persigue',slot:0,
   ac:'pasea',acT:1.6+Math.random(),st:0,tp:0,tpT:0,inv:.6,sc:0,vivo:0,say:null,sayCd:1.5,carga:null,clon:false,mx:0,my:0,dest:null};
+ if(!falso)MN.visto('h','bufon');
  h.dano=(d,c)=>{if(h.inv>0||h.tp)return;if(h.falso){h.vida=0;BU.poof(h.x,h.y,1);BU.texto(h,'¡Falso!','#d9a8ff');return;}
   h.vida-=d;if(!c){h.flash=.12;S.golpe&&S.golpe();}else if(h.fc<=0){h.flash=.08;h.fc=.35;}
   if(h.vida>0&&h.tpT<=0){h.tpT=BU.tpCd;BU.dice(h,['¡Ay!','¡Uy!','¡Cosquillas!','¡Ja!'],1);BU.salta(h);}};

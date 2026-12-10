@@ -117,7 +117,11 @@ function panelFin(g,o){const e=t-tFin,a=Math.min(1,e/.45),sc=.85+.15*(1-Math.pow
  g.restore();}
 // ===== ESBIRROS (sección del panel SALAS): ordena a tus esbirros. 1 te sigue (fuera del límite) y máximo 2 por sala. =====
 const EQ={abierto:false,sel:null};
-EQ.abrir=()=>{EQ.sel=null;};EQ.cerrar=()=>{EQ.sel=null;};
+EQ.abrir=()=>{EQ.sel=null;EQ.alm=null;EQ.ap=0;};EQ.cerrar=()=>{EQ.sel=null;EQ.alm=null;};
+EQ.alm=null;EQ.ap=0; // alm = esqueleto elegido en la tira del ALMACÉN (se activa tocando un hueco)
+EQ.tira=j=>({x:24+j*52,y:466,w:48,h:56});EQ.bP=d=>({x:d<0?238:290,y:446,w:44,h:24});
+EQ.activa=function(s){const E=C.estado,r=E.sk[EQ.alm];if(!r)return;if(E.esb>=C.cuerpo.esbirros){aviso={txt:'Ya tienes el máximo de esbirros',t:1.8};return;}
+ E.sk.splice(EQ.alm,1);C.esbAnade(r,s.sala);esbirrosNuevos();EQ.alm=null;C.guardar();S.despierta&&S.despierta();aviso={txt:s.sala<0?'Activado: te sigue a todas partes':'Activado en la sala '+(s.sala+1),t:1.8};};
 // Puestos: 1 "sigue" + 2 por sala (arriba la última sala, como en la mazmorra).
 // Puestos: 1 "te sigue" + 2 por sala (arriba la última sala, como en la mazmorra). El alto de las filas se ajusta al número de salas.
 EQ.puestos=function(){const E=C.estado,r=[],n=E.salas,top=126,hS=Math.min(62,Math.floor((300-8*n)/n));
@@ -130,9 +134,12 @@ EQ.aCelda=function(){if(EQ.sel===null)return;SK.sel={loc:'es',i:EQ.sel};SK.maldi
 EQ.guardar=function(){if(EQ.sel===null)return;SK.sel={loc:'es',i:EQ.sel};SK.uso();if(SK.sel===null)EQ.sel=null;};
 EQ.bA=()=>({x:186,y:506,w:150,h:44});EQ.bG=()=>({x:24,y:506,w:156,h:44});
 EQ.tocar=function(x,y){const p={x,y},E=C.estado;
+ if(EQ.sel===null&&E.sk.length){const pg=Math.ceil(E.sk.length/6);if(pg>1){if(dentro(p,EQ.bP(-1))){EQ.ap=(EQ.ap+pg-1)%pg;EQ.alm=null;return;}if(dentro(p,EQ.bP(1))){EQ.ap=(EQ.ap+1)%pg;EQ.alm=null;return;}}
+  for(let j=0;j<6;j++){const i=EQ.ap*6+j;if(i<E.sk.length&&dentro(p,EQ.tira(j))){EQ.alm=EQ.alm===i?null:i;return;}}}
  if(EQ.sel!==null&&CA.tab===1){if(dentro(p,EQ.bA())){EQ.aCelda();return;}if(dentro(p,EQ.bG())){EQ.guardar();return;}}
  for(const s of EQ.puestos().slots){if(!dentro(p,s))continue;
-  if(s.idx>=0){if(EQ.sel===null)EQ.sel=s.idx;else if(EQ.sel===s.idx)EQ.sel=null;else{const t=E.ord[EQ.sel];E.ord[EQ.sel]=E.ord[s.idx];E.ord[s.idx]=t;EQ.sel=null;C.guardar();aviso={txt:'Esbirros intercambiados',t:1.4};}}
+  if(s.idx>=0){if(EQ.alm!==null){EQ.alm=null;return;}if(EQ.sel===null)EQ.sel=s.idx;else if(EQ.sel===s.idx)EQ.sel=null;else{const t=E.ord[EQ.sel];E.ord[EQ.sel]=E.ord[s.idx];E.ord[s.idx]=t;EQ.sel=null;C.guardar();aviso={txt:'Esbirros intercambiados',t:1.4};}}
+  else if(EQ.alm!==null){if(s.fila.length<s.cap)EQ.activa(s);else aviso={txt:'Esa sala está llena (máx 2)',t:1.6};}
   else if(EQ.sel!==null){if(s.fila.length<s.cap){E.ord[EQ.sel]=s.sala;EQ.sel=null;C.guardar();aviso={txt:s.sala<0?'Ahora te sigue a todas partes':'Movido a la sala '+(s.sala+1),t:1.6};}}
   return;}
  EQ.sel=null;};
@@ -146,7 +153,7 @@ EQ.dibujar=function(g,t){const E=C.estado,P=EQ.puestos(),sel=EQ.sel;
   g.restore();g.beginPath();g.roundRect(lb.x,lb.y,lb.w,lb.h,8);g.strokeStyle='#241309';g.lineWidth=1.8;g.stroke();
   if(f.sala<0){fx(g,'TE SIGUE',80,cy-2,'#fff',10,'left',null,FT2);fx(g,'a todas',80,cy+11,'#ffe9b8',8,'left');}
   else{fx(g,'SALA '+(f.sala+1),94,cy+(f.h>40?-3:4),'#ffe9b8',11,'center',null,FT2);if(f.h>40)fx(g,bono?'+10% daño':f.fila.length+'/2',94,cy+12,bono?'#8be04a':'#bfb6cc',8.5,'center');}}
- for(const s of P.slots){const es_=sel!==null&&sel===s.idx,vacio=s.idx<0,meta=sel!==null&&vacio&&s.fila.length<s.cap,swap=sel!==null&&!vacio&&!es_;
+ for(const s of P.slots){const es_=sel!==null&&sel===s.idx,vacio=s.idx<0,meta=(sel!==null||EQ.alm!==null)&&vacio&&s.fila.length<s.cap,swap=sel!==null&&!vacio&&!es_;
   if(vacio){g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,8);g.fillStyle=meta?'rgba(120,220,120,'+(.2+.12*Math.sin(t*5))+')':'rgba(0,0,0,.22)';g.fill();g.setLineDash([5,4]);g.strokeStyle=meta?'#7fe07a':'#a8906a';g.lineWidth=meta?2.6:1.5;g.stroke();g.setLineDash([]);
    fx(g,meta?'PONER AQUÍ':'libre',s.x+s.w/2,s.y+s.h/2+4,meta?'#b8ffb0':'#cbb894',meta?10:9,'center','rgba(20,8,2,.8)',meta?FT2:FT);continue;}
   const tp=E.tip[s.idx]||'soldado';g.save();g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,8);g.fillStyle=es_?'#55486a':'#3a3441';g.fill();g.clip();
@@ -164,12 +171,18 @@ EQ.dibujar=function(g,t){const E=C.estado,P=EQ.puestos(),sel=EQ.sel;
   fx(g,'Toca un hueco verde para moverlo, u otro esbirro para cambiarlos',180,432,'#2f7a3a',9,'center','rgba(255,240,200,0)');UI.ayuda(g,0,[['Mover','toca un hueco verde.'],['Cambiar','toca otro esbirro.'],['Al almacén','deja de pelear; lo activas otra vez en el ALMACÉN.'],['A una celda','se vuelve preso y da un bono (gasta 1 poción maldita).']]);
   const ok=C.gem.pm>0&&CU.celdaLibre();btn(g,EQ.bG(),{txt:'AL ALMACÉN',sub:'deja de pelear',col:['#7ab0d8','#3f6f98','#1a3550']});
   btn(g,EQ.bA(),{txt:'A UNA CELDA',sub:ok?'poción maldita x'+C.gem.pm:!CU.celdaLibre()?'sin celda libre':'sin poción maldita',on:ok,conf:confOn('mal'),col:['#b04ad0','#6a1a88','#34084a']});}
- else if(!E.esb)UI.vacio(g,{x:24,y:440,w:312,h:60},'Aún no tienes esbirros','Recluta héroes caídos y actívalos en el ALMACÉN');
+ else if(!E.esb&&!E.sk.length)UI.vacio(g,{x:24,y:440,w:312,h:60},'Aún no tienes esbirros','Toca el cuerpo de un héroe caído y pulsa RECLUTAR');
+ else if(E.sk.length){ // tira del ALMACÉN: elige uno y toca un hueco para activarlo (sin cambiar de panel)
+  const pg=Math.ceil(E.sk.length/6),ok2=E.esb<C.cuerpo.esbirros;fx(g,'EN EL ALMACÉN ('+E.sk.length+')',24,462,'#6a440a',11,'left','rgba(255,240,200,0)',FT2);
+  if(pg>1){btn(g,EQ.bP(-1),{txt:'◀'});btn(g,EQ.bP(1),{txt:'▶'});}
+  for(let j=0;j<6;j++){const i=EQ.ap*6+j;if(i>=E.sk.length)break;const r=E.sk[i],b=EQ.tira(j),on=EQ.alm===i;g.save();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle=on?'#55486a':'#3a3441';g.fill();g.clip();UI.esq(g,r.t||'soldado',b.x+b.w/2,b.y+b.h/2+8+(on?Math.sin(t*8)*-1.5:0),.95);g.restore();
+   g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.strokeStyle=on?'#ffd35c':'#241309';g.lineWidth=on?3.2:1.8;g.stroke();fx(g,'Nv '+(r.nv||1),b.x+b.w/2,b.y+b.h-4,'#fff',8,'center',null,FT2);}
+  const msg=EQ.alm!==null?(ok2?'Toca un hueco verde para activarlo':'Ya tienes el máximo de esbirros'):'Toca uno y luego un hueco libre arriba';fx(g,msg,180,540,EQ.alm!==null?'#2f7a3a':'#6a4a2a',9.5,'center','rgba(255,240,200,0)');}
  else{const b={x:20,y:440,w:320,h:62};MN.tarjeta(g,b);D.craneo(g,b.x+28,b.y+31,11);
   fx(g,E.esb+' de '+CU.cupo()+' esbirros',b.x+52,b.y+25,'#fff',13,'left','rgba(20,8,2,.9)',FT2);
   fx(g,E.esb<CU.cupo()?'Te caben '+(CU.cupo()-E.esb)+' más: recluta héroes caídos':'Ejército completo',b.x+52,b.y+43,'#ffe9b8',9,'left','rgba(20,8,2,.8)');
   fx(g,'Toca un esbirro para moverlo · 2 en una sala = +10% de daño',180,526,'#6a4a2a',9,'center','rgba(255,240,200,0)');}
- UI.ayuda(g,0,[['Mover','toca un esbirro y luego un hueco libre.'],['Cambiar','toca un esbirro y luego otro: se intercambian.'],['Juntos','dos esbirros en la misma sala pelean con +10% de daño.'],['Te sigue','el de arriba pelea a tu lado en cualquier sala.'],['Al almacén / celda','elige un esbirro y usa los botones de abajo.']]);};
+ UI.ayuda(g,0,[['Activar','elige un esqueleto de la tira del ALMACÉN y toca un hueco libre.'],['Mover','toca un esbirro y luego un hueco libre.'],['Cambiar','toca un esbirro y luego otro: se intercambian.'],['Juntos','dos esbirros en la misma sala pelean con +10% de daño.'],['Te sigue','el de arriba pelea a tu lado en cualquier sala.'],['Al almacén / celda','elige un esbirro y usa los botones de abajo.']]);};
 
 // ===== MOCHILA: guarda lo que ya tienes en la mazmorra y vuelve a colocarlo. =====
 const MO={abierto:false,tab:0,bCerrar:{x:110,y:578,w:140,h:34},tabs:[{x:24,y:90,w:150,h:30},{x:186,y:90,w:150,h:30}]};

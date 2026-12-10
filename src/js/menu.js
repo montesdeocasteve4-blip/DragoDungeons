@@ -20,6 +20,7 @@ MN.tipos=[ // id = tipo de héroe/esbirro del juego. h/e = config del héroe / d
  {id:'mago',n:'Mago',d:'Aventurero con hechizos: orbes lentos con más daño y un poco de daño en área.',h:()=>C.mago,e:()=>C.esbirroM,ef:{arq:true,mag:true}},
  {id:'jefeA',n:'Super arquero',d:'Arco rúnico: ráfagas de 3 flechas de luz. Sus escuderos se llevan casi todo el daño: rómpelos primero.',h:()=>C.jefeA,e:()=>C.esbirroJA,ef:{jefe:true,arq:true},k:2.1},
  {id:'jefeE',n:'Jefe escudero',d:'Enorme y muy resistente. Protege a sus arqueros.',h:()=>C.jefeE,e:()=>C.esbirroJE,ef:{jefe:true,esc:true},k:2.1},
+ {id:'bufon',n:'El Bufón',d:'Evento: se teletransporta y gasta bromas. Poca vida, pero difícil de atrapar.',h:()=>({vida:Math.round(C.heroe.vida*.55),dano:'bromas',vel:BU.vel}),e:null},
  {id:'jugador',n:'The player',d:'Esquiva, hace dash, lanza dagas, se cura y aprende de tus ataques.',h:()=>C.jugador,e:null}
 ];
 MN.tipo=id=>MN.tipos.find(q=>q.id===id);

@@ -744,7 +744,7 @@ D.destello=function(g,x,y,k,w,h,fn,t){const sc=g.getTransform().a,W=Math.ceil(w*
  c.setTransform(k*sc,0,0,k*sc,W/2,H/2);fn(c);
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=Math.floor(t*24)%2?'rgba(255,255,255,.85)':'rgba(255,70,50,.6)';c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
  g.drawImage(o,0,0,W,H,x-w*k/2,y-h*k/2,w*k,h*k);};
-function dibH(t){return t==='jugador'?drawJugador:t==='jefeE'?drawJefeEscudero:t==='jefeL'?drawJefeLancero:t==='jefeA'?drawJefeArquero:t==='mago'?drawMago:t==='escudo'?drawEscudero:t==='jefe'?drawJefe:t==='lanza'?drawLancero:t==='arquero'?drawArquero:drawSoldier;}
+function dibH(t){return t==='jugador'?drawJugador:t==='jefeE'?drawJefeEscudero:t==='jefeL'?drawJefeLancero:t==='jefeA'?drawJefeArquero:t==='mago'?drawMago:t==='bufon'?drawBufon:t==='escudo'?drawEscudero:t==='jefe'?drawJefe:t==='lanza'?drawLancero:t==='arquero'?drawArquero:drawSoldier;}
 // Escudero: mismo cuerpo chibi que soldado, lancero y arquero (cabeza grande, ojo, mejilla), con túnica naranja, gorro de cuero con banda de acero, escudo redondo y daga.
 // Ataque: ALZA = sube el escudo y se cubre (la daga se echa atrás); TAJO = asoma la daga con una puñalada rápida; RECUPERA = baja el escudo.
 function drawEscudero(ctx,h){
@@ -846,6 +846,7 @@ function drawJefeArquero(ctx,h){
  if(boom>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(140,255,225,'+(1-boom)+')';ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(16,0,4+boom*14,6+boom*16,0,0,7);ctx.stroke();ctx.strokeStyle='rgba(230,255,250,'+(1-boom)*.8+')';ctx.lineWidth=1.6;for(const yy of[-4,0,4]){ctx.beginPath();ctx.moveTo(18+boom*8,yy);ctx.lineTo(30+boom*14,yy*1.4);ctx.stroke();}ctx.restore();} // suelta: onda y estela
  ctx.fillStyle='#f2c8a0';ctx.beginPath();ctx.arc(mx,0,1.9,0,7);ctx.fill();ctx.beginPath();ctx.arc(12.2,2.8,1.9,0,7);ctx.fill(); // manos
  ctx.restore();}
+function drawBufon(ctx,h){ctx.save();ctx.translate(h.x,h.y);ctx.scale(h.face,1);BU.cuerpo(ctx,{t:h.t,mov:Math.hypot(h.vx,h.vy)>8,ac:'pasea',st:0,tp:0});ctx.restore();} // bufón (bufon.js) para el bestiario
 // MAGO (héroe): un aventurero joven con hechizos (no un anciano): vincha blanca con gema, pelo castaño revuelto, jubón índigo con ribetes dorados, capita corta carmesí, brazalete de cuero, libro de hechizos al cinto y un bastón con orbe.
 // Animación: ALZA = levanta el bastón hacia atrás y el orbe se carga (crece, chispas); TAJO = empuja el bastón al frente, destello y anillo; RECUPERA = baja el bastón y el orbe se apaga.
 function drawMago(ctx,h){
@@ -1886,10 +1887,14 @@ CU.abrir=function(){if(CU.cerca!==null)CU.abierto=CU.cerca;};
 CU.decoracion=function(){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
  if(C.estado.deco.length>=40){aviso={txt:'Mazmorra llena de decoración',t:1.8};return;}
  C.estado.deco.push({t:'craneo',x:c.x,y:c.y});C.estado.cuerpos.splice(CU.abierto,1);CU.abierto=null;MAPA=D.mapa(Q);C.guardar();aviso={txt:'Cabeza colocada como decoración',t:1.8};};
+CU.hueco=()=>C.estado.esb<C.cuerpo.esbirros&&CU.libre()!==null; // ¿cabe como esbirro activo? (1 te sigue + 2 por sala)
 CU.reclutar=function(){const c=C.estado.cuerpos[CU.abierto],E=C.estado;if(!c)return;
- if(E.sk.length>=C.alma.almacen){aviso={txt:'El panel de esqueletos está lleno ('+C.alma.almacen+')',t:2};return;}
- E.sk.push({t:c.t||'soldado',nv:1,as:0}); // ya no despierta al instante: se guarda en el panel de esqueletos (ALMACÉN)
- E.cuerpos.splice(CU.abierto,1);CU.abierto=null;C.guardar();aviso={txt:'¡Esbirro reclutado! Ponlo a pelear desde el ALMACÉN',t:2.6};S.despierta();};
+ const r={t:c.t||'soldado',nv:1,as:0},o=CU.hueco()?CU.libre():null; // con hueco: pelea YA (en el primer puesto libre); sin hueco: va al ALMACÉN
+ if(o===null&&E.sk.length>=C.alma.almacen){aviso={txt:'Sin sitio: libera un hueco en ESBIRROS o en el ALMACÉN',t:2.4};return;}
+ E.cuerpos.splice(CU.abierto,1);CU.abierto=null;
+ if(o!==null){C.esbAnade(r,o);esbirrosNuevos();aviso={txt:'¡Esbirro reclutado! '+(o<0?'Te sigue a todas partes':'Defiende la sala '+(o+1))+' (cámbialo en SALAS > ESBIRROS)',t:3};}
+ else{E.sk.push(r);aviso={txt:'Reclutado: sin hueco, va al ALMACÉN (SALAS > ESBIRROS)',t:3};}
+ C.guardar();S.despierta();};
 CU.bCerrar={x:110,y:468,w:140,h:32};CU.bRec={x:30,y:178,w:300,h:214};CU.bRecB={x:44,y:340,w:272,h:42};CU.bDeco={x:30,y:400,w:300,h:56};
 CU.tocar=function(x,y){const p={x,y};
  if(dentro(p,CU.bCerrar)||x<14||x>346||y<120||y>484){CU.abierto=null;return;}
@@ -1904,7 +1909,7 @@ CU.estrella=(g,x,y,r,c)=>{g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2
 CU.dibujar=function(g,t){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
  g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);
  marco(g,{x:20,y:128,w:320,h:352},'NUEVO ESBIRRO',SK.nombre(c.t)+' de la oleada '+c.o);
- const E=C.estado,ok=E.sk.length<C.alma.almacen,b=CU.bRec,B=SK.base(c.t),pu=.5+.5*Math.sin(t*3);
+ const E=C.estado,ok=E.sk.length<C.alma.almacen||CU.hueco(),b=CU.bRec,B=SK.base(c.t),pu=.5+.5*Math.sin(t*3);
  // tarjeta grande: RECLUTAR (con borde dorado que brilla)
  if(ok){g.save();g.shadowColor='rgba(255,210,80,'+(.45+.35*pu)+')';g.shadowBlur=16;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,14);g.fillStyle='#3f2614';g.fill();g.restore();}
  MN.tarjeta(g,b,ok?['#4f6a2e','#2a3c18','#e0b030']:null);
@@ -1918,7 +1923,7 @@ CU.dibujar=function(g,t){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
  const x0=b.x+132;fx(g,'ESBIRRO',x0,b.y+40,'#fff',17,'left','rgba(20,8,2,.9)',FT2);fx(g,'Lucha por ti para siempre',x0,b.y+56,'#d8f0b8',9,'left','rgba(20,8,2,.8)');
  [['VIDA',B.vida,'#ff6a7a'],['DAÑO',B.dano,'#ffd35c']].forEach(([n,v,col],i)=>{const sx=x0+i*80,sy=b.y+64;g.beginPath();g.roundRect(sx,sy,74,26,8);g.fillStyle='rgba(0,0,0,.3)';g.fill();fx(g,n,sx+8,sy+17,col,8,'left','rgba(0,0,0,0)',FT2);fx(g,String(v),sx+68,sy+18,'#fff',12,'right','rgba(0,0,0,.6)',FT2);});
  ['Pelea a tu lado o guarda una sala','Sube de nivel y se hace más fuerte','También puede oficiar el ritual'].forEach((s2,i)=>{const yy=b.y+106+i*14;g.strokeStyle='#7dff8a';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(x0+1,yy-4);g.lineTo(x0+4,yy-1);g.lineTo(x0+9,yy-8);g.stroke();fx(g,s2,x0+13,yy,'#f4ecd8',8.5,'left','rgba(0,0,0,.7)');});
- btn(g,CU.bRecB,ok?{txt:'RECLUTAR',sub:'va al ALMACÉN ('+E.sk.length+'/'+C.alma.almacen+')',col:['#8be04a','#4f9a24','#1f4a10']}:{txt:'ALMACÉN LLENO',sub:'libera un sitio en el ALMACÉN',on:false});
+ {const hu=CU.hueco();btn(g,CU.bRecB,ok||hu?{txt:'RECLUTAR',sub:hu?'pelea ahora mismo en tu mazmorra':'sin hueco: va al ALMACÉN ('+E.sk.length+'/'+C.alma.almacen+')',col:['#8be04a','#4f9a24','#1f4a10']}:{txt:'SIN SITIO',sub:'libera un hueco o espacio en el ALMACÉN',on:false});}
  // fila pequeña: DECORACIÓN (apagada)
  const d=CU.bDeco,cf=confOn('cuDeco');g.beginPath();g.roundRect(d.x,d.y,d.w,d.h,10);g.fillStyle=cf?'#5a2a24':'rgba(60,48,40,.9)';g.fill();g.strokeStyle=cf?'#c0392b':'#2a2018';g.lineWidth=1.5;g.stroke();
  D.craneo(g,d.x+28,d.y+d.h/2+2,11);fx(g,'Solo decoración',d.x+52,d.y+24,'#cfc4b4',11,'left','rgba(0,0,0,.6)');fx(g,cf?'Toca otra vez para confirmar':'Su cabeza como adorno: no pelea',d.x+52,d.y+40,cf?'#ffb0a0':'#9a8f80',8.5,'left','rgba(0,0,0,0)');
@@ -2089,7 +2094,11 @@ function panelFin(g,o){const e=t-tFin,a=Math.min(1,e/.45),sc=.85+.15*(1-Math.pow
  g.restore();}
 // ===== ESBIRROS (sección del panel SALAS): ordena a tus esbirros. 1 te sigue (fuera del límite) y máximo 2 por sala. =====
 const EQ={abierto:false,sel:null};
-EQ.abrir=()=>{EQ.sel=null;};EQ.cerrar=()=>{EQ.sel=null;};
+EQ.abrir=()=>{EQ.sel=null;EQ.alm=null;EQ.ap=0;};EQ.cerrar=()=>{EQ.sel=null;EQ.alm=null;};
+EQ.alm=null;EQ.ap=0; // alm = esqueleto elegido en la tira del ALMACÉN (se activa tocando un hueco)
+EQ.tira=j=>({x:24+j*52,y:466,w:48,h:56});EQ.bP=d=>({x:d<0?238:290,y:446,w:44,h:24});
+EQ.activa=function(s){const E=C.estado,r=E.sk[EQ.alm];if(!r)return;if(E.esb>=C.cuerpo.esbirros){aviso={txt:'Ya tienes el máximo de esbirros',t:1.8};return;}
+ E.sk.splice(EQ.alm,1);C.esbAnade(r,s.sala);esbirrosNuevos();EQ.alm=null;C.guardar();S.despierta&&S.despierta();aviso={txt:s.sala<0?'Activado: te sigue a todas partes':'Activado en la sala '+(s.sala+1),t:1.8};};
 // Puestos: 1 "sigue" + 2 por sala (arriba la última sala, como en la mazmorra).
 // Puestos: 1 "te sigue" + 2 por sala (arriba la última sala, como en la mazmorra). El alto de las filas se ajusta al número de salas.
 EQ.puestos=function(){const E=C.estado,r=[],n=E.salas,top=126,hS=Math.min(62,Math.floor((300-8*n)/n));
@@ -2102,9 +2111,12 @@ EQ.aCelda=function(){if(EQ.sel===null)return;SK.sel={loc:'es',i:EQ.sel};SK.maldi
 EQ.guardar=function(){if(EQ.sel===null)return;SK.sel={loc:'es',i:EQ.sel};SK.uso();if(SK.sel===null)EQ.sel=null;};
 EQ.bA=()=>({x:186,y:506,w:150,h:44});EQ.bG=()=>({x:24,y:506,w:156,h:44});
 EQ.tocar=function(x,y){const p={x,y},E=C.estado;
+ if(EQ.sel===null&&E.sk.length){const pg=Math.ceil(E.sk.length/6);if(pg>1){if(dentro(p,EQ.bP(-1))){EQ.ap=(EQ.ap+pg-1)%pg;EQ.alm=null;return;}if(dentro(p,EQ.bP(1))){EQ.ap=(EQ.ap+1)%pg;EQ.alm=null;return;}}
+  for(let j=0;j<6;j++){const i=EQ.ap*6+j;if(i<E.sk.length&&dentro(p,EQ.tira(j))){EQ.alm=EQ.alm===i?null:i;return;}}}
  if(EQ.sel!==null&&CA.tab===1){if(dentro(p,EQ.bA())){EQ.aCelda();return;}if(dentro(p,EQ.bG())){EQ.guardar();return;}}
  for(const s of EQ.puestos().slots){if(!dentro(p,s))continue;
-  if(s.idx>=0){if(EQ.sel===null)EQ.sel=s.idx;else if(EQ.sel===s.idx)EQ.sel=null;else{const t=E.ord[EQ.sel];E.ord[EQ.sel]=E.ord[s.idx];E.ord[s.idx]=t;EQ.sel=null;C.guardar();aviso={txt:'Esbirros intercambiados',t:1.4};}}
+  if(s.idx>=0){if(EQ.alm!==null){EQ.alm=null;return;}if(EQ.sel===null)EQ.sel=s.idx;else if(EQ.sel===s.idx)EQ.sel=null;else{const t=E.ord[EQ.sel];E.ord[EQ.sel]=E.ord[s.idx];E.ord[s.idx]=t;EQ.sel=null;C.guardar();aviso={txt:'Esbirros intercambiados',t:1.4};}}
+  else if(EQ.alm!==null){if(s.fila.length<s.cap)EQ.activa(s);else aviso={txt:'Esa sala está llena (máx 2)',t:1.6};}
   else if(EQ.sel!==null){if(s.fila.length<s.cap){E.ord[EQ.sel]=s.sala;EQ.sel=null;C.guardar();aviso={txt:s.sala<0?'Ahora te sigue a todas partes':'Movido a la sala '+(s.sala+1),t:1.6};}}
   return;}
  EQ.sel=null;};
@@ -2118,7 +2130,7 @@ EQ.dibujar=function(g,t){const E=C.estado,P=EQ.puestos(),sel=EQ.sel;
   g.restore();g.beginPath();g.roundRect(lb.x,lb.y,lb.w,lb.h,8);g.strokeStyle='#241309';g.lineWidth=1.8;g.stroke();
   if(f.sala<0){fx(g,'TE SIGUE',80,cy-2,'#fff',10,'left',null,FT2);fx(g,'a todas',80,cy+11,'#ffe9b8',8,'left');}
   else{fx(g,'SALA '+(f.sala+1),94,cy+(f.h>40?-3:4),'#ffe9b8',11,'center',null,FT2);if(f.h>40)fx(g,bono?'+10% daño':f.fila.length+'/2',94,cy+12,bono?'#8be04a':'#bfb6cc',8.5,'center');}}
- for(const s of P.slots){const es_=sel!==null&&sel===s.idx,vacio=s.idx<0,meta=sel!==null&&vacio&&s.fila.length<s.cap,swap=sel!==null&&!vacio&&!es_;
+ for(const s of P.slots){const es_=sel!==null&&sel===s.idx,vacio=s.idx<0,meta=(sel!==null||EQ.alm!==null)&&vacio&&s.fila.length<s.cap,swap=sel!==null&&!vacio&&!es_;
   if(vacio){g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,8);g.fillStyle=meta?'rgba(120,220,120,'+(.2+.12*Math.sin(t*5))+')':'rgba(0,0,0,.22)';g.fill();g.setLineDash([5,4]);g.strokeStyle=meta?'#7fe07a':'#a8906a';g.lineWidth=meta?2.6:1.5;g.stroke();g.setLineDash([]);
    fx(g,meta?'PONER AQUÍ':'libre',s.x+s.w/2,s.y+s.h/2+4,meta?'#b8ffb0':'#cbb894',meta?10:9,'center','rgba(20,8,2,.8)',meta?FT2:FT);continue;}
   const tp=E.tip[s.idx]||'soldado';g.save();g.beginPath();g.roundRect(s.x,s.y,s.w,s.h,8);g.fillStyle=es_?'#55486a':'#3a3441';g.fill();g.clip();
@@ -2136,12 +2148,18 @@ EQ.dibujar=function(g,t){const E=C.estado,P=EQ.puestos(),sel=EQ.sel;
   fx(g,'Toca un hueco verde para moverlo, u otro esbirro para cambiarlos',180,432,'#2f7a3a',9,'center','rgba(255,240,200,0)');UI.ayuda(g,0,[['Mover','toca un hueco verde.'],['Cambiar','toca otro esbirro.'],['Al almacén','deja de pelear; lo activas otra vez en el ALMACÉN.'],['A una celda','se vuelve preso y da un bono (gasta 1 poción maldita).']]);
   const ok=C.gem.pm>0&&CU.celdaLibre();btn(g,EQ.bG(),{txt:'AL ALMACÉN',sub:'deja de pelear',col:['#7ab0d8','#3f6f98','#1a3550']});
   btn(g,EQ.bA(),{txt:'A UNA CELDA',sub:ok?'poción maldita x'+C.gem.pm:!CU.celdaLibre()?'sin celda libre':'sin poción maldita',on:ok,conf:confOn('mal'),col:['#b04ad0','#6a1a88','#34084a']});}
- else if(!E.esb)UI.vacio(g,{x:24,y:440,w:312,h:60},'Aún no tienes esbirros','Recluta héroes caídos y actívalos en el ALMACÉN');
+ else if(!E.esb&&!E.sk.length)UI.vacio(g,{x:24,y:440,w:312,h:60},'Aún no tienes esbirros','Toca el cuerpo de un héroe caído y pulsa RECLUTAR');
+ else if(E.sk.length){ // tira del ALMACÉN: elige uno y toca un hueco para activarlo (sin cambiar de panel)
+  const pg=Math.ceil(E.sk.length/6),ok2=E.esb<C.cuerpo.esbirros;fx(g,'EN EL ALMACÉN ('+E.sk.length+')',24,462,'#6a440a',11,'left','rgba(255,240,200,0)',FT2);
+  if(pg>1){btn(g,EQ.bP(-1),{txt:'◀'});btn(g,EQ.bP(1),{txt:'▶'});}
+  for(let j=0;j<6;j++){const i=EQ.ap*6+j;if(i>=E.sk.length)break;const r=E.sk[i],b=EQ.tira(j),on=EQ.alm===i;g.save();g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.fillStyle=on?'#55486a':'#3a3441';g.fill();g.clip();UI.esq(g,r.t||'soldado',b.x+b.w/2,b.y+b.h/2+8+(on?Math.sin(t*8)*-1.5:0),.95);g.restore();
+   g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,8);g.strokeStyle=on?'#ffd35c':'#241309';g.lineWidth=on?3.2:1.8;g.stroke();fx(g,'Nv '+(r.nv||1),b.x+b.w/2,b.y+b.h-4,'#fff',8,'center',null,FT2);}
+  const msg=EQ.alm!==null?(ok2?'Toca un hueco verde para activarlo':'Ya tienes el máximo de esbirros'):'Toca uno y luego un hueco libre arriba';fx(g,msg,180,540,EQ.alm!==null?'#2f7a3a':'#6a4a2a',9.5,'center','rgba(255,240,200,0)');}
  else{const b={x:20,y:440,w:320,h:62};MN.tarjeta(g,b);D.craneo(g,b.x+28,b.y+31,11);
   fx(g,E.esb+' de '+CU.cupo()+' esbirros',b.x+52,b.y+25,'#fff',13,'left','rgba(20,8,2,.9)',FT2);
   fx(g,E.esb<CU.cupo()?'Te caben '+(CU.cupo()-E.esb)+' más: recluta héroes caídos':'Ejército completo',b.x+52,b.y+43,'#ffe9b8',9,'left','rgba(20,8,2,.8)');
   fx(g,'Toca un esbirro para moverlo · 2 en una sala = +10% de daño',180,526,'#6a4a2a',9,'center','rgba(255,240,200,0)');}
- UI.ayuda(g,0,[['Mover','toca un esbirro y luego un hueco libre.'],['Cambiar','toca un esbirro y luego otro: se intercambian.'],['Juntos','dos esbirros en la misma sala pelean con +10% de daño.'],['Te sigue','el de arriba pelea a tu lado en cualquier sala.'],['Al almacén / celda','elige un esbirro y usa los botones de abajo.']]);};
+ UI.ayuda(g,0,[['Activar','elige un esqueleto de la tira del ALMACÉN y toca un hueco libre.'],['Mover','toca un esbirro y luego un hueco libre.'],['Cambiar','toca un esbirro y luego otro: se intercambian.'],['Juntos','dos esbirros en la misma sala pelean con +10% de daño.'],['Te sigue','el de arriba pelea a tu lado en cualquier sala.'],['Al almacén / celda','elige un esbirro y usa los botones de abajo.']]);};
 
 // ===== MOCHILA: guarda lo que ya tienes en la mazmorra y vuelve a colocarlo. =====
 const MO={abierto:false,tab:0,bCerrar:{x:110,y:578,w:140,h:34},tabs:[{x:24,y:90,w:150,h:30},{x:186,y:90,w:150,h:30}]};
@@ -4313,6 +4331,7 @@ const BU={k:1.7,vel:84,tpCd:1.6,inv:.35,vidaT:40,fx:[],crema:0,
 BU.nuevo=function(falso,x,y){const o=C.estado.oleada,s=C.sala,m=1+.1*(o-1),v=falso?1:Math.round(C.heroe.vida*.55*m);
  const h={tipo:'bufon',falso:!!falso,x:x||s.x+s.w/2,y:y||s.y+60,vida:v,vidaMax:v,dm:m,t:0,flash:0,fc:0,face:1,kx:0,ky:0,muerto:false,est:'persigue',slot:0,
   ac:'pasea',acT:1.6+Math.random(),st:0,tp:0,tpT:0,inv:.6,sc:0,vivo:0,say:null,sayCd:1.5,carga:null,clon:false,mx:0,my:0,dest:null};
+ if(!falso)MN.visto('h','bufon');
  h.dano=(d,c)=>{if(h.inv>0||h.tp)return;if(h.falso){h.vida=0;BU.poof(h.x,h.y,1);BU.texto(h,'¡Falso!','#d9a8ff');return;}
   h.vida-=d;if(!c){h.flash=.12;S.golpe&&S.golpe();}else if(h.fc<=0){h.flash=.08;h.fc=.35;}
   if(h.vida>0&&h.tpT<=0){h.tpT=BU.tpCd;BU.dice(h,['¡Ay!','¡Uy!','¡Cosquillas!','¡Ja!'],1);BU.salta(h);}};
@@ -4541,6 +4560,7 @@ MN.tipos=[ // id = tipo de héroe/esbirro del juego. h/e = config del héroe / d
  {id:'mago',n:'Mago',d:'Aventurero con hechizos: orbes lentos con más daño y un poco de daño en área.',h:()=>C.mago,e:()=>C.esbirroM,ef:{arq:true,mag:true}},
  {id:'jefeA',n:'Super arquero',d:'Arco rúnico: ráfagas de 3 flechas de luz. Sus escuderos se llevan casi todo el daño: rómpelos primero.',h:()=>C.jefeA,e:()=>C.esbirroJA,ef:{jefe:true,arq:true},k:2.1},
  {id:'jefeE',n:'Jefe escudero',d:'Enorme y muy resistente. Protege a sus arqueros.',h:()=>C.jefeE,e:()=>C.esbirroJE,ef:{jefe:true,esc:true},k:2.1},
+ {id:'bufon',n:'El Bufón',d:'Evento: se teletransporta y gasta bromas. Poca vida, pero difícil de atrapar.',h:()=>({vida:Math.round(C.heroe.vida*.55),dano:'bromas',vel:BU.vel}),e:null},
  {id:'jugador',n:'The player',d:'Esquiva, hace dash, lanza dagas, se cura y aprende de tus ataques.',h:()=>C.jugador,e:null}
 ];
 MN.tipo=id=>MN.tipos.find(q=>q.id===id);

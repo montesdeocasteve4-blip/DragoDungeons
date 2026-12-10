@@ -29,10 +29,14 @@ CU.abrir=function(){if(CU.cerca!==null)CU.abierto=CU.cerca;};
 CU.decoracion=function(){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
  if(C.estado.deco.length>=40){aviso={txt:'Mazmorra llena de decoración',t:1.8};return;}
  C.estado.deco.push({t:'craneo',x:c.x,y:c.y});C.estado.cuerpos.splice(CU.abierto,1);CU.abierto=null;MAPA=D.mapa(Q);C.guardar();aviso={txt:'Cabeza colocada como decoración',t:1.8};};
+CU.hueco=()=>C.estado.esb<C.cuerpo.esbirros&&CU.libre()!==null; // ¿cabe como esbirro activo? (1 te sigue + 2 por sala)
 CU.reclutar=function(){const c=C.estado.cuerpos[CU.abierto],E=C.estado;if(!c)return;
- if(E.sk.length>=C.alma.almacen){aviso={txt:'El panel de esqueletos está lleno ('+C.alma.almacen+')',t:2};return;}
- E.sk.push({t:c.t||'soldado',nv:1,as:0}); // ya no despierta al instante: se guarda en el panel de esqueletos (ALMACÉN)
- E.cuerpos.splice(CU.abierto,1);CU.abierto=null;C.guardar();aviso={txt:'¡Esbirro reclutado! Ponlo a pelear desde el ALMACÉN',t:2.6};S.despierta();};
+ const r={t:c.t||'soldado',nv:1,as:0},o=CU.hueco()?CU.libre():null; // con hueco: pelea YA (en el primer puesto libre); sin hueco: va al ALMACÉN
+ if(o===null&&E.sk.length>=C.alma.almacen){aviso={txt:'Sin sitio: libera un hueco en ESBIRROS o en el ALMACÉN',t:2.4};return;}
+ E.cuerpos.splice(CU.abierto,1);CU.abierto=null;
+ if(o!==null){C.esbAnade(r,o);esbirrosNuevos();aviso={txt:'¡Esbirro reclutado! '+(o<0?'Te sigue a todas partes':'Defiende la sala '+(o+1))+' (cámbialo en SALAS > ESBIRROS)',t:3};}
+ else{E.sk.push(r);aviso={txt:'Reclutado: sin hueco, va al ALMACÉN (SALAS > ESBIRROS)',t:3};}
+ C.guardar();S.despierta();};
 CU.bCerrar={x:110,y:468,w:140,h:32};CU.bRec={x:30,y:178,w:300,h:214};CU.bRecB={x:44,y:340,w:272,h:42};CU.bDeco={x:30,y:400,w:300,h:56};
 CU.tocar=function(x,y){const p={x,y};
  if(dentro(p,CU.bCerrar)||x<14||x>346||y<120||y>484){CU.abierto=null;return;}
@@ -47,7 +51,7 @@ CU.estrella=(g,x,y,r,c)=>{g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2
 CU.dibujar=function(g,t){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
  g.fillStyle='rgba(10,8,14,.82)';g.fillRect(0,0,C.W,C.H);
  marco(g,{x:20,y:128,w:320,h:352},'NUEVO ESBIRRO',SK.nombre(c.t)+' de la oleada '+c.o);
- const E=C.estado,ok=E.sk.length<C.alma.almacen,b=CU.bRec,B=SK.base(c.t),pu=.5+.5*Math.sin(t*3);
+ const E=C.estado,ok=E.sk.length<C.alma.almacen||CU.hueco(),b=CU.bRec,B=SK.base(c.t),pu=.5+.5*Math.sin(t*3);
  // tarjeta grande: RECLUTAR (con borde dorado que brilla)
  if(ok){g.save();g.shadowColor='rgba(255,210,80,'+(.45+.35*pu)+')';g.shadowBlur=16;g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,14);g.fillStyle='#3f2614';g.fill();g.restore();}
  MN.tarjeta(g,b,ok?['#4f6a2e','#2a3c18','#e0b030']:null);
@@ -61,7 +65,7 @@ CU.dibujar=function(g,t){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
  const x0=b.x+132;fx(g,'ESBIRRO',x0,b.y+40,'#fff',17,'left','rgba(20,8,2,.9)',FT2);fx(g,'Lucha por ti para siempre',x0,b.y+56,'#d8f0b8',9,'left','rgba(20,8,2,.8)');
  [['VIDA',B.vida,'#ff6a7a'],['DAÑO',B.dano,'#ffd35c']].forEach(([n,v,col],i)=>{const sx=x0+i*80,sy=b.y+64;g.beginPath();g.roundRect(sx,sy,74,26,8);g.fillStyle='rgba(0,0,0,.3)';g.fill();fx(g,n,sx+8,sy+17,col,8,'left','rgba(0,0,0,0)',FT2);fx(g,String(v),sx+68,sy+18,'#fff',12,'right','rgba(0,0,0,.6)',FT2);});
  ['Pelea a tu lado o guarda una sala','Sube de nivel y se hace más fuerte','También puede oficiar el ritual'].forEach((s2,i)=>{const yy=b.y+106+i*14;g.strokeStyle='#7dff8a';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(x0+1,yy-4);g.lineTo(x0+4,yy-1);g.lineTo(x0+9,yy-8);g.stroke();fx(g,s2,x0+13,yy,'#f4ecd8',8.5,'left','rgba(0,0,0,.7)');});
- btn(g,CU.bRecB,ok?{txt:'RECLUTAR',sub:'va al ALMACÉN ('+E.sk.length+'/'+C.alma.almacen+')',col:['#8be04a','#4f9a24','#1f4a10']}:{txt:'ALMACÉN LLENO',sub:'libera un sitio en el ALMACÉN',on:false});
+ {const hu=CU.hueco();btn(g,CU.bRecB,ok||hu?{txt:'RECLUTAR',sub:hu?'pelea ahora mismo en tu mazmorra':'sin hueco: va al ALMACÉN ('+E.sk.length+'/'+C.alma.almacen+')',col:['#8be04a','#4f9a24','#1f4a10']}:{txt:'SIN SITIO',sub:'libera un hueco o espacio en el ALMACÉN',on:false});}
  // fila pequeña: DECORACIÓN (apagada)
  const d=CU.bDeco,cf=confOn('cuDeco');g.beginPath();g.roundRect(d.x,d.y,d.w,d.h,10);g.fillStyle=cf?'#5a2a24':'rgba(60,48,40,.9)';g.fill();g.strokeStyle=cf?'#c0392b':'#2a2018';g.lineWidth=1.5;g.stroke();
  D.craneo(g,d.x+28,d.y+d.h/2+2,11);fx(g,'Solo decoración',d.x+52,d.y+24,'#cfc4b4',11,'left','rgba(0,0,0,.6)');fx(g,cf?'Toca otra vez para confirmar':'Su cabeza como adorno: no pelea',d.x+52,d.y+40,cf?'#ffb0a0':'#9a8f80',8.5,'left','rgba(0,0,0,0)');
