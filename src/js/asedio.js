@@ -7,7 +7,7 @@ AS.nueva=function(){const o=C.estado.oleada,s=C.sala,E=C.heroe,m=1+E.subeVida*(o
  MN.visto('h','asedio');
  const h={tipo:'asedio',x:s.x+s.w/2,y:s.y+70,vida:Math.round(E.vida*AS.vidaX*m),dm:m,t:0,flash:0,fc:0,face:1,kx:0,ky:0,muerto:false,rueda:0,pT:.8,st:0,arq:[1.4,2.3,3.2],sh:[0,0,0],est:'persigue',slot:0};
  h.vidaMax=h.vida;
- h.dano=(d,c)=>{h.vida-=d;if(!c){h.flash=.12;S.golpe&&S.golpe();}else if(h.fc<=0){h.flash=.08;h.fc=.35;}};
+ h.dano=(d,c)=>{if(C.oculto())return;h.vida-=d;if(!c){h.flash=.12;S.golpe&&S.golpe();}else if(h.fc<=0){h.flash=.08;h.fc=.35;}};
  h.actualizar=dt=>AS.mueve(h,dt);h.dibujar=g=>AS.dibujar(g,h);return h;};
 AS.objetivo=function(h){const a=C.salaDe(h.y);let ob=null,bd=1e9;
  if(!dr.espec){ob=dr;bd=Math.hypot(dr.x-h.x,dr.y-h.y)+(C.salaDe(dr.y)===a?0:999);}

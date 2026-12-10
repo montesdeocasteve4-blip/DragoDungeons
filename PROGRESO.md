@@ -761,3 +761,8 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Usuario: en una oleada podía esconderse en una sala separada (lateral) y atacar desde ahí mientras los héroes solo esperaban; el ariete debe ir en el bestiario y nerfear su daño y vida.
 - Arreglo (Claude): con héroes vivos, si el dragón está dentro de una sala lateral (C.oculto) no puede atacar (fuego, aleteo, cañón, habilidades) y sale el aviso "No puedes atacar escondido…"; además, pasada la oleada de aprendizaje (C.eco.sinRobo) los héroes se vuelven ladrones y van a saquear tu tesoro, incluso con esbirros vivos. No afecta al modo TEST ni a la Conquista.
 - Tortuga de asedio (el "ariete") en el bestiario de HÉROES con su dibujo, y se descubre al aparecer. Nerf: vida x7→x5.5 (de 840 a 660 en oleada 1), daño de los espadachines x1.3→x1.0, pinchan cada 1.3 s (antes 1.1). Ajustable en AS (asedio.js: vidaX, danoX, pincha).
+
+## Escondite, daga del jefe escudero y puertas
+- Pedido del usuario: escondido en una sala lateral ya no se bloquea tu ataque (la sala de entrenamiento funciona); los héroes simplemente no reciben daño mientras no te alcancen (C.oculto en h.dano de Heroe, asedio y bufón).
+- Pedido del usuario: el jefe escudero (jefeE) lanza una daga cada 3.2 s (12 de daño) mientras cubre a un arquero (C.jefeE.lanzaCd/dagaDano).
+- Puertas: arqueros/magos en Conquista dañan la puerta cerrada directamente (animación de disparo, sin flecha real); es por diseño, para poder avanzar.

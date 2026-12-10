@@ -18,7 +18,7 @@ SP.boom=function(f,vic){const r=f.ar;SP.l.push({x:f.x,y:f.y-14,t:0,r});const sa=
 SP.tick=dt=>{for(const q of SP.l)q.t+=dt;if(SP.l.length)SP.l=SP.l.filter(q=>q.t<.45);};
 SP.dib=g=>{for(const q of SP.l){const u=q.t/.45;g.save();g.globalCompositeOperation='lighter';const R=q.r*(.35+.65*Math.min(1,u*2.2));g.fillStyle='rgba(110,215,255,'+(.5*(1-u))+')';g.beginPath();g.ellipse(q.x,q.y+10,R,R*.62,0,0,7);g.fill();g.strokeStyle='rgba(220,250,255,'+(1-u)+')';g.lineWidth=2.4*(1-u)+.6;g.stroke();for(let i=0;i<6;i++){const a=i*1.047+u*2,rr2=R*(.3+u*.7);g.fillStyle='rgba(200,240,255,'+(1-u)+')';g.fillRect(q.x+Math.cos(a)*rr2-1.2,q.y+10+Math.sin(a)*rr2*.62-1.2,2.4,2.4);}g.restore();}};
 const Rol={R:380,
- asigna:function(){if(DG.activo()||TS.activo()||!dr)return;if(C.oculto()&&C.estado.oleada>C.eco.sinRobo){for(const h of hs)if(!h.muerto&&!C.fijo(h.tipo)&&h.tipo!=='bufon'&&h.rol!=='roba')h.rol='roba';return;} // escondido en una sala lateral: los héroes saquean tu tesoro
+ asigna:function(){if(DG.activo()||TS.activo()||!dr)return;
  if(es.some(e=>!e.muerto&&!e.ctl))return;if(C.estado.oleada<=C.eco.sinRobo){for(const h of hs)if(!h.muerto&&!C.fijo(h.tipo))h.rol='ataca';return;} // primeras oleadas: nadie va a por tu oro
  const s=C.sala,T=Pos.tesoro(),def=dr.x>=s.x&&dr.x<=s.x+s.w&&Math.hypot(dr.x-T.x,dr.y-T.y)<Rol.R;let na=0,nr=0;
   for(const h of hs){if(h.muerto||C.fijo(h.tipo))continue;if(h.rol==='ataca')na++;else if(h.rol==='roba')nr++;}
@@ -31,7 +31,8 @@ function empuja(u,sx,sy,m){if(!u||u.espec||u.inv>0)return;const dx=u.x-sx,dy=u.y
 function Heroe(oleada,i,tipo){
  const E=tipo==='jugador'?C.jugador:tipo==='escudo'?C.escudero:tipo==='jefeE'?C.jefeE:tipo==='jefeL'?C.jefeL:tipo==='jefeA'?C.jefeA:tipo==='mago'?C.mago:tipo==='jefe'?C.jefe:tipo==='lanza'?C.lancero:tipo==='arquero'?C.arquero:C.heroe,s=C.sala,vida=Math.round(E.vida*(1+E.subeVida*((oleada||1)-1))),dm=1+(E.subeDano===undefined?E.subeVida:E.subeDano)*((oleada||1)-1); // cada oleada: +10% de vida Y de daño
  const h={dm,tipo:tipo||'soldado',x:s.x+s.w/2+((i||0)%3-1)*36,y:s.y+40,vida,vidaMax:vida,est:'persigue',t:0,flash:0,mov:false,face:-1,kx:0,ky:0,muerto:false,pu:null,huT:0,stT:0,slot:((i||0)%3-1)*14};
- h.fc=0;h.dano=(d,cont)=>{h.vida-=d;if(!cont){h.flash=.15;S.golpe();}else if(h.fc<=0){h.flash=.1;h.fc=.4;}}; // fuego continuo: parpadeo espaciado (si no, redibujaba el soldado cada cuadro = lag)
+ h.fc=0;h.dano=(d,cont)=>{if(C.oculto())return;h.vida-=d; // si estás en una sala lateral los héroes no te alcanzan: tus ataques no les hacen daño (la sala de entrenamiento sigue funcionando)
+ if(!cont){h.flash=.15;S.golpe();}else if(h.fc<=0){h.flash=.1;h.fc=.4;}}; // fuego continuo: parpadeo espaciado (si no, redibujaba el soldado cada cuadro = lag)
  if(tipo==='jefeA'){const d0=h.dano;h.prot=0;h.dano=(d,cont)=>{const sa=C.salaDe(h.y);let p=null,bd=120;for(const q of hs)if((q.tipo==='escudo'||q.tipo==='jefeE')&&!q.muerto&&q.vida>0&&C.salaDe(q.y)===sa){const w=Math.hypot(q.x-h.x,q.y-h.y);if(w<bd){bd=w;p=q;}} // SUPER ARQUERO: el escudero más cercano recibe el 80% del golpe
   if(p){p.dano(d*.8,cont);h.prot=.4;h.protBy=p;d*=.2;}d0(d,cont);};}
  h.actualizar=function(dt,dr0,fx,es){
@@ -64,7 +65,8 @@ function Heroe(oleada,i,tipo){
    else{let hold=false;
     if((h.tipo==='escudo'||h.tipo==='jefeE')&&mismo){let ar=null,bd=1e9;for(const q of hs)if(C.esA(q.tipo)&&!q.muerto&&C.salaDe(q.y)===a){const w=Math.hypot(dr.x-q.x,dr.y-q.y)-(q.tipo==='jefeA'?1e5:0);if(w<bd){bd=w;ar=q;}}
      if(ar){bd=Math.hypot(dr.x-ar.x,dr.y-ar.y);let ang=Math.atan2(dr.y-ar.y,dr.x-ar.x);if(ar.tipo==='jefeA'){let n=0,i=0;for(const q of hs)if((q.tipo==='escudo'||q.tipo==='jefeE')&&!q.muerto&&C.salaDe(q.y)===a){if(q===h)i=n;n++;}ang+=(i-(n-1)/2)*.62;} // al super arquero lo rodean en arco: muro de escudos
-      const g=Math.min(E.guardia,Math.max(10,bd-26));mx=ar.x+Math.cos(ang)*g;my=ar.y+Math.sin(ang)*g;if(Math.hypot(mx-h.x,my-h.y)<8)hold=true;}} // Escudero: se planta entre el enemigo y su arquero (sin arqueros ataca como un soldado normal)
+      const g=Math.min(E.guardia,Math.max(10,bd-26));mx=ar.x+Math.cos(ang)*g;my=ar.y+Math.sin(ang)*g;if(Math.hypot(mx-h.x,my-h.y)<8)hold=true;
+      if(h.tipo==='jefeE'&&h.est==='persigue'){h.thCd=(h.thCd==null?1.5:h.thCd)-dt;if(h.thCd<=0&&d>90&&d<320){h.thCd=C.jefeE.lanzaCd;h.face=dx>0?1:-1;flechas.push({x:h.x+h.face*12,y:h.y,vx:dx/d*340,vy:dy/d*340,t:0,d:C.jefeE.dagaDano*h.dm,sa:sh,daga:true});S.ctx&&S.ruidoFx&&S.ruidoFx(.12,2800,90);}}}} // JEFE ESCUDERO: mientras cubre a un arquero lanza una daga a distancia cada cierto tiempo // Escudero: se planta entre el enemigo y su arquero (sin arqueros ataca como un soldado normal)
     if(E.front&&mismo){let ad=1e9;for(const q of hs)if(q!==h&&!q.muerto&&(q.tipo==='soldado'||C.esJ(q.tipo))&&C.salaDe(q.y)===a)ad=Math.min(ad,Math.hypot(dr.x-q.x,dr.y-q.y));if(ad<1e9&&d<ad-12)hold=true;} // el lancero no se adelanta a la primera línea
     if(h.tipo==='arquero'&&DG.activo()){const bj=hs.find(q=>q.tipo==='jefeE'&&!q.muerto);if(bj&&(C.salaDe(h.y)>C.salaDe(bj.y)||(C.salaDe(h.y)===C.salaDe(bj.y)&&h.y>bj.y-40)))hold=true;} // nivel 2: los arqueros no pasan al jefe escudero
     if(h.tipo==='jefeA'){let ld=null;for(const q of hs)if((q.tipo==='escudo'||q.tipo==='jefeE')&&!q.muerto&&(!ld||C.salaDe(q.y)>C.salaDe(ld.y)||(C.salaDe(q.y)===C.salaDe(ld.y)&&q.y>ld.y)))ld=q; // el super arquero no se adelanta a sus escuderos
