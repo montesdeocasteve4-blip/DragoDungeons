@@ -3,8 +3,8 @@ const CU={abierto:null,cerca:null,bAbrir:{x:8,y:126,w:120,h:30}};
 CU.ord=i=>{const o=C.estado.ord[i];return o===undefined?-1:o;}; // orden de cada esbirro: -1 = sigue al dragón; n = vigila la sala n contando desde la de abajo (0 = sala del dragón)
 CU.salaOrden=i=>{const o=CU.ord(i);if(o<0)return DG.activo()?C.estado.salas-1:null;return o>=C.estado.salas?null:C.estado.salas-1-o;}; // en la Conquista el que 'sigue al dragón' guarda la sala del dragón
 CU.puesto=i=>{let n=0;const o=CU.ord(i);for(let j=0;j<i;j++)if(CU.ord(j)===o)n++;return n;}; // 0 o 1: a qué lado de la sala se queda
-CU.cupo=()=>1+2*C.estado.salas; // 1 sigue + 2 por sala
-CU.libre=function(){const E=C.estado;if(!E.ord.includes(-1))return -1;for(let r=0;r<E.salas;r++)if(E.ord.filter(o=>o===r).length<2)return r;return null;};
+CU.cupo=()=>1+3*C.estado.salas; // 1 sigue + 3 por sala
+CU.libre=function(){const E=C.estado;if(!E.ord.includes(-1))return -1;for(let r=0;r<E.salas;r++)if(E.ord.filter(o=>o===r).length<3)return r;return null;};
 CU.limites=k=>{const s=C.sala;return{t:k===0?s.y+30:C.divs[k-1]+36,b:k===C.divs.length?s.y+s.h-30:C.divs[k]-C.pared-14};};
 CU.edad=c=>C.estado.oleada-c.o;
 CU.etapa=c=>{const a=CU.edad(c);return a<=1?0:a===2?1:a<C.cuerpo.listo?2:3;}; // cuerpo → esqueleto con ropa → restos → huesos
@@ -29,7 +29,7 @@ CU.abrir=function(){if(CU.cerca!==null)CU.abierto=CU.cerca;};
 CU.decoracion=function(){const c=C.estado.cuerpos[CU.abierto];if(!c)return;
  if(C.estado.deco.length>=40){aviso={txt:'Mazmorra llena de decoración',t:1.8};return;}
  C.estado.deco.push({t:'craneo',x:c.x,y:c.y});C.estado.cuerpos.splice(CU.abierto,1);CU.abierto=null;MAPA=D.mapa(Q);C.guardar();aviso={txt:'Cabeza colocada como decoración',t:1.8};};
-CU.hueco=()=>C.estado.esb<C.cuerpo.esbirros&&CU.libre()!==null; // ¿cabe como esbirro activo? (1 te sigue + 2 por sala)
+CU.hueco=()=>C.estado.esb<C.cuerpo.esbirros&&CU.libre()!==null; // ¿cabe como esbirro activo? (1 te sigue + 3 por sala)
 CU.reclutar=function(){const c=C.estado.cuerpos[CU.abierto],E=C.estado;if(!c)return;
  const r={t:c.t||'soldado',nv:1,as:0},o=CU.hueco()?CU.libre():null; // con hueco: pelea YA (en el primer puesto libre); sin hueco: va al ALMACÉN
  if(o===null&&E.sk.length>=C.alma.almacen){aviso={txt:'Sin sitio: libera un hueco en ESBIRROS o en el ALMACÉN',t:2.4};return;}

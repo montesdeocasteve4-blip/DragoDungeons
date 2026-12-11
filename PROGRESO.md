@@ -766,3 +766,8 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Pedido del usuario: escondido en una sala lateral ya no se bloquea tu ataque (la sala de entrenamiento funciona); los héroes simplemente no reciben daño mientras no te alcancen (C.oculto en h.dano de Heroe, asedio y bufón).
 - Pedido del usuario: el jefe escudero (jefeE) lanza una daga cada 3.2 s (12 de daño) mientras cubre a un arquero (C.jefeE.lanzaCd/dagaDano).
 - Puertas: arqueros/magos en Conquista dañan la puerta cerrada directamente (animación de disparo, sin flecha real); es por diseño, para poder avanzar.
+
+## Ascensión infinita, 3 esbirros por sala
+- Pedido del usuario: ascender esqueletos sin límite; cada ascensión cuesta más almas/gemas (x1.3 / x1.15 por ascensión) y pide más nivel (tope 10+3a+a(a-1)/2).
+- Pedido del usuario: esbirro jefe espadachín con más daño (16 → 28; sus bonos de nivel suben en proporción).
+- Pedido del usuario: 3 esbirros por sala (cupo 1+3 por sala, máx 16); panel SALAS>ESBIRROS con 3 huecos más angostos por sala.

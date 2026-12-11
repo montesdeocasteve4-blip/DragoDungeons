@@ -20,7 +20,7 @@ DG.preparar=function(){DG.nivel=DG.niveles[DG.mapa].niv;DG.gemas=DG.niveles[DG.m
 DG.reparte=function(){const E=C.estado,n=E.salas,cnt=r=>E.ord.filter(o=>o===r).length;
  for(let i=E.esb-1;i>=0;i--){if(E.ord[i]>0&&E.ord[i]<n)continue; // ord 0 y -1 = sala del dragón: se reparten por las otras
   if(n<2){E.ord.splice(i,1);E.tip.splice(i,1);E.niv.splice(i,1);E.asc.splice(i,1);E.lk.splice(i,1);E.esb--;continue;} // una sola sala: el dragón pelea solo
-  let r=1;while(r<n&&cnt(r)>=2)r++;E.ord[i]=r<n?r:1;}}; // la primera con lugar, empezando por la de arriba del dragón; si todas están llenas, también a esa
+  let r=1;while(r<n&&cnt(r)>=3)r++;E.ord[i]=r<n?r:1;}}; // la primera con lugar, empezando por la de arriba del dragón; si todas están llenas, también a esa
 DG.snap=true;
 DG.entrar=function(){if(!DG.lista()||!DG.libre()){aviso={txt:'Conquista: '+DG.motivo(),t:2};return;}C.gem.cqN=0;C.guardarGem();DG.grupo=DG.niveles[DG.mapa].g;DG.snap=true;C.guardar();C.modo='conquista';DG.reparte();C.recalc();DM.cerrar();MAPA=D.mapa(Q);iniciar();est='intro';DG.ti=0;};
 DG.salir=function(){DG.snap=true;C.modo='normal';C.cargar();C.recalc();DM.cerrar();C.puertas=[];MAPA=D.mapa(Q);iniciar();};
