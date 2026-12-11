@@ -305,6 +305,7 @@ CA.rowConst=k=>{const n=C.estado.salas,y0=CA.fila(n-1).y+CA.paso()+8;return{x:24
 CA.secs=[
 {n:'SALAS',
  tocar(p){const E=C.estado,n=E.salas;
+  if(dentro(p,{x:24,y:86,w:312,h:56})){comprar();return;} // tarjeta PRÓXIMA SALA: se compra desde aquí (doble toque)
   for(let v=0;v<n;v++)for(const sd of[0,1])if(dentro(p,CA.btn(v,sd))){const r=n-1-v,occ=C.salaEn(r,sd);
    if(occ){if(CA.mover&&CA.mover.t===occ.t&&CA.mover.i===occ.i){CA.mover=null;aviso={txt:'Movimiento cancelado',t:1.2};return;}
     if(CA.mover){aviso={txt:'Ese lado ya está ocupado',t:1.4};return;}CA.mover={t:occ.t,i:occ.i};aviso={txt:'Toca el lado donde la quieres (gratis)',t:2};return;}

@@ -771,3 +771,6 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 - Pedido del usuario: ascender esqueletos sin límite; cada ascensión cuesta más almas/gemas (x1.3 / x1.15 por ascensión) y pide más nivel (tope 10+3a+a(a-1)/2).
 - Pedido del usuario: esbirro jefe espadachín con más daño (16 → 28; sus bonos de nivel suben en proporción).
 - Pedido del usuario: 3 esbirros por sala (cupo 1+3 por sala, máx 16); panel SALAS>ESBIRROS con 3 huecos más angostos por sala.
+
+## Almacén y compra de sala
+- Pedido del usuario: almacén de 16 a 24 esqueletos; la tarjeta PRÓXIMA SALA del panel SALAS ahora se toca para comprar (doble toque).
