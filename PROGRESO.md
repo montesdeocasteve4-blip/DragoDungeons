@@ -774,3 +774,6 @@ Rugido, aliento helado, barrido de cola, escudo de escamas, invocar esbirros, em
 
 ## Almacén y compra de sala
 - Pedido del usuario: almacén de 16 a 24 esqueletos; la tarjeta PRÓXIMA SALA del panel SALAS ahora se toca para comprar (doble toque).
+
+## Conquista siempre disponible
+- Pedido del usuario: el botón de Conquista ya no se bloquea por la oleada en curso (DG.libre siempre true). Pendiente: ideas para ascensión (sugerencias de Claude, sin implementar).

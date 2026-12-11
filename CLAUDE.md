@@ -40,7 +40,7 @@ Cada vez que se crea un héroe nuevo hay que hacer SIEMPRE: 1) su forma ESBIRRO 
 - `python3 build.py` une todo en dist/index.html (un solo HTML).
 
 ## Conquista y gemas
-- Modo Conquista (dungeon.js): se desbloquea en la oleada 8 y se recarga cada 5 oleadas (C.cq); solo se entra entre oleadas. UNA super oleada contra tu mapa real con todas las puertas cerradas (C.puertas, 600 hp). 9 héroes + héroe jefe. Controlas un esbirro de la sala de la vanguardia; en la última sala, al dragón (intro de jefe). No toca el progreso real salvo el cuerpo del jefe (una vez, C.gem.jefe).
+- Modo Conquista (dungeon.js): se desbloquea en la oleada 8 y se recarga cada 5 oleadas (C.cq); se puede entrar en cualquier momento (la oleada en curso se reinicia al volver). UNA super oleada contra tu mapa real con todas las puertas cerradas (C.puertas, 600 hp). 9 héroes + héroe jefe. Controlas un esbirro de la sala de la vanguardia; en la última sala, al dragón (intro de jefe). No toca el progreso real salvo el cuerpo del jefe (una vez, C.gem.jefe).
 - Gemas rojas en C.gem ('dd_gem'): tienda con poción maldita (esbirro→preso, panel EQ) y veneno (preso→esbirro, panel CA), 2 gemas c/u. Sin multiplicadores por ahora.
 
 ## Artifact (usar siempre el mismo)

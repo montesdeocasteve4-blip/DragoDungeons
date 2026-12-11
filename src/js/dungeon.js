@@ -10,7 +10,7 @@ DG.elite=h=>{const q=DG.niveles[DG.mapa];if(DG.activo()&&q.elite&&h.tipo==='lanz
 C.cq={desde:8,cada:5};
 DG.desbl=()=>Math.max(C.gem.maxOla||0,C.estado.oleada)>=C.cq.desde||MN.cq().v+MN.cq().d>0;
 DG.faltan=()=>{if(C.gem.cqN===undefined)C.gem.cqN=C.cq.cada-Math.max(0,(C.gem.cqProx||0)-C.estado.oleada);return Math.max(0,C.cq.cada-C.gem.cqN);}; // carga: oleadas SUPERADAS desde la última conquista (perder no la descarga; una vez llena se queda llena)
-DG.libre=()=>typeof hs!=='undefined'&&!hs.some(h=>!h.muerto)&&!(cola>0)&&!EV.cola.length;
+DG.libre=()=>true; // siempre hay una oleada en curso: se puede entrar en cualquier momento (la oleada en curso se reinicia al volver)
 DG.lista=()=>C.modo==='normal'&&DG.desbl()&&DG.faltan()===0;
 DG.motivo=()=>!DG.desbl()?'se desbloquea en la oleada '+C.cq.desde:DG.faltan()>0?'se recarga en '+DG.faltan()+(DG.faltan()>1?' oleadas':' oleada'):!DG.libre()?'termina la oleada primero':'';
 DG.esbJ=()=>!!(typeof dr!=='undefined'&&dr&&dr.esb&&!dr.espec); // botones de esbirro (espada) en vez de los del dragón
